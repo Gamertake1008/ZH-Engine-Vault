@@ -81,7 +81,7 @@ Jeder Mapper wird zu einer UV-Berechnung im Vertex-Shader:
 ## Texturkoordinaten und Mapper (umgesetzt 2026-12-04)
 - Statt 22 Mapper einzeln nachzubauen: die **Direct3D-Zustände**, die alle Mapper setzen, sind umgesetzt (`Render/TexCoords.h`): Quelle (UV-Satz 0/1, Kameranormale, Kameraposition, Spiegelvektor), Texturmatrix, COUNT2/3/4, PROJECTED (Division pro Pixel), Bump-Matrix. Der CPU-Code der Mapper (Animation, Zeit) bleibt unverändert.
 - Bestätigt: 2D-Koordinaten werden wie in D3D als **(u, v, 1, 0)** aufgefüllt → Verschiebung steht in Zeile 3 der Matrix (so rechnet `LinearOffsetTextureMapper`), Zeile 4 wirkt nicht.
-- Bump-Maps (V8U8, nur Wasser + Modelle mit Bump-Material) werden in D3D11 als `R8G8_SNORM` angelegt → du/dv kommen direkt vorzeichenrichtig an.
+- Bump-Maps (V8U8, nur Wasser + Modelle mit Bump-Material) kommen vorzeichenrichtig an (seit dem Texturformat-Umbau als RGBA16F, siehe unten).
 - **Test:** 22 Kacheln → **1 Pixel um 1/255** verschieden. Bild: [[Messungen/texcoordtest-2026-12-04.png]]
 - Nicht abgedeckt: BUMPENVMAPLUMINANCE mit L6V5U5/X8L8V8U8 (im Spiel kein Format dafür gefunden).
 
@@ -97,8 +97,25 @@ Jeder Mapper wird zu einer UV-Berechnung im Vertex-Shader:
 - **Test:** Szene `vertexformat` mit 29 Formaten aus dem Spiel → **4 Pixel um 1/255**. Bild: [[Messungen/vertexformattest-2026-12-04.png]]
 - Punkt-Sprites (nur Schnee, `W3DSnow`) kommen mit dem Schnee-Umbau (D3D11 kennt keine Punkt-Sprites).
 
+## Texturformate (umgesetzt 2026-12-04)
+- `Render/TextureFormat.h/.cpp`: kennt alle 24 WW3D-Formate (= D3D8-Formate), ihren Speicheraufbau und entscheidet, wie eine Textur in D3D11 liegt:
+  - **unverändert** (gleiches Format gibt es in DXGI): A8R8G8B8, X8R8G8B8, R5G6B5, A1R5G5B5, A4R4G4B4, A8, DXT1–5 (DXT2/4 = BC2/3, Daten gleich);
+  - **X-Formate** (X1R5G5B5, X4R4G4B4): gleiche Bits, die unbenutzten werden beim Hochladen auf 1 gesetzt → Alpha = 1 wie in D3D8;
+  - **beim Hochladen umgewandelt** nach B8G8R8A8: R8G8B8, R3G3B2, A8R3G3B2, P8, A8P8 (über Palette), L8 → (L,L,L,1), A8L8, A4L4;
+  - **Bump-Formate** V8U8, L6V5U5, X8L8V8U8 → RGBA16F (du, dv vorzeichenrichtig, L).
+  - **Ersatzwege:** Treiber ohne 16-Bit-Formate (DXGI 1.2) → B8G8R8A8; DXT-Texturen, deren Größe kein Vielfaches von 4 ist (D3D11 verlangt das) → auf der CPU entpackt.
+- Kein Format braucht eigenen Shader-Code: jede Textur liefert beim Abtasten dieselben Werte wie in D3D8.
+- **Befunde aus dem Vergleich mit echtem D3D8 (AMD RX 9060 XT):**
+  - **V8U8 liefert als Farbe Blau = 1** (D3D11s `R8G8_SNORM` liefert 0) → deshalb nicht mehr R8G8_SNORM, sondern RGBA16F mit Blau = 1.
+  - A8 liefert Farbe Schwarz (0,0,0,a) – wie D3D11.
+  - Vorzeichen-Werte werden erst gefiltert, dann für die Farbe auf 0…1 begrenzt.
+  - Der AMD-D3D8-Treiber kann **nicht anlegen:** R8G8B8, R3G3B2, A8R3G3B2, X4R4G4B4, P8, A8P8, L6V5U5. Das Spiel wandelt solche Texturen ohnehin vorher um (`Get_Valid_Texture_Format`); im Test wird dort gegen eine Referenz verglichen (entpackte Farben; L6V5U5 als X8L8V8U8).
+- **Test:** Szene `textureformat`: 32 Kacheln (24 Formate + 8 Ersatzwege), je links deckend, rechts mit Textur-Alpha über Schachbrett; Testmuster mit Müll in den X-Bits, DXT1 in beiden Modi, DXT5 in beiden Alpha-Modi → **höchstens 1/255 Abweichung** (nur Ersatzwege, die vorher auf 8 Bit runden). Bild: [[Messungen/textureformattest-2026-12-04.png]]
+- Noch offen (kommt mit den Textur-Klassen): Mip-Ketten, Sperren/Zurücklesen (Spiel schreibt z. B. in Shroud- und Minimap-Texturen), Würfel- und Volumentexturen.
+
 ## Offen fürs Backend
 - ~~Vertexformate ohne Normale/Farbe/zweiten UV-Satz~~ ✔ (siehe oben)
+- ~~Texturformate~~ ✔ (siehe oben)
 - Andocken an `Renderer` (TheSuperHackers), siehe [[Entscheidungen]].
 
 ## Reihenfolge

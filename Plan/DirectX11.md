@@ -72,3 +72,9 @@
 - **Zum Selbst-Ansehen:** Desktop-Verknüpfung **„DX11-Vergleich“** (Skript `C:\Users\tanki\ZH-Engine-Test\DX11-Vergleich.ps1`) zeichnet alle Testszenen mit echtem DirectX 8 und mit DirectX 11 und öffnet eine Seite mit beiden Bildern + Unterschiedsbild nebeneinander.
 - **Im Spiel selbst ist DX11 noch nicht zu sehen.** Grund: Das Spiel ruft D3D8 noch an ~2.000 Stellen direkt auf (nicht nur über TSHs `Renderer`). Ein Bild kann nicht halb D3D8, halb D3D11 sein.
 - **Nächstes:** Texturformate (alle WW3D-Formate inkl. DXT, A8L8, L8, A4R4G4B4, P8 …) mit D3D8-Vergleich, danach Puffer-Klassen (statisch/dynamisch, Sperren) → dann die erste Etappe im echten Spiel.
+
+### 2026-12-04 (Nacht, weiter) — Texturformate fertig
+- Alle 24 Texturformate des Spiels laufen über den neuen Weg (unverändert, mit gesetzten X-Bits, umgewandelt oder als Bump-Format), dazu Ersatzwege für ältere Treiber und DXT-Sondergrößen → Details [[Plan/Materialsystem]].
+- Befund: D3D8 liefert bei V8U8-Bump-Maps Blau = 1 → nachgebaut.
+- **9 automatische Bildtests, alle bestanden**; der Vergleichs-Starter zeigt die neue Szene mit.
+- **Nächstes:** Textur- und Puffer-Klassen (Mip-Ketten, Sperren/Schreiben/Zurücklesen, statische und dynamische Puffer) → dann Andocken ans Spiel.
