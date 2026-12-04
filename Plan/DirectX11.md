@@ -121,3 +121,15 @@
   - Seine Test-Quads zeichnet er über `Draw_User_Primitives`.
   - Ergebnis: MATCH, **624 → 611**.
   - `W3DProfilerFrameCapture` wird nur mit `PROFILER_ENABLED` gebaut. Es kommt später zusammen mit den Shader-Klassen dran.
+- **Runde 4 (Ressourcen-Zugriffe):**
+  - **Zähler verschärft:** Er zählt jetzt auch, wenn Code sich den DX8-Zeiger aus einer Textur, Surface oder einem Puffer holt (`Peek_D3D_*`, `Get_DX8_*_Buffer`, `_Copy_DX8_Rects`). Diese Stellen hatte er bisher übersehen.
+  - **Getrennte Zählung:** Die Ressourcen-Klassen (Textur, Surface, Vertex-/Indexpuffer, Texturlader, DDS) werden jetzt getrennt gezählt. Sie werden nicht umgebaut, sondern bekommen in Phase 2 eine eigene DX11-Version auf `TextureResource` und `BufferResource`.
+  - **Neu:** `SurfaceClass::Copy_Whole`, `TextureClass::Has_Image` und `Get_Level_Count`. Damit greifen Bildschirmfoto, Bildaufnahme, Texturatlas, Schrift und Assetmanager nicht mehr selbst auf DX8 zu.
+  - **Ergebnis:** MATCH. **Spielcode: 486 Zeilen in 12 Dateien**, dazu 190 Zeilen in den Ressourcen-Klassen.
+  - **Rest im Spielcode:**
+    - Wasser 140
+    - Shader-Manager 129
+    - Schatten 158
+    - Profiler 17
+    - Baum-Shaderkonstanten 14
+    - Schnee 8
