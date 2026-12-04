@@ -55,4 +55,9 @@
 - **Automatischer Test:** Referenzbild `Core/Tools/RHITest/reference/rhitest_base.bmp`, Skript `RunImageTest.cmake`, CTest-Tests `rhi_base`, `rhi_msaa4`, `rhi_resize`, `rhi_fullscreen` (mit `RTS_BUILD_OPTION_TESTS=ON`). Alle 4 bestehen; Gegenprobe (absichtlich falsche Toleranz) schlägt korrekt fehl.
 - **Materialsystem analysiert** → Entwurf in [[Plan/Materialsystem]] (mit den Eigenheiten des Originals, die exakt nachgebaut werden müssen).
 
-**Offen:** GPU-Zeitmessung; Etappe 3: Materialsystem umsetzen (ShaderBits → Pipeline + `Material.hlsl`).
+**Offen:** GPU-Zeitmessung.
+
+### 2026-12-04 (abends) — Etappe 3 begonnen: Materialsystem, pixelgleich mit dem Original
+- Neue Bibliothek `core_render`: alte Materialbeschreibung (ShaderBits) → D3D11-Zustände + `Material.hlsl` (Texturstufen, Alpha-Test, Nebel, Glanzlicht). Details: [[Plan/Materialsystem]].
+- `materialtest.exe` zeichnet alle Materialmodi mit **echtem Direct3D 8** und mit dem **neuen System** → **0 Pixel Unterschied**. Gegenprobe schlägt korrekt an. Läuft als automatischer Test.
+- **Nächstes:** Licht im Vertex-Shader (Ambient + 4 Lichter wie `Set_Light_Environment`), dann Texture-Mapper inkl. Bump-Env — jeweils wieder mit D3D8-Vergleich.

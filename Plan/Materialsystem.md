@@ -23,6 +23,7 @@ Die Engine beschreibt jede Oberfläche mit **drei Bausteinen**, die beim Zeichne
 - **Quell-Mischfaktor 3 ist falsch benannt:** `SRCBLEND_ONE_MINUS_SRC_ALPHA` wird in Wirklichkeit als **`DESTCOLOR`** gemischt (`srcBlendLUT` in shader.cpp). Alle Assets sind damit gebaut → wir übernehmen das Verhalten, nicht den Namen.
 - **Alpha-Test-Schwelle fest 0x60** (96/255), Vergleich „≥“. Der Sonderfall für invertiertes Alpha im Code wird nie erreicht (die Bedingung kann nicht wahr werden).
 - `GRADIENT_MODULATE2X` prüft die falsche Fähigkeits-Konstante — auf jeder heutigen Karte kommt trotzdem MODULATE2X heraus; das übernehmen wir.
+- **Detail-Funktionen SUB, SUBR und BLEND** rechnen anders, als die Kommentare in shader.h sagen: SUB = Detailtextur − bisher, SUBR = bisher − Detailtextur, BLEND mischt mit dem Alpha der **Detailtextur**. Maßgeblich ist der Code (so sah es im Original aus).
 - `Get_Depth_Compare()` hat einen Klammerfehler (`&` vor `>>`), wirkt nur zufällig richtig, weil die Verschiebung 0 ist.
 - **Nebel:** `FOG_SCALE_FRAGMENT` = Nebelfarbe Schwarz, `FOG_WHITE` = Nebelfarbe Weiß. Nebel ist **Vertex-Nebel, linear** (FOGVERTEXMODE LINEAR) mit Start/Ende.
 - Tiefenvergleich: D3D-Wert = Engine-Wert + 1.
@@ -66,9 +67,15 @@ Jeder Mapper wird zu einer UV-Berechnung im Vertex-Shader:
 - Für jeden Baustein ein Testbild im `rhitest` (alle Mischmodi, alle Detail-Funktionen, Nebel, Licht) — automatisch gegen ein Referenzbild verglichen (CTest, `imagediff`).
 - Sobald Modelle laden: dieselbe Szene im alten D3D8-Spiel und im neuen Renderer aufnehmen → Bildvergleich.
 
+## Umsetzung (Stand 2026-12-04)
+- Bibliothek **`core_render`** (`Core/Libraries/Source/Render/`): `ShaderBits.h/.cpp` übersetzt die 32-Bit-Zahl in Pipeline-Zustände (`pipelineStateFromShaderBits`) und Shader-Konstanten (`materialConstantsFromShaderBits`), Schritt für Schritt wie `ShaderClass::Apply`. `Shaders/Material.hlsl` rechnet die zwei Texturstufen mit den echten Direct3D-Stufenoperationen, dann Alpha-Test, Glanzlicht, Nebel.
+- **Ein Shader mit Modus-Konstanten** statt tausender Varianten: Der Modus ist pro Zeichenaufruf gleich, alle Pixel nehmen denselben Zweig → auf heutigen Karten praktisch kostenlos, und es gibt keine Shader-Kompilierung im Spiel. Feste Varianten für häufige Materialien können später dazukommen, wenn Messungen es verlangen (Zähl-Lauf, Punkt 5).
+- **Beweis gegen das Original:** `materialtest.exe` zeichnet 69 Testkacheln (alle Stufe-0-Modi mit/ohne Textur, alle 12 Detail-Farbfunktionen, Detail-Alpha, alle 24 Mischkombinationen, Alpha-Test, alle Nebelmodi, Glanzlicht, alle 8 Tiefenvergleiche, Culling, Farbmaske) **einmal mit echtem Direct3D 8** (Logik von `ShaderClass::Apply` übernommen) und **einmal mit dem neuen D3D11-System**. Ergebnis auf der RX 9060 XT: **pixelgleich, 0 von 921.600 Pixeln abweichend**. Gegenprobe (Mischmodus 3 absichtlich „richtig nach Name“ gebaut): 6,9 % abweichend → Test schlägt an. CTest: `material_d3d8_vs_d3d11`. Bild: [[Messungen/materialtest-2026-12-04.png]]
+- **Noch nicht im Test:** Bump-Env (Stufe-0-Modi BUMPENVMAP/…LUMINANCE) — braucht Bump-Texturformat und Bump-Matrix vom Mapper, kommt mit Punkt 4.
+
 ## Reihenfolge
-1. ShaderBits → Pipeline-Zustände + `Material.hlsl` Stufe 0/1 + Alpha-Test + Nebel.
-2. Testbilder für alle Modi im rhitest.
+1. ~~ShaderBits → Pipeline-Zustände + `Material.hlsl` Stufe 0/1 + Alpha-Test + Nebel.~~ ✔
+2. ~~Testbilder für alle Modi, Vergleich mit echtem D3D8.~~ ✔
 3. Licht im Vertex-Shader.
 4. Mapper.
 5. Zähl-Lauf im alten Spiel → Variantenliste festschreiben.
