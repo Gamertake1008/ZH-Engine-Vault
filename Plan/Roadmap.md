@@ -7,7 +7,7 @@ Basis: Vanilla Zero Hour + eigene Engine (Fork TheSuperHackers). Siehe [[Entsche
 - [x] exe bauen (Preset `win32`, VS 2022) → `build\win32\GeneralsMD\Release\generalszh.exe`, als `generalszh.exe` in den Spielordner kopiert (2026-12-04). Brauchte VS-Komponente **MFC** (`afxres.h`).
 - [x] mit Steam-ZH starten und testen → läuft im Testordner `C:\Users\tanki\ZH-Engine-Test` (ohne GenTool), Spiel auf Englisch (2026-12-04)
 - [x] Profil-Build (`win32-profile`, Tracy) bauen → `build\win32-profile\GeneralsMD\Release\generalszh.exe` (2026-12-04, noch nicht im Spielordner)
-- [ ] Tracy Profiler v0.13.1 (Anzeige) besorgen — Download-Erlaubnis vom Nutzer offen
+- [x] Tracy Profiler v0.13.1 → `C:\Users\tanki\Tools\Tracy\tracy-profiler.exe`; Mess-exe liegt als `generalszh-profile.exe` im Testordner (2026-12-04)
 - [ ] Testreplay einer großen Schlacht aufnehmen → feste Messbasis (Nutzer, mit unserer exe, Name `Messung1`)
 
 ## Etappe 2 — Messen

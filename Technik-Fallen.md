@@ -20,6 +20,7 @@ Kein Fehler: TheSuperHackers baut den Namen des **Autors des letzten Commits** i
 
 ## GenTool verträgt sich nicht mit unserer exe
 GenTool (`d3d8.dll` im Spielordner) meldet „not compatible with this game executable“, Intro hing im ersten Frame. → **Eigener Testordner `C:\Users\tanki\ZH-Engine-Test`**: Hardlinks auf die Vanilla-Dateien (kein Extra-Platz), Junctions für `Data`, `MSS`, `ZH_Generals`, **ohne** GenTool/Contra/`.ctr`, plus unsere `generalszh.exe`. Dort läuft es (2026-12-04, vom Nutzer bestätigt). Achtung: Ändert Steam die Originaldateien (z. B. Sprachwechsel), Testordner neu verknüpfen.
+- **Unsere exe nie in den Steam-Ordner legen** — dort stürzt sie sofort in GenTool ab (Access violation in `d3d8.dll`). Start nur über die Desktop-Verknüpfung „ZH-Engine starten“.
 - Bildschirmfotos per GDI (`CopyFromScreen`) zeigen das Vollbild-Spiel **nicht** — nur den Desktop.
 
 ## Absturz analysieren
