@@ -1,0 +1,27 @@
+# Technik-Fallen (haben schon Zeit gekostet)
+
+## Build braucht MFC
+`afxres.h` fehlt → VS-Komponente `Microsoft.VisualStudio.Component.VC.ATLMFC` nachinstallieren. (2026-12-04)
+
+## Steam-Version: Absturz „Technical Difficulties“ beim Start
+- Ursache: Steam schreibt **keinen** Registry-Wert `InstallPath` unter `HKLM\SOFTWARE\WOW6432Node\Electronic Arts\EA Games\Generals`. Zero Hour lädt die Basis-Generals-Archive von dort → INIs fehlen → „Uncaught Exception during initialization“.
+- Die Basis-Generals-Dateien liegen bei Steam in `ZH_Generals\` im Spielordner.
+- Fix in unserem Fork: `Core/GameEngine/Source/Common/System/BIGFileSystem.cpp` → wenn Registry leer und `ZH_Generals\INI.big` existiert, wird `ZH_Generals\` genommen. Funktioniert ohne Registry, gut für den späteren Launcher.
+
+## Steam-Version: zweiter Absturz — Sprache fehlt
+- Steam schreibt auch **keinen** `Language`-Wert → Engine nimmt „english“ und sucht `Data\english\Language.ini`, installiert ist aber Deutsch (`GermanZH.big`) → Ausnahme in `GlobalLanguage::init`.
+- Fix: `GeneralsMD/Code/GameEngine/Source/Common/System/registry.cpp` → `GetRegistryLanguage()` erkennt die Sprache an `<sprache>ZH.big` neben der exe.
+
+## Fenstertitel „Community Patch ~1 By Bobby Battista“
+Kein Fehler: TheSuperHackers baut den Namen des **Autors des letzten Commits** in den Titel. Später durch unseren Projektnamen ersetzen (`Core/GameEngine/Source/Common/version.cpp`).
+
+## Testen: Fehlermeldung hält den Prozess offen
+„Prozess läuft noch nach X Sekunden“ beweist nichts — das Absturz-Fenster hält ihn am Leben. Richtig prüfen: Zeitstempel von `ReleaseCrashInfo.txt` vorher/nachher vergleichen, oder im Debugger starten (`cdb … -c "sxe -c \"kb 12;g\" eh; g"`) und nach `C++ EH exception` suchen.
+
+## GenTool verträgt sich nicht mit unserer exe
+GenTool (`d3d8.dll` im Spielordner) meldet „not compatible with this game executable“, Intro hing im ersten Frame. → **Eigener Testordner `C:\Users\tanki\ZH-Engine-Test`**: Hardlinks auf die Vanilla-Dateien (kein Extra-Platz), Junctions für `Data`, `MSS`, `ZH_Generals`, **ohne** GenTool/Contra/`.ctr`, plus unsere `generalszh.exe`. Dort läuft es (2026-12-04, vom Nutzer bestätigt). Achtung: Ändert Steam die Originaldateien (z. B. Sprachwechsel), Testordner neu verknüpfen.
+- Bildschirmfotos per GDI (`CopyFromScreen`) zeigen das Vollbild-Spiel **nicht** — nur den Desktop.
+
+## Absturz analysieren
+- Bericht: `Dokumente\Command and Conquer Generals Zero Hour Data\ReleaseCrashInfo.txt`, Dumps in `CrashDumps\` (`CrashMZ-*.dmp` klein reicht).
+- Auswerten: `C:\Program Files (x86)\Windows Kits\10\Debuggers\x86\cdb.exe -z <dmp> -y <build\win32\GeneralsMD\Release> -c ".ecxr; kb 30; q"` (pdb liegt neben der exe).

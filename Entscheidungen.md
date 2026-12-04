@@ -1,0 +1,19 @@
+# Entscheidungen
+
+- 2026-12-04 — **Steam-Version** als Basis (kein Crack): saubere, unveränderte Originaldateien.
+- 2026-12-04 — Projektwissen in diesem Vault; Code später in eigenem Ordner.
+- 2026-12-04 — **Zielgruppe ist eine geschlossene Community (~250).** Folge: Wir müssen **nicht** mit der Original-exe (Retail 1.04) kompatibel bleiben. Alle spielen dieselbe eigene exe → Logik darf geändert/optimiert werden, solange sie deterministisch bleibt.
+
+- 2026-12-04 — **Ohne Contra.** Basis ist **Vanilla Zero Hour** + eigene Engine. Contra dient nur als **Inspiration für Effekte** — Effekte werden selbst nachgebaut (eigene Partikel/FX-INIs, eigene Texturen), **keine Contra-Dateien kopieren**.
+- 2026-12-04 — **Eigener Launcher** kommt (Prüfsummen gegen Mismatches, Updates für die Community).
+- 2026-12-04 — **Online, wenn kostenlos und mit guter Verbindung machbar**; sonst LAN via Radmin/Hamachi.
+- 2026-12-04 — Code-Basis: Klon von TheSuperHackers in `C:\Users\tanki\Desktop\ZH-Engine`. **Deren AI_POLICY verbietet KI-generierte Pull Requests** → wir arbeiten in unserem eigenen Fork und schicken ihnen **keine** PRs von Claude. Ihre Arbeit übernehmen wir per Merge von upstream.
+- Vermutung Nutzer: am meisten Zeit fressen **KI und Pathfinding** → mit Tracy-Profiler bestätigen (Preset `win32-profile`).
+
+## Überholt: Vorschlag „Engine und Inhalt trennen“ (durch „Ohne Contra“ entschieden)
+- Die Engine-Arbeit ist **für beide Varianten gleich**. Die Inhaltsfrage (Vanilla oder Contra) muss nicht jetzt entschieden werden.
+- **Etappe 1:** eigene Engine (Fork von TheSuperHackers) läuft mit **Vanilla Zero Hour** — rechtlich sauber, voll unter Kontrolle, gut zum Messen.
+- **Etappe 2:** Contra X darauf lauffähig machen — erst nach Kontakt mit dem Contra-Team (Inhalte gehören ihnen; ihre exe-Änderungen müssen nachgebaut werden).
+- Danach entscheiden: Contra-basiert (mit Erlaubnis) oder eigener Inhalt auf Vanilla-Basis.
+- Gründe gegen „Contra sofort als neues Spiel“: Contra-Assets sind nicht unsere → Weitergabe an 250 Leute als eigenes Spiel ohne Erlaubnis nicht in Ordnung; geschlossene Contra-exe unbekannt; Contra-Updates müssten nachgezogen werden.
+- Gründe gegen „nur Vanilla“: aller Zusatzinhalt müsste selbst gebaut werden — riesig.
