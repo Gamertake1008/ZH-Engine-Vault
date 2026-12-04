@@ -144,3 +144,35 @@
   - **Ergebnis bei Very High:** 7 Frames MATCH, Schatten sind sichtbar. Weil die Basis vor allen Umbauten liegt, sind damit auch die Runden 1–4 mit allen Effekten nachgeprüft.
   - **Zähler:** **486 → 328 Zeilen** Spielcode (Engine `238406184`).
   - **Noch offen bei den Schatten:** der Render-Target-Teil der projizierten Schatten. Er wird über den Shader-Manager mit umgestellt.
+- **Runde 6 (Aufnahme folgt der Kamera):**
+  - Die Aufnahme hatte die Replay-Kamera aus, deshalb blieb das Bild immer am Startpunkt. Wasser, Schnee und Flugzeuge kamen nie ins Bild.
+  - **Feste Uhr:** Mit `-captureFrames` zeichnet der FramePacer genau einen Spiel-Frame pro Bild (`1/30 s`). Dadurch ist die Replay-Kamera wiederholbar, und sie ist jetzt an.
+  - **Spieler auswählen:** Das Spiel folgt der aufgenommenen Kamera nur, wenn man im Beobachter-Menü den Spieler angeklickt hat (`onSetReplayCamera`). Die Aufnahme wählt diesen Spieler beim ersten Kamera-Eintrag jetzt selbst aus, genau wie ein Klick.
+  - Neues Mess-Replay **`messung-wasser.rep`** (Wasser, Schnee, Bäume, F-22, Hubschrauber). Das Wasser ist ab etwa Frame 2400 (1:20) im Bild.
+  - Das Spielfenster lässt sich nicht minimiert starten, das Spiel holt sich sein Fenster selbst.
+- **Runde 7 (Wasser):**
+  - **Neu im Renderer:**
+    - Pixel-Shader: `Create_Pixel_Shader(name, d3d8_code)`, `Release_`, `Set_`, `Set_Pixel_Shader_Constant`. Der Name sagt, welchen HLSL-Shader DX11 später nimmt: `WaterRiver`, `WaterTrapezoid`, `WaterReflection`.
+    - Vertex-Shader: `Release_`, `Set_Vertex_Shader`, `Set_Vertex_Shader_Constant`.
+    - `Bind_Texture` für Texturstufen, die ein Pixel-Shader liest.
+    - Die Konstanten werden immer geschrieben, weil der Shader-Manager sie noch direkt aufs Gerät schreibt. Ein „schon gesetzt“-Test könnte sonst falsch überspringen.
+  - **Umgestellt:**
+    - Alle Wassertypen: Flüsse, Wasserflächen, Meer (Typ 2), 3D-Gitter (Typ 3).
+    - Uferwellen (`W3DWaterTracks`).
+    - Meer und Gitter benutzen jetzt `DX8VertexBufferClass`/`DX8IndexBufferClass`, die Bump-Texturen sind `TextureClass`.
+  - **Ergebnis:**
+    - Typ 0 (das Wasser im Spiel), 8 Frames: MATCH.
+    - Typ 2 über eine Test-`GameData.ini` mit `WaterType = 2` im Testordner, danach wieder gelöscht, 5 Frames: MATCH.
+    - Typ 3 ist gebaut, aber nicht im Bild geprüft. Er wird nur eingeschaltet, wenn ein Karten-Skript das verlangt (`enableWaterGrid`), und das kommt in keinem Mess-Replay vor.
+  - **Typ 2 war nicht wiederholbar:** Der Himmel, der sich im Meer spiegelt, lief nach `timeGetTime`. Er läuft jetzt mit `TheFramePacer->getUpdateTime()`. Im Spiel ist das gleich, bei der Aufnahme fest.
+    - Die Basis-Exe hat jetzt `capture.patch` plus `sky.patch`. Beide liegen in `%LOCALAPPDATA%\ZH-Engine\port-check\`.
+  - **Typ 2 ist in Zero Hour von EA stillgelegt:** Die Wellen-Texturen werden nicht geladen (`#if 0`). Das Meer liegt dann als milchige Fläche über der ganzen Karte. Für ein „Meer mit Spiegelung“ im Grafikmenü (Etappe 7) müsste man es richtig neu bauen.
+  - **Fehler behoben:** `m_pBumpTexture2` wurde nie mit null vorbelegt.
+  - **Zähler:** **328 → 179 Zeilen** Spielcode, Wasser ist 0 (Engine `61e2c7cd7`).
+  - **Rest:**
+    - Shader-Manager 129 (`.pso`/`.vso` und Shader-Laden)
+    - Profiler 17
+    - Baum-Shaderkonstanten 14
+    - Schnee 8
+    - und ein paar kleine
+  - **Für Phase 2 (DX11):** Die Pixel- und Vertex-Shader des Wassers brauchen HLSL-Gegenstücke mit diesen Namen. Die Wasser-Shader lesen Texturkoordinaten, die im Fixed-Function-Teil erzeugt werden (Kameraraum, Texturmatrix Stufe 2). Das muss der DX11-Vertex-Shader dann mitliefern.
