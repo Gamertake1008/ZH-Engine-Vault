@@ -85,8 +85,20 @@ Jeder Mapper wird zu einer UV-Berechnung im Vertex-Shader:
 - **Test:** 22 Kacheln → **1 Pixel um 1/255** verschieden. Bild: [[Messungen/texcoordtest-2026-12-04.png]]
 - Nicht abgedeckt: BUMPENVMAPLUMINANCE mit L6V5U5/X8L8V8U8 (im Spiel kein Format dafür gefunden).
 
+## Vertex-Formate (umgesetzt 2026-12-04)
+- `Render/VertexFormat.h/.cpp`: liest jeden D3D8-FVF-Code (Position XYZ/XYZRHW/XYZB1–5 mit UBYTE4, Normale, Punktgröße, zwei Farben, bis 8 Texturkoordinaten-Sätze mit 1–4 Komponenten) und baut daraus das D3D11-Eingabeformat für **einen** Shader.
+- **Fehlende Attribute** kommen aus einem zweiten Vertex-Puffer mit Schrittweite 0 (weiß, schwarz, 0) → keine Daten kopieren, keine Shader-Varianten.
+- **Halber Pixel:** Der D3D11-Shader verschiebt das Bild selbst so, dass es genau die Pixel trifft wie D3D8 (`d3d8PixelCenters`). Der Test vergleicht jetzt unverschobenes D3D8 gegen D3D11 → alle Szenen weiterhin gleich.
+- **Befunde aus dem Vergleich mit echtem D3D8 (AMD RX 9060 XT):**
+  - Texturkoordinaten werden so aufgefüllt: nach der letzten vorhandenen Komponente eine 1, dann Nullen → (u,1,0,0), (u,v,1,0), (u,v,w,1).
+  - Fehlt eine Vertexfarbe, die das Licht als Quelle nutzen soll (COLOR1/COLOR2), nimmt D3D die **Materialfarbe** (nicht Weiß).
+  - **XYZRHW** (Bildschirm-Eckpunkte, z. B. Oberfläche): keine Texturmatrix, Projektion nur bei COUNT3/COUNT4, Nebel aus dem Alpha der Glanzfarbe.
+  - Das Spiel schaltet **Entfernungs-Nebel** (`RANGEFOGENABLE`) ein, wenn die Karte es kann – die AMD-Karte kann es → der Shader rechnet Nebel nach Abstand zur Kamera, wenn gesetzt.
+- **Test:** Szene `vertexformat` mit 29 Formaten aus dem Spiel → **4 Pixel um 1/255**. Bild: [[Messungen/vertexformattest-2026-12-04.png]]
+- Punkt-Sprites (nur Schnee, `W3DSnow`) kommen mit dem Schnee-Umbau (D3D11 kennt keine Punkt-Sprites).
+
 ## Offen fürs Backend
-- Vertexformate ohne Normale/Farbe/zweiten UV-Satz: D3D11 verlangt alle Shader-Eingänge → fehlende Attribute über einen Standard-Puffer mit Schrittweite 0 liefern (Farbe weiß, Glanz schwarz). Shader kennt schon die Schalter `vertexHasDiffuse/Specular`.
+- ~~Vertexformate ohne Normale/Farbe/zweiten UV-Satz~~ ✔ (siehe oben)
 - Andocken an `Renderer` (TheSuperHackers), siehe [[Entscheidungen]].
 
 ## Reihenfolge

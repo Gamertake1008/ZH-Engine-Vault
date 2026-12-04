@@ -66,3 +66,9 @@
 - **Licht** (alle D3D-Lichtarten, Farbquellen, Glanz) und **Texturkoordinaten/Mapper/Bump** umgesetzt → Details [[Plan/Materialsystem]]. D3D8-Vergleich: Licht 5 Pixel, Texturkoordinaten 1 Pixel um je 1/255 verschieden. Insgesamt 7 automatische Bildtests.
 - **TheSuperHackers bauen die Schnittstelle `Renderer`** („genau ein Backend wird gelinkt“). Unser D3D11-Teil wird dieses Backend → [[Entscheidungen]].
 - **Nächstes:** `D3D11Backend.cpp` hinter `Renderer`: Gerät/Swapchain, Puffer (statisch/dynamisch), Texturen (alle WW3D-Formate), Zeichenaufrufe mit Material, Licht, Mapper → erste Modelle im echten Spiel über D3D11.
+
+### 2026-12-04 (später nachts) — Vertex-Formate fertig, Vergleichs-Starter
+- Alle Vertex-Formate des Spiels laufen über den neuen Weg, D3D8-Pixelraster wird im D3D11-Shader nachgebildet, Entfernungs-Nebel → Details [[Plan/Materialsystem]]. **8 automatische Bildtests, alle bestanden.**
+- **Zum Selbst-Ansehen:** Desktop-Verknüpfung **„DX11-Vergleich“** (Skript `C:\Users\tanki\ZH-Engine-Test\DX11-Vergleich.ps1`) zeichnet alle Testszenen mit echtem DirectX 8 und mit DirectX 11 und öffnet eine Seite mit beiden Bildern + Unterschiedsbild nebeneinander.
+- **Im Spiel selbst ist DX11 noch nicht zu sehen.** Grund: Das Spiel ruft D3D8 noch an ~2.000 Stellen direkt auf (nicht nur über TSHs `Renderer`). Ein Bild kann nicht halb D3D8, halb D3D11 sein.
+- **Nächstes:** Texturformate (alle WW3D-Formate inkl. DXT, A8L8, L8, A4R4G4B4, P8 …) mit D3D8-Vergleich, danach Puffer-Klassen (statisch/dynamisch, Sperren) → dann die erste Etappe im echten Spiel.
