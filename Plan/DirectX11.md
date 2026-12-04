@@ -176,3 +176,13 @@
     - Schnee 8
     - und ein paar kleine
   - **Für Phase 2 (DX11):** Die Pixel- und Vertex-Shader des Wassers brauchen HLSL-Gegenstücke mit diesen Namen. Die Wasser-Shader lesen Texturkoordinaten, die im Fixed-Function-Teil erzeugt werden (Kameraraum, Texturmatrix Stufe 2). Das muss der DX11-Vertex-Shader dann mitliefern.
+- **Runde 8 (Shader-Manager, Teil 1):**
+  - Texturen laufen jetzt über `Renderer::Bind_Texture`, Pixel-Shader über `Set_/Release_Pixel_Shader`, Konstanten über `Set_Pixel_Shader_Constant`. Das waren 78 Stellen.
+  - Ergebnis: `messung-wasser.rep`, 8 Frames MATCH. **Zähler 179 → 101** (Engine `git log` auf `dx11`).
+  - **Nächste Sitzung, hier weitermachen (Shader-Manager, Teil 2):**
+    - Render-Target-Teil der Bildschirmfilter: `GetRenderTarget`/`SetRenderTarget`/`GetDepthStencilSurface`/`CreateTexture`, die `tex`-Variablen bei `SetTexture(0,tex)`.
+    - Shader-Laden in `LoadAndCreateD3DShader`: `CreatePixelShader`/`CreateVertexShader` → `Renderer::Create_Pixel_Shader` und ein neues `Create_Vertex_Shader`.
+    - 8× `DrawPrimitiveUP` → `Renderer::Draw_User_Primitives`.
+    - 6× `SetVertexShader`, 3 `SetTextureStageState`, 1 `SetRenderState`.
+    - Danach Baum-Shader (14), Schnee (8), Profiler (17).
+    - Prüfen: `port-check.ps1 -Replay messung-wasser.rep -Frames 600,1200,1800,2400,3000,3600,4200,4800 -CacheDir %LOCALAPPDATA%\ZH-Engine\port-check-wasser`
