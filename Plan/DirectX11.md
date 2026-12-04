@@ -181,7 +181,6 @@
   - Ergebnis: `messung-wasser.rep`, 8 Frames MATCH. **Zähler 179 → 101** (Engine `git log` auf `dx11`).
   - **Nächste Sitzung, hier weitermachen (Shader-Manager, Teil 2):**
     - Render-Target-Teil der Bildschirmfilter: `GetRenderTarget`/`SetRenderTarget`/`GetDepthStencilSurface`/`CreateTexture`, die `tex`-Variablen bei `SetTexture(0,tex)`.
-    - Shader-Laden in `LoadAndCreateD3DShader`: `CreatePixelShader`/`CreateVertexShader` → `Renderer::Create_Pixel_Shader` und ein neues `Create_Vertex_Shader`.
     - Shader-Datei-Vertex-Shader (`SetVertexShader` mit eigenem Shader, falls noch übrig).
     - Danach Profiler (17).
     - Prüfen: `port-check.ps1 -Replay messung-wasser.rep -Frames 600,1200,1800,2400,3000,3600,4200,4800 -CacheDir %LOCALAPPDATA%\ZH-Engine\port-check-wasser`
@@ -192,3 +191,4 @@
   - Die Punkt-Sprites des fallenden Schnees benutzen jetzt einen Engine-Puffer.
   - 8 Frames MATCH, **Zähler 63 → 56**.
   - **Offen:** Ob in `messung-wasser.rep` überhaupt Schnee fällt, ist nicht bestätigt (`SnowEnabled` wird pro Karte gesetzt). Bei Gelegenheit ein Replay auf einer Karte mit Schneefall prüfen.
+- **Runde 12 (Shader-Dateien):** `LoadAndCreateD3DShader` erzeugt Pixel- und Vertex-Shader über den Renderer (neu: `Create_Vertex_Shader`). Der Dateiname ist der Name, über den DX11 das HLSL-Gegenstück findet (z. B. `shaders\monochrome.pso`). 8 Frames MATCH, **Zähler 56 → 54**.
