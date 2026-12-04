@@ -1,29 +1,35 @@
-# Roadmap (Stand 2026-12-04)
+# Roadmap (Stand 2026-12-04, neu geordnet)
 
-Basis: Vanilla Zero Hour + eigene Engine (Fork TheSuperHackers). Siehe [[Entscheidungen]].
+Basis: Vanilla Zero Hour + eigene Engine (Fork TheSuperHackers). Siehe [[Entscheidungen]], [[Plan/Hauptziele]].
+**Reihenfolge laut Nutzer: erst Engine-Umbau (DirectX 11 + 64 Bit), danach Pathfinding.**
 
-## Etappe 1 — Fundament
-- [x] TheSuperHackers-Code geklont → `Desktop\ZH-Engine`
-- [x] exe bauen (Preset `win32`, VS 2022) → `build\win32\GeneralsMD\Release\generalszh.exe`, als `generalszh.exe` in den Spielordner kopiert (2026-12-04). Brauchte VS-Komponente **MFC** (`afxres.h`).
-- [x] mit Steam-ZH starten und testen → läuft im Testordner `C:\Users\tanki\ZH-Engine-Test` (ohne GenTool), Spiel auf Englisch (2026-12-04)
-- [x] Profil-Build (`win32-profile`, Tracy) bauen → `build\win32-profile\GeneralsMD\Release\generalszh.exe` (2026-12-04, noch nicht im Spielordner)
-- [x] Tracy Profiler v0.13.1 → `C:\Users\tanki\Tools\Tracy\tracy-profiler.exe`; Mess-exe liegt als `generalszh-profile.exe` im Testordner (2026-12-04)
-- [ ] Testreplay einer großen Schlacht aufnehmen → feste Messbasis (Nutzer, mit unserer exe, Name `Messung1`)
+## Etappe 1 — Fundament ✅
+- [x] TheSuperHackers-Code geklont → `Desktop\ZH-Engine`, privat auf GitHub `Gamertake1008/ZH-Engine`
+- [x] exe bauen (Preset `win32`, VS 2022). Brauchte VS-Komponente **MFC**.
+- [x] Läuft im Testordner `C:\Users\tanki\ZH-Engine-Test` (ohne GenTool), Spiel auf Englisch. Start: Desktop-Verknüpfung „ZH-Engine starten“.
+- [x] Profil-Build (`win32-profile`, Tracy) + Tracy v0.13.1 in `C:\Users\tanki\Tools\Tracy`
+- [x] Mess-Replay `messung1` aufgenommen
 
-## Etappe 2 — Messen
-- [ ] Tracy: Zeit pro Logik-Tick aufschlüsseln (KI, Pathfinding, Waffen, Partikel, Rendering)
-- [ ] Ergebnisse in `Ist-Stand/Messungen.md`
+## Etappe 2 — Messen ✅
+- [x] Logik aufgeschlüsselt → **Pathfinding 69 %** ([[Ist-Stand/Messungen]])
 
-## Etappe 3 — Optimieren (Reihenfolge nach Messung)
-- [ ] KI / Pathfinding beschleunigen (deterministisch, Replay bitgleich)
+## Etappe 3 — Grafik: DirectX 11 (läuft)
+Plan: [[Plan/DirectX11]]. Neuer Renderer **parallel** zu D3D8, umschaltbar.
+
+## Etappe 4 — 64 Bit
+Plan: [[Plan/64-Bit]]. Braucht Etappe 3 fertig + Ersatz für Miles (Audio) und Bink (Video).
+
+## Etappe 5 — Logik
+- [ ] Pathfinding beschleunigen (zuerst TSH-Fixes per Retail-Kompatibilität AUS, dann eigene Algorithmen)
+- [ ] Mehrkern (deterministisch)
 - [ ] Logik/Render-Entkopplung → FPS-Limit weg
 - [ ] Mismatch-Ursachen fixen
 
-## Etappe 4 — Launcher & Netzwerk
+## Etappe 6 — Launcher & Netzwerk
 - [ ] Eigener Launcher: Installation, Updates, Prüfsummen, Spielstart
 - [ ] Netzcode für Radmin/Hamachi optimieren
-- [ ] Online-Lobby: kostenlos machbar? (Lobby z. B. auf Cloudflare-Free; Peer-to-Peer mit NAT-Durchstich; Fallback VPN)
+- [ ] Online-Lobby, wenn kostenlos machbar
 
-## Etappe 5 — Inhalt
+## Etappe 7 — Inhalt
 - [ ] Neue Effekte (inspiriert von Contra, selbst gebaut)
 - [ ] Balance / neue Inhalte nach Wunsch der Community

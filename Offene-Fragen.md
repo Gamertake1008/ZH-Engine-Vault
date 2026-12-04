@@ -15,6 +15,9 @@
 5. **Wann treten Mismatches auf?** Mitten im Spiel nach X Minuten, direkt am Anfang, nur bei bestimmten Leuten?
 6. **Name** für das Projekt?
 
+## Zurückgestellt
+- 2026-12-04: **Retail-Kompatibilität abschalten** (`RTS_BUILD_OPTION_RETAIL_COMPATIBLE_GAME=OFF`, schnellere Wegfindung von TSH) — Nutzer: „noch nicht“. Nicht ohne neue Zustimmung umsetzen. Details in [[Ist-Stand/Messungen]].
+
 ## Technisch (von Claude zu klären)
 - Was hat Contra an `generals.ctr` gegenüber `Game.dat` verändert? (Binärvergleich, Contra-Discord/ModDB)
 - Läuft Contra X auf einer TheSuperHackers-exe?

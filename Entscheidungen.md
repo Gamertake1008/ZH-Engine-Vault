@@ -13,6 +13,8 @@
 
 - 2026-12-04 — **Grafik: direkt DirectX 11** (kein Zwischenschritt über DX9). Umsetzung: neuer D3D11-Renderer **parallel** zum alten D3D8-Weg, umschaltbar → das Spiel bleibt während des Umbaus spielbar, und jeder Teil kann direkt mit dem alten Bild verglichen werden. Erst wenn D3D11 alles kann, fliegt D3D8 raus → danach 64 Bit.
 
+- 2026-12-04 — **Reihenfolge: erst Engine-Umbau (DirectX 11 + 64 Bit), DANACH Pathfinding.** Nutzer ausdrücklich. Pathfinding-Messung bleibt als Referenz in [[Ist-Stand/Messungen]]; Retail-Kompatibilität bleibt vorerst AN.
+
 ## Überholt: Vorschlag „Engine und Inhalt trennen“ (durch „Ohne Contra“ entschieden)
 - Die Engine-Arbeit ist **für beide Varianten gleich**. Die Inhaltsfrage (Vanilla oder Contra) muss nicht jetzt entschieden werden.
 - **Etappe 1:** eigene Engine (Fork von TheSuperHackers) läuft mit **Vanilla Zero Hour** — rechtlich sauber, voll unter Kontrolle, gut zum Messen.
