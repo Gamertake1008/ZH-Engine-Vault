@@ -10,6 +10,8 @@
 - 2026-12-04 — Code-Basis: Klon von TheSuperHackers in `C:\Users\tanki\Desktop\ZH-Engine`. **Deren AI_POLICY verbietet KI-generierte Pull Requests** → wir arbeiten in unserem eigenen Fork und schicken ihnen **keine** PRs von Claude. Ihre Arbeit übernehmen wir per Merge von upstream.
 - Vermutung Nutzer: am meisten Zeit fressen **KI und Pathfinding** → mit Tracy-Profiler bestätigen (Preset `win32-profile`).
 
+- 2026-12-04 — **Grafik: direkt DirectX 11** (kein Zwischenschritt über DX9). Umsetzung: neuer D3D11-Renderer **parallel** zum alten D3D8-Weg, umschaltbar → das Spiel bleibt während des Umbaus spielbar, und jeder Teil kann direkt mit dem alten Bild verglichen werden. Erst wenn D3D11 alles kann, fliegt D3D8 raus → danach 64 Bit.
+
 ## Überholt: Vorschlag „Engine und Inhalt trennen“ (durch „Ohne Contra“ entschieden)
 - Die Engine-Arbeit ist **für beide Varianten gleich**. Die Inhaltsfrage (Vanilla oder Contra) muss nicht jetzt entschieden werden.
 - **Etappe 1:** eigene Engine (Fork von TheSuperHackers) läuft mit **Vanilla Zero Hour** — rechtlich sauber, voll unter Kontrolle, gut zum Messen.
