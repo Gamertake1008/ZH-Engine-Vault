@@ -78,3 +78,9 @@
 - Befund: D3D8 liefert bei V8U8-Bump-Maps Blau = 1 → nachgebaut.
 - **9 automatische Bildtests, alle bestanden**; der Vergleichs-Starter zeigt die neue Szene mit.
 - **Nächstes:** Textur- und Puffer-Klassen (Mip-Ketten, Sperren/Schreiben/Zurücklesen, statische und dynamische Puffer) → dann Andocken ans Spiel.
+
+### 2026-12-04 (Nacht, später) — Textur- und Puffer-Klassen fertig
+- `TextureResource` (Mip-Ketten, Sperren von Stufen/Rechtecken, Zurücklesen, Render-Targets) und `BufferResource` (statisch, dynamischer Ringpuffer mit DISCARD/NOOVERWRITE) verhalten sich wie D3D8 → Details [[Plan/Materialsystem]].
+- Neue Szene `resources` pixelgleich mit D3D8, 10 Selbstprüfungen OK, **10 automatische Bildtests bestanden**.
+- **Nächstes:** Andocken ans Spiel. Erst ein Gerüst `D3D11Backend` hinter `Renderer`, dann die DX8Wrapper-Teile (Gerät, Zustände, Texturen, Puffer, Zeichnen) der Reihe nach auf die neuen Klassen umstellen.
+

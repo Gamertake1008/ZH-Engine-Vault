@@ -113,9 +113,25 @@ Jeder Mapper wird zu einer UV-Berechnung im Vertex-Shader:
 - **Test:** Szene `textureformat`: 32 Kacheln (24 Formate + 8 Ersatzwege), je links deckend, rechts mit Textur-Alpha über Schachbrett; Testmuster mit Müll in den X-Bits, DXT1 in beiden Modi, DXT5 in beiden Alpha-Modi → **höchstens 1/255 Abweichung** (nur Ersatzwege, die vorher auf 8 Bit runden). Bild: [[Messungen/textureformattest-2026-12-04.png]]
 - Noch offen (kommt mit den Textur-Klassen): Mip-Ketten, Sperren/Zurücklesen (Spiel schreibt z. B. in Shroud- und Minimap-Texturen), Würfel- und Volumentexturen.
 
+## Textur- und Puffer-Klassen (umgesetzt 2026-12-04)
+- **`Render/TextureResource.h/.cpp`** – Textur mit dem Verhalten einer D3D8-Textur:
+  - Format, Größe, Mip-Kette (0 = volle Kette bis 1×1 wie D3D8), optional Render-Target, Palette für P8.
+  - **Sperren** einer Stufe oder eines Rechtecks (DXT nur auf 4er-Blockgrenzen, sonst abgelehnt – wie D3D8), Zeiger im **D3D8-Format**. Wie der Managed-Pool von D3D8 bleibt eine Kopie im Arbeitsspeicher → Lesen liefert das Geschriebene. Beim Entsperren wird **nur das Rechteck** umgewandelt (TextureFormat) und hochgeladen.
+  - **Render-Targets** haben keine Kopie: Sperren liest die Stufe vorher von der GPU zurück (neu in der RHI: `readTexture`), außer bei DISCARD über die ganze Stufe. Render-Targets nur in Formaten, die D3D11 direkt kann (A8R8G8B8, X8R8G8B8, R5G6B5 …).
+- **`Render/BufferResource.h/.cpp`** – Vertex-/Index-Puffer (16/32 Bit) mit D3D8-Verhalten:
+  - **statisch** (Managed): Sperren eines Bereichs → beim Entsperren wird genau dieser Bereich übertragen;
+  - **dynamisch** (Ringpuffer von `DynamicVBAccessClass`, Wasser, Schnee, Schatten): DISCARD beim Neuanfang, NOOVERWRITE für jeden weiteren Bereich – wird 1:1 auf D3D11-Map abgebildet. Sperren ohne beides (D3D8: alter Inhalt bleibt) → vollständige Kopie mit DISCARD, damit nichts verloren geht.
+  - Gesperrter Speicher ist immer normaler Arbeitsspeicher → kein D3D-Aufruf bleibt offen, während Spielcode schreibt.
+- **Test:**
+  - Neue Szene `resources`: 4 Texturen (A8R8G8B8, DXT1, R5G6B5, L8) mit 7 Mip-Stufen (jede Stufe eigene Farbe) + je 3 Teil-Sperren auf verschiedenen Stufen, gezeichnet in 6 Größen mit Mip-Filter, alle Eckpunkte aus **einem statischen Vertex- und Index-Puffer** über Bereichs-Sperren → **pixelgleich mit D3D8 (0 Pixel)**. Bild: [[Messungen/resourcestest-2026-12-04.png]]
+  - Dazu 10 Selbstprüfungen (Lesen nach Schreiben, GPU-Inhalt nach Teil-Sperre, DXT-Blockgrenzen, L8-Umwandlung, Render-Target lesen und teilweise beschreiben) → alle OK.
+  - Alle übrigen Szenen laufen jetzt über `TextureResource` und den **Ringpuffer** (3–28 Neuanfänge pro Bild) → weiter bestanden. **10 automatische Bildtests.**
+- Noch offen: Würfel-/Volumentexturen (Spiel: nur Umgebungs-Würfel im Wasser? prüfen beim Andocken), GPU-erzeugte Mip-Stufen (Spiel erzeugt sie selbst auf der CPU), Render-Target-Formate mit Umwandlung (Spiel nutzt keine).
+
 ## Offen fürs Backend
 - ~~Vertexformate ohne Normale/Farbe/zweiten UV-Satz~~ ✔ (siehe oben)
 - ~~Texturformate~~ ✔ (siehe oben)
+- ~~Textur- und Puffer-Klassen (Sperren, Mip-Ketten, Ringpuffer)~~ ✔ (siehe oben)
 - Andocken an `Renderer` (TheSuperHackers), siehe [[Entscheidungen]].
 
 ## Reihenfolge
