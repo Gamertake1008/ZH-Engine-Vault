@@ -10,6 +10,7 @@ Langzeitprojekt: die Zero-Hour-Engine (SAGE, Quellcode von EA, GPL-3) modernisie
 | Was soll gebaut werden, wie realistisch ist es | [[Plan/Ziele]] |
 | Was ist der nächste Schritt | [[Plan/Roadmap]] |
 | **Fallen, die schon Zeit gekostet haben** | [[Technik-Fallen]] |
+| Vault auf einem neuen PC einrichten | [[Anleitung-Kollege]] |
 | Was ist noch ungeklärt | [[Offene-Fragen]] |
 | Wer hat schon was gemacht (nicht doppelt bauen) | [[Quellen]] |
 | Was ist entschieden und warum | [[Entscheidungen]] |
