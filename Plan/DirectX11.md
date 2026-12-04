@@ -133,3 +133,14 @@
     - Profiler 17
     - Baum-Shaderkonstanten 14
     - Schnee 8
+- **Runde 5 (Schatten):**
+  - **Umbau:** Die volumetrischen Schatten und die Decal-Schatten benutzen jetzt Engine-Puffer (`DX8VertexBufferClass` / `DX8IndexBufferClass`). Neu dafür: `Lock_Vertices` / `Lock_Indices` mit DISCARD/NOOVERWRITE, also genau das Verhalten, das `BufferResource` in DX11 schon hat.
+  - Binden, Weltmatrix und Zeichnen laufen über den `Renderer`, die Zustände über `DX8Wrapper::Set_DX8_*`.
+  - Der Decal-Indexring ist von 65536 auf 65532 verkleinert, weil Puffer höchstens 65535 Indizes fassen. Es wird trotzdem beim selben Feld geleert, weil die Zähler in Sechserschritten wachsen.
+  - **Messfehler gefunden:** In allen bisherigen Vergleichen lief das Spiel auf Detailstufe **Low**: ohne Schatten, Wolkenschatten und Hitzeflimmern. Die `Options.ini` dieses PCs sagt „Custom“, das Spiel landete trotzdem auf Low. Die Ursache ist noch offen, siehe [[Offene-Fragen]].
+    - **Lösung:** Im Aufnahme-Modus läuft das Spiel jetzt immer auf **Very High**, egal was die Optionen sagen.
+    - Jede Aufnahme schreibt zusätzlich eine `capture_info.txt` mit Stencil, Schatten-Einstellungen und Detailstufe.
+    - Die Basis-Exe wurde neu gebaut: Commit `0e728c77d` plus derselbe Aufnahme-Code.
+  - **Ergebnis bei Very High:** 7 Frames MATCH, Schatten sind sichtbar. Weil die Basis vor allen Umbauten liegt, sind damit auch die Runden 1–4 mit allen Effekten nachgeprüft.
+  - **Zähler:** **486 → 328 Zeilen** Spielcode (Engine `238406184`).
+  - **Noch offen bei den Schatten:** der Render-Target-Teil der projizierten Schatten. Er wird über den Shader-Manager mit umgestellt.
