@@ -17,6 +17,8 @@
 
 - 2026-12-04 — **DirectX 11 nativ und vollständig**, keine Übersetzungsschicht („nicht aus Leim geklebt“). Eigene Render-Schnittstelle + D3D11-Backend + HLSL-Materialsystem, alle Grafik-Subsysteme werden umgeschrieben, D3D8/D3DX8 fliegen komplett raus. Umbau auf eigenem Git-Zweig; heutige exe bleibt bis zur Abnahme spielbar. Plan: [[Plan/DirectX11]]. Ersetzt die frühere Idee „D3D11 parallel als D3D8-Nachbau“.
 
+- 2026-12-04 — **Unser D3D11-Renderer wird das Backend hinter der `Renderer`-Schnittstelle von TheSuperHackers.** Sie bauen seit Okt. 2026 (Meilenstein „Rendering abstraction“, Autor bobtista) die statische Klasse `Renderer` (`WW3D2/Renderer.h`): Die Engine ruft nur noch `Renderer::…` auf, „der Build linkt genau ein Backend“, heute nur `Backend/DX8Backend.cpp`. Ein neues Backend haben sie **nicht** angekündigt. Folge: Wir schreiben `D3D11Backend.cpp`, das dieselben Funktionen mit RHI + `core_render` umsetzt. So bleiben ihre weiteren Umbauten (z. B. offene PRs zu Blend-State, Texturstufen-Transformationen, Füllmodus) per Merge übernehmbar, und wir bauen keine eigene zweite Schnittstelle daneben. Was noch direkt an `DX8Wrapper` vorbei geht (Wasser, Gelände, Schatten …), bauen wir selbst um.
+
 ## Überholt: Vorschlag „Engine und Inhalt trennen“ (durch „Ohne Contra“ entschieden)
 - Die Engine-Arbeit ist **für beide Varianten gleich**. Die Inhaltsfrage (Vanilla oder Contra) muss nicht jetzt entschieden werden.
 - **Etappe 1:** eigene Engine (Fork von TheSuperHackers) läuft mit **Vanilla Zero Hour** — rechtlich sauber, voll unter Kontrolle, gut zum Messen.
