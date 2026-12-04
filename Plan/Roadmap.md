@@ -29,6 +29,13 @@ Plan: [[Plan/64-Bit]]. Braucht Etappe 3 fertig + Ersatz für Miles (Audio) und B
 - [ ] Eigener Launcher: Installation, Updates, Prüfsummen, Spielstart
 - [ ] Netzcode für Radmin/Hamachi optimieren
 - [ ] Online-Lobby, wenn kostenlos machbar
+- [ ] **Mehr als 8 Spieler** (Nutzerwunsch 2026-12-04). Dafür muss erweitert werden:
+  - `MAX_SLOTS` = 8 im Netzcode (Verbindungen, Frame-Daten, Lobby-Format)
+  - die festen Spielerplätze (`MAX_PLAYER_COUNT` = 16, davon Neutral/Zivil fest vergeben)
+  - Lobby- und Menü-Slots
+  - Replay- und Spielstand-Format
+  - Karten mit mehr als 8 Startpositionen
+  Kompatibilität mit dem Original ist egal: Alle spielen über unseren Launcher mit unseren Dateien. Wegen der Einheitenzahl erst nach 64 Bit und der Logik-Etappe.
 
 ## Etappe 7 — Inhalt
 - [ ] Neue Effekte (inspiriert von Contra, selbst gebaut)

@@ -16,7 +16,7 @@
 6. **Name** für das Projekt?
 
 ## Zurückgestellt
-- 2026-12-04: **Retail-Kompatibilität abschalten** (`RTS_BUILD_OPTION_RETAIL_COMPATIBLE_GAME=OFF`, schnellere Wegfindung von TSH) — Nutzer: „noch nicht“. Nicht ohne neue Zustimmung umsetzen. Details in [[Ist-Stand/Messungen]].
+- ~~2026-12-04: Retail-Kompatibilität abschalten~~ → geklärt: Kompatibilität ist kein Ziel. Der Schalter wird umgelegt, sobald der DirectX-11-Pixelvergleich das alte Replay nicht mehr braucht. Siehe [[Entscheidungen]].
 
 ## Technisch (von Claude zu klären)
 - Was hat Contra an `generals.ctr` gegenüber `Game.dat` verändert? (Binärvergleich, Contra-Discord/ModDB)

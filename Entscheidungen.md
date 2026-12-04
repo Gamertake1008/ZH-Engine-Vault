@@ -26,3 +26,4 @@
 - Danach entscheiden: Contra-basiert (mit Erlaubnis) oder eigener Inhalt auf Vanilla-Basis.
 - Gründe gegen „Contra sofort als neues Spiel“: Contra-Assets sind nicht unsere → Weitergabe an 250 Leute als eigenes Spiel ohne Erlaubnis nicht in Ordnung; geschlossene Contra-exe unbekannt; Contra-Updates müssten nachgezogen werden.
 - Gründe gegen „nur Vanilla“: aller Zusatzinhalt müsste selbst gebaut werden — riesig.
+- 2026-12-04 — **Nochmals bestätigt:** Jeder Mitspieler braucht unseren Launcher und unsere Dateien. Mit Original-Dateien spielt niemand mit, und das ist gewollt. Die Kompatibilität mit dem Original ist also **kein** Ziel. Der Build-Schalter `RETAIL_COMPATIBLE_GAME=OFF` wird nur deshalb erst später umgelegt, weil das Mess-Replay `messung1` für den DirectX-11-Pixelvergleich weiter laufen muss. Danach ist er frei, mit neuem Mess-Replay. Ziel neu: mehr als 8 Spieler (siehe [[Plan/Roadmap]], Etappe 6).
