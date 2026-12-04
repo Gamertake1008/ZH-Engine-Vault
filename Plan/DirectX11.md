@@ -116,3 +116,8 @@
   - Die Ausgabe sind nur noch etwa 4 Zeilen.
   - Die Referenzbilder der Basis-Exe liegen einmalig in `%LOCALAPPDATA%\ZH-Engine\port-check\base`. Pro Runde startet das Spiel deshalb nur noch einmal (vorher zweimal).
   - Weicht ein Bild ab, wird es automatisch noch einmal aufgenommen. Nur eine Abweichung, die sich wiederholt, zählt (wegen des Rauch-Ausreißers).
+- **Runde 3 (Smudge):**
+  - Der Hardware-Test für den Bildverzerrungs-Effekt (Smudge) liest das Bild jetzt über `Renderer::Read_Render_Target_Rect`.
+  - Seine Test-Quads zeichnet er über `Draw_User_Primitives`.
+  - Ergebnis: MATCH, **624 → 611**.
+  - `W3DProfilerFrameCapture` wird nur mit `PROFILER_ENABLED` gebaut. Es kommt später zusammen mit den Shader-Klassen dran.
