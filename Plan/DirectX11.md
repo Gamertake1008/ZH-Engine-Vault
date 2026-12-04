@@ -61,3 +61,8 @@
 - Neue Bibliothek `core_render`: alte Materialbeschreibung (ShaderBits) → D3D11-Zustände + `Material.hlsl` (Texturstufen, Alpha-Test, Nebel, Glanzlicht). Details: [[Plan/Materialsystem]].
 - `materialtest.exe` zeichnet alle Materialmodi mit **echtem Direct3D 8** und mit dem **neuen System** → **0 Pixel Unterschied**. Gegenprobe schlägt korrekt an. Läuft als automatischer Test.
 - **Nächstes:** Licht im Vertex-Shader (Ambient + 4 Lichter wie `Set_Light_Environment`), dann Texture-Mapper inkl. Bump-Env — jeweils wieder mit D3D8-Vergleich.
+
+### 2026-12-04 (nachts) — Licht + Texturkoordinaten fertig, Andockpunkt gefunden
+- **Licht** (alle D3D-Lichtarten, Farbquellen, Glanz) und **Texturkoordinaten/Mapper/Bump** umgesetzt → Details [[Plan/Materialsystem]]. D3D8-Vergleich: Licht 5 Pixel, Texturkoordinaten 1 Pixel um je 1/255 verschieden. Insgesamt 7 automatische Bildtests.
+- **TheSuperHackers bauen die Schnittstelle `Renderer`** („genau ein Backend wird gelinkt“). Unser D3D11-Teil wird dieses Backend → [[Entscheidungen]].
+- **Nächstes:** `D3D11Backend.cpp` hinter `Renderer`: Gerät/Swapchain, Puffer (statisch/dynamisch), Texturen (alle WW3D-Formate), Zeichenaufrufe mit Material, Licht, Mapper → erste Modelle im echten Spiel über D3D11.

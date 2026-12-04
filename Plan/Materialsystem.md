@@ -73,9 +73,25 @@ Jeder Mapper wird zu einer UV-Berechnung im Vertex-Shader:
 - **Beweis gegen das Original:** `materialtest.exe` zeichnet 69 Testkacheln (alle Stufe-0-Modi mit/ohne Textur, alle 12 Detail-Farbfunktionen, Detail-Alpha, alle 24 Mischkombinationen, Alpha-Test, alle Nebelmodi, Glanzlicht, alle 8 Tiefenvergleiche, Culling, Farbmaske) **einmal mit echtem Direct3D 8** (Logik von `ShaderClass::Apply` übernommen) und **einmal mit dem neuen D3D11-System**. Ergebnis auf der RX 9060 XT: **pixelgleich, 0 von 921.600 Pixeln abweichend**. Gegenprobe (Mischmodus 3 absichtlich „richtig nach Name“ gebaut): 6,9 % abweichend → Test schlägt an. CTest: `material_d3d8_vs_d3d11`. Bild: [[Messungen/materialtest-2026-12-04.png]]
 - **Noch nicht im Test:** Bump-Env (Stufe-0-Modi BUMPENVMAP/…LUMINANCE) — braucht Bump-Texturformat und Bump-Matrix vom Mapper, kommt mit Punkt 4.
 
+## Licht (umgesetzt 2026-12-04)
+- `Render/Lighting.h/.cpp` + Vertex-Shader: Direct3D-Festfunktions-Licht 1:1 — globales Ambient, bis 4 Lichter (gerichtet, Punkt, Spot), Reichweite, Abschwächung a0 + a1·d + a2·d², Glanzlicht (lokaler/entfernter Betrachter), Farbquellen Material/COLOR1/COLOR2 für Ambient/Diffus/Emissiv/Glanz, NORMALIZENORMALS, Normalenmatrix (invers-transponiert).
+- **Test:** 30 beleuchtete Kugeln (alle Lichtarten, Farbquellen, skaliert mit/ohne Normalisierung, Licht + Textur, Alpha aus Material/Vertex, die typische Engine-Lichtumgebung mit 4 Lichtern, Nebel) → D3D8 gegen D3D11: **5 Pixel um 1/255** verschieden (Rundung im Glanz-Exponenten). Bild: [[Messungen/lighttest-2026-12-04.png]]
+- **Befund Spot-Licht:** Der AMD-D3D8/9-Treiber begrenzt den Spot-Faktor innerhalb des inneren Kegels **nicht** auf 1 (Direct3D-Spezifikation: 1). Bei θ = φ (so setzt `DX8Wrapper::Set_Light` Spots) wird der Kegel dort komplett weiß. **Das Spiel schickt aber nie Spot-Lichter an Direct3D** (Lichtumgebung rechnet Spots auf der CPU um, `scene.cpp`-Weg ist `#if 0`, Wasser nutzt gerichtetes Licht) → wir folgen der Spezifikation, Test prüft Spots nur im Übergangsbereich.
+
+## Texturkoordinaten und Mapper (umgesetzt 2026-12-04)
+- Statt 22 Mapper einzeln nachzubauen: die **Direct3D-Zustände**, die alle Mapper setzen, sind umgesetzt (`Render/TexCoords.h`): Quelle (UV-Satz 0/1, Kameranormale, Kameraposition, Spiegelvektor), Texturmatrix, COUNT2/3/4, PROJECTED (Division pro Pixel), Bump-Matrix. Der CPU-Code der Mapper (Animation, Zeit) bleibt unverändert.
+- Bestätigt: 2D-Koordinaten werden wie in D3D als **(u, v, 1, 0)** aufgefüllt → Verschiebung steht in Zeile 3 der Matrix (so rechnet `LinearOffsetTextureMapper`), Zeile 4 wirkt nicht.
+- Bump-Maps (V8U8, nur Wasser + Modelle mit Bump-Material) werden in D3D11 als `R8G8_SNORM` angelegt → du/dv kommen direkt vorzeichenrichtig an.
+- **Test:** 22 Kacheln → **1 Pixel um 1/255** verschieden. Bild: [[Messungen/texcoordtest-2026-12-04.png]]
+- Nicht abgedeckt: BUMPENVMAPLUMINANCE mit L6V5U5/X8L8V8U8 (im Spiel kein Format dafür gefunden).
+
+## Offen fürs Backend
+- Vertexformate ohne Normale/Farbe/zweiten UV-Satz: D3D11 verlangt alle Shader-Eingänge → fehlende Attribute über einen Standard-Puffer mit Schrittweite 0 liefern (Farbe weiß, Glanz schwarz). Shader kennt schon die Schalter `vertexHasDiffuse/Specular`.
+- Andocken an `Renderer` (TheSuperHackers), siehe [[Entscheidungen]].
+
 ## Reihenfolge
 1. ~~ShaderBits → Pipeline-Zustände + `Material.hlsl` Stufe 0/1 + Alpha-Test + Nebel.~~ ✔
 2. ~~Testbilder für alle Modi, Vergleich mit echtem D3D8.~~ ✔
-3. Licht im Vertex-Shader.
-4. Mapper.
-5. Zähl-Lauf im alten Spiel → Variantenliste festschreiben.
+3. ~~Licht im Vertex-Shader.~~ ✔
+4. ~~Mapper / Texturkoordinaten / Bump-Env.~~ ✔
+5. Zähl-Lauf im alten Spiel → häufigste Materialien, ggf. feste Varianten (nur wenn Messung es verlangt).
