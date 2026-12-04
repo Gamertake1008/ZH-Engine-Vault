@@ -84,3 +84,12 @@
 - Neue Szene `resources` pixelgleich mit D3D8, 10 Selbstprüfungen OK, **10 automatische Bildtests bestanden**.
 - **Nächstes:** Andocken ans Spiel. Erst ein Gerüst `D3D11Backend` hinter `Renderer`, dann die DX8Wrapper-Teile (Gerät, Zustände, Texturen, Puffer, Zeichnen) der Reihe nach auf die neuen Klassen umstellen.
 
+### 2026-12-04 (Nacht, noch später) — Andocken ans Spiel beginnt: Messwerkzeug + Umbauweg
+- **Ziel bleibt: das ganze Spiel läuft auf DirectX 11** (Menüs, Gefechte, Multiplayer, Kampagne). Replays dienen nur als **Messwerkzeug**.
+- **Bildaufnahme im Spiel:** `-captureFrames 300,900,1800 -captureDir <Ordner>` speichert das Bild bei diesen Spiel-Frames und beendet das Spiel. Für gleiche Bilder bei jedem Lauf werden dabei Replay-Kamera, Uhrzeit/FPS/Latenz-Anzeige und die echte Maus abgeschaltet. **Zwei Läufe = 0 Pixel Unterschied.**
+- **`scripts/renderer/frame-compare.ps1`:** spielt ein Replay mit zwei Programmversionen ab und vergleicht alle Bilder (imagediff).
+- **`scripts/renderer/count-d3d8.py`:** zählt die Stellen, die DX8 noch direkt ansprechen (am DX8Wrapper/Renderer vorbei). Stand: **675 → 670 Zeilen in 30 Dateien.** Größte Brocken: Wasser, Gelände-Shader (W3DShaderManager, eigene DX8-Shaderprogramme .pso/.vso → in HLSL neu), Schatten, Textur-Klassen.
+- **Umbauweg (entschieden):** Jede direkte DX8-Stelle wird auf den Renderer/DX8Wrapper umgestellt, **während das Spiel noch auf DX8 läuft**, und per Replay-Vergleich geprüft (muss pixelgleich bleiben). Bei 0 Stellen kann der Renderer dahinter komplett auf DX11 umgeschaltet werden. Die DX8Wrapper-Zustände (Render-States, Texturstufen, Licht, Transformationen) werden dann in D3D11 vom Material-System übersetzt.
+- **Erster Umbau:** Geräte-Zustand (`Renderer::Get_Device_State`, statt `TestCooperativeLevel` direkt) an 5 Stellen → Replay-Vergleich an 5 Zeitpunkten **pixelgleich** ✔
+- **Nächstes:** die übrigen Stellen datei-weise, kleine zuerst; Textur-/Surface-Klassen; dann Gelände, Wasser, Schatten.
+
