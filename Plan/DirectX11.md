@@ -47,4 +47,12 @@
 - **Ergebnis:** läuft auf der RX 9060 XT, 120 Bilder, Screenshot korrekt (Tiefe, Blending, Mips sichtbar) → [[Messungen/rhitest-2026-12-04.png]]. Gebaut ohne Fehler/Warnungen.
 - Nebenbefund: Im 32-Bit-Prozess meldet DXGI nur **3072 MB** Grafikspeicher statt 16 GB (32-Bit-Zahlen) — ein weiterer Grund für [[Plan/64-Bit]].
 
-**Offen in Etappe 1/2:** Bildvergleich-Werkzeug (alt gegen neu), Vollbild-Umschaltung und Fenstergröße im Test prüfen, Render-Targets/MSAA testen, GPU-Zeitmessung.
+### 2026-12-04 (später) — Bildvergleich, MSAA, Fenstergröße, Vollbild
+- **`imagediff.exe`**: vergleicht zwei Bilder (BMP), zählt abweichende Pixel, PSNR, schreibt Diff-Bild (rot = Abweichung). Exit 0 = gleich, 1 = verschieden. Grundlage für jeden späteren Alt-gegen-Neu-Vergleich.
+- **MSAA** (Kantenglättung, Ziel mit Resolve): 4x weicht nur an Kanten ab (0,136 % der Pixel) ✔
+- **Fenstergröße ändern** während des Laufs: Bild danach **pixelgleich** ✔
+- **Vollbild = randloses Vollbild** (Fenster deckt den Monitor ab, Flip-Modell). Exklusives Vollbild scheiterte (`0x887A0022`, verlangt Vordergrund) und ist beim Flip-Modell ohnehin nicht nötig: Windows schaltet automatisch auf direkte Ausgabe, gleiche Latenz, Alt+Tab sofort, Tearing (FPS ohne Limit) bleibt möglich. Hin- und Zurückschalten: Bild **pixelgleich** ✔
+- **Automatischer Test:** Referenzbild `Core/Tools/RHITest/reference/rhitest_base.bmp`, Skript `RunImageTest.cmake`, CTest-Tests `rhi_base`, `rhi_msaa4`, `rhi_resize`, `rhi_fullscreen` (mit `RTS_BUILD_OPTION_TESTS=ON`). Alle 4 bestehen; Gegenprobe (absichtlich falsche Toleranz) schlägt korrekt fehl.
+- **Materialsystem analysiert** → Entwurf in [[Plan/Materialsystem]] (mit den Eigenheiten des Originals, die exakt nachgebaut werden müssen).
+
+**Offen:** GPU-Zeitmessung; Etappe 3: Materialsystem umsetzen (ShaderBits → Pipeline + `Material.hlsl`).

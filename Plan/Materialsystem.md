@@ -1,0 +1,74 @@
+# Materialsystem für DirectX 11 (Entwurf)
+
+Teil von [[Plan/DirectX11]] (Etappen 3–4). Stand: 2026-12-04, Analyse des Original-Codes.
+
+## Wie das alte System funktioniert
+
+Die Engine beschreibt jede Oberfläche mit **drei Bausteinen**, die beim Zeichnen in D3D8-Zustände übersetzt werden:
+
+| Baustein | Datei | Was er festlegt |
+|---|---|---|
+| **ShaderClass** | `WW3D2/shader.h/.cpp` | 32-Bit-Zahl `ShaderBits`: Tiefentest, Tiefe schreiben, Farbe schreiben, Mischmodus (Quelle/Ziel), Nebel, Alpha-Test, Culling, wie Textur und Vertexfarbe verrechnet werden (Stufe 0 „Primary Gradient“), wie eine zweite Textur dazukommt (Stufe 1 „Post Detail“ Farbe + Alpha), Glanzlicht an/aus |
+| **VertexMaterialClass** | `WW3D2/vertmaterial.h/.cpp` | Licht an/aus, Materialfarben (Ambient, Diffus, Glanz, Eigenleuchten, Glanzstärke), ob diese Farben aus dem Material oder aus der Vertexfarbe kommen, welcher UV-Satz pro Texturstufe, **Texture-Mapper** |
+| **TextureMapperClass** | `WW3D2/mapper.h/.cpp` | 22 Arten, UVs zu erzeugen oder zu bewegen: Verschieben/Skalieren/Drehen (animiert), Sinus/Stufen/Zickzack, Raster-Animation, Umgebungs-Spiegelung (Kameranormale, Reflexionsvektor), Bildschirm-Projektion, Bump-Env |
+
+`ShaderClass::Apply()` macht daraus D3D8-Renderzustände und **Texture-Stage-States** (die festverdrahtete Farbrechnung von DX8). Genau diese Stufenrechnung gibt es in DirectX 11 nicht mehr — sie muss als echter Pixel-Shader geschrieben werden.
+
+### Zwei Welten im Code
+1. **Material-Weg** (Modelle, Einheiten, Gebäude, Partikel, UI): läuft über ShaderClass + VertexMaterial + Mapper. Sauber beschrieben, lässt sich vollständig in HLSL übertragen.
+2. **Handgeschriebene Effekte**: Wasser, Gelände, Schatten, Shroud, Sonderfilter setzen Zustände direkt (insgesamt ~350 `Set_DX8_Render_State`- und ~800 `Set_DX8_Texture_Stage_State`-Aufrufe, plus 13 Assembler-Shader). Jeder dieser Effekte bekommt **einen eigenen HLSL-Shader** — einzeln portiert und per Bildvergleich geprüft (Etappen 6–9).
+
+## Gefundene Eigenheiten (müssen exakt so nachgebaut werden, sonst sieht es anders aus)
+
+- **Quell-Mischfaktor 3 ist falsch benannt:** `SRCBLEND_ONE_MINUS_SRC_ALPHA` wird in Wirklichkeit als **`DESTCOLOR`** gemischt (`srcBlendLUT` in shader.cpp). Alle Assets sind damit gebaut → wir übernehmen das Verhalten, nicht den Namen.
+- **Alpha-Test-Schwelle fest 0x60** (96/255), Vergleich „≥“. Der Sonderfall für invertiertes Alpha im Code wird nie erreicht (die Bedingung kann nicht wahr werden).
+- `GRADIENT_MODULATE2X` prüft die falsche Fähigkeits-Konstante — auf jeder heutigen Karte kommt trotzdem MODULATE2X heraus; das übernehmen wir.
+- `Get_Depth_Compare()` hat einen Klammerfehler (`&` vor `>>`), wirkt nur zufällig richtig, weil die Verschiebung 0 ist.
+- **Nebel:** `FOG_SCALE_FRAGMENT` = Nebelfarbe Schwarz, `FOG_WHITE` = Nebelfarbe Weiß. Nebel ist **Vertex-Nebel, linear** (FOGVERTEXMODE LINEAR) mit Start/Ende.
+- Tiefenvergleich: D3D-Wert = Engine-Wert + 1.
+- Culling-Richtung kann global umgedreht werden (`Invert_Backface_Culling`, für Spiegelungen).
+- „Coloring“-Modus (Debug) ersetzt alle Farben durch eine Konstante.
+- Voodoo3-Sonderweg (3dfx) → **entfällt** ersatzlos.
+- N-Patches (Hardware-Tessellierung von 2001) → entfällt, unterstützt keine heutige Karte.
+
+## Neuer Aufbau
+
+### 1. Zustände → Pipeline-Objekte
+Aus `ShaderBits` werden Blend-, Tiefen- und Raster-Zustand der RHI berechnet (Funktion `pipelineStateFromShader(bits)`). Das RHI-Backend hat schon den Zustands-Cache, also gibt es je Kombination genau ein D3D-Objekt.
+
+### 2. Farbrechnung → HLSL mit Varianten
+Ein Pixel-Shader `Material.hlsl`, der die alte Stufenrechnung **ausdrücklich** nachbildet:
+- Stufe 0: `PRIMARY_MODE` = DISABLE / MODULATE / ADD / MODULATE2X / BUMPENV / BUMPENVLUM, jeweils mit und ohne Textur.
+- Stufe 1: `DETAIL_COLOR` (13 Funktionen) und `DETAIL_ALPHA` (4 Funktionen) — als Formeln wie im Kommentar von shader.h (z. B. INVSCALE = local + (1−local)·other).
+- Alpha-Test per `clip()` mit Schwelle 96/255.
+- Nebel linear, Farbe abhängig von FOG-Modus.
+- Glanzlicht (Secondary Gradient) wird addiert.
+
+Die Varianten entstehen **beim Bauen** (fxc mit `/D`-Schaltern) für alle Kombinationen, die im Spiel wirklich vorkommen. Welche das sind, ermitteln wir mit einem Zähl-Lauf im alten Renderer (jede benutzte `ShaderBits`-Kombination protokollieren) → keine Shader-Kompilierung während des Spiels, keine Ruckler.
+
+### 3. Licht → Vertex-Shader
+D3D8-Festfunktions-Licht wird im Vertex-Shader nachgebaut: Ambient + bis zu 4 Lichter (gerichtet und Punktlicht wie in `Set_Light_Environment`), Material- oder Vertexfarbe als Quelle (Ambient/Diffus/Emissiv), Glanzlicht. Die Formeln stehen in der D3D8-Dokumentation („Mathematics of Lighting“) und werden 1:1 übernommen.
+
+### 4. Texture-Mapper → Vertex-Shader
+Jeder Mapper wird zu einer UV-Berechnung im Vertex-Shader:
+- Verschieben/Skalieren/Drehen/Sinus/Stufen/Zickzack/Raster/Zufall → eine **UV-Matrix** pro Stufe (CPU rechnet sie wie bisher pro Bild aus, Shader multipliziert nur).
+- Umgebungs-Mapper → UV aus Kameranormale bzw. Reflexionsvektor (Variante im Shader).
+- Bildschirm-Mapper → projizierte UV aus Kameraposition.
+
+### 5. Konstantenpuffer
+| Puffer | Inhalt | Wechselt |
+|---|---|---|
+| `PerFrame` | Projektion, Ansicht, Nebel (Start/Ende/Farbe), Zeit | 1× pro Bild |
+| `PerObject` | Weltmatrix, Lichter (Ambient + 4) | pro Objekt |
+| `PerMaterial` | Materialfarben, Glanzstärke, UV-Matrizen der Stufen, Alpha-Schwelle | pro Material |
+
+## Prüfung
+- Für jeden Baustein ein Testbild im `rhitest` (alle Mischmodi, alle Detail-Funktionen, Nebel, Licht) — automatisch gegen ein Referenzbild verglichen (CTest, `imagediff`).
+- Sobald Modelle laden: dieselbe Szene im alten D3D8-Spiel und im neuen Renderer aufnehmen → Bildvergleich.
+
+## Reihenfolge
+1. ShaderBits → Pipeline-Zustände + `Material.hlsl` Stufe 0/1 + Alpha-Test + Nebel.
+2. Testbilder für alle Modi im rhitest.
+3. Licht im Vertex-Shader.
+4. Mapper.
+5. Zähl-Lauf im alten Spiel → Variantenliste festschreiben.
