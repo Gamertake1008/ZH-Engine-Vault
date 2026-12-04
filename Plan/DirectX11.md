@@ -112,3 +112,7 @@
   - Schatten 156
   - Textur-/Surface-/Puffer-Klassen, also das eigentliche Backend, etwa 130
   - W3DSmudge, ProfilerFrameCapture, Schnee
+- **Automatisiert:** `scripts/renderer/port-check.ps1` erledigt eine Runde in einem Aufruf: bauen, Bilder mit dem unveränderten Build vergleichen, Stellen zählen.
+  - Die Ausgabe sind nur noch etwa 4 Zeilen.
+  - Die Referenzbilder der Basis-Exe liegen einmalig in `%LOCALAPPDATA%\ZH-Engine\port-check\base`. Pro Runde startet das Spiel deshalb nur noch einmal (vorher zweimal).
+  - Weicht ein Bild ab, wird es automatisch noch einmal aufgenommen. Nur eine Abweichung, die sich wiederholt, zählt (wegen des Rauch-Ausreißers).
