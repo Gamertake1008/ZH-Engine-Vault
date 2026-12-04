@@ -15,6 +15,8 @@
 
 - 2026-12-04 — **Reihenfolge: erst Engine-Umbau (DirectX 11 + 64 Bit), DANACH Pathfinding.** Nutzer ausdrücklich. Pathfinding-Messung bleibt als Referenz in [[Ist-Stand/Messungen]]; Retail-Kompatibilität bleibt vorerst AN.
 
+- 2026-12-04 — **DirectX 11 nativ und vollständig**, keine Übersetzungsschicht („nicht aus Leim geklebt“). Eigene Render-Schnittstelle + D3D11-Backend + HLSL-Materialsystem, alle Grafik-Subsysteme werden umgeschrieben, D3D8/D3DX8 fliegen komplett raus. Umbau auf eigenem Git-Zweig; heutige exe bleibt bis zur Abnahme spielbar. Plan: [[Plan/DirectX11]]. Ersetzt die frühere Idee „D3D11 parallel als D3D8-Nachbau“.
+
 ## Überholt: Vorschlag „Engine und Inhalt trennen“ (durch „Ohne Contra“ entschieden)
 - Die Engine-Arbeit ist **für beide Varianten gleich**. Die Inhaltsfrage (Vanilla oder Contra) muss nicht jetzt entschieden werden.
 - **Etappe 1:** eigene Engine (Fork von TheSuperHackers) läuft mit **Vanilla Zero Hour** — rechtlich sauber, voll unter Kontrolle, gut zum Messen.
