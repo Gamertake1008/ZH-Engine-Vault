@@ -24,7 +24,7 @@
 - Welche Version ist `Game.dat` genau (1.04 Steam)?
 - Aktueller Stand der FPS-Entkopplung und der Mismatch-Fixes bei TheSuperHackers.
 - Welche Community-Lobbydienste für Online gibt es heute, was kostet ein eigener Lobbyserver?
-- 2026-12-04: **Warum läuft das Spiel trotz `StaticGameLOD = Custom` in der `Options.ini` auf Detailstufe Low?**
+- ~~2026-12-04~~ → **erledigt:** Der Nutzer hat im Spiel Very High eingestellt (`StaticGameLOD = VeryHigh`). Warum es vorher trotz `StaticGameLOD = Custom` in der `Options.ini` auf Detailstufe Low?**
   - Gemessen bei Replay-Aufnahmen mit unserer Exe: `staticLOD=0`, Schatten aus. In der `Options.ini` steht `IdealStaticGameLOD = Low`.
   - Möglicherweise spielt der Nutzer mit unserer Exe auch ohne Schatten. Das sollte er im Spiel prüfen: Optionen → Detail.
   - Für das Messwerkzeug ist es egal, die Aufnahme erzwingt jetzt Very High.
