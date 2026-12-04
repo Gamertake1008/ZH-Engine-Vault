@@ -14,7 +14,7 @@ Basis: Vanilla Zero Hour + eigene Engine (Fork TheSuperHackers). Siehe [[Entsche
 - [x] Logik aufgeschlüsselt → **Pathfinding 69 %** ([[Ist-Stand/Messungen]])
 
 ## Etappe 3 — Grafik: DirectX 11 (läuft, Zweig `dx11`)
-Plan: [[Plan/DirectX11]]. Neuer Renderer **parallel** zu D3D8, umschaltbar.
+Plan: [[Plan/DirectX11]]. **Nativer** D3D11-Renderer (eigene RHI + HLSL), D3D8 fliegt am Ende komplett raus. Bis zur Abnahme bleibt `main` (D3D8) spielbar.
 
 ## Etappe 4 — 64 Bit
 Plan: [[Plan/64-Bit]]. Braucht Etappe 3 fertig + Ersatz für Miles (Audio) und Bink (Video).
