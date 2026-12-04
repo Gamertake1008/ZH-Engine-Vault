@@ -93,3 +93,22 @@
 - **Erster Umbau:** Geräte-Zustand (`Renderer::Get_Device_State`, statt `TestCooperativeLevel` direkt) an 5 Stellen → Replay-Vergleich an 5 Zeitpunkten **pixelgleich** ✔
 - **Nächstes:** die übrigen Stellen datei-weise, kleine zuerst; Textur-/Surface-Klassen; dann Gelände, Wasser, Schatten.
 
+
+### 2026-12-04 (Umbau-Runde 2) — Gelände-/Baum-Atlas, Mauszeiger, Bildschirm-Quads
+- **Gesammelte Umbauten, ein Vergleich pro Runde** (etwa 2 Minuten, 7 Zeitpunkte von Frame 300 bis 9000). Das Spiel muss also nicht für jede Stelle einzeln neu gestartet werden.
+- **Umgestellt:**
+  - `TerrainTex` und `W3DTreeBuffer` sperren ihre Atlas-Texturen jetzt über `SurfaceClass`.
+  - Neu in `TextureClass`: `Generate_Mip_Levels_From_Top`, `Set_Texture_LOD` und `Share_Image_Of`.
+  - Hardware-Mauszeiger über `Renderer::Show_Device_Cursor`, `Set_Device_Cursor_Image` und `Set_Device_Cursor_Position`. Für DX11 kommt das später als Windows-Cursor.
+  - Das Spielerfarben-Quad in `W3DScene` läuft über `Renderer::Draw_User_Primitives`.
+  - Das Texturlog in `assetmgr` braucht kein D3D8 mehr.
+  - Toter Code entfernt: `PRE_TRANSFORM_VERTEX` und eine alte TerrainTex-Version.
+- **Ergebnis:** alle 7 Bilder sind pixelgleich mit dem unveränderten Build ✔
+- **Zähler:** **659 → 624 Zeilen in 25 Dateien** (Engine-Commit `20d409fcf`).
+- **Beobachtung:** Ein Lauf hatte bei Frame 7200 und 9000 andere Rauchwolken, die Wiederholung war dann gleich. Zwei Läufe der Basis-Exe untereinander sind gleich. Vermutung: Rauchpartikel hängen beim allerersten Start einer neuen Exe (kalter Datei-Cache) an der echten Zeit. Wenn das wieder auftritt, die Partikel-Zeitbasis bei der Aufnahme festnageln.
+- **Rest, der größte zuerst:**
+  - Wasser 138
+  - W3DShaderManager 128 (die .pso/.vso-Shader müssen als HLSL neu geschrieben werden)
+  - Schatten 156
+  - Textur-/Surface-/Puffer-Klassen, also das eigentliche Backend, etwa 130
+  - W3DSmudge, ProfilerFrameCapture, Schnee
