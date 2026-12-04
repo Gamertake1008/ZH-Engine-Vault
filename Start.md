@@ -7,7 +7,9 @@ Langzeitprojekt: die Zero-Hour-Engine (SAGE, Quellcode von EA, GPL-3) modernisie
 |---|---|
 | Wie wird hier gearbeitet | [[CLAUDE]] |
 | Was ist installiert, wie lädt Contra | [[Ist-Stand/Installation]] |
-| Was soll gebaut werden, wie realistisch ist es | [[Plan/Ziele]] |
+| **Die 5 Hauptziele** | [[Plan/Hauptziele]] |
+| Was soll gebaut werden, wie realistisch ist es | [[Plan/Ziele]], [[Plan/64-Bit]] |
+| Was wurde gemessen | [[Ist-Stand/Messungen]] |
 | Was ist der nächste Schritt | [[Plan/Roadmap]] |
 | **Fallen, die schon Zeit gekostet haben** | [[Technik-Fallen]] |
 | Vault auf einem neuen PC einrichten | [[Anleitung-Kollege]] |
