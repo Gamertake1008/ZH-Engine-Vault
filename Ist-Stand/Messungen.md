@@ -24,4 +24,24 @@ Spiel = 28.731 Logik-Schritte ≈ **16 Min Spielzeit**. Budget pro Schritt bei 3
 
 **Befund:** Schon **ohne Grafik** braucht die Logik in der Hauptschlacht (Min 5–10) im Schnitt 17–19 ms, also über die Hälfte des Budgets; Hunderte Schritte pro Minute reißen die 33 ms allein. Mit Grafik obendrauf → Spiel wird langsamer. Die Spitzen (70–120 ms) sind einzelne teure Schritte → Ruckler.
 
+## Tracy mit Messpunkten — WAS kostet die Zeit (messung1b, 2026-12-04)
+Build `win32-profile` + eigene Messpunkte (Commit folgt), `-headless -noaudio -replay messung1.rep`. Gesamt-Logik 351 s.
+
+| Bereich | Zeit | Anteil | Aufrufe | Ø | Max |
+|---|---|---|---|---|---|
+| **Pathfinding (processPathfindQueue)** | **242,7 s** | **69 %** | 28.731 | 8,4 ms | **388 ms** |
+| ↳ findPath | 168,3 s | 48 % | 64.992 | 2,6 ms | 336 ms |
+| ↳ findClosestPath | 50,3 s | 14 % | 19.308 | 2,6 ms | 75 ms |
+| ↳ findAttackPath | 22,6 s | 6 % | 16.265 | 1,4 ms | 8 ms |
+| Objekt-Updates (alle Einheiten-Module) | 82,9 s | 24 % | | 2,9 ms | 19 ms |
+| ↳ davon Umgebungssuche (iterateObjectsInRange) | 19,0 s | 5 % | 1,16 Mio | 16 µs | |
+| Partition-Update | 10,6 s | 3 % | | | |
+| Skripte | 7,8 s | 2 % | | | 90 ms |
+| Skirmish-KI (AIPlayer) | 3,6 s | 1 % | | | 218 ms |
+
+**Befund: Die Wegfindung ist DER Flaschenhals — ca. 70 % der Logikzeit, und die Ausreißer bis 388 ms in einem einzigen Schritt sind die Ruckler.** Die „KI“ im Sinne von Entscheidungen (AIPlayer) kostet fast nichts. Vermutung des Nutzers „KI und Pathfinding“ → genauer: **Pathfinding**.
+
+## Schneller Hebel gefunden
+TheSuperHackers hat eine schnellere Wegfindung schon eingebaut (Kommentar in `PathfindCell.cpp`: „reducing pathfinding overhead by 50–66 %“), **aber nur aktiv, wenn der Build nicht retail-kompatibel ist** (`RETAIL_COMPATIBLE_PATHFINDING`). Schalter: CMake `RTS_BUILD_OPTION_RETAIL_COMPATIBLE_GAME=OFF` → schaltet alle retail-inkompatiblen Fixes ein. Folge: kein Zusammenspiel mit normalem ZH, alte Replays (auch messung1) laufen auseinander → neues Mess-Replay nötig.
+
 **Einordnung:** Die reine Logik braucht für ein ca. 10–12 Minuten langes Spiel knapp 6 Minuten — also im Schnitt grob die Hälfte der Echtzeit. Da der Anfang des Spiels billig ist, liegt das Spätspiel vermutlich **über** dem 33-ms-Budget pro Logik-Schritt → genau das „Langsamwerden“. Genaue Aufschlüsselung (KI, Pathfinding …) folgt mit Tracy.
