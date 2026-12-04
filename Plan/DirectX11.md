@@ -183,6 +183,7 @@
     - Render-Target-Teil der Bildschirmfilter: `GetRenderTarget`/`SetRenderTarget`/`GetDepthStencilSurface`/`CreateTexture`, die `tex`-Variablen bei `SetTexture(0,tex)`.
     - Shader-Laden in `LoadAndCreateD3DShader`: `CreatePixelShader`/`CreateVertexShader` → `Renderer::Create_Pixel_Shader` und ein neues `Create_Vertex_Shader`.
     - Shader-Datei-Vertex-Shader (`SetVertexShader` mit eigenem Shader, falls noch übrig).
-    - Danach Baum-Shader (14), Schnee (8), Profiler (17).
+    - Danach Schnee (8: Punkt-Sprite-Puffer mit `D3DUSAGE_POINTS` + nicht-indiziertes `DrawPrimitive` → der Renderer braucht dafür ein Zeichnen ohne Indexpuffer) und Profiler (17).
     - Prüfen: `port-check.ps1 -Replay messung-wasser.rep -Frames 600,1200,1800,2400,3000,3600,4200,4800 -CacheDir %LOCALAPPDATA%\ZH-Engine\port-check-wasser`
 - **Runde 9 (Shader-Manager, Teil 1b):** Die 8 Bildschirm-Quads laufen über `Draw_User_Primitives`, dazu 4 einzelne Zustände über den Wrapper. 8 Frames MATCH, **Zähler 101 → 77**.
+- **Runde 10 (Bäume):** Wackel-Vertex-Shader, Konstanten und Texturstufen der Bäume laufen über Renderer und Wrapper. 8 Frames MATCH, **Zähler 77 → 63**.
