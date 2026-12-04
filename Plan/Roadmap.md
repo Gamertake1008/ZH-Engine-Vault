@@ -13,7 +13,7 @@ Basis: Vanilla Zero Hour + eigene Engine (Fork TheSuperHackers). Siehe [[Entsche
 ## Etappe 2 — Messen ✅
 - [x] Logik aufgeschlüsselt → **Pathfinding 69 %** ([[Ist-Stand/Messungen]])
 
-## Etappe 3 — Grafik: DirectX 11 (läuft)
+## Etappe 3 — Grafik: DirectX 11 (läuft, Zweig `dx11`)
 Plan: [[Plan/DirectX11]]. Neuer Renderer **parallel** zu D3D8, umschaltbar.
 
 ## Etappe 4 — 64 Bit

@@ -36,3 +36,15 @@
 - **Während des Umbaus**: Ein Bild kann nicht halb mit D3D8 und halb mit D3D11 gezeichnet werden. Der D3D11-Zweig zeigt erst nach Etappe 9 das komplette Spiel. Bis dahin bleibt die heutige exe (D3D8) zum Spielen; der Umbau läuft auf einem eigenen Git-Zweig.
 - Deutlich mehr Arbeit als die Übersetzungsschicht, dafür sauberer Code, bessere Leistung, und neue Grafik-Features sind danach einfach.
 - Für 64 Bit ([[Plan/64-Bit]]) ist danach nur noch Audio (Miles), Video (Bink) und Code-Bereinigung offen.
+
+## Fortschritt
+### 2026-12-04 — Etappe 2 begonnen: RHI + D3D11-Backend steht
+- Code-Zweig **`dx11`** (GitHub `Gamertake1008/ZH-Engine`). `main` bleibt die spielbare D3D8-Version.
+- `Core/Libraries/Source/RHI/Include/RHI/RHI.h` — die neue Render-Schnittstelle: Geräte, Puffer, Texturen (mit Mips, BC/DXT-Formaten), **Pipeline-Zustandsobjekte** (Blend/Tiefe/Stencil/Raster), Sampler, Render-Targets, Capture. Kein D3D-Typ dringt nach außen.
+- `Core/Libraries/Source/RHI/Source/D3D11Device.cpp` — D3D11-Umsetzung: Flip-Modell-Swapchain (Tearing für ungedrosselte FPS), Zustands-Cache (gleiche Zustände teilen sich ein D3D-Objekt), Debug-Namen für Grafik-Debugger.
+- **HLSL wird beim Bauen kompiliert** (CMake-Funktion `rhi_add_shader`, fxc, Konvention row-major + `mul(vektor, matrix)` wie die Engine).
+- **Testprogramm `rhitest.exe`** (`build\win32\Core\Release\`): Szene mit Tiefenpuffer, Alpha-Blending, Mip-Stufen in Testfarben, Konstantenpuffer. `--frames N --screenshot datei.bmp --debug`.
+- **Ergebnis:** läuft auf der RX 9060 XT, 120 Bilder, Screenshot korrekt (Tiefe, Blending, Mips sichtbar) → [[Messungen/rhitest-2026-12-04.png]]. Gebaut ohne Fehler/Warnungen.
+- Nebenbefund: Im 32-Bit-Prozess meldet DXGI nur **3072 MB** Grafikspeicher statt 16 GB (32-Bit-Zahlen) — ein weiterer Grund für [[Plan/64-Bit]].
+
+**Offen in Etappe 1/2:** Bildvergleich-Werkzeug (alt gegen neu), Vollbild-Umschaltung und Fenstergröße im Test prüfen, Render-Targets/MSAA testen, GPU-Zeitmessung.
