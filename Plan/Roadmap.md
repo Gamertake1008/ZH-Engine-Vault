@@ -17,13 +17,15 @@ Basis: Vanilla Zero Hour + eigene Engine (Fork TheSuperHackers). Siehe [[Entsche
 Plan: [[Plan/DirectX11]]. **Nativer** D3D11-Renderer (eigene RHI + HLSL), D3D8 fliegt am Ende komplett raus. Bis zur Abnahme bleibt `main` (D3D8) spielbar.
 > **PRIO 1:** keine Abkürzungen, Zeit lassen ([[CLAUDE]]). Der D3D8-Dolmetscher (D3D8on11) war ein Irrweg und ist überholt (2026-12-05).
 - [x] RHI + D3D11-Gerät, Bildvergleichs-Werkzeuge
-- [x] Materialsystem in HLSL (pixelgleich), Licht, Texturkoordinaten, alle Vertex- und Texturformate
+- [x] Materialsystem in HLSL (pixelgleich), Licht, Texturkoordinaten, alle Vertex- und Texturformate — **2026-12-05 als D3D8-Nachbau erkannt, jetzt Prüfwerkzeug**; Vertex- und Texturformate bleiben
 - [x] Textur-/Puffer-Klassen, DeviceResources, SurfaceOps; HLSL-Fassungen der Spiel-Shader
 - [x] Direkte D3D8-Aufrufe im Spielcode auf `DX8Wrapper`/`Renderer` umgestellt (Replay-geprüft)
 - [x] D3D8on11 aus dem Code entfernt (Engine `6415fb415`). **Kein Übersetzer, nirgends:** `FixedFunction` und `LegacyShader` sind nur noch Prüfwerkzeuge, Effekte bekommen handgeschriebene HLSL-Shader ([[Entscheidungen]]).
 - [x] Zählwerkzeug `count-d3d-terms.py`: D3D-Begriffe außerhalb des DX8-Backends. Ausgangswert **2.103 Zeilen in 51 Dateien** (Ziel 0)
 - [x] Entwurf der neutralen Grafik-Begriffe überarbeitet nach `W3DShaderManager`, `TerrainTex`, `W3DWater` ([[Plan/Effekte]], [[Plan/DirectX11]])
-- [ ] **Jetzt:** Entscheidung tote Teile (löschen statt umbauen?); Generals entfällt, WorldBuilder später, dann Prüf-Übersetzer auslagern und Grundbegriffe anlegen
+- [x] Prüf-Bibliothek `core_render_check`: alles, was D3D8 nachbaut (auch das bisherige Materialsystem, siehe [[Entscheidungen]]), ist vom Laufzeit-Code getrennt (Engine `5d3cebb93`)
+- [ ] **Jetzt:** neuer Material-Shader in W3D-Begriffen (vorher `shader.cpp`, `vertmaterial.cpp`, `mapper.cpp`, `matrixmapper.cpp`, Licht in `dx8wrapper.cpp` ganz lesen), geprüft mit `materialtest` gegen echtes D3D8
+- [ ] Offene Entscheidung: tote Teile löschen statt umbauen?
 - [ ] Begriffe in `Renderer` anlegen und im DX8-Backend umsetzen
 - [ ] Spielcode Datei für Datei umstellen, bis 0 D3D8-Begriffe außerhalb des Backends (Zähler `count-d3d-terms.py`, Gruppe Ziel), jeweils Replay-pixelgleich
 - [ ] Natives `D3D11Backend.cpp`
