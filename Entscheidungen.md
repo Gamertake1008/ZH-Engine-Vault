@@ -19,6 +19,20 @@
 
 - 2026-12-04 — **Unser D3D11-Renderer wird das Backend hinter der `Renderer`-Schnittstelle von TheSuperHackers.** Sie bauen seit Okt. 2026 (Meilenstein „Rendering abstraction“, Autor bobtista) die statische Klasse `Renderer` (`WW3D2/Renderer.h`): Die Engine ruft nur noch `Renderer::…` auf, „der Build linkt genau ein Backend“, heute nur `Backend/DX8Backend.cpp`. Ein neues Backend haben sie **nicht** angekündigt. Folge: Wir schreiben `D3D11Backend.cpp`, das dieselben Funktionen mit RHI + `core_render` umsetzt. So bleiben ihre weiteren Umbauten (z. B. offene PRs zu Blend-State, Texturstufen-Transformationen, Füllmodus) per Merge übernehmbar, und wir bauen keine eigene zweite Schnittstelle daneben. Was noch direkt an `DX8Wrapper` vorbei geht (Wasser, Gelände, Schatten …), bauen wir selbst um.
 
+- 2026-12-05 (abends) — **D3D8on11 ist überholt. Der Code soll nicht mehr in D3D8 denken; es wird ein echtes DX11-Spiel.** Der Nutzer will das ausdrücklich, damit das Spiel moderner wird. Die Entscheidung vom selben Nachmittag (D3D8-Schnittstellen auf DX11 nachbauen) wird zurückgenommen; sie war im Kern wieder die verworfene Übersetzungsschicht.
+  - **Weg:**
+    1. Neutrale, eigene Grafik-Begriffe ersetzen die D3D8-Typen und -Konstanten.
+    2. Der Spielcode wird Datei für Datei darauf umgestellt. Das Spiel läuft dabei weiter auf DX8, und jede Runde wird per Replay-Vergleich auf Pixelgleichheit geprüft.
+    3. Danach kommt ein natives DX11-Backend direkt auf RHI und `core_render`.
+    4. DX8-exe und DX11-exe werden verglichen.
+    5. Zum Schluss werden D3D8 und D3DX8 komplett gelöscht, auch die Caps- und Modusabfrage; die läuft dann über DXGI.
+  - **Aufwand:** grob 1,5- bis 2-mal so viel wie mit D3D8on11. Gezählt am 2026-12-05: 2.074 `DX8Wrapper::`-Aufrufzeilen, 2.637 Zeilen mit D3D8-Typen in 49 Dateien.
+  - **Erste Erfassung:**
+    - Von den Wrapper-Aufrufen sind 865 `Set_DX8_Texture_Stage_State` und 496 `Set_DX8_Render_State`; dazu 66× `_Get_D3D_Device8`.
+    - Größte Dateien: `W3DShaderManager.cpp` (532), `TerrainTex.cpp` (232), `W3DWater.cpp` (158), `W3DScene.cpp` (je ~93), Schatten (~60 je Datei).
+    - Die meiste Arbeit steckt also in den Gelände- und Effekt-Shadern, die Texturstufen von Hand setzen. Die sollen eigene, benannte Materialien bzw. HLSL-Shader werden statt einzelner Schalter.
+  - **Was bleibt:** RHI, Materialsystem, Textur-/Puffer-Klassen, DeviceResources, SurfaceOps, HLSL-Shader des Spiels und die Werkzeuge. Die D3D8on11-Bibliothek wird nicht weiter ausgebaut; ihre Messungen des D3D8-Verhaltens dienen als Prüf-Referenz.
+
 ## Überholt: Vorschlag „Engine und Inhalt trennen“ (durch „Ohne Contra“ entschieden)
 - Die Engine-Arbeit ist **für beide Varianten gleich**. Die Inhaltsfrage (Vanilla oder Contra) muss nicht jetzt entschieden werden.
 - **Etappe 1:** eigene Engine (Fork von TheSuperHackers) läuft mit **Vanilla Zero Hour** — rechtlich sauber, voll unter Kontrolle, gut zum Messen.

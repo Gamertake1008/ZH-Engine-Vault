@@ -301,7 +301,7 @@
 - Engine `c5cc0d80e`.
 - ~~**Nächstes:** `DX11Backend.cpp`~~ → überholt durch die Entscheidung unten (D3D8on11).
 
-### 2026-12-05 (Nachmittag) — Entscheidung: D3D8-Schnittstellen auf DX11 (`core_d3d8on11`)
+### 2026-12-05 (Nachmittag) — ÜBERHOLT (s. Abend, „Umplanung“): Entscheidung D3D8-Schnittstellen auf DX11 (`core_d3d8on11`)
 - **Entscheidung (ersetzt „eigenes `DX11Backend.cpp`“ und „DX11-Fassung der ~70 Geräteaufrufe im Wrapper per Build-Schalter“):** Die DX11-exe bekommt eine **eigene Implementierung der D3D8-Schnittstellen auf DX11**. `DX8Wrapper`, das DX8-Backend des `Renderer`, `DX8Caps` und der ganze Renderer-Code bleiben **eine einzige Fassung**. Die DX11-exe unterscheidet sich von der DX8-exe nur darin, welche D3D8-Implementierung dahintersteht.
   - **Warum:**
     - Wrapper, Backend und Caps rufen zusammen nur etwa **75 D3D8-Methoden** auf und dazu 4 D3DX-Texturfunktionen. Gezählt wurde in `dx8wrapper.cpp/.h`, `DX8Backend.cpp`, `dx8caps.cpp` und `drawstatelog.cpp`.
