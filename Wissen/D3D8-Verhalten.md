@@ -1,0 +1,58 @@
+# D3D8-Verhalten: am Original gemessen
+
+Alles hier ist **gegen echtes Direct3D 8 / D3DX 8 auf diesem PC gemessen** (AMD RX 9060 XT, Windows 10), nicht aus der Doku übernommen. Unsere DX11-Shader müssen genau dieses Bild liefern. Gemessen mit `materialtest`, `surfaceopstest` und dem Replay-Vergleich ([[Plan/DirectX11]], Werkzeuge).
+
+Die Eigenheiten der W3D-Klassen selbst (`ShaderClass`, Mapper, Licht) stehen in [[Plan/Material-Shader]]. Fallen beim Arbeiten stehen in [[Technik-Fallen]].
+
+## Rasterung und Tiefe
+- **Pixelmitten:** D3D8 legt sie auf ganze Koordinaten, D3D11 auf x,5. Für den Vergleich verschiebt der DX11-Shader das Bild um einen halben Pixel (`d3d8PixelCenters`).
+- **ZBIAS:** je Stufe **2 Einheiten des D24-Tiefenpuffers + 0,15 × Tiefensteigung**. In DX11: `DepthBias = -2·ZBIAS`, `SlopeScaledDepthBias = -0,15·ZBIAS`. Das Spiel benutzt ZBIAS 8 (Wasserspuren) und 7 (Drahtgitter in `W3DScene`). Achtung: hängt in D3D8 vom Treiber ab. Ziel ist „gleich wie das Original auf diesem Rechner“.
+- **MIN/MAG-Filter ohne Mip** und **Punktfilter auf exakter Texelgrenze:** siehe [[Technik-Fallen]].
+
+## Feste Grafik-Pipeline (Festfunktion)
+- **Stufe ohne Textur:** Liest die **Farb**-Rechnung die Textur, ist die ganze Stufe aus. Auf Stufe 0 heißt das: nur Vertexfarbe, alles danach entfällt. Liest nur die **Alpha**-Rechnung die Textur, liest sie 0. Argumente, die die Rechnung nicht benutzt, zählen nicht. Das Spiel hat beide Fälle.
+- **Alpha aus, Farbe an:** Stufe 0 ergibt Alpha 1, spätere Stufen reichen das bisherige Alpha weiter.
+- **Texturkoordinaten auffüllen:** nach der letzten vorhandenen Komponente eine 1, dann Nullen: (u,1,0,0), (u,v,1,0), (u,v,w,1). Darum steht der Versatz der W3D-Mapper in der dritten Spalte.
+- **Fehlende Vertexfarbe:** Diffus weiß, Glanz schwarz. Soll das Licht eine fehlende Vertexfarbe als Quelle nehmen, nimmt D3D die **Materialfarbe**.
+- **Bildschirm-Eckpunkte (XYZRHW):** keine Texturmatrix, Projektion nur bei 3 oder 4 Komponenten, Nebel aus dem Alpha der Glanzfarbe.
+- **Entfernungs-Nebel:** Das Spiel schaltet ihn ein, wenn die Karte es kann. Die AMD-Karte kann es, also Abstand zur Kamera statt Tiefe.
+- **Spot-Licht:** Der AMD-Treiber begrenzt den Spot-Faktor im inneren Kegel nicht auf 1 (die Spezifikation sagt 1). Das Spiel schickt nie Spot-Lichter an das Gerät, wir folgen der Spezifikation.
+- **FLAT-Schattierung:** Farbe der ersten Ecke des Dreiecks (wie D3D11 `nointerpolation`).
+
+## Texturformate
+- **V8U8 liefert Blau = 1** (D3D11 `R8G8_SNORM` liefert 0). Bump-Formate liegen deshalb als RGBA16F mit Blau = 1.
+- A8 liefert Farbe Schwarz (0,0,0,a), wie D3D11.
+- Vorzeichen-Werte werden erst gefiltert, dann für die Farbe auf 0…1 begrenzt.
+- X-Formate (X1R5G5B5, X4R4G4B4): Alpha = 1. Wir setzen die freien Bits beim Hochladen auf 1.
+- Der AMD-D3D8-Treiber kann **nicht anlegen:** R8G8B8, R3G3B2, A8R3G3B2, X4R4G4B4, P8, A8P8, L6V5U5. Das Spiel wandelt solche Texturen vorher um (`Get_Valid_Texture_Format`).
+- Wie jedes der 24 Formate in DX11 liegt, steht in `Render/TextureFormat.h`.
+
+## Pixel- und Vertex-Shader (ps.1.x / vs.1.1)
+- **texbem tN** nimmt die Bump-Matrix der Stufe N, aber **transponiert** gegenüber der Festfunktion: u' = u + M00·du + M01·dv, v' = v + M10·du + M11·dv.
+- **oFog**, das ein Vertex-Shader nicht schreibt, ist 0: Bei eingeschaltetem Nebel wird alles voll eingenebelt.
+- **texcoord:** Komponenten, die die Stufe nicht ausgibt, sind 0 (Blau ist 0, nicht 1).
+- **Zwischenwerte** werden nicht auf [−1, 1] begrenzt (`MaxPixelShaderValue` = FLT_MAX).
+- **mov a0.x** rundet ab: 0,6 → 0, 2,5 → 2.
+- **dp3** darf in ps.1.1 nicht nur Alpha schreiben, sonst lehnt D3D8 den Shader ab.
+- Der Treiber meldet Pixel-Shader-Version 1.4.
+
+## D3DX 8 (Textur- und Surface-Funktionen)
+Nachgebaut in `Render/SurfaceOps`, Byte für Byte geprüft (`surfaceopstest`, 431 Fälle gleich, 24 offen: nur DXT2/DXT4, nutzt das Spiel nicht).
+- **Kanal lesen:** `float(v) * (1.0f/float(max))`, ohne Bit-Wiederholung.
+- **Kanal schreiben:** `floor(double(f)*max + 0.5)`, das Produkt wird **nicht** auf float gerundet.
+- **Freie Bits:** In X-Formaten als 0 geschrieben. Gleiches Format, gleiche Größe = reine Bytekopie (freie Bits bleiben).
+- **DXT-Farbe:** Alle DXT1–5 werden wie DXT1 dekodiert (bei c0 ≤ c1 drei Farben, vierte Schwarz). Zwischenfarben als float `x + (y−x)·t` (t = 1/3, 2/3, 0,5), ohne Zwischenrundung.
+- **DXT-Alpha:** DXT3 `v·(1/15)`, DXT5 `a0 + (a1−a0)·(i/7 bzw. i/5)`.
+- **Gleiches DXT-Format, gleiche Größe und gleiches Blockraster:** Blöcke werden unverändert kopiert.
+- **Luminanz schreiben:** Gewichte 0,2125 / 0,7154 / 0,0721.
+- **Box 2:1 im gleichen Format** (auch `D3DXFilterTexture`): ganzzahlig je Kanal in seiner Bittiefe, `(a+b+c+d+2)>>2`. Bei X8R8G8B8 wird das X-Byte mitgemittelt, bei X1/X4 kommen die freien Bits als 0 heraus. Gilt **nur**, wenn beide Richtungen halbiert werden; Stufen mit 1 Texel Breite oder Höhe laufen über den float-Weg (X = 0).
+- **Dreiecksfilter 2:1:** trennbare Gewichte `1,7,7,1 /16` als float-Produkte, am Rand umgebrochen (Wrap), Summe in Speicherreihenfolge der Quelle, in float summiert, mit dem double-Weg kodiert.
+- **Lücke:** Bei DXT erzeugt `D3DXFilterTexture` die unteren Stufen mit eigenem DXT-Kompressor. Den haben wir nicht. Das Spiel braucht es nicht (Textur aus Surface nur für umgefärbte 16/32-Bit-Kopien).
+
+## Gerät
+- `D3DSURFACE_DESC::Size` rechnet mit auf 4 Bytes aufgefüllten Zeilen (1×1 R5G6B5 = 4). Back- und Auto-Tiefenpuffer melden **Size 0**.
+- Das D3D8 von Windows 10 läuft intern über D3D9. Unbekannte Zustandsnummern beantwortet es mit `0xBAADCAFE` statt mit einem Fehler.
+- `SetRenderTarget` setzt den Viewport auf das ganze neue Ziel.
+- `Reset` setzt alle Render-, Stufen- und Transformzustände auf die Grundwerte zurück.
+- `GetDepthStencilSurface` ohne Tiefenpuffer liefert `D3DERR_NOTFOUND`.
+- Im 32-Bit-Prozess meldet DXGI nur 3072 MB Grafikspeicher (ein Grund mehr für [[Plan/64-Bit]]).

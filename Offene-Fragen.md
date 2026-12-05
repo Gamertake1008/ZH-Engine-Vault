@@ -1,30 +1,14 @@
 # Offene Fragen
 
-## Beantwortet (2026-12-04)
-- **Was stört am meisten:** Mismatches, langsames Gameplay (große Schlachten), FPS-Limit. → Prioritäten in [[Plan/Ziele]].
-- **Multiplayer:** Online wäre schön, Sorge vor Serverkosten → vorerst **LAN über Radmin/Hamachi, maximal optimiert**.
-- **Für wen:** eigene Community, **ca. 250 Leute**.
-- **Umfang:** soll **wirklich groß** werden — eigene Engine, quasi ein neues Spiel.
-- **Basis:** offen — Vanilla Zero Hour oder Contra X, „was besser geeignet ist“. Empfehlung siehe [[Entscheidungen]].
+Beantwortete Fragen stehen nicht mehr hier, sondern in [[Entscheidungen]] bzw. [[Plan/Hauptziele]].
 
-## Noch offen an den Nutzer
-1. **Contra-Team:** Kennt jemand von euch die Contra-Entwickler / ist im Contra-Discord aktiv? Ihre Erlaubnis bzw. Mitarbeit entscheidet, ob Contra als Inhalt infrage kommt.
-2. **Mitstreiter:** Gibt es in der Community Leute, die C++, 3D-Modelle (W3D), INI-Modding oder Mapping können? Und Tester mit verschiedenen PCs?
-3. **GitHub:** Konto vorhanden? Bei Weitergabe der exe muss der Quellcode wegen GPL-3 ohnehin veröffentlicht werden.
-4. **Messbasis:** Karte/Replay, wo es besonders langsam wird? Wie viele Spieler sind typisch in einer LAN-Runde?
-5. **Wann treten Mismatches auf?** Mitten im Spiel nach X Minuten, direkt am Anfang, nur bei bestimmten Leuten?
-6. **Name** für das Projekt?
+## An den Nutzer (ohne Eile)
+1. **Mitstreiter:** Gibt es in der Community Leute, die C++, 3D-Modelle (W3D), INI-Modding oder Mapping können? Und Tester mit verschiedenen PCs (AMD/NVIDIA/Intel, wichtig für die DX11-Abnahme)?
+2. **Mismatches:** Wann treten sie auf? Mitten im Spiel nach X Minuten, direkt am Anfang, nur bei bestimmten Leuten?
+3. **Typische LAN-Runde:** Wie viele Spieler? Gibt es eine Karte, auf der es besonders langsam wird (für ein zweites Mess-Replay)?
+4. **Name** für das Projekt? (Der Fenstertitel zeigt heute den Autor des letzten Commits, siehe [[Technik-Fallen]].)
+5. **DirectX 11:** Teile, die auf heutigen PCs bzw. in Zero Hour unerreichbar sind, löschen statt umbauen? Liste in [[Plan/DirectX11]].
 
-## Zurückgestellt
-- ~~2026-12-04: Retail-Kompatibilität abschalten~~ → geklärt: Kompatibilität ist kein Ziel. Der Schalter wird umgelegt, sobald der DirectX-11-Pixelvergleich das alte Replay nicht mehr braucht. Siehe [[Entscheidungen]].
-
-## Technisch (von Claude zu klären)
-- Was hat Contra an `generals.ctr` gegenüber `Game.dat` verändert? (Binärvergleich, Contra-Discord/ModDB)
-- Läuft Contra X auf einer TheSuperHackers-exe?
-- Welche Version ist `Game.dat` genau (1.04 Steam)?
-- Aktueller Stand der FPS-Entkopplung und der Mismatch-Fixes bei TheSuperHackers.
-- Welche Community-Lobbydienste für Online gibt es heute, was kostet ein eigener Lobbyserver?
-- ~~2026-12-04~~ → **erledigt:** Der Nutzer hat im Spiel Very High eingestellt (`StaticGameLOD = VeryHigh`). Warum es vorher trotz `StaticGameLOD = Custom` in der `Options.ini` auf Detailstufe Low?**
-  - Gemessen bei Replay-Aufnahmen mit unserer Exe: `staticLOD=0`, Schatten aus. In der `Options.ini` steht `IdealStaticGameLOD = Low`.
-  - Möglicherweise spielt der Nutzer mit unserer Exe auch ohne Schatten. Das sollte er im Spiel prüfen: Optionen → Detail.
-  - Für das Messwerkzeug ist es egal, die Aufnahme erzwingt jetzt Very High.
+## Technisch (von Claude zu klären, wenn die Etappe dran ist)
+- Stand der FPS-Entkopplung und der Mismatch-Fixes bei TheSuperHackers (vor Etappe 5).
+- Welche Community-Lobbydienste für Online gibt es heute, was kostet ein eigener Lobbyserver (vor Etappe 6)?

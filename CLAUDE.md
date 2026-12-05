@@ -8,9 +8,9 @@
 - Vor jeder Architekturentscheidung fragen: Ist das eine Abkürzung gegenüber dem, was der Nutzer will? Wenn ja, nicht machen.
 
 - Antworten und Notizen **auf Deutsch**.
-- **Dieser Vault ist die Wahrheit.** Neue Erkenntnisse kommen hierher, nicht nur in den Chat. Überholtes wird als überholt markiert und nicht stehen gelassen.
+- **Dieser Vault ist die Wahrheit.** Neue Erkenntnisse kommen hierher, nicht nur in den Chat. **Überholtes wird gelöscht, nicht stehen gelassen** (der Git-Verlauf bewahrt es). Die Notizen beschreiben den aktuellen Stand, keine Tagebücher. Verworfene Wege bekommen nur eine Zeile in [[Entscheidungen]], damit sie nicht wieder aufgegriffen werden.
 - **Erst messen, dann optimieren.** Keine Optimierung ohne Vorher-/Nachher-Zahlen (FPS, Frametime, Ladezeit, Logik-Tick-Dauer) mit derselben Testkarte bzw. demselben Replay.
 - **Determinismus ist heilig.** Alles, was die Spiellogik berührt, muss Replays bitgleich abspielen. Rendering-Änderungen dürfen das nie beeinflussen.
 - **Original nie überschreiben.** Eigene exe daneben legen; `generals.ctr`/`modded.exe`/`Game.dat` vorher sichern.
 - **Nicht doppelt bauen:** Vor jeder Arbeit prüfen, ob TheSuperHackers es schon gemacht hat → [[Quellen]].
-- Code liegt später in einem eigenen Ordner (nicht im Vault), hier nur Wissen.
+- Code liegt im Engine-Repo (`C:\Users\tanki\Desktop\ZH-Engine`, siehe [[Start]]), hier nur Wissen.

@@ -1,8 +1,17 @@
 # Material-Shader in W3D-Begriffen (Entwurf 2026-12-05)
 
-Teil von [[Plan/DirectX11]]. Ersetzt für das Spiel den bisherigen Weg `ShaderBits` → D3D8-Texturstufen → `FixedFunction.hlsl`. Der bleibt nur als Prüfwerkzeug (`core_render_check`), siehe [[Entscheidungen]] vom 2026-12-05.
+Teil von [[Plan/DirectX11]]. Das ist der Shader, mit dem das Spiel unter DX11 alle normalen Oberflächen zeichnet (Modelle, Einheiten, Gebäude, Partikel, Oberfläche). Der alte Nachbau der D3D8-Texturstufen (`FixedFunction.hlsl` in `core_render_check`) ist nur das Prüfwerkzeug, gegen das dieser Shader verglichen wird.
 
-**Grundlage:** ganz gelesen: `shader.cpp`, `vertmaterial.cpp`, `mapper.cpp`/`.h`, `matrixmapper.cpp`/`.h`, der Licht-Teil von `dx8wrapper.cpp` (`Set_Light`, `Set_Light_Environment`, Grundzustände), `lightenvironment.cpp`/`.h` (GeneralsMD). Dazu die gemessenen D3D8-Regeln aus `FixedFunction.hlsl`, die für den pixelgleichen Vergleich gelten.
+**Grundlage:** ganz gelesen: `shader.cpp`, `vertmaterial.cpp`, `mapper.cpp`/`.h`, `matrixmapper.cpp`/`.h`, der Licht-Teil von `dx8wrapper.cpp` (`Set_Light`, `Set_Light_Environment`, Grundzustände), `lightenvironment.cpp`/`.h` (GeneralsMD). Dazu die gemessenen D3D8-Regeln aus [[Wissen/D3D8-Verhalten]], die für den pixelgleichen Vergleich gelten.
+
+## Eigenheiten von `ShaderClass` (müssen exakt so bleiben, alle Assets sind damit gebaut)
+- **Quell-Mischfaktor 3** heißt `SRCBLEND_ONE_MINUS_SRC_ALPHA`, wird aber als **DESTCOLOR** gemischt (`srcBlendLUT`). Wir übernehmen das Verhalten, nicht den Namen.
+- **Alpha-Test:** Schwelle fest 0x60 (96/255), Vergleich „≥“. Der Sonderfall für invertiertes Alpha im Code wird nie erreicht.
+- **Detail-Funktionen SUB, SUBR, BLEND** rechnen anders als die Kommentare in `shader.h` sagen (Formeln unten). Maßgeblich ist der Code.
+- `GRADIENT_MODULATE2X` prüft die falsche Fähigkeits-Konstante, ergibt auf jeder heutigen Karte trotzdem MODULATE2X.
+- `Get_Depth_Compare()` hat einen Klammerfehler (`&` vor `>>`), wirkt nur zufällig richtig (Verschiebung 0).
+- Tiefenvergleich: D3D-Wert = Engine-Wert + 1. Culling-Richtung kann global umgedreht werden (`Invert_Backface_Culling`, für Spiegelungen).
+- **Entfällt ersatzlos:** der Voodoo3-Sonderweg (3dfx) und N-Patches (Hardware-Tessellierung von 2001); keine heutige Karte nimmt diese Wege.
 
 ## Leitgedanke
 
@@ -29,7 +38,7 @@ Ohne Texturierung (`TEXTURING_DISABLE`): Ergebnis D, keine Detailstufe.
 
 **Detailfarbe** (`DETAILCOLOR`; L = bisheriges Ergebnis, O = T1):
 DETAIL = O · SCALE = L·O · INVSCALE = O+L−O·L · ADD = L+O · **SUB = O−L** · **SUBR = L−O** · **BLEND = lerp(L, O, O.a)** · DETAILBLEND = lerp(L, O, L.a) · ADDSIGNED = L+O−0,5 · ADDSIGNED2X = 2·(L+O−0,5) · SCALE2X = 2·L·O · MODALPHAADDCOLOR = L.rgb + L.a·O.rgb.
-(Fett: weicht von den Kommentaren in `shader.h` ab, der Code gilt, siehe [[Plan/Materialsystem]].)
+(Fett: weicht von den Kommentaren in `shader.h` ab, der Code gilt.)
 
 **Detail-Alpha** (`DETAILALPHA`): DETAIL = O.a · SCALE = L.a·O.a · INVSCALE = O.a+L.a−O.a·L.a.
 Ist nur die Farbe an, bleibt Alpha = L.a; ist nur Alpha an, bleibt die Farbe = L.
@@ -104,7 +113,7 @@ Rechnung: UV = (Zeile 0 · Eingabe, Zeile 1 · Eingabe). **Projiziert** (Screen,
 - **`core_render`** bekommt `W3DMaterial.h/.cpp` und `Shaders/W3DMaterial.hlsl`. Kompiliert beim Bauen mit `fxc` (`rhi_add_shader`), kein Laufzeit-Compiler.
 - `core_render` hängt nicht von WW3D2 ab. Darum eigene Beschreibungen **mit den W3D-Namen und -Werten**: `MaterialShading` (Primärverlauf, Detailfarbe, Detail-Alpha, Texturierung, Alpha-Test, Glanz, Nebelart), `MaterialColors` (VertexMaterial), `LightSet` (bis 4 `RenderLight` + Umgebung), `TextureMapping` je Stufe. Das DX11-Backend füllt sie aus `ShaderClass`/`VertexMaterialClass`/Mapper durch Feld-für-Feld-Übernahme.
 - **Eingangs-Signatur:** Vorschlag: die bestehende feste Signatur aus `VertexFormat` behalten (Position, Normale, 2 Farben, 8 UV-Sätze; fehlende Werte aus dem Vorgabe-Puffer). Sie beschreibt die W3D-Vertexformate, ist schon geprüft, und ein Shader reicht für alle Formate.
-- **Verzweigung statt Varianten:** Die Auswahl (Primärverlauf, Detail, Mapper-Eingabe, Lichtart) ist je Zeichenaufruf gleich. Vorschlag: zuerst ein Shader mit einheitlichen Verzweigungen (jeder Pixel nimmt denselben Weg). **Abwägung:** Der Plan vom 2026-12-04 ([[Plan/Materialsystem]]) wollte beim Bauen kompilierte Varianten für die im Spiel gezählten Kombinationen. Die wären pro Pixel etwas schneller, kosten aber einen Zähl-Lauf, viele Shader und Pipeline-Objekte, und eine nicht gezählte Kombination fehlt dann. Beide Wege zeigen dasselbe Bild. Nach Regel „erst messen“: mit dem fertigen Backend messen und nur dann Varianten bauen, wenn die Messung es zeigt. Die Formeln stehen in Funktionen, ein späterer Wechsel ändert nur, wie sie ausgewählt werden.
+- **Verzweigung statt Varianten:** Die Auswahl (Primärverlauf, Detail, Mapper-Eingabe, Lichtart) ist je Zeichenaufruf gleich. Vorschlag: zuerst ein Shader mit einheitlichen Verzweigungen (jeder Pixel nimmt denselben Weg). **Abwägung:** Die Alternative sind beim Bauen kompilierte Varianten für die im Spiel gezählten Kombinationen ([[Plan/Zeichenzustaende]]). Die wären pro Pixel etwas schneller, kosten aber einen Zähl-Lauf, viele Shader und Pipeline-Objekte, und eine nicht gezählte Kombination fehlt dann. Beide Wege zeigen dasselbe Bild. Nach Regel „erst messen“: mit dem fertigen Backend messen und nur dann Varianten bauen, wenn die Messung es zeigt. Die Formeln stehen in Funktionen, ein späterer Wechsel ändert nur, wie sie ausgewählt werden.
 
 ## 7. Prüfung
 

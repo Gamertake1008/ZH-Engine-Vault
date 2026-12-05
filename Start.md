@@ -1,23 +1,27 @@
 # Contra-Engine-Dev
 
-Langzeitprojekt: die Zero-Hour-Engine (SAGE, Quellcode von EA, GPL-3) modernisieren und schneller machen, damit **Contra X** flüssiger läuft.
+Langzeitprojekt: die Zero-Hour-Engine (SAGE, Quellcode von EA, GPL-3) modernisieren und schneller machen. Basis ist **Vanilla Zero Hour**, Contra nur als Inspiration (siehe [[Entscheidungen]]).
 
 ## Einstieg
 | Frage | Datei |
 |---|---|
-| Wie wird hier gearbeitet | [[CLAUDE]] |
-| Was ist installiert, wie lädt Contra | [[Ist-Stand/Installation]] |
-| **Die 5 Hauptziele** | [[Plan/Hauptziele]] |
-| Was soll gebaut werden, wie realistisch ist es | [[Plan/Ziele]], [[Plan/64-Bit]] |
-| **DirectX-11-Umbau (aktuell)** | [[Plan/DirectX11]], [[Plan/Zeichenzustaende]] |
-| Was wurde gemessen | [[Ist-Stand/Messungen]] |
-| Was ist der nächste Schritt | [[Plan/Roadmap]] |
+| **Wie wird hier gearbeitet (PRIO 1)** | [[CLAUDE]] |
+| Was ist entschieden, was ist verworfen | [[Entscheidungen]] |
+| Die Ziele des Nutzers | [[Plan/Hauptziele]] |
+| **Was ist der nächste Schritt** | [[Plan/Roadmap]] |
+| **DirectX-11-Umbau: Plan, Stand, Werkzeuge** | [[Plan/DirectX11]] |
+| Neuer Material-Shader (jetzt in Arbeit) | [[Plan/Material-Shader]] |
+| Was Wasser, Gelände und Bildschirmfilter wirklich tun | [[Plan/Effekte]] |
+| Welche Zeichenzustände das Spiel benutzt | [[Plan/Zeichenzustaende]] |
+| Was am Original (D3D8/D3DX8) gemessen wurde | [[Wissen/D3D8-Verhalten]] |
+| 64-Bit-Umbau | [[Plan/64-Bit]] |
+| Was gemessen wurde (Logik, Pathfinding) | [[Ist-Stand/Messungen]] |
+| Was ist installiert | [[Ist-Stand/Installation]] |
 | **Fallen, die schon Zeit gekostet haben** | [[Technik-Fallen]] |
-| Vault auf einem neuen PC einrichten | [[Anleitung-Kollege]] |
 | Was ist noch ungeklärt | [[Offene-Fragen]] |
 | Wer hat schon was gemacht (nicht doppelt bauen) | [[Quellen]] |
-| Was ist entschieden und warum | [[Entscheidungen]] |
+| Vault und Code auf einem zweiten PC | [[Anleitung-Kollege]] |
 
-## Status
-- 2026-12-04: Vault angelegt, Installation geprüft, Plan bewertet. Noch kein Code.
-- 2026-12-04: Ziele geklärt (Mismatches, langsames Gameplay, FPS-Limit, LAN via Radmin/Hamachi; Community ~250; großes Projekt). Vorschlag „Engine und Inhalt trennen“ in [[Entscheidungen]] wartet auf Bestätigung.
+## Wo der Code liegt
+- Engine: `C:\Users\tanki\Desktop\ZH-Engine`, GitHub `Gamertake1008/ZH-Engine`, Zweig **`dx11`** (DirectX-11-Umbau); `main` = spielbare D3D8-Version.
+- Testordner zum Spielen und Messen: `C:\Users\tanki\ZH-Engine-Test` (Start: Desktop-Verknüpfung „ZH-Engine starten“).

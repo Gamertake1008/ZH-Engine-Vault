@@ -1,4 +1,4 @@
-# Roadmap (Stand 2026-12-05, DX11 umgeplant)
+# Roadmap (Stand 2026-12-05)
 
 Basis: Vanilla Zero Hour + eigene Engine (Fork TheSuperHackers). Siehe [[Entscheidungen]], [[Plan/Hauptziele]].
 **Reihenfolge laut Nutzer: erst Engine-Umbau (DirectX 11 + 64 Bit), danach Pathfinding.**
@@ -13,26 +13,24 @@ Basis: Vanilla Zero Hour + eigene Engine (Fork TheSuperHackers). Siehe [[Entsche
 ## Etappe 2 — Messen ✅
 - [x] Logik aufgeschlüsselt → **Pathfinding 69 %** ([[Ist-Stand/Messungen]])
 
-## Etappe 3 — Grafik: DirectX 11 (läuft, Zweig `dx11`)
-Plan: [[Plan/DirectX11]]. **Nativer** D3D11-Renderer (eigene RHI + HLSL), D3D8 fliegt am Ende komplett raus. Bis zur Abnahme bleibt `main` (D3D8) spielbar.
-> **PRIO 1:** keine Abkürzungen, Zeit lassen ([[CLAUDE]]). Der D3D8-Dolmetscher (D3D8on11) war ein Irrweg und ist überholt (2026-12-05).
-- [x] RHI + D3D11-Gerät, Bildvergleichs-Werkzeuge
-- [x] Materialsystem in HLSL (pixelgleich), Licht, Texturkoordinaten, alle Vertex- und Texturformate — **2026-12-05 als D3D8-Nachbau erkannt, jetzt Prüfwerkzeug**; Vertex- und Texturformate bleiben
-- [x] Textur-/Puffer-Klassen, DeviceResources, SurfaceOps; HLSL-Fassungen der Spiel-Shader
-- [x] Direkte D3D8-Aufrufe im Spielcode auf `DX8Wrapper`/`Renderer` umgestellt (Replay-geprüft)
-- [x] D3D8on11 aus dem Code entfernt (Engine `6415fb415`). **Kein Übersetzer, nirgends:** `FixedFunction` und `LegacyShader` sind nur noch Prüfwerkzeuge, Effekte bekommen handgeschriebene HLSL-Shader ([[Entscheidungen]]).
-- [x] Zählwerkzeug `count-d3d-terms.py`: D3D-Begriffe außerhalb des DX8-Backends. Ausgangswert **2.103 Zeilen in 51 Dateien** (Ziel 0)
-- [x] Entwurf der neutralen Grafik-Begriffe überarbeitet nach `W3DShaderManager`, `TerrainTex`, `W3DWater` ([[Plan/Effekte]], [[Plan/DirectX11]])
-- [x] Prüf-Bibliothek `core_render_check`: alles, was D3D8 nachbaut (auch das bisherige Materialsystem, siehe [[Entscheidungen]]), ist vom Laufzeit-Code getrennt (Engine `5d3cebb93`)
-- [x] Entwurf des Material-Shaders in W3D-Begriffen ([[Plan/Material-Shader]]), alle Grundlagen ganz gelesen
-- [ ] **Jetzt:** `W3DMaterial.hlsl` in `core_render` bauen, geprüft mit `materialtest` gegen echtes D3D8
-- [ ] Offene Entscheidung: tote Teile löschen statt umbauen?
-- [ ] Begriffe in `Renderer` anlegen und im DX8-Backend umsetzen
-- [ ] Spielcode Datei für Datei umstellen, bis 0 D3D8-Begriffe außerhalb des Backends (Zähler `count-d3d-terms.py`, Gruppe Ziel), jeweils Replay-pixelgleich
+## Etappe 3 — Grafik: echtes DirectX 11 (läuft, Zweig `dx11`)
+Plan und Stand: [[Plan/DirectX11]]. Bis zur Abnahme bleibt `main` (D3D8) spielbar.
+> **PRIO 1:** keine Abkürzungen, Zeit lassen ([[CLAUDE]]). Kein Übersetzer, nirgends ([[Entscheidungen]]).
+- [x] RHI + D3D11-Gerät, Bildvergleichs-Werkzeuge (Replay-Vergleich, `materialtest`, `surfaceopstest`, `imagediff`)
+- [x] Render-Bibliothek: Vertex- und Texturformate, Textur-/Puffer-Klassen, DeviceResources, SurfaceOps (alles gegen D3D8 geprüft)
+- [x] Spielcode greift nicht mehr am Wrapper vorbei aufs D3D8-Gerät zu; Puffer/Surfaces/Texturen sind neutrale `Renderer`-Handles (Replay-geprüft)
+- [x] Prüf-Bibliothek `core_render_check`: alles, was D3D8 nachbaut, ist vom Laufzeit-Code getrennt
+- [x] Zähler `count-d3d-terms.py`: **1.990 Zeilen** mit D3D-Begriffen im Spielcode (Ziel 0)
+- [x] Gelesen und beschrieben: Wasser, Shader-Manager, `TerrainTex` ([[Plan/Effekte]]); Entwurf Material-Shader ([[Plan/Material-Shader]])
+- [ ] **Jetzt:** `W3DMaterial.hlsl` in `core_render` bauen, mit `materialtest` gegen echtes D3D8 prüfen
+- [ ] Grundbegriffe in `Renderer` anlegen und im DX8-Backend umsetzen
+- [ ] Effekte: Wasser zuerst, dann Gelände/Straßen/Bildschirmfilter, `W3DScene`, Schatten
+- [ ] Spielcode Datei für Datei umstellen, bis der Zähler „Ziel“ auf 0 steht, jeweils Replay-pixelgleich
 - [ ] Natives `D3D11Backend.cpp`
 - [ ] DX8-exe gegen DX11-exe pixelgleich (alle Karten, Multiplayer)
-- [ ] WorldBuilder (Zero Hour) auf DX11 (Nutzer: ja, aber erst nach dem Spiel)
+- [ ] WorldBuilder (Zero Hour) auf DX11 (nach dem Spiel)
 - [ ] D3D8/D3DX8 komplett löschen (auch Caps/Modi → DXGI)
+- [ ] Offene Entscheidung: unerreichbare Teile löschen statt umbauen? ([[Plan/DirectX11]])
 
 ## Etappe 4 — 64 Bit
 Plan: [[Plan/64-Bit]]. Braucht Etappe 3 fertig + Ersatz für Miles (Audio) und Bink (Video).

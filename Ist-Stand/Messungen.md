@@ -43,5 +43,3 @@ Build `win32-profile` + eigene Messpunkte (Commit folgt), `-headless -noaudio -r
 
 ## Schneller Hebel gefunden
 TheSuperHackers hat eine schnellere Wegfindung schon eingebaut (Kommentar in `PathfindCell.cpp`: „reducing pathfinding overhead by 50–66 %“), **aber nur aktiv, wenn der Build nicht retail-kompatibel ist** (`RETAIL_COMPATIBLE_PATHFINDING`). Schalter: CMake `RTS_BUILD_OPTION_RETAIL_COMPATIBLE_GAME=OFF` → schaltet alle retail-inkompatiblen Fixes ein. Folge: kein Zusammenspiel mit normalem ZH, alte Replays (auch messung1) laufen auseinander → neues Mess-Replay nötig.
-
-**Einordnung:** Die reine Logik braucht für ein ca. 10–12 Minuten langes Spiel knapp 6 Minuten — also im Schnitt grob die Hälfte der Echtzeit. Da der Anfang des Spiels billig ist, liegt das Spätspiel vermutlich **über** dem 33-ms-Budget pro Logik-Schritt → genau das „Langsamwerden“. Genaue Aufschlüsselung (KI, Pathfinding …) folgt mit Tracy.
