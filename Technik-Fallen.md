@@ -31,3 +31,4 @@ GenTool (`d3d8.dll` im Spielordner) meldet „not compatible with this game exec
 - **Halber Pixel Versatz:** D3D8/9 legen Pixelmitten auf ganze Koordinaten, D3D10/11 auf x,5. Beim Vergleich (und später bei UI/2D) muss die D3D8-Seite um 0,5 Pixel verschoben werden, sonst weicht jede Kante und jede Texturabtastung ab. Betrifft im Spiel alles, was pixelgenau gezeichnet wird (Menüs, Schrift, Minimap).
 - fxc-Header (`/Fh`) deklarieren den Bytecode als `const BYTE[]` → ohne `windows.h` vorher `using BYTE = unsigned char;`.
 - PowerShell 5.1 `Set-Content -Encoding utf8` schreibt ein **BOM** an den Dateianfang → für Quellcode Edit-Werkzeug oder Bash nehmen.
+- **Bildschirmfilter testen:** Mit Kantenglättung (`AntiAliasing` > 0 in der Options.ini) legt das Spiel keine Render-Textur an, Schwarz-Weiß/Bewegungsunschärfe/Überblenden sind dann still aus. Ein MATCH im Mess-Replay beweist für diese Stellen nichts → `filter-test.patch` (siehe [[Plan/DirectX11]], Runde 13).

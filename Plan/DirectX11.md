@@ -192,3 +192,12 @@
   - 8 Frames MATCH, **Zähler 63 → 56**.
   - **Offen:** Ob in `messung-wasser.rep` überhaupt Schnee fällt, ist nicht bestätigt (`SnowEnabled` wird pro Karte gesetzt). Bei Gelegenheit ein Replay auf einer Karte mit Schneefall prüfen.
 - **Runde 12 (Shader-Dateien):** `LoadAndCreateD3DShader` erzeugt Pixel- und Vertex-Shader über den Renderer (neu: `Create_Vertex_Shader`). Der Dateiname ist der Name, über den DX11 das HLSL-Gegenstück findet (z. B. `shaders\monochrome.pso`). 8 Frames MATCH, **Zähler 56 → 54**.
+- **Runde 13 (Bildschirm-Kopie, Shader-Manager fertig):**
+  - Neu im Renderer: `Create_Screen_Copy`, `Start_/Stop_Rendering_To_Screen_Copy`, `Release_Screen_Copy` (Render-Textur so groß wie der Backbuffer, für Bildschirmfilter und Smudge) und `Get_Adapter_Info` (Hersteller/Treiber für die Chipsatz-Erkennung).
+  - Der Shader-Manager hält keine DX8-Surfaces mehr, `endRenderToTexture`/`getRenderTexture` liefern `TextureClass`. Shader-Manager, Smudge und Schnee sind jetzt 0.
+  - **Zähler 54 → 17** (nur noch der Profiler). Engine `973a933b6`.
+  - **Messfalle:** Das Mess-Replay läuft diesen Weg gar nicht. Der Standardfilter zeichnet seit einem TSH-Fix nicht mehr in eine Textur, und mit `AntiAliasing = 8` (Options.ini dieses PCs) legt das Spiel die Render-Textur überhaupt nicht an – dann sind Schwarz-Weiß, Bewegungsunschärfe und Überblenden ganz aus.
+  - **Deshalb eigener Filtertest:** `%LOCALAPPDATA%\ZH-Engine\port-check\filter-test.patch` erzwingt im Aufnahme-Modus einen Filter über `ZH_TEST_FILTER` / `ZH_TEST_FILTER_MODE` (1/1 = Schwarz-Weiß; `setFadeParameters(1,1)` ist nötig, sonst ist die Filterstärke 0) und schreibt den Filterzustand in `capture_info.txt`. Ablauf: Options.ini sichern, `AntiAliasing = 0`, Vorgänger-Commit + Patch als `generalszh-base-filter.exe` bauen, aktuellen Stand + Patch mit `port-check.ps1 -BaseExe generalszh-base-filter.exe` vergleichen, alles zurückstellen.
+  - Ergebnis: 3D-Ansicht schwarz-weiß, Oberfläche farbig (richtig so, der Filter gilt nur der 3D-Ansicht), 4 Frames MATCH. Normaler Lauf mit MSAA 8: 8 Frames MATCH.
+  - **Für Phase 2:** Mit MSAA gibt es keine Filter. In DX11 kann man das MSAA-Bild per `ResolveSubresource` in die Kopie auflösen – dann gehen Filter auch mit Kantenglättung.
+  - **Nächstes:** Profiler (17, nur mit `PROFILER_ENABLED` gebaut), danach die Ressourcen-Klassen (190) als DX11-Version auf `TextureResource`/`BufferResource`.
