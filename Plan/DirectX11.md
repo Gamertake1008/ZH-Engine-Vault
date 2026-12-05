@@ -277,4 +277,26 @@
     - Die 16 Produkte werden in Speicherreihenfolge der Quelle aufsummiert (Zeile, dann Spalte).
     - Summiert wird in float, kodiert mit dem double-Weg von oben.
 - Engine `9f7c47454`.
-- **Nächstes:** DX11-Backend-Handles auf `BufferResource`/`TextureResource`. Surfaces werden CPU-Bilder bzw. Sichten auf eine Texturebene und nutzen SurfaceOps. Dann der Build-Schalter, dann Zeichnen über `FixedFunctionRenderer`.
+
+### 2026-12-05 (Tag, weiter) — DeviceResources: Texturen und Surfaces für das DX11-Backend
+- **`Render/DeviceResources`** enthält die Objekte hinter `RenderTexture`/`RenderSurface` für das spätere DX11-Backend. Sie verhalten sich wie unter D3D8 und haben COM-artige Referenzzählung.
+  - `render::Texture`:
+    - Arten: 2D, Tiefe, Würfel, Volumen.
+    - Pools: Default, Managed, Systemspeicher.
+    - 2D-Texturen laufen über `TextureResource`. Systemspeicher-Texturen haben dabei nur die Speicherkopie und keine GPU-Textur.
+    - Tiefentexturen sind reine GPU-Texturen und nicht sperrbar.
+    - **Würfel- und Volumentexturen** gibt es vorerst nur im Speicher, ohne GPU-Gegenstück. Das Spiel legt sie über die Asset-Typen an, zeichnet aber keine.
+  - `render::Surface`: entweder ein eigenes Bild (`CreateImageSurface`) oder eine Mip-Stufe einer 2D-Textur. Im zweiten Fall hält die Surface die Textur am Leben.
+  - Operationen: `copySurfaceRects`, `loadSurfaceFromSurface`, `updateTexture`, `generateMipLevels`. Sie laufen über SurfaceOps.
+- **Geprüft in `surfaceopstest`: 90 neue Fälle.** Dieselben Abläufe laufen einmal mit D3D8/D3DX und einmal mit DeviceResources auf einem D3D11-Gerät. Verglichen wird jede Stufe Byte für Byte. Zusätzlich wird die GPU-Textur zurückgelesen und mit der umgewandelten Speicherkopie verglichen, das prüft den Upload. Die Abläufe:
+  - Stufenzahl und -größen wie bei `D3DXCreateTexture`, auch bei Größen, die keine Zweierpotenz sind;
+  - Sperren ganzer Stufen und von Rechtecken, mit `D3DXFilterTexture` danach;
+  - Textur aus einer Surface;
+  - Laden auf eine Stufe mit Rechtecken, None- und Dreiecksfilter;
+  - `CopyRects`.
+  - **Ergebnis: 431 Fälle, 0 anders, 24 offen** (nur DXT2/DXT4). Alle 13 ctest-Fälle mit Label `rhi` sind grün.
+- **Neue D3DX-Regel:** Bei gleichem DXT-Format, gleicher Größe und gleichem Blockraster kopiert D3DX die Blöcke unverändert.
+- **Lücke, bewusst offen:** Bei DXT erzeugt `D3DXFilterTexture` die unteren Stufen mit seinem eigenen DXT-Kompressor neu. Den hat SurfaceOps nicht. Das Spiel macht Texturen aus Surfaces aber nur für umgefärbte bzw. farbverschobene Kopien (`W3DAssetManager`). Die verlangen 16- oder 32-Bit-Formate, also kein DXT. `generateMipLevels` liefert bei DXT `false`.
+- **RHI:** `readTexture` legt die Staging-Textur jetzt mit der ganzen Mip-Kette an. Sonst scheitert das Zurücklesen von BC-Stufen unter 4×4.
+- Engine `c5cc0d80e`.
+- **Nächstes:** `DX11Backend.cpp`. Die Ressourcenmethoden des `Renderer` auf DeviceResources und `BufferResource`, dann der Build-Schalter, dann Gerät/Swapchain und Zeichnen über `FixedFunctionRenderer`.
