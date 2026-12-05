@@ -75,8 +75,8 @@ Ist nur die Farbe an, bleibt Alpha = L.a; ist nur Alpha an, bleibt die Farbe = L
    - **Richtung**: Weltrichtung zum Licht, Diffus; Glanz weiß nur bei Licht 0, sonst schwarz; kein Umgebungsanteil.
    - **Punkt** (`isPointLight`): Mitte, Diffus, Umgebungsanteil, Reichweite = äußerer Radius, Abschwächung 1 / (1 + (0,1/innerer Radius)·d + (8/äußerer Radius²)·d²). Gleiche Radien → linearer Anteil 0.
    - Aus `Set_Light_Environment`. Schwache Punkt-/Spotlichter hat die Lichtumgebung schon auf der CPU in Umgebungslicht umgerechnet, Spots kommen dort nie als Spot an.
-2. **`Renderer::Set_Light(LightClass)`**: nur `W3DWater` (eine Richtungslampe, Umgebung 0,1, Diffus 1). Die Umrechnung erlaubt auch Punkt und Spot, aber kein Aufrufer gibt etwas anderes als eine Richtungslampe hinein. **Spot entfällt** ([[Entscheidungen]], toter Code wird nicht nachgebaut); Punkt bleibt, weil die Lichtumgebung ihn braucht.
-3. **Szenen-Umgebung** direkt gesetzt: `W3DScene` (Umgebungslicht der Szene), `W3DWater` (0 = aus).
+2. **Sortier-Renderer** (`sortingrenderer.cpp`): merkt sich beim Einsortieren die Lichter und setzt sie vor dem Zeichnen wieder (`Renderer::Set_Light`/`Clear_Light`), nur bis zum ersten ausgeschalteten Licht. Ein einzelnes `LightClass`-Licht setzt niemand mehr (die Aufrufe in `scene.cpp` und `W3DWater` waren toter Code und sind gelöscht). **Spot entfällt** ([[Entscheidungen]]); Punkt bleibt, weil die Lichtumgebung ihn braucht.
+3. **Szenen-Umgebung** direkt gesetzt: `Renderer::Set_Ambient` aus `WW3D::Render` und `W3DScene` (Umgebungslicht der Szene).
 
 **Formel** (bleibt exakt, sie ist das Aussehen des Spiels; Rechnung im Kameraraum):
 Diffus = sat(E + A·(Umgebung + Σ Lichtumgebung·Abschw.) + Dm·Σ Diffus·max(N·L, 0)·Abschw.), Alpha = Dm.a.
@@ -85,10 +85,10 @@ Punktlicht außerhalb der Reichweite trägt nichts bei, auch keinen Umgebungsant
 
 **Material** (`VertexMaterialClass`): Umgebung, Diffus, Glanz, Eigenleuchten, Glanzstärke. Umgebung/Diffus/Eigenleuchten dürfen aus Vertexfarbe 1 oder 2 kommen (`Set_*_Color_Source`), Glanz immer aus dem Material. Fehlt die Vertexfarbe im Format: Vertex-Diffus weiß, Vertex-Glanz schwarz, eine Farbquelle „Vertex“ fällt auf die Materialfarbe zurück.
 **Licht aus** (`UseLighting` false, auch `Apply_Null`, Einfärben): D = Vertexfarbe 1, S = Vertexfarbe 2.
-**Normalen** werden normalisiert, wenn das Objekt skaliert ist (`Get_ObjectScale() != 1`, `dx8renderer.cpp`), sonst nicht.
+**Normalen** werden normalisiert, wenn das Objekt skaliert ist (`Get_ObjectScale() != 1`, `dx8renderer.cpp`, `Renderer::Set_Normalize_Normals`), sonst nicht.
 **Ohne Wirkung:** die Material-Flags `DEPTH_CUE` und `COPY_SPECULAR_TO_DIFFUSE` werden gesetzt, aber nirgends gelesen.
 
-**Neutraler Begriff `RenderLight`** (statt `D3DLIGHT8`, gebaut in `W3DMaterial.h`): Art {Richtung, Punkt}, Diffus, Glanz, Umgebung, Position und Leuchtrichtung **in Weltkoordinaten**, Reichweite, Abschwächung (konstant, linear, quadratisch). `LightSet` = Szenen-Umgebung + bis zu 4 Lichter. `Set_Light_Environment` und `Set_Light(LightClass)` füllen ihn (die Regeln oben stehen dann einmal im neutralen Code), das DX8-Backend macht daraus `D3DLIGHT8`, das DX11-Backend die Konstanten.
+**Neutraler Begriff im Spielcode: `RenderLightDesc`** (`Renderer.h`, statt `D3DLIGHT8`): Art {Richtung, Punkt}, Diffus, Glanz, Umgebung, Position und Leuchtrichtung **in Weltkoordinaten**, Reichweite, Abschwächung (konstant, linear, quadratisch). Die Regeln oben stehen einmal in `LightEnvironmentClass::Get_Render_Light`. Der DX8-Kern speichert `RenderLightDesc` im Zustand und macht erst beim Anwenden `D3DLIGHT8` daraus (`To_D3D_Light`). Das DX11-Backend übernimmt `RenderLightDesc` Feld für Feld in `RenderLight`/`LightSet` von `W3DMaterial.h` (`LightSet` = Szenen-Umgebung + bis zu 4 Lichter), genau wie beim Material.
 
 ## 4. Texturkoordinaten im Vertex-Shader (aus den Mappern)
 

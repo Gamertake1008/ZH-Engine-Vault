@@ -27,9 +27,9 @@ Zero Hour läuft auf **echtem DirectX 11**: Der Spielcode spricht neutrale Grafi
 
 | Gruppe | Zeilen | Dateien | binden D3D8/Wrapper ein | Zeilen mit `DX8Wrapper::` |
 |---|---|---|---|---|
-| **Ziel** (Core + GeneralsMD, muss auf 0) | **1.911** | 45 | 60 | 1.372 |
-| DX8-Kern (`dx8wrapper`, `dx8caps`, `dx8convert`, `drawstatelog`) | 1.064 | 6 | 6 | |
-| Editoren (WorldBuilder, später) | 38 | 3 | 1 | |
+| **Ziel** (Core + GeneralsMD, muss auf 0) | **1.898** | 45 | 60 | 1.359 |
+| DX8-Kern (`dx8wrapper`, `dx8caps`, `drawstatelog`) | 1.071 | 5 | 5 | |
+| Editoren (WorldBuilder, später) | 22 | 3 | 1 | |
 
 - Größte Brocken im Ziel: `W3DShaderManager.cpp`, `shader.cpp`, `TerrainTex.cpp`, `W3DWater.cpp`, `W3DScene.cpp`, `formconv.cpp`, `W3DVolumetricShadow.cpp`.
 
@@ -40,7 +40,9 @@ Die `Renderer`-Schnittstelle von TheSuperHackers ist schon neutral (`WW3DFormat`
 3. **Benannte Effekte** mit eigener Parameter-Struktur und je einem HLSL-Shader: `Terrain`, `FlatTerrain`, `Road`, `WaterRiver`, `WaterSurface`, `ScreenCopy`, `ScreenMonochrome`, `ScreenCrossFade`, `ScreenZoomBlur`, Graustufen-Bild der Oberfläche, später die Schatten. **Ein Effekt setzt bei jedem Zeichnen seinen ganzen Zustand.** Dadurch verschwinden alle „zurückstellen“-Stellen (`restore()`, `Invalidate_Cached_Render_States`, `ZFUNC EQUAL` zurück …).
 4. **`RenderStateDesc`** nur für Szenen-Durchgänge in `W3DScene` (Farbmaske, Z-Bias, Drahtgitter, Stencil, Einfärben), mit `Push/Pop_Pass_State`. Wird beim Lesen von `W3DScene` festgelegt.
 5. **`Renderer::Set_Transform(RenderTransform, const Matrix4x4&)`** für Welt, Ansicht, Projektion. Texturmatrizen verschwinden aus dem Spielcode (sie sind Mapper oder Schicht-Matrizen). Ein Mapper liefert dem Renderer genau die Werte von `TextureMapping` im Material-Shader (Eingabe, UV-Satz, Matrix, projiziert).
-6. **`RenderLight`** statt `D3DLIGHT8`: Richtung oder Punkt, kein Spot (gebaut in `W3DMaterial.h`, [[Plan/Material-Shader]], Abschnitt 3).
+6. **Lichter:** `RenderLightDesc` statt `D3DLIGHT8` (Richtung oder Punkt, kein Spot), `Renderer::Set_Light`/`Clear_Light`/`Set_Ambient`/`Set_Normalize_Normals`. Die Lichtumgebung liefert sie (`Get_Render_Light`), der DX8-Kern macht erst beim Anwenden `D3DLIGHT8` daraus; das DX11-Backend übernimmt sie in `RenderLight` (`W3DMaterial.h`). ✅ Engine `ENGINECOMMIT`, beide Mess-Replays pixelgleich ([[Plan/Material-Shader]], Abschnitt 3).
+   - **Sortier-Renderer:** setzte seine Lichter früher sofort am Zustandsspeicher vorbei (Speicher und Gerät konnten danach verschiedene Lichter halten). Jetzt läuft er über `Renderer::Set_Light` wie DX11 es braucht. Gemessen mit einem Prüfeinbau: in beiden Mess-Replays über 16.000 bzw. 32.000 beleuchtete sortierte Zeichnungen, keine einzige mit anderen Lichtern.
+   - Noch offen im Licht-Umfeld: `D3DRS_LIGHTING` aus in `W3DShaderManager` und den Schatten (gehört zu den Effekten), `D3DRS_SPECULARENABLE` in `shader.cpp` (gehört zu `ShaderClass::Apply`).
 7. **Farben:** `Pack_Color` mit `uint32_t` statt `Convert_Color`/`D3DCOLOR`.
 8. **Kein Gerätezeiger mehr** (`_Get_D3D_Device8` usw.): vorhandene `Renderer`-Funktionen oder neue, eng gefasste.
 9. **Shader-Code gehört ins Backend.** Heute stehen D3D8-Shader als Bytecode im Spielcode (`W3DWater.cpp`) oder werden als `.pso/.vso` geladen. Künftig sagt der Spielcode nur „Effekt `WaterRiver`“; das DX8-Backend hält den alten Code, das DX11-Backend den HLSL-Shader.
@@ -52,7 +54,7 @@ Die `Renderer`-Schnittstelle von TheSuperHackers ist schon neutral (`WW3DFormat`
 ## Weg (Reihenfolge)
 1. ✅ **Material-Shader** `W3DMaterial.hlsl` gebaut und mit `materialtest` gegen echtes D3D8 geprüft.
 2. Grundbegriffe in `Renderer.h` anlegen und im DX8-Backend umsetzen (Punkte 2–13 oben). Kleine Dateien zuerst umstellen, jeweils Replay-pixelgleich. ← **jetzt**
-   - Reihenfolge: ✅ Sperr-Flags → ✅ Vertex-Material (eigene Farben `ColorsType`, D3D8-Teil im DX8-Kern, pixelgleich) → Lichter (`RenderLight`, auch `sortingrenderer`) → Mapper (`Get_Mapping`, Texturmatrizen) → Farben → D3DX-Mathe in `TerrainTex`, `W3DTreeBuffer`, `W3DVolumetricShadow`, `matrix3d`/`matrix4` (bitgleich gegen D3DX prüfen) → Vertex-Formate. Material, Licht und Mapper zuerst: Sie sind die Eingaben des fertigen Material-Shaders.
+   - Reihenfolge: ✅ Sperr-Flags → ✅ Vertex-Material (eigene Farben `ColorsType`, D3D8-Teil im DX8-Kern, pixelgleich) → ✅ Lichter (`RenderLightDesc`, pixelgleich) → Mapper (`Get_Mapping`, Texturmatrizen) → Farben → D3DX-Mathe in `TerrainTex`, `W3DTreeBuffer`, `W3DVolumetricShadow`, `matrix3d`/`matrix4` (bitgleich gegen D3DX prüfen) → Vertex-Formate. Material, Licht und Mapper zuerst: Sie sind die Eingaben des fertigen Material-Shaders.
 3. Erster Effekt: **Wasser** (`WaterRiver`, `WaterSurface`), ganz verstanden und mit `messung-wasser.rep` prüfbar.
 4. Shader-Manager (Gelände, Straßen, Bildschirmfilter), `TerrainTex`, `W3DScene`, Schatten. Jede Datei vorher ganz lesen.
 5. WW3D2-Umsetzung ins DX8-Backend, bis der Zähler „Ziel“ auf 0 steht.
