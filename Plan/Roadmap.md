@@ -20,10 +20,10 @@ Plan und Stand: [[Plan/DirectX11]]. Bis zur Abnahme bleibt `main` (D3D8) spielba
 - [x] Render-Bibliothek: Vertex- und Texturformate, Textur-/Puffer-Klassen, DeviceResources, SurfaceOps (alles gegen D3D8 geprüft)
 - [x] Spielcode greift nicht mehr am Wrapper vorbei aufs D3D8-Gerät zu; Puffer/Surfaces/Texturen sind neutrale `Renderer`-Handles (Replay-geprüft)
 - [x] Prüf-Bibliothek `core_render_check`: alles, was D3D8 nachbaut, ist vom Laufzeit-Code getrennt
-- [x] Zähler `count-d3d-terms.py`: **1.990 Zeilen** mit D3D-Begriffen im Spielcode (Ziel 0)
+- [x] Zähler `count-d3d-terms.py`: **1.951 Zeilen** mit D3D-Begriffen im Spielcode (Ziel 0)
 - [x] Gelesen und beschrieben: Wasser, Shader-Manager, `TerrainTex` ([[Plan/Effekte]]); Entwurf Material-Shader ([[Plan/Material-Shader]])
 - [x] Material-Shader `W3DMaterial.hlsl` in `core_render` gebaut, mit `materialtest` gegen echtes D3D8 geprüft
-- [ ] **Jetzt:** Grundbegriffe in `Renderer` anlegen und im DX8-Backend umsetzen
+- [ ] **Jetzt:** Grundbegriffe in `Renderer` anlegen und im DX8-Backend umsetzen (Sperr-Flags ✅, als Nächstes Vertex-Material; Reihenfolge in [[Plan/DirectX11]], Weg Schritt 2)
 - [ ] Effekte: Wasser zuerst, dann Gelände/Straßen/Bildschirmfilter, `W3DScene`, Schatten
 - [ ] Spielcode Datei für Datei umstellen, bis der Zähler „Ziel“ auf 0 steht, jeweils Replay-pixelgleich
 - [ ] Natives `D3D11Backend.cpp`

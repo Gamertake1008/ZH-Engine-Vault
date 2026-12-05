@@ -27,7 +27,7 @@ Zero Hour läuft auf **echtem DirectX 11**: Der Spielcode spricht neutrale Grafi
 
 | Gruppe | Zeilen | Dateien | binden D3D8/Wrapper ein | Zeilen mit `DX8Wrapper::` |
 |---|---|---|---|---|
-| **Ziel** (Core + GeneralsMD, muss auf 0) | **1.990** | 51 | 61 | 1.387 |
+| **Ziel** (Core + GeneralsMD, muss auf 0) | **1.951** | 46 | 61 | 1.387 |
 | DX8-Kern (`dx8wrapper`, `dx8caps`, `dx8convert`, `drawstatelog`) | 1.064 | 6 | 6 | |
 | Editoren (WorldBuilder, später) | 38 | 3 | 1 | |
 
@@ -46,7 +46,7 @@ Die `Renderer`-Schnittstelle von TheSuperHackers ist schon neutral (`WW3DFormat`
 9. **Shader-Code gehört ins Backend.** Heute stehen D3D8-Shader als Bytecode im Spielcode (`W3DWater.cpp`) oder werden als `.pso/.vso` geladen. Künftig sagt der Spielcode nur „Effekt `WaterRiver`“; das DX8-Backend hält den alten Code, das DX11-Backend den HLSL-Shader.
 10. **Die D3D8-Umsetzung der W3D-Begriffe wandert ins DX8-Backend:** `shader.cpp` (`ShaderClass::Apply`), `texturefilter.cpp`, `vertmaterial.cpp`, `mapper.cpp`/`matrixmapper.cpp` (`Apply`), `formconv.cpp`, `dx8fvf`, `dx8renderer.cpp`, `sortingrenderer.cpp`.
 11. **Eigene Mathematik statt D3DX** (`matrix3d`/`matrix4` → `D3DMATRIX`). D3DX-Rechnungen im Grafikcode (`W3DShaderManager`, `W3DWater`, `TerrainTex`, `W3DTreeBuffer`: Matrix-Inverse, Skalierung, Verschiebung, Multiplikation) sind reine Grafik. **`BezierSegment`/`BezFwdIterator` ist Spiellogik** (Flugbahn in `DumbProjectileBehavior`). TheSuperHackers hat dafür schon eine deterministische Fassung (`BezierMath`, `USE_DETERMINISTIC_MATH`); sie ist aber nur aktiv, wenn `RETAIL_COMPATIBLE_CRC` aus ist. Heute ruft sie also noch D3DX 8 auf.
-12. **Sperr-Flags** `RenderLockFlags` (`RenderLock_ReadOnly`, `_Discard`, `_NoOverwrite`, `_NoSysLock`) statt `D3DLOCK_*` für `Lock_Buffer`/`Lock_Surface`/`Lock_Texture_Level` und die Pufferklassen. Eigene Bitwerte, das DX8-Backend übersetzt an einer Stelle und meldet D3D8-Werte als Fehler. ✅ gebaut.
+12. **Sperr-Flags** `RenderLockFlags` (`RenderLock_ReadOnly`, `_Discard`, `_NoOverwrite`, `_NoSysLock`) statt `D3DLOCK_*` für `Lock_Buffer`/`Lock_Surface`/`Lock_Texture_Level` und die Pufferklassen. Eigene Bitwerte, das DX8-Backend übersetzt an einer Stelle und meldet D3D8-Werte als Fehler. ✅ Engine `1b3cc230f`, beide Mess-Replays pixelgleich.
 13. **Vertex-Formate:** `Create_Vertex_Buffer` und `Draw_User_Primitives` nehmen heute einen D3D8-FVF-Code, das Spiel baut seine Formate aus `D3DFVF_*` (`dx8fvf`, Schattenpuffer). Braucht einen eigenen Formatcode; `VertexFormat` in `core_render` liest heute den FVF-Code.
 
 ## Weg (Reihenfolge)
