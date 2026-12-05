@@ -201,3 +201,9 @@
   - Ergebnis: 3D-Ansicht schwarz-weiß, Oberfläche farbig (richtig so, der Filter gilt nur der 3D-Ansicht), 4 Frames MATCH. Normaler Lauf mit MSAA 8: 8 Frames MATCH.
   - **Für Phase 2:** Mit MSAA gibt es keine Filter. In DX11 kann man das MSAA-Bild per `ResolveSubresource` in die Kopie auflösen – dann gehen Filter auch mit Kantenglättung.
   - **Nächstes:** Profiler (17, nur mit `PROFILER_ENABLED` gebaut), danach die Ressourcen-Klassen (190) als DX11-Version auf `TextureResource`/`BufferResource`.
+
+### 2026-12-05 — Phase 2 beginnt: Zähl-Lauf der Zeichenzustände
+- Der Spielcode spricht DX8 nicht mehr direkt an (Profiler ausgenommen). Ab jetzt geht es darum, **was hinter dem DX8Wrapper in DX11 passieren muss**.
+- Neues Protokoll `ZH_DRAWSTATE_LOG` und Skript `draw-states.ps1`: **96 Zustandskombinationen** in beiden Mess-Replays und im Hauptmenü. Ergebnis, Lücken und nächster Schritt stehen in [[Plan/Zeichenzustaende]].
+- Bestätigt: In `messung-wasser.rep` fällt **kein Schnee** (keine Punkt-Zeichenaufrufe). Runde 11 (Schnee) ist damit im Bild noch ungeprüft.
+- Bild unverändert (3 Frames MATCH). Engine `db6000db4`.

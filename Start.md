@@ -9,7 +9,7 @@ Langzeitprojekt: die Zero-Hour-Engine (SAGE, Quellcode von EA, GPL-3) modernisie
 | Was ist installiert, wie lädt Contra | [[Ist-Stand/Installation]] |
 | **Die 5 Hauptziele** | [[Plan/Hauptziele]] |
 | Was soll gebaut werden, wie realistisch ist es | [[Plan/Ziele]], [[Plan/64-Bit]] |
-| **DirectX-11-Umbau (aktuell)** | [[Plan/DirectX11]] |
+| **DirectX-11-Umbau (aktuell)** | [[Plan/DirectX11]], [[Plan/Zeichenzustaende]] |
 | Was wurde gemessen | [[Ist-Stand/Messungen]] |
 | Was ist der nächste Schritt | [[Plan/Roadmap]] |
 | **Fallen, die schon Zeit gekostet haben** | [[Technik-Fallen]] |
