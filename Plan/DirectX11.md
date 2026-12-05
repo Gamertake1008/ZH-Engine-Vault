@@ -321,8 +321,22 @@
 - **Gemessen:**
   - `D3DSURFACE_DESC::Size` rechnet mit Zeilen, die auf 4 Bytes aufgefüllt sind. Eine 1×1-Stufe in R5G6B5 hat also Size 4.
   - Das D3D8 von Windows 10 läuft intern über D3D9. Unbekannte Zustandsnummern (z. B. Stufenzustand 12) beantwortet es mit `0xBAADCAFE` statt mit einem Fehler. Ein paar seltene Zustände (`POINTSIZE_MIN`, `DEBUGMONITORTOKEN`, `POSITIONORDER`, `NORMALORDER`) lehnt es ab. Das Spiel fragt keinen davon ab.
+- ~~**Nächstes:** 1. `IDirect3D8` und Gerät mit Swapchain …~~ → erledigt, s. unten.
+
+### 2026-12-05 (Abend) — D3D8on11 Schritt 1: `IDirect3D8`, Bildpuffer, Present/Reset
+- **Stand, Engine `0edfd732b`:**
+  - `d3d8on11::create` hat dieselbe Signatur wie `Direct3DCreate8`. Adapter, Modi, Formatprüfungen und Caps reicht es an das echte `d3d8.dll` durch (per `LoadLibrary`, ohne dort ein Gerät anzulegen). `CreateDevice` prüft erst mit dem echten `CheckDeviceType` und legt dann ein DX11-Gerät mit `Device8` an. Angenommen werden nur A8R8G8B8/X8R8G8B8-Backbuffer; 16 Bit ist noch offen.
+  - Gezeichnet wird in eine **eigene Bildtextur** (B8G8R8A8, mit MSAA falls verlangt) samt D24S8-Tiefe. `Present` kopiert bzw. resolved sie in die Flip-Swapchain. Vsync nur im Vollbild und nicht bei `INTERVAL_IMMEDIATE`, weil gefenstertes D3D8 per Kopie ohne Warten präsentiert.
+  - Back- und Tiefenpuffer sind Geräte-Surfaces. Der Backbuffer lässt sich sperren und per `CopyRects` kopieren (für `Read_Render_Target_Rect` und Screenshots).
+  - Fertig: `SetRenderTarget`, `GetRenderTarget`, `GetDepthStencilSurface`, `Reset`, `Clear` über das ganze Ziel, `GetFrontBuffer`, `GetDisplayMode`, `GetDeviceCaps`.
+  - Noch nicht da: Zeichnen, `Clear` auf einem Teil des Ziels (kommt mit dem Zeichnen als Quad), Mauszeiger, Gamma, MSAA ungetestet, Ziel-Alpha bei X8R8G8B8-Backbuffer.
+- **Gemessen an echtem D3D8:**
+  - `SetRenderTarget` setzt den Viewport auf das ganze neue Ziel.
+  - `Reset` setzt alle Render-, Stufen- und Transformzustände auf die Grundwerte zurück.
+  - `GetDepthStencilSurface` ohne Tiefenpuffer liefert `D3DERR_NOTFOUND`.
+  - Back- und Auto-Tiefenpuffer melden in `D3DSURFACE_DESC` **Size 0**.
+- **Geprüft:** `surfaceopstest` hat 4 neue Geräte-Abläufe: Puffer und Viewport, Clear und Lesen, Render-Target-Textur, Reset. Jeder läuft auf einem echten D3D8-Gerät und auf einem D3D8on11-Gerät, jeweils in einem eigenen Fenster. **Gesamt 466 Fälle, 0 anders, 24 offen** (DXT2/DXT4). ctest `rhi` 13/13 grün.
 - **Nächstes:**
-  1. `IDirect3D8` von D3D8on11, mit Caps, Adaptern und Modi vom echten D3D8; Gerät mit Swapchain, Present/Reset, Back- und Tiefenpuffer als Surfaces, Render-Targets, Clear, Viewport.
   2. Zeichnen: Zustand → `FixedFunctionState` → `FixedFunctionRenderer::apply` → Draw. Dazu Vertex-/Pixel-Shader über die vorhandenen Übersetzer.
   3. Build-Schalter `RTS_RENDERER=DX11` in eigenem Build-Ordner: kein `d3d8.lib`, D3DX-Texturfunktionen umleiten.
   4. Replay-Bildvergleich DX8-exe gegen DX11-exe (`port-check.ps1`).
