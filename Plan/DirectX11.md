@@ -15,7 +15,7 @@ Zero Hour läuft auf **echtem DirectX 11**: Der Spielcode spricht neutrale Grafi
 |---|---|---|
 | **RHI** (`core_rhi`) | `Core/Libraries/Source/RHI` | fertig. D3D11-Gerät, Flip-Swapchain (randloses Vollbild, Tearing für freie FPS), Pipeline-Zustandsobjekte mit Cache, Puffer, Texturen, Sampler, Render-Targets, MSAA, Zurücklesen. HLSL wird beim Bauen mit `fxc` kompiliert (`rhi_add_shader`, row-major, `mul(vektor, matrix)`). |
 | **Render-Bibliothek** (`core_render`) | `Core/Libraries/Source/Render` | fertig, geprüft gegen D3D8: `VertexFormat` (alle FVF → eine feste Eingangssignatur, fehlende Werte aus Vorgabe-Puffer), `TextureFormat` (alle 24 WW3D-Formate), `TextureResource`, `BufferResource` (statisch, dynamischer Ringpuffer), `DeviceResources` (Objekte hinter den Renderer-Handles), `SurfaceOps` (D3DX-Texturfunktionen auf der CPU, bytegleich). |
-| **Material-Shader** | `core_render` (geplant: `W3DMaterial.hlsl`) | Entwurf fertig: [[Plan/Material-Shader]]. **Jetzt in Arbeit.** |
+| **Material-Shader** (`W3DMaterial`) | `core_render` (`W3DMaterial.h/.cpp`, `Shaders/W3DMaterial.hlsl`) | fertig, gegen echtes D3D8 geprüft (höchstens 2 Farbstufen Rundung): [[Plan/Material-Shader]]. |
 | **Effekte** (Wasser, Gelände, Straßen, Bildschirmfilter, Schatten …) | DX11-Backend | Wasser, Shader-Manager, `TerrainTex` gelesen und beschrieben: [[Plan/Effekte]]. Schatten und `W3DScene` noch nicht gelesen. |
 | **`Renderer`-Schnittstelle** (von TheSuperHackers) + **DX8-Backend** | `WW3D2/Renderer.h`, `WW3D2/Backend/DX8Backend.cpp` | Das Spiel läuft darüber. Puffer, Surfaces und Texturen sind schon neutrale Handles (`RenderBuffer`, `RenderSurface`, `RenderTexture`). |
 | **DX11-Backend** (`D3D11Backend.cpp`) | — | noch nicht begonnen |
@@ -40,7 +40,7 @@ Die `Renderer`-Schnittstelle von TheSuperHackers ist schon neutral (`WW3DFormat`
 3. **Benannte Effekte** mit eigener Parameter-Struktur und je einem HLSL-Shader: `Terrain`, `FlatTerrain`, `Road`, `WaterRiver`, `WaterSurface`, `ScreenCopy`, `ScreenMonochrome`, `ScreenCrossFade`, `ScreenZoomBlur`, Graustufen-Bild der Oberfläche, später die Schatten. **Ein Effekt setzt bei jedem Zeichnen seinen ganzen Zustand.** Dadurch verschwinden alle „zurückstellen“-Stellen (`restore()`, `Invalidate_Cached_Render_States`, `ZFUNC EQUAL` zurück …).
 4. **`RenderStateDesc`** nur für Szenen-Durchgänge in `W3DScene` (Farbmaske, Z-Bias, Drahtgitter, Stencil, Einfärben), mit `Push/Pop_Pass_State`. Wird beim Lesen von `W3DScene` festgelegt.
 5. **`Renderer::Set_Transform(RenderTransform, const Matrix4x4&)`** für Welt, Ansicht, Projektion. Texturmatrizen verschwinden aus dem Spielcode (sie sind Mapper oder Schicht-Matrizen).
-6. **`RenderLight`** statt `D3DLIGHT8` ([[Plan/Material-Shader]], Abschnitt 3).
+6. **`RenderLight`** statt `D3DLIGHT8`: Richtung oder Punkt, kein Spot (gebaut in `W3DMaterial.h`, [[Plan/Material-Shader]], Abschnitt 3).
 7. **Farben:** `Pack_Color` mit `uint32_t` statt `Convert_Color`/`D3DCOLOR`.
 8. **Kein Gerätezeiger mehr** (`_Get_D3D_Device8` usw.): vorhandene `Renderer`-Funktionen oder neue, eng gefasste.
 9. **Shader-Code gehört ins Backend.** Heute stehen D3D8-Shader als Bytecode im Spielcode (`W3DWater.cpp`) oder werden als `.pso/.vso` geladen. Künftig sagt der Spielcode nur „Effekt `WaterRiver`“; das DX8-Backend hält den alten Code, das DX11-Backend den HLSL-Shader.
@@ -48,8 +48,8 @@ Die `Renderer`-Schnittstelle von TheSuperHackers ist schon neutral (`WW3DFormat`
 11. **Eigene Mathematik statt D3DX** (`matrix3d`/`matrix4` → `D3DMATRIX`). D3DX-Rechnungen im Grafikcode (`W3DShaderManager`, `W3DWater`, `TerrainTex`, `W3DTreeBuffer`: Matrix-Inverse, Skalierung, Verschiebung, Multiplikation) sind reine Grafik. **`BezierSegment`/`BezFwdIterator` ist Spiellogik** (Flugbahn in `DumbProjectileBehavior`). TheSuperHackers hat dafür schon eine deterministische Fassung (`BezierMath`, `USE_DETERMINISTIC_MATH`); sie ist aber nur aktiv, wenn `RETAIL_COMPATIBLE_CRC` aus ist. Heute ruft sie also noch D3DX 8 auf.
 
 ## Weg (Reihenfolge)
-1. **Material-Shader** `W3DMaterial.hlsl` bauen, mit `materialtest` gegen echtes D3D8 prüfen. ← **jetzt**
-2. Grundbegriffe in `Renderer.h` anlegen und im DX8-Backend umsetzen (Punkte 2–11 oben). Kleine Dateien zuerst umstellen, jeweils Replay-pixelgleich.
+1. ✅ **Material-Shader** `W3DMaterial.hlsl` gebaut und mit `materialtest` gegen echtes D3D8 geprüft.
+2. Grundbegriffe in `Renderer.h` anlegen und im DX8-Backend umsetzen (Punkte 2–11 oben). Kleine Dateien zuerst umstellen, jeweils Replay-pixelgleich. ← **jetzt**
 3. Erster Effekt: **Wasser** (`WaterRiver`, `WaterSurface`), ganz verstanden und mit `messung-wasser.rep` prüfbar.
 4. Shader-Manager (Gelände, Straßen, Bildschirmfilter), `TerrainTex`, `W3DScene`, Schatten. Jede Datei vorher ganz lesen.
 5. WW3D2-Umsetzung ins DX8-Backend, bis der Zähler „Ziel“ auf 0 steht.
@@ -73,7 +73,7 @@ Die `Renderer`-Schnittstelle von TheSuperHackers ist schon neutral (`WW3DFormat`
 - `scripts/renderer/frame-compare.ps1`: ein Replay mit zwei beliebigen exe-Versionen vergleichen. `imagediff.exe`: zwei BMPs vergleichen (Exit 0 = gleich, Diff-Bild rot).
 
 **Vergleich mit echtem D3D8 ohne Spiel:**
-- `materialtest.exe` zeichnet jede Szene einmal mit echtem D3D8 und einmal mit DX11 und zählt abweichende Pixel. Szenen: Material, Licht, Texturkoordinaten, `vertexformat` (29 Formate des Spiels), `textureformat` (24 Formate + Ersatzwege), `resources` (Mip-Ketten, Sperren, Puffer), `drawstates` (die geloggten Zustände), `shaders` (alle Spiel-Shader). Die DX11-Seite läuft heute über das Prüfwerkzeug; der neue Material-Shader bekommt eine eigene Szene. Bilder der gültigen Teile: [[Messungen/rhitest-2026-12-04.png]], [[Messungen/vertexformattest-2026-12-04.png]], [[Messungen/textureformattest-2026-12-04.png]], [[Messungen/resourcestest-2026-12-04.png]].
+- `materialtest.exe` zeichnet jede Szene einmal mit echtem D3D8 und einmal mit DX11 und zählt abweichende Pixel. Szenen: Material, Licht, Texturkoordinaten, `vertexformat` (29 Formate des Spiels), `textureformat` (24 Formate + Ersatzwege), `resources` (Mip-Ketten, Sperren, Puffer), `drawstates` (die geloggten Zustände), `shaders` (alle Spiel-Shader). `--api d3d11` zeichnet mit dem Prüfwerkzeug, `--api w3d` mit dem Material-Shader (dazu `--w3d`: beide Seiten zeichnen nur, was es in W3D-Begriffen gibt; Szene `w3d` prüft fehlende Texturen, Bump, ungültige Werte, Alpha-Test und Ausblenden). Bilder der gültigen Teile: [[Messungen/rhitest-2026-12-04.png]], [[Messungen/vertexformattest-2026-12-04.png]], [[Messungen/textureformattest-2026-12-04.png]], [[Messungen/resourcestest-2026-12-04.png]].
 - `surfaceopstest.exe`: D3DX-Funktionen und Texturen Byte für Byte gegen D3DX 8 (`-v`, `-f NAME`).
 - `rhitest.exe`: RHI-Testbild mit Referenz (`rhi_base`, `rhi_msaa4`, `rhi_resize`, `rhi_fullscreen`).
 - Desktop-Verknüpfung „DX11-Vergleich“ (`C:\Users\tanki\ZH-Engine-Test\DX11-Vergleich.ps1`): zeigt die `materialtest`-Szenen D3D8 und DX11 nebeneinander mit Unterschiedsbild.

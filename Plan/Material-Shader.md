@@ -1,4 +1,6 @@
-# Material-Shader in W3D-Begriffen (Entwurf 2026-12-05)
+# Material-Shader in W3D-Begriffen (gebaut 2026-12-05)
+
+**Stand:** gebaut und gegen echtes D3D8 geprüft (Engine `097d5c417`, Alpha-Schwelle `ec7a7f400`). Ergebnisse in Abschnitt 7.
 
 Teil von [[Plan/DirectX11]]. Das ist der Shader, mit dem das Spiel unter DX11 alle normalen Oberflächen zeichnet (Modelle, Einheiten, Gebäude, Partikel, Oberfläche). Der alte Nachbau der D3D8-Texturstufen (`FixedFunction.hlsl` in `core_render_check`) ist nur das Prüfwerkzeug, gegen das dieser Shader verglichen wird.
 
@@ -6,7 +8,7 @@ Teil von [[Plan/DirectX11]]. Das ist der Shader, mit dem das Spiel unter DX11 al
 
 ## Eigenheiten von `ShaderClass` (müssen exakt so bleiben, alle Assets sind damit gebaut)
 - **Quell-Mischfaktor 3** heißt `SRCBLEND_ONE_MINUS_SRC_ALPHA`, wird aber als **DESTCOLOR** gemischt (`srcBlendLUT`). Wir übernehmen das Verhalten, nicht den Namen.
-- **Alpha-Test:** Schwelle fest 0x60 (96/255), Vergleich „≥“. Der Sonderfall für invertiertes Alpha im Code wird nie erreicht.
+- **Alpha-Test:** Vergleich „≥“, Schwelle 0x60 (96/255). **Beim Ausblenden** (Alpha-Override ≠ 1, `dx8renderer.cpp`) setzt die Engine die Schwelle auf int(0x60 · Override) und danach wieder 0x60. Die Schwelle ist darum eine Eingabe (`alphaReference`), kein fester Wert. Der Sonderfall für invertiertes Alpha im Code wird nie erreicht.
 - **Detail-Funktionen SUB, SUBR, BLEND** rechnen anders als die Kommentare in `shader.h` sagen (Formeln unten). Maßgeblich ist der Code.
 - `GRADIENT_MODULATE2X` prüft die falsche Fähigkeits-Konstante, ergibt auf jeder heutigen Karte trotzdem MODULATE2X.
 - `Get_Depth_Compare()` hat einen Klammerfehler (`&` vor `>>`), wirkt nur zufällig richtig (Verschiebung 0).
@@ -44,14 +46,16 @@ DETAIL = O · SCALE = L·O · INVSCALE = O+L−O·L · ADD = L+O · **SUB = O−
 Ist nur die Farbe an, bleibt Alpha = L.a; ist nur Alpha an, bleibt die Farbe = L.
 
 **Bump** (`BUMPENVMAP…`): T0 ist eine vorzeichenbehaftete du/dv-Textur. Die UV der Detailstufe wird um (du, dv) × Bump-Matrix verschoben. Die Bump-Matrix kommt vom `BumpEnvTextureMapperClass` der Stufe 0 (c·Skala, −s·Skala; s·Skala, c·Skala, drehend über die Zeit), sonst Einheitsmatrix (Startzustand). Bei `…LUMINANCE` wird T1.rgb mit sat(T0.b·Skala + Versatz) multipliziert.
-- **Eigenheit, prüfen:** Die Engine setzt Luminanz-Skala/-Versatz (1/0) auf Stufe **1**, D3D liest sie aber von der Stufe mit der Bump-Rechnung (Stufe 0, Vorgabe 0). Dann wäre `…LUMINANCE` im Original immer schwarz im Detail. Die Prüf-Bibliothek liest Stufe 0. Mit `materialtest` gegen echtes D3D8 bestätigen.
+- **Eigenheit, gemessen:** Die Engine setzt Luminanz-Skala/-Versatz (1/0) auf Stufe **1**, D3D8 liest sie aber von Stufe 0 (bleibt 0/0). Im Original ist das Detail bei `…LUMINANCE` darum **immer schwarz**. `W3DMaterial` bekommt Skala/Versatz der Stufe 0 (`bumpLuminance`, Vorgabe 0/0) und zeigt dasselbe.
 
 **Fehlende Textur** (Textur `nullptr`, z. B. `WW3D::Enable_Texturing(false)` in `W3DScene`; gemessene D3D8-Regel):
 - Stufe 0 fehlt → Ergebnis D, die Detailstufe entfällt.
 - Stufe 1 fehlt → Detailfarbe entfällt. Ist nur Detail-**Alpha** an, liest die fehlende Textur als 0.
+- **Bump ohne Stufe 0:** Die Bump-Rechnung bleibt an, du/dv = 0 (keine Verschiebung), das Detail läuft normal.
+- **Bump ohne Stufe 1:** in D3D8 undefiniert (Treiber-Müll, kommt in keinem gemessenen Replay vor). `W3DMaterial` lässt das Detail weg wie bei jeder fehlenden Detailtextur.
 
 **Danach in dieser Reihenfolge:**
-1. **Alpha-Test** (`ALPHATEST_ENABLE`): verwerfen, wenn Alpha < 0x60/255.
+1. **Alpha-Test** (`ALPHATEST_ENABLE`): verwerfen, wenn Alpha < Schwelle/255 (0x60, beim Ausblenden tiefer).
 2. **Glanz** (`SECONDARY_GRADIENT_ENABLE`): Farbe = sat(Farbe + S.rgb).
 3. **Nebel** (nur wenn `FOG_*` ≠ DISABLE **und** der Szenen-Nebel an ist): Farbe = lerp(Nebelfarbe, Farbe, f). `FOG_ENABLE` = Szenen-Nebelfarbe, `FOG_SCALE_FRAGMENT` = Schwarz, `FOG_WHITE` = Weiß.
 
@@ -71,7 +75,7 @@ Ist nur die Farbe an, bleibt Alpha = L.a; ist nur Alpha an, bleibt die Farbe = L
    - **Richtung**: Weltrichtung zum Licht, Diffus; Glanz weiß nur bei Licht 0, sonst schwarz; kein Umgebungsanteil.
    - **Punkt** (`isPointLight`): Mitte, Diffus, Umgebungsanteil, Reichweite = äußerer Radius, Abschwächung 1 / (1 + (0,1/innerer Radius)·d + (8/äußerer Radius²)·d²). Gleiche Radien → linearer Anteil 0.
    - Aus `Set_Light_Environment`. Schwache Punkt-/Spotlichter hat die Lichtumgebung schon auf der CPU in Umgebungslicht umgerechnet, Spots kommen dort nie als Spot an.
-2. **`Renderer::Set_Light(LightClass)`**: nur `W3DWater` (eine Richtungslampe, Umgebung 0,1, Diffus 1). Die Umrechnung erlaubt auch Punkt und Spot (Spot: innerer = äußerer Winkel, Richtung **nicht** mit der Lichtmatrix gedreht – Eigenheit), Abschwächung 1/(1 + d/a). Wird mit umgesetzt, weil die Schnittstelle jede `LightClass` annimmt.
+2. **`Renderer::Set_Light(LightClass)`**: nur `W3DWater` (eine Richtungslampe, Umgebung 0,1, Diffus 1). Die Umrechnung erlaubt auch Punkt und Spot, aber kein Aufrufer gibt etwas anderes als eine Richtungslampe hinein. **Spot entfällt** ([[Entscheidungen]], toter Code wird nicht nachgebaut); Punkt bleibt, weil die Lichtumgebung ihn braucht.
 3. **Szenen-Umgebung** direkt gesetzt: `W3DScene` (Umgebungslicht der Szene), `W3DWater` (0 = aus).
 
 **Formel** (bleibt exakt, sie ist das Aussehen des Spiels; Rechnung im Kameraraum):
@@ -84,7 +88,7 @@ Punktlicht außerhalb der Reichweite trägt nichts bei, auch keinen Umgebungsant
 **Normalen** werden normalisiert, wenn das Objekt skaliert ist (`Get_ObjectScale() != 1`, `dx8renderer.cpp`), sonst nicht.
 **Ohne Wirkung:** die Material-Flags `DEPTH_CUE` und `COPY_SPECULAR_TO_DIFFUSE` werden gesetzt, aber nirgends gelesen.
 
-**Neuer neutraler Begriff `RenderLight`** (statt `D3DLIGHT8`): Art {Richtung, Punkt, Spot}, Diffus, Glanz, Umgebung, Position und Richtung **in Weltkoordinaten**, Reichweite, Abschwächung (konstant, linear, quadratisch), Spot-Kegel und -Exponent. `Set_Light_Environment` und `Set_Light(LightClass)` füllen ihn (die Regeln oben stehen dann einmal im neutralen Code), das DX8-Backend macht daraus `D3DLIGHT8`, das DX11-Backend die Konstanten.
+**Neutraler Begriff `RenderLight`** (statt `D3DLIGHT8`, gebaut in `W3DMaterial.h`): Art {Richtung, Punkt}, Diffus, Glanz, Umgebung, Position und Leuchtrichtung **in Weltkoordinaten**, Reichweite, Abschwächung (konstant, linear, quadratisch). `LightSet` = Szenen-Umgebung + bis zu 4 Lichter. `Set_Light_Environment` und `Set_Light(LightClass)` füllen ihn (die Regeln oben stehen dann einmal im neutralen Code), das DX8-Backend macht daraus `D3DLIGHT8`, das DX11-Backend die Konstanten.
 
 ## 4. Texturkoordinaten im Vertex-Shader (aus den Mappern)
 
@@ -105,25 +109,34 @@ Rechnung: UV = (Zeile 0 · Eingabe, Zeile 1 · Eingabe). **Projiziert** (Screen,
 
 ## 5. Nebel und Rasterung
 
-- Linearer Vertex-Nebel: f = sat((Ende − Abstand)/(Ende − Start)). Abstand = Entfernung zur Kamera (Bereichsnebel; im Original an, wenn die Karte ihn kann, auf heutigen Karten immer) – mit `materialtest` bestätigen.
-- **Pixelmitten wie D3D8** (Bild um einen halben Pixel verschoben) ist eine Rasterregel des ganzen Backends, nicht des Materials. Bleibt als Schalter, solange gegen D3D8 verglichen wird.
+- Linearer Vertex-Nebel: f = sat((Ende − Abstand)/(Ende − Start)). Abstand = Entfernung zur Kamera (Bereichsnebel; auf heutigen Karten immer an). Gemessen gleich mit D3D8 (`RANGEFOGENABLE` an).
+- **Pixelmitten wie D3D8** sind eine Rasterregel des ganzen Backends, nicht des Materials: Das DX11-Backend legt den Viewport-Ursprung auf (0,5 / 0,5), an genau einer Stelle. Gemessen bitgleich mit der Verschiebung im Shader ([[Entscheidungen]], halber Pixel). Der Material-Shader selbst verschiebt nichts.
 
 ## 6. Aufbau im Code
 
-- **`core_render`** bekommt `W3DMaterial.h/.cpp` und `Shaders/W3DMaterial.hlsl`. Kompiliert beim Bauen mit `fxc` (`rhi_add_shader`), kein Laufzeit-Compiler.
-- `core_render` hängt nicht von WW3D2 ab. Darum eigene Beschreibungen **mit den W3D-Namen und -Werten**: `MaterialShading` (Primärverlauf, Detailfarbe, Detail-Alpha, Texturierung, Alpha-Test, Glanz, Nebelart), `MaterialColors` (VertexMaterial), `LightSet` (bis 4 `RenderLight` + Umgebung), `TextureMapping` je Stufe. Das DX11-Backend füllt sie aus `ShaderClass`/`VertexMaterialClass`/Mapper durch Feld-für-Feld-Übernahme.
-- **Eingangs-Signatur:** Vorschlag: die bestehende feste Signatur aus `VertexFormat` behalten (Position, Normale, 2 Farben, 8 UV-Sätze; fehlende Werte aus dem Vorgabe-Puffer). Sie beschreibt die W3D-Vertexformate, ist schon geprüft, und ein Shader reicht für alle Formate.
-- **Verzweigung statt Varianten:** Die Auswahl (Primärverlauf, Detail, Mapper-Eingabe, Lichtart) ist je Zeichenaufruf gleich. Vorschlag: zuerst ein Shader mit einheitlichen Verzweigungen (jeder Pixel nimmt denselben Weg). **Abwägung:** Die Alternative sind beim Bauen kompilierte Varianten für die im Spiel gezählten Kombinationen ([[Plan/Zeichenzustaende]]). Die wären pro Pixel etwas schneller, kosten aber einen Zähl-Lauf, viele Shader und Pipeline-Objekte, und eine nicht gezählte Kombination fehlt dann. Beide Wege zeigen dasselbe Bild. Nach Regel „erst messen“: mit dem fertigen Backend messen und nur dann Varianten bauen, wenn die Messung es zeigt. Die Formeln stehen in Funktionen, ein späterer Wechsel ändert nur, wie sie ausgewählt werden.
+- **`core_render`**: `Include/Render/W3DMaterial.h`, `Source/W3DMaterial.cpp`, `Shaders/W3DMaterial.hlsl`. Kompiliert beim Bauen mit `fxc` (`rhi_add_shader`, mit `DEFINES` für Varianten), kein Laufzeit-Compiler.
+- `core_render` hängt nicht von WW3D2 ab. Darum eigene Beschreibungen **mit den W3D-Namen und -Werten** (`namespace render::w3d`: Bit-Aufbau von `ShaderClass`):
+  - `W3DMaterialDraw`: Shader-Bits, Alpha-Schwelle, Welt/Ansicht/Projektion, Normalen normieren, welche Vertexfarben es gibt, `MaterialColors` (VertexMaterial), `LightSet`, `TextureMapping` je Stufe (Eingabe, UV-Satz, projiziert, Matrix), welche Texturen da sind, Nebel, Bump-Matrix und -Luminanz.
+  - `w3dMaterialConstants` macht daraus die zwei Konstantenpuffer (Vertex b0, Pixel b1); `materialPipelineState` den Pipeline-Zustand aus Abschnitt 2.
+  - Das DX11-Backend füllt `W3DMaterialDraw` aus `ShaderClass`/`VertexMaterialClass`/Mapper durch Feld-für-Feld-Übernahme.
+- **Eingangs-Signatur:** die feste Signatur aus `VertexFormat` (Position, Normale, 2 Farben, 8 UV-Sätze; fehlende Werte aus dem Vorgabe-Puffer). Ein Shader für alle Formate.
+- **Vor-transformierte Eckpunkte (XYZRHW)** gehören nicht in den Material-Shader: Sie werden in den Effekten (Oberfläche, Bildschirm) gezeichnet.
+- **Verzweigung statt Varianten**, mit einer Ausnahme: Die Auswahl (Primärverlauf, Detail, Mapper-Eingabe, Lichtart) ist je Zeichenaufruf gleich, also einheitliche Verzweigungen. **Alpha-Test ist eine eigene Variante** (`ALPHA_TEST`, [[Entscheidungen]]): `discard` schaltet den frühen Tiefentest ab, darum enthält nur diese Variante `discard`. `[earlydepthstencil]` ist verboten (würde Tiefe schreiben, bevor der Test verwirft). Weitere Varianten nur, wenn eine Messung mit dem fertigen Backend es zeigt.
 
 ## 7. Prüfung
 
-`materialtest` bekommt eine zweite Seite: jede Einstellung wird mit **echtem D3D8** (über die alte Stufen-Umsetzung) und mit **`W3DMaterial.hlsl`** gezeichnet und Pixel für Pixel verglichen. Fälle:
-1. Alle Primärverläufe × alle Detailfarben × alle Detail-Alphas, mit und ohne Textur 0/1.
-2. Alpha-Test, Glanz, die vier Nebelarten, Texturierung aus.
-3. Jeder Mapper-Typ (feste Zeit, damit beide Seiten dieselbe Matrix bekommen), dazu Bump und Bump-Luminanz.
-4. Licht: Lichtumgebung mit 0–4 Richtungs- und Punktlichtern, Farbquellen aus Vertexfarben, Licht aus, skaliertes Objekt (Normalen normieren), Glanz.
-5. Danach das Spiel: Replay-Vergleich DX8-exe gegen DX11-exe, sobald das Backend Material zeichnen kann.
+`materialtest --api w3d` zeichnet jede Szene mit `W3DMaterial`, `--api d3d8` mit **echtem D3D8** (alte Stufen-Umsetzung). Mit `--w3d` zeichnen beide Seiten nur, was es in W3D-Begriffen gibt. ctest: `{material,lighting,texcoord,w3d}_d3d8_vs_w3d`.
+- Szene `w3d` (eigens dafür): fehlende Texturen, Bump/Bump-Luminanz, ungültige Bit-Werte, Alpha-Test nach Detail und mit Glanz, **Ausblenden** (Schwelle 48, 28 mit Alphablend, 0), Nebelarten ohne Textur.
+
+| Szene | W3D gegen echtes D3D8 (ohne Toleranz) |
+|---|---|
+| `material` | 1 Pixel, höchstens 1 Stufe |
+| `lighting` | 3 Pixel, höchstens 1 Stufe |
+| `texcoord` | 0,3 %, höchstens 1 Stufe |
+| `w3d` | 0,049 %, höchstens 2 Stufen |
+
+Die Reste sind Rundung der Grafikkarte (Festfunktion gegen Shader), keine Regel. Die drei Ausblend-Kacheln sehen deutlich verschieden aus (bei 0x60 verschwindet die Kachel ganz), ein fester Wert fiele also sofort auf.
+Danach das Spiel: Replay-Vergleich DX8-exe gegen DX11-exe, sobald das Backend Material zeichnen kann.
 
 ## Offen
-- Bump-Luminanz-Stufe (oben) und Bereichsnebel mit `materialtest` gegen echtes D3D8 bestätigen.
 - Einfärben und Texturierung-aus gehören zu `W3DScene`-Durchgängen: beim Lesen von `W3DScene` festlegen.

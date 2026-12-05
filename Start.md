@@ -10,7 +10,7 @@ Langzeitprojekt: die Zero-Hour-Engine (SAGE, Quellcode von EA, GPL-3) modernisie
 | Die Ziele des Nutzers | [[Plan/Hauptziele]] |
 | **Was ist der nächste Schritt** | [[Plan/Roadmap]] |
 | **DirectX-11-Umbau: Plan, Stand, Werkzeuge** | [[Plan/DirectX11]] |
-| Neuer Material-Shader (jetzt in Arbeit) | [[Plan/Material-Shader]] |
+| Material-Shader (gebaut): Regeln und Prüfergebnisse | [[Plan/Material-Shader]] |
 | Was Wasser, Gelände und Bildschirmfilter wirklich tun | [[Plan/Effekte]] |
 | Welche Zeichenzustände das Spiel benutzt | [[Plan/Zeichenzustaende]] |
 | Was am Original (D3D8/D3DX8) gemessen wurde | [[Wissen/D3D8-Verhalten]] |
