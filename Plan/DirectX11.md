@@ -1,5 +1,7 @@
 # DirectX 11 — Umbauplan (überarbeitet 2026-12-04)
 
+> **PRIO 1:** Niemals schnell fertig werden wollen. Zeit lassen, logisch denken, keine Umwege und keine Abkürzungen. Der Nutzer hat mehr als genug Zeit. Siehe [[CLAUDE]].
+
 **Vorgabe des Nutzers: richtig gebaut, nativ in DirectX 11, keine Abkürzung, nichts halb fertig.**
 → Der zuerst vorgeschlagene Weg „D3D8-Schnittstelle auf D3D11 nachbauen“ (Übersetzungsschicht) ist **verworfen**. Siehe [[Entscheidungen]].
 
