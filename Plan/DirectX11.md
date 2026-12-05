@@ -249,4 +249,32 @@
   - Auch die Aufrufe, die der Zähler nicht sieht (`GetDesc`, `GetLevelDesc`, `SetLOD`, `D3DXFilterTexture`, `D3DCAPS8`), sind raus. In den Ressourcen-Klassen bleiben nur D3D8-**Daten**: FVF-Konstanten (übersetzt `VertexFormat`), `D3DLOCK_*`-Flags und das FourCC-Format im DDS-Kopf.
   - **Bewusste Änderung:** `TextureClass(Handle)` hat früher eine Referenz auf Ebene 0 nie freigegeben. Dadurch blieb die Bildschirmkopie (`Create_Screen_Copy`, Default-Pool) nach `Release_Screen_Copy` im Grafikspeicher. Jetzt wird sie freigegeben. Kein Einfluss aufs Bild.
 - **Stand:** Spielcode und Ressourcen-Klassen sprechen D3D8 nur noch über den Renderer an (außer Profiler, 17 Zeilen, nur mit `PROFILER_ENABLED`). D3D8 steckt jetzt nur noch in `dx8wrapper`, `DX8Backend`, `dx8caps` und `drawstatelog`.
-- **Nächstes:** das DX11-Backend. Erst die Handles (`RenderBuffer`, `RenderSurface`, `RenderTexture`) auf `BufferResource`/`TextureResource`, dann der Build-Schalter, dann Zeichnen über `FixedFunctionRenderer`.
+- ~~**Nächstes:** das DX11-Backend. Erst die Handles (`RenderBuffer`, `RenderSurface`, `RenderTexture`) auf `BufferResource`/`TextureResource`, dann der Build-Schalter, dann Zeichnen über `FixedFunctionRenderer`. *(Teil 1 erledigt, s. unten)*~~
+
+### 2026-12-05 (Tag) — SurfaceOps: D3DX 8 auf der CPU, bytegleich
+- **Warum:** Unter DX11 gibt es kein D3DX. Das Spiel braucht aber `D3DXLoadSurfaceFromSurface` (Formatwandlung, DXT-Dekodierung, Skalieren mit Box-/Dreiecksfilter; `SurfaceClass::Copy`, `Stretch_Copy`, Textur aus Surface) und `D3DXFilterTexture` mit Box-Filter (Gelände- und Baum-Atlas). Neu in der Render-Bibliothek: `Render/SurfaceOps.h` mit `loadSurface` und `filterMipChain` auf Speicherbildern im D3D8-Format.
+- **Prüfwerkzeug `surfaceopstest`** (ctest-Label `rhi;gpu`) vergleicht jede Operation Byte für Byte mit echtem D3DX 8. Es startet nicht das Spiel. Optionen: `-v` (Abweichungen zeigen), `-f NAME`, `-probe`, `-probefilter`. **Ergebnis: 341 Fälle, 317 gleich.** Die 24 übrigen sind alle DXT2/DXT4-Quellen (vormultipliziertes Alpha). Die nutzt das Spiel vermutlich nicht.
+- **Gemessene D3DX-8-Regeln** (durch Messen bestätigt, mehrere naheliegende Annahmen waren falsch):
+  - **Kanal lesen:** `float(v) * (1.0f/float(max))`. Nicht mit Bit-Replikation.
+  - **Kanal schreiben:** `floor(double(f)*max + 0.5)`. Das Produkt wird **nicht** auf float gerundet.
+  - **Ungenutzte Bits beim Schreiben:**
+    - In X-Formaten werden sie als 0 geschrieben.
+    - Gleiches Format bei gleicher Größe ist eine reine Bytekopie. Dabei bleiben die ungenutzten Bits erhalten.
+  - **DXT-Farbblock:**
+    - Alle DXT1–5 werden wie DXT1 dekodiert. Bei `c0 <= c1` gilt also der 3-Farb-Modus, der vierte Eintrag ist Schwarz.
+    - Die Zwischenfarben entstehen als float `x + (y-x)*t` mit t = 1/3, 2/3 oder 0,5. **Keine** Zwischenrundung auf 8 Bit.
+  - **DXT-Alpha:**
+    - DXT3: `v*(1/15)`.
+    - DXT5: `a0 + (a1-a0)*(i/7 bzw. i/5)`.
+  - **Luminanz schreiben:** Gewichte 0,2125 / 0,7154 / 0,0721.
+  - **Box 2:1 im gleichen Format** (auch bei `D3DXFilterTexture`):
+    - Gerechnet wird ganzzahlig je Kanal in seiner eigenen Bittiefe: `(a+b+c+d+2)>>2`.
+    - Bei X8R8G8B8 wird das X-Byte **mitgemittelt**. Bei X1/X4 kommen die ungenutzten Bits als 0 heraus.
+    - Das gilt **nur, wenn beide Richtungen halbiert werden**. Mip-Ebenen mit 1 Texel Höhe oder Breite laufen auch bei D3DX über den float-Weg (Dekodieren, Mitteln, Kodieren). Dort wird X = 0 geschrieben.
+  - **Dreiecksfilter 2:1:**
+    - Trennbare Gewichte `1,7,7,1 /16` (nicht 1-3-3-1), als float-Produkte.
+    - Am Rand des Quellrechtecks wird umgebrochen (Wrap).
+    - Die 16 Produkte werden in Speicherreihenfolge der Quelle aufsummiert (Zeile, dann Spalte).
+    - Summiert wird in float, kodiert mit dem double-Weg von oben.
+- Engine `9f7c47454`.
+- **Nächstes:** DX11-Backend-Handles auf `BufferResource`/`TextureResource`. Surfaces werden CPU-Bilder bzw. Sichten auf eine Texturebene und nutzen SurfaceOps. Dann der Build-Schalter, dann Zeichnen über `FixedFunctionRenderer`.
