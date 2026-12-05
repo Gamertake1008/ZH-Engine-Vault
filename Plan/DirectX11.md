@@ -299,4 +299,30 @@
 - **Lücke, bewusst offen:** Bei DXT erzeugt `D3DXFilterTexture` die unteren Stufen mit seinem eigenen DXT-Kompressor neu. Den hat SurfaceOps nicht. Das Spiel macht Texturen aus Surfaces aber nur für umgefärbte bzw. farbverschobene Kopien (`W3DAssetManager`). Die verlangen 16- oder 32-Bit-Formate, also kein DXT. `generateMipLevels` liefert bei DXT `false`.
 - **RHI:** `readTexture` legt die Staging-Textur jetzt mit der ganzen Mip-Kette an. Sonst scheitert das Zurücklesen von BC-Stufen unter 4×4.
 - Engine `c5cc0d80e`.
-- **Nächstes:** `DX11Backend.cpp`. Die Ressourcenmethoden des `Renderer` auf DeviceResources und `BufferResource`, dann der Build-Schalter, dann Gerät/Swapchain und Zeichnen über `FixedFunctionRenderer`.
+- ~~**Nächstes:** `DX11Backend.cpp`~~ → überholt durch die Entscheidung unten (D3D8on11).
+
+### 2026-12-05 (Nachmittag) — Entscheidung: D3D8-Schnittstellen auf DX11 (`core_d3d8on11`)
+- **Entscheidung (ersetzt „eigenes `DX11Backend.cpp`“ und „DX11-Fassung der ~70 Geräteaufrufe im Wrapper per Build-Schalter“):** Die DX11-exe bekommt eine **eigene Implementierung der D3D8-Schnittstellen auf DX11**. `DX8Wrapper`, das DX8-Backend des `Renderer`, `DX8Caps` und der ganze Renderer-Code bleiben **eine einzige Fassung**. Die DX11-exe unterscheidet sich von der DX8-exe nur darin, welche D3D8-Implementierung dahintersteht.
+  - **Warum:**
+    - Wrapper, Backend und Caps rufen zusammen nur etwa **75 D3D8-Methoden** auf und dazu 4 D3DX-Texturfunktionen. Gezählt wurde in `dx8wrapper.cpp/.h`, `DX8Backend.cpp`, `dx8caps.cpp` und `drawstatelog.cpp`.
+    - Spielcode und Ressourcenklassen sprechen D3D8 schon nicht mehr direkt an (Zähler 0, außer dem Profiler).
+    - Der Wrapper hält Zustände bereits zwischen, mit Puffern und Texturen als Handles. Diese Logik bleibt unverändert, und das ist gut für die Pixelgleichheit.
+    - Keine `#ifdef`s im Wrapper.
+  - **Fähigkeiten (Caps), Adapter und Bildschirmmodi** kommen weiter vom echten D3D8-Laufzeitsystem. Dort wird nur kein Gerät angelegt. So nimmt das Spiel dieselben Codepfade wie mit D3D8.
+  - **D3DX:** Die Mathefunktionen bleiben aus `d3dx8.lib`. Die Texturfunktionen gibt es als `d3d8on11::createTexture`, `loadSurfaceFromSurface` und `filterTexture`. Wie sie in der DX11-exe an die Stelle von `D3DXCreateTexture` usw. treten, entscheidet sich beim Linken. Möglich sind gleichnamige Exporte oder eine kleine Umleitung an den 13 Aufrufstellen.
+- **Stand, Engine `5e8aa3440`:**
+  - Neue Bibliothek `Core/Libraries/Source/D3D8on11`.
+  - Fertig sind die Ressourcen-Schnittstellen (`IDirect3DTexture8`, `CubeTexture8`, `VolumeTexture8`, `Surface8`, `VertexBuffer8`, `IndexBuffer8`) über DeviceResources und `BufferResource`. Mip-Surfaces sind bei jedem Aufruf dasselbe Objekt und teilen die Referenzzählung der Textur, wie in D3D8.
+  - `IDirect3DDevice8` hat die Ressourcenmethoden, `CopyRects`, `UpdateTexture` und den kompletten D3D8-Zustand samt Grundwerten. Nur gültige Zustandsnummern werden angenommen.
+  - Noch nicht da: Zeichnen, Present/Reset, Render-Targets, Mauszeiger, Gamma auf dem Bildschirm, `IDirect3D8`.
+- **Geprüft:**
+  - `surfaceopstest` enthält **31 Abläufe, einmal gegen die D3D8-Schnittstellen geschrieben**. Sie laufen auf echtem D3D8+D3DX und auf D3D8on11 und werden Byte für Byte verglichen: Stufen, Beschreibungen, Referenzzähler, Puffer und Grundzustand.
+  - **Gesamt 462 Fälle, 0 anders, 24 offen** (DXT2/DXT4). Alle 13 ctest-Fälle mit Label `rhi` sind grün.
+- **Gemessen:**
+  - `D3DSURFACE_DESC::Size` rechnet mit Zeilen, die auf 4 Bytes aufgefüllt sind. Eine 1×1-Stufe in R5G6B5 hat also Size 4.
+  - Das D3D8 von Windows 10 läuft intern über D3D9. Unbekannte Zustandsnummern (z. B. Stufenzustand 12) beantwortet es mit `0xBAADCAFE` statt mit einem Fehler. Ein paar seltene Zustände (`POINTSIZE_MIN`, `DEBUGMONITORTOKEN`, `POSITIONORDER`, `NORMALORDER`) lehnt es ab. Das Spiel fragt keinen davon ab.
+- **Nächstes:**
+  1. `IDirect3D8` von D3D8on11, mit Caps, Adaptern und Modi vom echten D3D8; Gerät mit Swapchain, Present/Reset, Back- und Tiefenpuffer als Surfaces, Render-Targets, Clear, Viewport.
+  2. Zeichnen: Zustand → `FixedFunctionState` → `FixedFunctionRenderer::apply` → Draw. Dazu Vertex-/Pixel-Shader über die vorhandenen Übersetzer.
+  3. Build-Schalter `RTS_RENDERER=DX11` in eigenem Build-Ordner: kein `d3d8.lib`, D3DX-Texturfunktionen umleiten.
+  4. Replay-Bildvergleich DX8-exe gegen DX11-exe (`port-check.ps1`).
