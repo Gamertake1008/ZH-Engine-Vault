@@ -59,7 +59,7 @@ Die `Renderer`-Schnittstelle von TheSuperHackers ist schon neutral (`WW3DFormat`
 9. **Checkpunkt vor dem Löschen:** Die [[#Bekannte Prüflücken (vor der Abnahme schließen)|Prüflücken]] sind geschlossen: Replays dafür aufgenommen, Referenzbilder mit der DX8-exe gezogen, gegen DX11 verglichen. Ohne DX8-Backend lassen sich keine Referenzbilder mehr erzeugen. `RTS_BUILD_OPTION_RETAIL_COMPATIBLE_GAME=OFF` ist umgelegt (sonst ruft die Bezier-Rechnung noch D3DX, siehe Punkt 11 oben).
 10. D3D8/D3DX8 komplett löschen, auch Caps und Bildschirmmodi (dann über DXGI).
 
-**Offene Entscheidung:** Teile, die auf heutigen PCs bzw. in Zero Hour unerreichbar sind, löschen statt umbauen? Betrifft die Shader-Manager-Fassungen für alte Karten, die `getChipset`-Herstellertabelle, die `#if 0`-Teile von `TerrainTex`, Wassertyp 1 und 2 und den Shader `WaterReflection` (Einzelheiten in [[Plan/Effekte]]).
+**Unerreichbare Teile:** werden im DX11-Backend nicht nachgebaut und im geteilten Code nur beim Umbau gelöscht ([[Entscheidungen]]). Betrifft die Shader-Manager-Fassungen für alte Karten, die `getChipset`-Herstellertabelle, die `#if 0`-Teile von `TerrainTex`, Wassertyp 1 und 2 und den Shader `WaterReflection` (Einzelheiten in [[Plan/Effekte]]).
 
 ## Werkzeuge
 **Bauen** (in der „x86 Native Tools Command Prompt for VS 2022“ bzw. nach `vcvars32.bat`): `cmake --preset win32`, dann `cmake --build build\win32 --config Release`. Tests: in `build\win32` `ctest -C Release -L rhi` (braucht `RTS_BUILD_OPTION_TESTS=ON`).

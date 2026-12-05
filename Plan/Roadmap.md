@@ -31,7 +31,6 @@ Plan und Stand: [[Plan/DirectX11]]. Bis zur Abnahme bleibt `main` (D3D8) spielba
 - [ ] WorldBuilder (Zero Hour) auf DX11 (nach dem Spiel)
 - [ ] Checkpunkt: Prüflücken schließen (Referenzbilder mit DX8-exe), Retail-Schalter umlegen ([[Plan/DirectX11]], Weg Schritt 9)
 - [ ] D3D8/D3DX8 komplett löschen (auch Caps/Modi → DXGI)
-- [ ] Offene Entscheidung: unerreichbare Teile löschen statt umbauen? ([[Plan/DirectX11]])
 
 ## Etappe 4 — 64 Bit
 Plan: [[Plan/64-Bit]]. Braucht Etappe 3 fertig + Ersatz für Miles (Audio) und Bink (Video).
