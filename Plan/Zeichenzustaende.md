@@ -109,7 +109,8 @@ Reihenfolge:
 1. **Ressourcen-Klassen hinter Renderer-Handles** (anfangs 190 Stellen, `count-d3d8.py`; Logik bleibt in einer Fassung, das Backend entscheidet D3D8 oder D3D11):
    - ✅ `VertexBufferClass`, `IndexBufferClass` → `RenderBuffer` (Engine `cae7fffb5`, 190 → 170)
    - ✅ `SurfaceClass` → `RenderSurface` (Engine `cc715ebe1`, 170 → 145)
-   - offen: `TextureClass`, `ZTextureClass`, Cube/Volume, Textur-Lader, `MissingTexture`, `ddsfile` → später `TextureResource` im DX11-Backend
+   - ✅ `TextureClass`, `ZTextureClass`, Cube/Volume, Textur-Lader, `MissingTexture`, `ddsfile` → `RenderTexture` (Engine `2f05e7cd2`, 145 → 0)
+   - offen: DX11-Fassung der Handles auf `BufferResource`/`TextureResource`
 2. **Build-Schalter für DX11.** Die ~70 Geräteaufrufe des Wrappers bekommen eine DX11-Fassung:
    - Zustände sammeln in den vorhandenen Tabellen
    - beim Zeichnen `FixedFunctionState` füllen → `FixedFunctionRenderer::apply` → zeichnen
