@@ -27,7 +27,7 @@ Zero Hour läuft auf **echtem DirectX 11**: Der Spielcode spricht neutrale Grafi
 
 | Gruppe | Zeilen | Dateien | binden D3D8/Wrapper ein | Zeilen mit `DX8Wrapper::` |
 |---|---|---|---|---|
-| **Ziel** (Core + GeneralsMD, muss auf 0) | **1.898** | 45 | 60 | 1.359 |
+| **Ziel** (Core + GeneralsMD, muss auf 0) | **1.845** | 43 | 58 | 1.306 |
 | DX8-Kern (`dx8wrapper`, `dx8caps`, `drawstatelog`) | 1.071 | 5 | 5 | |
 | Editoren (WorldBuilder, später) | 22 | 3 | 1 | |
 
@@ -46,15 +46,16 @@ Die `Renderer`-Schnittstelle von TheSuperHackers ist schon neutral (`WW3DFormat`
 7. **Farben:** `Pack_Color` mit `uint32_t` statt `Convert_Color`/`D3DCOLOR`.
 8. **Kein Gerätezeiger mehr** (`_Get_D3D_Device8` usw.): vorhandene `Renderer`-Funktionen oder neue, eng gefasste.
 9. **Shader-Code gehört ins Backend.** Heute stehen D3D8-Shader als Bytecode im Spielcode (`W3DWater.cpp`) oder werden als `.pso/.vso` geladen. Künftig sagt der Spielcode nur „Effekt `WaterRiver`“; das DX8-Backend hält den alten Code, das DX11-Backend den HLSL-Shader.
-10. **Die D3D8-Umsetzung der W3D-Begriffe wandert ins DX8-Backend:** `shader.cpp` (`ShaderClass::Apply`), `texturefilter.cpp`, `vertmaterial.cpp` (✅ `DX8Wrapper::Apply_Vertex_Material`, Engine `1fde64872`), `mapper.cpp`/`matrixmapper.cpp` (`Apply`), `formconv.cpp`, `dx8fvf`, `dx8renderer.cpp`, `sortingrenderer.cpp`.
+10. **Die D3D8-Umsetzung der W3D-Begriffe wandert ins DX8-Backend:** `shader.cpp` (`ShaderClass::Apply`), `texturefilter.cpp`, `vertmaterial.cpp` (✅ `DX8Wrapper::Apply_Vertex_Material`, Engine `1fde64872`), `mapper.cpp`/`matrixmapper.cpp` (✅ `DX8Wrapper::Apply_Texture_Mapping`, Punkt 14), `formconv.cpp`, `dx8fvf`, `dx8renderer.cpp`, `sortingrenderer.cpp`.
 11. **Eigene Mathematik statt D3DX** (`matrix3d`/`matrix4` → `D3DMATRIX`). D3DX-Rechnungen im Grafikcode (`W3DShaderManager`, `W3DWater`, `TerrainTex`, `W3DTreeBuffer`: Matrix-Inverse, Skalierung, Verschiebung, Multiplikation) sind reine Grafik. **`BezierSegment`/`BezFwdIterator` ist Spiellogik** (Flugbahn in `DumbProjectileBehavior`). TheSuperHackers hat dafür schon eine deterministische Fassung (`BezierMath`, `USE_DETERMINISTIC_MATH`); sie ist aber nur aktiv, wenn `RETAIL_COMPATIBLE_CRC` aus ist. Heute ruft sie also noch D3DX 8 auf.
 12. **Sperr-Flags** `RenderLockFlags` (`RenderLock_ReadOnly`, `_Discard`, `_NoOverwrite`, `_NoSysLock`) statt `D3DLOCK_*` für `Lock_Buffer`/`Lock_Surface`/`Lock_Texture_Level` und die Pufferklassen. Eigene Bitwerte, das DX8-Backend übersetzt an einer Stelle und meldet D3D8-Werte als Fehler. ✅ Engine `1b3cc230f`, beide Mess-Replays pixelgleich.
 13. **Vertex-Formate:** `Create_Vertex_Buffer` und `Draw_User_Primitives` nehmen heute einen D3D8-FVF-Code, das Spiel baut seine Formate aus `D3DFVF_*` (`dx8fvf`, Schattenpuffer). Braucht einen eigenen Formatcode; `VertexFormat` in `core_render` liest heute den FVF-Code.
+14. **Texture-Mapper:** `TextureMapperClass::Get_Mapping(uv, MappingStruct&)` statt `Apply`: Eingabe (Vertex-UV, Kamera-Normale, -Position, -Reflexion), UV-Satz, projiziert, Matrix, bei `BumpEnvTextureMapperClass` die Bump-Matrix. `mapper.cpp`/`matrixmapper.cpp` sind D3D-frei; `DX8Wrapper::Apply_Texture_Mapping` setzt daraus die alten Stufen-Zustände auf der **eigenen Stufe des Mappers** (`Get_Stage`, kann von der Materialstufe abweichen). `Get_Mapping` ist zustandsbehaftet (Zeit, Ansichtsmatrix): genau einmal je Anwenden des Materials aufrufen. Matrix-Mapper: ungenutzte Zeilen sind jetzt Einheitszeilen statt Speichermüll (wirkt nicht, D3D8 liest bei `COUNT2` nur zwei Ausgaben). ✅ Engine `6c96501b9`, beide Mess-Replays pixelgleich.
 
 ## Weg (Reihenfolge)
 1. ✅ **Material-Shader** `W3DMaterial.hlsl` gebaut und mit `materialtest` gegen echtes D3D8 geprüft.
 2. Grundbegriffe in `Renderer.h` anlegen und im DX8-Backend umsetzen (Punkte 2–13 oben). Kleine Dateien zuerst umstellen, jeweils Replay-pixelgleich. ← **jetzt**
-   - Reihenfolge: ✅ Sperr-Flags → ✅ Vertex-Material (eigene Farben `ColorsType`, D3D8-Teil im DX8-Kern, pixelgleich) → ✅ Lichter (`RenderLightDesc`, pixelgleich) → Mapper (`Get_Mapping`, Texturmatrizen) → Farben → D3DX-Mathe in `TerrainTex`, `W3DTreeBuffer`, `W3DVolumetricShadow`, `matrix3d`/`matrix4` (bitgleich gegen D3DX prüfen) → Vertex-Formate. Material, Licht und Mapper zuerst: Sie sind die Eingaben des fertigen Material-Shaders.
+   - Reihenfolge: ✅ Sperr-Flags → ✅ Vertex-Material (eigene Farben `ColorsType`, D3D8-Teil im DX8-Kern, pixelgleich) → ✅ Lichter (`RenderLightDesc`, pixelgleich) → ✅ Mapper (`Get_Mapping`, pixelgleich) → Farben → D3DX-Mathe in `TerrainTex`, `W3DTreeBuffer`, `W3DVolumetricShadow`, `matrix3d`/`matrix4` (bitgleich gegen D3DX prüfen) → Vertex-Formate. Material, Licht und Mapper zuerst: Sie sind die Eingaben des fertigen Material-Shaders.
 3. Erster Effekt: **Wasser** (`WaterRiver`, `WaterSurface`), ganz verstanden und mit `messung-wasser.rep` prüfbar.
 4. Shader-Manager (Gelände, Straßen, Bildschirmfilter), `TerrainTex`, `W3DScene`, Schatten. Jede Datei vorher ganz lesen.
 5. WW3D2-Umsetzung ins DX8-Backend, bis der Zähler „Ziel“ auf 0 steht.
@@ -91,6 +92,7 @@ Die `Renderer`-Schnittstelle von TheSuperHackers ist schon neutral (`WW3DFormat`
 ## Bekannte Prüflücken (vor der Abnahme schließen)
 Bewusst erst kurz vor dem Löschen von D3D8 (Weg, Schritt 9), nicht jetzt. Die Basis-exe lässt sich jederzeit neu bauen (Commit `0e728c77d` + Patches), Referenzbilder sind also bis dahin erzeugbar.
 - **Schnee** (Punkt-Sprites): umgebaut, nie im Bild geprüft. Braucht ein Replay auf einer Karte mit Schneefall.
+- **Texture-Mapper außer LinearOffset und Environment** (Grid, Rotate, Sine/Step/ZigZag, Random, Classic-/WS-/Grid-Environment, Edge, Screen, BumpEnv, Matrix, Composite): seit `Get_Mapping` nie im Bild geprüft. Eine Zählung zeigte, dass die beiden Mess-Replays nur LinearOffset und Environment benutzen. Die Umstellung wurde beim Umbau automatisch Zeile für Zeile gegen die alten D3D8-Werte geprüft (Eingabe, Anzahl, projiziert), die Matrizen rechnet weiter `Calculate_Texture_Matrix`. Braucht Replays mit solchen Modellen (Kartenfund mit `draw-states.ps1` oder Zählung).
 - **Wassertyp 3** (Gitter): nur per Karten-Skript `enableWaterGrid`, braucht ein eigenes Mess-Replay.
 - **Nebel** (Nachtkarten), **Bildschirmfilter mit Kantenglättung**, **Kampagne** (zuletzt).
 
