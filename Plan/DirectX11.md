@@ -123,7 +123,7 @@
   - `W3DProfilerFrameCapture` wird nur mit `PROFILER_ENABLED` gebaut. Es kommt später zusammen mit den Shader-Klassen dran.
 - **Runde 4 (Ressourcen-Zugriffe):**
   - **Zähler verschärft:** Er zählt jetzt auch, wenn Code sich den DX8-Zeiger aus einer Textur, Surface oder einem Puffer holt (`Peek_D3D_*`, `Get_DX8_*_Buffer`, `_Copy_DX8_Rects`). Diese Stellen hatte er bisher übersehen.
-  - **Getrennte Zählung:** Die Ressourcen-Klassen (Textur, Surface, Vertex-/Indexpuffer, Texturlader, DDS) werden jetzt getrennt gezählt. Sie werden nicht umgebaut, sondern bekommen in Phase 2 eine eigene DX11-Version auf `TextureResource` und `BufferResource`.
+  - **Getrennte Zählung:** Die Ressourcen-Klassen (Textur, Surface, Vertex-/Indexpuffer, Texturlader, DDS) werden jetzt getrennt gezählt. Sie werden nicht umgebaut, sondern bekommen in Phase 2 eine eigene DX11-Version auf `TextureResource` und `BufferResource`. *(Überholt 2026-12-05: stattdessen Renderer-Handles, siehe Eintrag „Ressourcen-Klassen hinter die Renderer-Naht“.)*
   - **Neu:** `SurfaceClass::Copy_Whole`, `TextureClass::Has_Image` und `Get_Level_Count`. Damit greifen Bildschirmfoto, Bildaufnahme, Texturatlas, Schrift und Assetmanager nicht mehr selbst auf DX8 zu.
   - **Ergebnis:** MATCH. **Spielcode: 486 Zeilen in 12 Dateien**, dazu 190 Zeilen in den Ressourcen-Klassen.
   - **Rest im Spielcode:**
@@ -240,3 +240,9 @@
 - Den DX11-Zeichenweg aus `materialtest` als `Render/FixedFunctionRenderer` in die Render-Bibliothek gezogen. Zwischenspeicher für Pipelines, Sampler und Shader sind eingebaut. Prüfszenen unverändert, 12/12 gpu-Tests grün.
 - Den Plan für den DX8Wrapper unter DX11 (Ressourcen-Klassen → Build-Schalter → Gerät → Replay-Vergleich) steht in [[Plan/Zeichenzustaende]].
 - Engine `dfc6a2111`.
+
+### 2026-12-05 (Nacht, weiter) — Ressourcen-Klassen hinter die Renderer-Naht
+- **Entscheidung (ersetzt „eigene DX11-Version der Ressourcen-Klassen“ von oben):** Die Klassen (`VertexBufferClass`, `IndexBufferClass`, `SurfaceClass`, später Texturen) behalten ihre Logik in **einer** Fassung. Nur die GPU-Aufrufe gehen über undurchsichtige `Renderer`-Handles (`RenderBuffer`, `RenderSurface`). Das DX8-Backend setzt sie mit D3D8 um (Handle = D3D8-Zeiger), das spätere DX11-Backend mit `BufferResource`/`TextureResource`.
+- **Puffer:** `Create_Vertex_Buffer`/`Create_Index_Buffer`, `Lock_Buffer`, `Unlock_Buffer`, `Release_Buffer`, `Discard_Managed_Resources`. Replay 7 Frames MATCH. **Zähler (Ressourcen) 190 → 170.** Engine `cae7fffb5`.
+- **Surfaces:** `Create_Surface(_From_File)`, `Add_Ref/Release_Surface`, `Get_Surface_Description`, `Lock/Unlock_Surface`, `Copy_Surface_Rects`, `Load_Surface` (D3DX-Laden mit Filter None/Triangle). `RenderRect`/`RenderPoint` haben das Layout von RECT/POINT. Restliche D3D8-Nutzer casten `Peek_Render_Surface()` zurück. Replay MATCH. **Zähler 170 → 145.** Engine `cc715ebe1`.
+- **Nächstes:** `MissingTexture`, `ddsfile`, `texturethumbnail`, dann `TextureClass`/`ZTextureClass`/Cube/Volume und der Textur-Lader. Achtung: der Zähler übersieht `GetDesc`, `GetLevelDesc`, `SetLOD` und `D3DX*`.

@@ -106,9 +106,10 @@ Der Wrapper hält schon alles, was der Renderer braucht:
 Das entspricht fast 1:1 dem `FixedFunctionState`. DirectX 8 ruft er selbst nur noch an etwa 70 Stellen auf (`dx8wrapper.cpp`/`.h`, `DX8Backend.cpp`).
 
 Reihenfolge:
-1. **Ressourcen-Klassen auf DX11** (190 Stellen, `count-d3d8.py`):
-   - `TextureClass`, `SurfaceClass`, `ZTextureClass` und der Textur-Lader → `TextureResource`
-   - `VertexBufferClass`, `IndexBufferClass` und die dynamischen Zugriffe → `BufferResource`
+1. **Ressourcen-Klassen hinter Renderer-Handles** (anfangs 190 Stellen, `count-d3d8.py`; Logik bleibt in einer Fassung, das Backend entscheidet D3D8 oder D3D11):
+   - ✅ `VertexBufferClass`, `IndexBufferClass` → `RenderBuffer` (Engine `cae7fffb5`, 190 → 170)
+   - ✅ `SurfaceClass` → `RenderSurface` (Engine `cc715ebe1`, 170 → 145)
+   - offen: `TextureClass`, `ZTextureClass`, Cube/Volume, Textur-Lader, `MissingTexture`, `ddsfile` → später `TextureResource` im DX11-Backend
 2. **Build-Schalter für DX11.** Die ~70 Geräteaufrufe des Wrappers bekommen eine DX11-Fassung:
    - Zustände sammeln in den vorhandenen Tabellen
    - beim Zeichnen `FixedFunctionState` füllen → `FixedFunctionRenderer::apply` → zeichnen
