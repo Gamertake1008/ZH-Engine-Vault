@@ -41,3 +41,14 @@
 - Gründe gegen „Contra sofort als neues Spiel“: Contra-Assets sind nicht unsere → Weitergabe an 250 Leute als eigenes Spiel ohne Erlaubnis nicht in Ordnung; geschlossene Contra-exe unbekannt; Contra-Updates müssten nachgezogen werden.
 - Gründe gegen „nur Vanilla“: aller Zusatzinhalt müsste selbst gebaut werden — riesig.
 - 2026-12-04 — **Nochmals bestätigt:** Jeder Mitspieler braucht unseren Launcher und unsere Dateien. Mit Original-Dateien spielt niemand mit, und das ist gewollt. Die Kompatibilität mit dem Original ist also **kein** Ziel. Der Build-Schalter `RETAIL_COMPATIBLE_GAME=OFF` wird nur deshalb erst später umgelegt, weil das Mess-Replay `messung1` für den DirectX-11-Pixelvergleich weiter laufen muss. Danach ist er frei, mit neuem Mess-Replay. Ziel neu: mehr als 8 Spieler (siehe [[Plan/Roadmap]], Etappe 6).
+
+- 2026-12-05 (spät, vom Nutzer bestätigt) — **Kein Übersetzer, nirgends.** Der Nutzer will echtes DirectX 11. D3D8on11 ist ein Übersetzer und fliegt aus dem Code. Dasselbe gilt für zwei weitere Bausteine, die im Kern auch übersetzen:
+  - `Render/FixedFunction` und `FixedFunctionRenderer` übersetzen rohen D3D8-Zustand (Render-States, Texturstufen) in DX11.
+  - `Render/LegacyShader` übersetzt D3D8-Shader-Bytecode (`.pso`/`.vso`) beim Laden in HLSL.
+  - **Beide werden nur noch Prüfwerkzeuge.** Sie zeigen, wie das alte Bild genau aussah, damit unsere eigenen Shader dasselbe Ergebnis liefern. Ins Spiel bzw. ins DX11-Backend kommen sie **nicht**.
+  - **So sieht echtes DX11 aus:**
+    - Der Spielcode spricht keine D3D8-Begriffe mehr, sondern benannte Effekte mit Parametern.
+    - Jeder Effekt hat einen **von Hand geschriebenen** HLSL-Shader. Er wird beim Bauen kompiliert und mit Konstantenpuffern und Zustandsobjekten genutzt.
+    - Das DX11-Backend kennt kein D3D8: keine Texturstufen-Schalter, keine D3D8-Zustände, keinen Shader-Übersetzer.
+    - D3D8 lebt nur im alten DX8-Backend weiter, als Vergleich für den Replay-Bildvergleich, und wird am Ende gelöscht.
+  - **Was bleibt:** RHI, D3D11-Gerät, Textur- und Puffer-Klassen, DeviceResources, SurfaceOps, die Bildvergleichs-Werkzeuge und die Messungen des D3D8-Verhaltens.

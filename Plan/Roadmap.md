@@ -20,6 +20,8 @@ Plan: [[Plan/DirectX11]]. **Nativer** D3D11-Renderer (eigene RHI + HLSL), D3D8 f
 - [x] Materialsystem in HLSL (pixelgleich), Licht, Texturkoordinaten, alle Vertex- und Texturformate
 - [x] Textur-/Puffer-Klassen, DeviceResources, SurfaceOps; HLSL-Fassungen der Spiel-Shader
 - [x] Direkte D3D8-Aufrufe im Spielcode auf `DX8Wrapper`/`Renderer` umgestellt (Replay-geprüft)
+- [x] D3D8on11 aus dem Code entfernt (Engine `6415fb415`). **Kein Übersetzer, nirgends:** `FixedFunction` und `LegacyShader` sind nur noch Prüfwerkzeuge, Effekte bekommen handgeschriebene HLSL-Shader ([[Entscheidungen]]).
+- [ ] Zählwerkzeug „D3D-Typen außerhalb des DX8-Backends“ (Ziel 0)
 - [ ] **Jetzt:** Entwurf der neutralen Grafik-Begriffe prüfen (Effekte, `RenderStateDesc`, Transform, Licht, Farben); dafür `W3DShaderManager`, `TerrainTex` und `W3DWater` ganz verstehen
 - [ ] Begriffe in `Renderer` anlegen und im DX8-Backend umsetzen
 - [ ] Spielcode Datei für Datei umstellen, bis 0 D3D8-Typen außerhalb des Backends (heute 2.637 Zeilen in 49 Dateien), jeweils Replay-pixelgleich

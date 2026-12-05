@@ -362,9 +362,24 @@
   4. **Licht:** `LightClass` bzw. ein neutrales `RenderLight` statt `D3DLIGHT8` (betrifft `Set_DX8_Light`).
   5. **Farben:** `Convert_Color` liefert schon ein 32-Bit-ARGB. Neuer Name `Pack_Color`, Typ `uint32_t` statt `D3DCOLOR`.
   6. **Kein Gerätezeiger mehr:** Die 66 Stellen mit `_Get_D3D_Device8` und die Stellen mit `_Get_DX8_Back_Buffer`, `_Create_DX8_Surface` und `_Copy_DX8_Rects` gehen auf vorhandene `Renderer`-Funktionen (Render-Target, Screen-Copy, `SurfaceClass`) oder auf neue, eng gefasste Funktionen.
-  7. **Shader-Programme** (`Set_Vertex_Shader`/`Set_Pixel_Shader` mit D3D8-Handles): Effekte aus Punkt 1 übernehmen sie. Das DX8-Backend lädt intern die alten `.vso`/`.pso`, das DX11-Backend die fertigen HLSL-Fassungen.
+  7. **Shader-Programme** (`Set_Vertex_Shader`/`Set_Pixel_Shader` mit D3D8-Handles): Effekte aus Punkt 1 übernehmen sie. Das DX8-Backend lädt intern die alten `.vso`/`.pso`, das DX11-Backend **von Hand geschriebene** HLSL-Shader (nicht die von `LegacyShader` übersetzten, s. unten).
 - **Reihenfolge:**
   1. Neue Begriffe in `Renderer.h` anlegen und im DX8-Backend umsetzen.
   2. Eine kleine Datei (z. B. `W3DSnow` oder `W3DSmudge`) als Probe umstellen und per Replay prüfen.
   3. Dann `W3DShaderManager`/`TerrainTex` (Effekte), Wasser, Schatten, `W3DScene`.
   4. Danach `D3D11Backend.cpp`.
+
+### 2026-12-05 (spät, weiter) — Kein Übersetzer, nirgends. D3D8on11 entfernt
+- **Entscheidung des Nutzers** (siehe [[Entscheidungen]]): echtes DirectX 11, kein Übersetzer. Das gilt nicht nur für D3D8on11, sondern auch für:
+  - `Render/FixedFunction` + `FixedFunctionRenderer` (übersetzen D3D8-Zustand in DX11) und
+  - `Render/LegacyShader` (übersetzt D3D8-Shader-Bytecode in HLSL).
+  - Beide sind ab jetzt **nur noch Prüfwerkzeuge**: Sie zeigen, wie das alte Bild genau aussah. Das DX11-Backend benutzt sie nicht. Jeder Effekt bekommt einen von Hand geschriebenen HLSL-Shader.
+- **D3D8on11 ist aus dem Code entfernt** (Engine `6415fb415`, Rücknahme von `5e8aa3440` und `0edfd732b`). Der Code ist damit wieder genau auf dem Stand `c5cc0d80e`.
+  - `surfaceopstest`: 431 Fälle, 0 anders, 24 offen (DXT2/DXT4). ctest `rhi` 13/13 grün. Gesamtbau grün.
+  - Die Spiel-exe linkt diesen Code nicht und ist unverändert. Ein Replay-Vergleich war deshalb nicht nötig.
+  - Die gemessenen D3D8-Eigenheiten aus der D3D8on11-Zeit (oben, Einträge „Nachmittag“ und „Abend“) bleiben als Wissen gültig.
+- **Offen, vor dem eigentlichen Umbau:**
+  1. **Zählwerkzeug für das neue Ziel.** `count-d3d8.py` zählt nur direkte Gerätezugriffe (heute 17 Zeilen, nur Profiler). Gebraucht wird ein Zähler für „D3D-Typen und -Konstanten außerhalb des DX8-Backends“, Ziel 0.
+  2. **Wo die beiden Prüf-Übersetzer liegen.** Heute sind sie in der Laufzeit-Bibliothek `core_render`, aus der auch das DX11-Backend bauen wird. Sauberer wäre eine eigene Prüf-Bibliothek, damit das Backend sie gar nicht erreichen kann. Entscheiden, wenn das Backend gebaut wird.
+  3. **Prüflücken:** Schnee (Runde 11) und Wassertyp 3 (Runde 7) wurden umgebaut, aber nie im Bild geprüft. Für die DX11-Abnahme braucht es Mess-Replays mit Schneefall bzw. `enableWaterGrid`.
+- **Nächstes:** Entwurf der neutralen Begriffe prüfen. Dafür `W3DShaderManager.cpp` (3.712 Zeilen), `W3DWater.cpp` (3.392) und `TerrainTex.cpp` (984) ganz lesen und daraus die echten Effekte ableiten.
