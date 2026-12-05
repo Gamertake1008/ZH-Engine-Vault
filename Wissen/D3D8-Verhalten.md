@@ -5,17 +5,20 @@ Alles hier ist **gegen echtes Direct3D 8 / D3DX 8 auf diesem PC gemessen** (AMD 
 Die Eigenheiten der W3D-Klassen selbst (`ShaderClass`, Mapper, Licht) stehen in [[Plan/Material-Shader]]. Fallen beim Arbeiten stehen in [[Technik-Fallen]].
 
 ## Rasterung und Tiefe
-- **Pixelmitten:** D3D8 legt sie auf ganze Koordinaten, D3D11 auf x,5. Für den Vergleich verschiebt der DX11-Shader das Bild um einen halben Pixel (`d3d8PixelCenters`).
+- **Pixelmitten:** D3D8 legt sie auf ganze Koordinaten, D3D11 auf x,5. Ein Viewport mit Ursprung (0,5 / 0,5) in D3D11 ergibt dasselbe Bild wie die Verschiebung im Shader (`d3d8PixelCenters` des Prüfwerkzeugs): gemessen bitgleich ([[Entscheidungen]], halber Pixel).
 - **ZBIAS:** je Stufe **2 Einheiten des D24-Tiefenpuffers + 0,15 × Tiefensteigung**. In DX11: `DepthBias = -2·ZBIAS`, `SlopeScaledDepthBias = -0,15·ZBIAS`. Das Spiel benutzt ZBIAS 8 (Wasserspuren) und 7 (Drahtgitter in `W3DScene`). Achtung: hängt in D3D8 vom Treiber ab. Ziel ist „gleich wie das Original auf diesem Rechner“.
 - **MIN/MAG-Filter ohne Mip** und **Punktfilter auf exakter Texelgrenze:** siehe [[Technik-Fallen]].
 
 ## Feste Grafik-Pipeline (Festfunktion)
 - **Stufe ohne Textur:** Liest die **Farb**-Rechnung die Textur, ist die ganze Stufe aus. Auf Stufe 0 heißt das: nur Vertexfarbe, alles danach entfällt. Liest nur die **Alpha**-Rechnung die Textur, liest sie 0. Argumente, die die Rechnung nicht benutzt, zählen nicht. Das Spiel hat beide Fälle.
+  - **Ausnahme Bump (BUMPENVMAP…) ohne Textur:** Die Stufe bleibt an, die fehlende du/dv-Textur liest 0 (keine Verschiebung), die nächste Stufe läuft normal.
+  - **Bump-Stufe und danach Stufe ohne Textur:** Der AMD-Treiber liefert Werte ohne Muster (undefiniert, auf anderen Karten vermutlich anders). In den gemessenen Replays kommt kein Bump-Zeichenaufruf vor ([[Plan/Zeichenzustaende]]); `W3DMaterial` lässt das Detail weg wie bei jeder fehlenden Detailtextur.
 - **Alpha aus, Farbe an:** Stufe 0 ergibt Alpha 1, spätere Stufen reichen das bisherige Alpha weiter.
 - **Texturkoordinaten auffüllen:** nach der letzten vorhandenen Komponente eine 1, dann Nullen: (u,1,0,0), (u,v,1,0), (u,v,w,1). Darum steht der Versatz der W3D-Mapper in der dritten Spalte.
 - **Fehlende Vertexfarbe:** Diffus weiß, Glanz schwarz. Soll das Licht eine fehlende Vertexfarbe als Quelle nehmen, nimmt D3D die **Materialfarbe**.
 - **Bildschirm-Eckpunkte (XYZRHW):** keine Texturmatrix, Projektion nur bei 3 oder 4 Komponenten, Nebel aus dem Alpha der Glanzfarbe.
 - **Entfernungs-Nebel:** Das Spiel schaltet ihn ein, wenn die Karte es kann. Die AMD-Karte kann es, also Abstand zur Kamera statt Tiefe.
+- **Bump-Luminanz** (`BUMPENVLSCALE`/`LOFFSET`) liest D3D8 von der Stufe mit der Bump-Rechnung (Stufe 0). Die Engine setzt 1/0 auf Stufe 1, Stufe 0 bleibt 0/0: Im Original ist das Detail bei `GRADIENT_BUMPENVMAPLUMINANCE` darum **immer schwarz** (gemessen, `materialtest --scene w3d`).
 - **Spot-Licht:** Der AMD-Treiber begrenzt den Spot-Faktor im inneren Kegel nicht auf 1 (die Spezifikation sagt 1). Das Spiel schickt nie Spot-Lichter an das Gerät, wir folgen der Spezifikation.
 - **FLAT-Schattierung:** Farbe der ersten Ecke des Dreiecks (wie D3D11 `nointerpolation`).
 
