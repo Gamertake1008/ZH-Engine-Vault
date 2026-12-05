@@ -12,6 +12,7 @@ Nur was **heute gilt**. Verworfene Wege stehen unten, je eine Zeile, damit sie n
 ## Code und Repos
 - Code: `C:\Users\tanki\Desktop\ZH-Engine`, privat auf GitHub `Gamertake1008/ZH-Engine` (einziges Remote `origin`). Der DirectX-11-Umbau läuft auf Zweig **`dx11`**, `main` bleibt die spielbare D3D8-Version. (2026-12-04)
 - **Eigene Engine, keine Übernahmen mehr von TheSuperHackers.** Unsere Basis ist ihr Code bis Commit `7cd970487` (2026-12-04). Ihre spätere Arbeit wird weder gemergt noch abgeschrieben; das Remote `upstream` ist entfernt. Ihre offenen Arbeiten spielen für unsere Planung keine Rolle mehr. (2026-12-05, Nutzer: „wir übernehmen von denen nichts neues mehr … ich will ja mein eigenes haben“)
+- **Keine GitHub-Abläufe (Actions).** Die von TheSuperHackers mitgekommenen Abläufe (Bauen bei jedem Push auf `main`, wöchentliche Veröffentlichung freitags, PR-Prüfung) sind auf `main` und `dx11` gelöscht (Engine `fc70f05c4` / `be077f500`). Gebaut und geprüft wird lokal. (2026-12-05, Nutzer)
 - **Keine Pull Requests an TheSuperHackers.** Ihre AI_POLICY verbietet KI-generierte PRs. (2026-12-04)
 - **Spieldateien (`.big` usw.) nie hochladen**, sie gehören EA. Jeder nutzt sein eigenes Steam-Spiel. (2026-12-04)
 - Wissen in diesem Vault (GitHub `Gamertake1008/ZH-Engine-Vault`), Code nur im Engine-Repo.
