@@ -215,3 +215,17 @@
 - Das Spiel läuft weiter über DX8; der Übersetzer ist noch nicht angeschlossen. Bild unverändert.
 - **Kampagne vorerst zurückgestellt** (spielt kaum jemand). Ziel „ganzes Spiel auf DX11“ bleibt, sie kommt aber zuletzt.
 - Engine `7e1d199d5`. Nächstes: die eigenen Shader des Spiels (`terrainnoise2`, `roadnoise2`, `WaterTrapezoid`, `Trees.vso`) als HLSL.
+
+### 2026-12-05 (Nacht) — Übersetzer für die Spiel-Shader steht (noch ohne Bildvergleich)
+- Neu `Render/LegacyShader`: übersetzt D3D8-Shader-Bytecode (ps.1.0–1.3, vs.1.1) beim Laden in HLSL. `Create_Pixel_Shader`/`Create_Vertex_Shader` bekommen den Bytecode schon heute, also laufen auch Mod-Shader. Konstanten in cbuffer b4. Alpha-Test und Nebel hängen wie bei D3D8 hinter dem Shader. Es gibt eine FLAT-Variante. Der Vertex-Shader nimmt sein Eingabe-Layout aus der D3DVSD-Deklaration. Kompiliert wird mit `rhi::compileHlsl` (D3DCompile).
+- `scripts/renderer/assemble-shaders.py`: Assembler für die Shader-Quellen. Alle **18 ausgelieferten Shader** aus shaders.big/ShadersZH.big kommen **tokengleich** heraus. Dazu kommen die Wasser-Shader aus `W3DWater.cpp` und 6 Test-Shader; alles landet in `MaterialTest/GameShaders.h`.
+- `materialtest --translate-shaders`: alle 27 Shader übersetzen und kompilieren. Material.hlsl hat jetzt uv2/uv3 (4 Texturstufen). 11/11 gpu-Tests grün.
+- Engine `a0542ad28`.
+- **Nächstes: Szene `shaders`** (Pixelvergleich gegen D3D8).
+  - DrawItem bekommt pixelShader, vertexShader, declaration, vsStride, texture2 und texture3.
+  - D3D8-Seite: CreatePixelShader/CreateVertexShader mit Konstanten und 4 Stufen.
+  - DX11-Seite: über LegacyShader.
+  - Kacheln: alle Spiel-Shader plus die Test-Shader. Trees/wave/MotionBlur-VS bekommen die WVP transponiert in c4/c2. Dazu Alpha-Test, Nebel und FLAT.
+- **Offen:**
+  - Begrenzt ps.1.x Zwischenwerte auf einen Bereich? Mit `range.pso`/`range4.pso` messen und `MaxPixelShaderValue` aus den D3D8-Caps ausgeben.
+  - Mit welchem Wert starten oD0 und oFog, wenn ein Vertex-Shader sie nicht schreibt?
