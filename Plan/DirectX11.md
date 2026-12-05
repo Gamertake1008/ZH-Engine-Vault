@@ -56,6 +56,9 @@ Die `Renderer`-Schnittstelle von TheSuperHackers ist schon neutral (`WW3DFormat`
 1. ✅ **Material-Shader** `W3DMaterial.hlsl` gebaut und mit `materialtest` gegen echtes D3D8 geprüft.
 2. Grundbegriffe in `Renderer.h` anlegen und im DX8-Backend umsetzen (Punkte 2–13 oben). Kleine Dateien zuerst umstellen, jeweils Replay-pixelgleich. ← **jetzt**
    - Reihenfolge: ✅ Sperr-Flags → ✅ Vertex-Material (eigene Farben `ColorsType`, D3D8-Teil im DX8-Kern, pixelgleich) → ✅ Lichter (`RenderLightDesc`, pixelgleich) → ✅ Mapper (`Get_Mapping`, pixelgleich) → Farben → D3DX-Mathe in `TerrainTex`, `W3DTreeBuffer`, `W3DVolumetricShadow`, `matrix3d`/`matrix4` (bitgleich gegen D3DX prüfen) → Vertex-Formate. Material, Licht und Mapper zuerst: Sie sind die Eingaben des fertigen Material-Shaders.
+   - **Nächster Begriff: Farben** (Punkt 7). Vorgehen wie bei Material/Licht/Mapper: erst ganz lesen, dann planen, dann bauen, Replays pixelgleich, ungeprüfte Fälle per temporärem Zähl-Einbau messen (nie einchecken).
+     - `DX8Wrapper::Convert_Color` (4 Fassungen, `dx8wrapper.h` ab Zeile ~450 und ~947): aktiv ist bei heutigem MSVC `Vector3::Convert_To_ARGB` bzw. die `Vector4`-Fassung; der `__asm`-Zweig gilt nur für MSVC < 1300, die `#if 0`-Fassung mit `D3DCOLOR_COLORVALUE` ist tot. Neue Packfunktion muss **bitgleich** runden wie die aktive Fassung.
+     - Größte Nutzer im Ziel: `meshmatdesc.cpp`, `meshmdlio.cpp`, `vertmaterial.cpp` (je ~10), `shattersystem`, `seglinerenderer`, `W3DScene`, `light.cpp`, `W3DShaderManager`, dann viele kleine (`linegrp`, `w3d_util`, `pointgr`, `dx8vertexbuffer`, `dazzle`, `streakRender`, `dynamesh` …).
 3. Erster Effekt: **Wasser** (`WaterRiver`, `WaterSurface`), ganz verstanden und mit `messung-wasser.rep` prüfbar.
 4. Shader-Manager (Gelände, Straßen, Bildschirmfilter), `TerrainTex`, `W3DScene`, Schatten. Jede Datei vorher ganz lesen.
 5. WW3D2-Umsetzung ins DX8-Backend, bis der Zähler „Ziel“ auf 0 steht.
