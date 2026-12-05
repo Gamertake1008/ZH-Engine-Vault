@@ -447,3 +447,13 @@ Grundlage: die drei Dateien sind ganz gelesen, die Auswertung steht in [[Plan/Ef
   - Prüfung: Build grün, ctest `rhi` 13/13, Replay-Vergleich MATCH (7 Frames, mit neu gebauter exe).
   - Offen dazu: `VertexFormat` baut die feste Eingangssignatur (Position, Normale, 2 Farben, 8 UV-Sätze, fehlende Werte aus einem Vorgabe-Puffer). Ob der neue Material-Shader diese Signatur behält, wird beim Schreiben entschieden.
 - **Schritt 2:** neuer Material-Shader in W3D-Begriffen in `core_render`. Davor `shader.cpp`, `vertmaterial.cpp`, `mapper.cpp`, `matrixmapper.cpp` und `dx8wrapper.cpp` (Licht) ganz lesen. Prüfung: `materialtest` zeichnet jede Materialeinstellung mit echtem D3D8 und mit dem neuen Shader.
+
+### 2026-12-05 (spät, weiter) — Entwurf des Material-Shaders in W3D-Begriffen
+- Alle Grundlagen ganz gelesen (dazu `lightenvironment.cpp`, das die Lichter je Objekt zusammenstellt). Entwurf: [[Plan/Material-Shader]].
+- **Kern:** Der Shader liest `ShaderClass` (Primärverlauf, Detailfarbe/-Alpha, Alpha-Test, Glanz, Nebelart), `VertexMaterialClass`, die Lichter und je Stufe den Mapper als **Eingabe + Matrix**. Keine Texturstufen, keine D3D-Konstanten. Mischen/Tiefe/Culling sind Pipeline-Zustand.
+- **Wichtige Funde:**
+  - Mapper: Nur `Apply()` ist D3D8, `Calculate_Texture_Matrix` ist reine W3D-Rechnung. Neue Funktion `Get_Mapping` macht `mapper.cpp` D3D-frei.
+  - Licht: Ins Gerät kommen nur Richtungs- und Punktlichter aus `LightEnvironmentClass` (Abschwächung 1/(1 + 0,1/innen·d + 8/außen²·d²)) und eine Richtungslampe des Wassers. Neuer Begriff `RenderLight` statt `D3DLIGHT8`.
+  - Eigenheiten: `ScreenMapperClass` teilt durch Clip-z statt w; `Enable_Coloring` wirft die übergebene Farbe weg; Bump-Luminanz liest die Stufe, auf der die Engine nichts setzt (prüfen); Material-Flags `DEPTH_CUE`/`COPY_SPECULAR_TO_DIFFUSE` wirken nicht.
+- **Vorschläge mit Abwägung** (im Entwurf): feste Eingangssignatur aus `VertexFormat` behalten; ein Shader mit einheitlichen Verzweigungen statt vieler Varianten, Varianten nur nach Messung.
+- **Nächstes:** `W3DMaterial.hlsl` + Beschreibungen in `core_render` bauen und `materialtest` um den Vergleich „echtes D3D8 gegen W3DMaterial“ erweitern (Fälle im Entwurf, Abschnitt 7).

@@ -34,6 +34,8 @@ Die Engine beschreibt jede Oberfläche mit **drei Bausteinen**, die beim Zeichne
 
 ## Neuer Aufbau
 
+> **Überholt (2026-12-05):** Umgesetzt wurde dieser Plan als Nachbau der D3D8-Texturstufen (`ShaderBits` → Stufen → `Material.hlsl`), das ist jetzt nur noch Prüfwerkzeug (`core_render_check`, siehe [[Entscheidungen]]). Der neue Entwurf in W3D-Begriffen steht in [[Plan/Material-Shader]]. Die Eigenheiten oben bleiben gültig.
+
 ### 1. Zustände → Pipeline-Objekte
 Aus `ShaderBits` werden Blend-, Tiefen- und Raster-Zustand der RHI berechnet (Funktion `pipelineStateFromShader(bits)`). Das RHI-Backend hat schon den Zustands-Cache, also gibt es je Kombination genau ein D3D-Objekt.
 

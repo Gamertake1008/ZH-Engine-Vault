@@ -24,7 +24,8 @@ Plan: [[Plan/DirectX11]]. **Nativer** D3D11-Renderer (eigene RHI + HLSL), D3D8 f
 - [x] Zählwerkzeug `count-d3d-terms.py`: D3D-Begriffe außerhalb des DX8-Backends. Ausgangswert **2.103 Zeilen in 51 Dateien** (Ziel 0)
 - [x] Entwurf der neutralen Grafik-Begriffe überarbeitet nach `W3DShaderManager`, `TerrainTex`, `W3DWater` ([[Plan/Effekte]], [[Plan/DirectX11]])
 - [x] Prüf-Bibliothek `core_render_check`: alles, was D3D8 nachbaut (auch das bisherige Materialsystem, siehe [[Entscheidungen]]), ist vom Laufzeit-Code getrennt (Engine `5d3cebb93`)
-- [ ] **Jetzt:** neuer Material-Shader in W3D-Begriffen (vorher `shader.cpp`, `vertmaterial.cpp`, `mapper.cpp`, `matrixmapper.cpp`, Licht in `dx8wrapper.cpp` ganz lesen), geprüft mit `materialtest` gegen echtes D3D8
+- [x] Entwurf des Material-Shaders in W3D-Begriffen ([[Plan/Material-Shader]]), alle Grundlagen ganz gelesen
+- [ ] **Jetzt:** `W3DMaterial.hlsl` in `core_render` bauen, geprüft mit `materialtest` gegen echtes D3D8
 - [ ] Offene Entscheidung: tote Teile löschen statt umbauen?
 - [ ] Begriffe in `Renderer` anlegen und im DX8-Backend umsetzen
 - [ ] Spielcode Datei für Datei umstellen, bis 0 D3D8-Begriffe außerhalb des Backends (Zähler `count-d3d-terms.py`, Gruppe Ziel), jeweils Replay-pixelgleich
