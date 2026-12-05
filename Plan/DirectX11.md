@@ -406,3 +406,36 @@
 - Die frühere Zahl „2.637 Zeilen in 49 Dateien“ war eine einfache Suche ohne Kommentarfilter und anders abgegrenzt. Ab jetzt gilt dieser Zähler.
 - Größte Dateien im Ziel: `W3DShaderManager.cpp` 667, `shader.cpp` 256, `TerrainTex.cpp` 244, `W3DWater.cpp` 192, `W3DScene.cpp` 88, `formconv.cpp` 80, `W3DVolumetricShadow.cpp` 76.
 - **Offene Frage an den Nutzer:** Soll das Basisspiel **Generals** (ohne Zero Hour) auch auf DX11? Wenn D3D8 am Ende gelöscht wird, baut es sonst nicht mehr. Dasselbe gilt für die Editoren (WorldBuilder).
+
+### 2026-12-05 (spät, weiter) — Begriffe-Entwurf überarbeitet (nach `W3DShaderManager`, `TerrainTex`, `W3DWater`)
+Grundlage: die drei Dateien sind ganz gelesen, die Auswertung steht in [[Plan/Effekte]]. Die übrigen Dateien der Gruppe „Ziel“ sind bisher nur **stichprobenhaft** angesehen. Jede wird vor ihrem Umbau ganz gelesen.
+
+**Was sich am Entwurf von oben ändert:**
+- Die Liste „Effekte“ war zu grob. Es gibt **drei verschiedene Dinge**, und sie brauchen drei verschiedene Begriffe:
+  1. **Normales Material** (W3D: `ShaderClass` + `VertexMaterialClass` + Texturen + Textur-Mapper + Licht). Das ist ein eigener W3D-Begriff, kein D3D8. Unter DX11 setzt ihn `ShaderBits` + `Material.hlsl` um, von Hand geschrieben und schon pixelgleich. **Das bleibt.** Es ist kein Übersetzer: Es liest die W3D-Beschreibung, nicht D3D8-Zustand. Was wegfällt, ist nur der Weg über `FixedFunctionState`.
+  2. **Projizierte Schicht** = Textur + Matrix Welt→UV (in Weltkoordinaten) + Filter/Adresse. Sie kann an ein normales Material gehängt werden (dann mit einer Verknüpfung: Farbe ×, Farbe und Alpha ×, ersetzen), oder ein Effekt liest sie selbst und rechnet sie nach eigener Formel ein. Beispiele: Wolken, Lichtkarte, Nebel des Krieges, Maske, Wasser-Rauschen.
+  3. **Benannte Effekte** mit eigener Mischung und je einem handgeschriebenen HLSL-Shader:
+     - `Terrain` (zwei Atlas-Texturen nach Vertex-Alpha, × Vertexfarbe, 0–2 Schichten)
+     - `FlatTerrain` (dasselbe, Nebel als Schicht)
+     - `Road`
+     - `WaterRiver`, `WaterSurface` (Formeln in [[Plan/Effekte]])
+     - Bildschirm: `ScreenCopy`, `ScreenMonochrome`, `ScreenCrossFade`, `ScreenZoomBlur`
+     - Schatten (`W3DVolumetricShadow`, `W3DProjectedShadow`): noch nicht gelesen, kommen dazu.
+- **Ein Effekt kennt seinen ganzen Zustand.** Er setzt bei jedem Zeichnen Blend, Tiefe, Culling, Sampler und Shader vollständig. Dadurch verschwinden alle „zurückstellen“-Stellen (`restore()`, `resetShader`, `Invalidate_Cached_Render_States`, `ZFUNC EQUAL` zurück …). Varianten sind Parameter des Effekts, zum Beispiel „additiv“ oder „weicher Rand (Ziel-Alpha)“, keine Render-States im Spielcode.
+- **Parameter je Effekt als eigene Struktur** (z. B. `WaterSurfaceParams { Texturen, Rauschen-Schicht, Nebel-Schicht, additiv, weicherRand }`), nicht ein allgemeiner Block. Vorteil: Der Compiler prüft, was ein Effekt braucht. Das DX8-Backend setzt für jeden Effekt genau die alte Schalterfolge, dadurch bleibt das Vergleichsbild gleich.
+- **`RenderStateDesc` bleibt, aber nur für Durchgänge, nicht für Effekte.** `W3DScene` zeichnet ganze Szenen-Durchgänge mit Sonderzustand: Farbmaske nur Alpha, Z-Bias, Drahtgitter, Stencil für verdeckte Einheiten in Spielerfarbe. Das ist kein Effekt, sondern ein Zustand über einem ganzen Durchgang. Neutral: `RenderStateDesc` mit Farbmaske, Z-Bias, Füllart, Stencil, und `Renderer::Push/Pop_Pass_State`. Wird beim Lesen von `W3DScene` und den Schatten endgültig festgelegt.
+- **Die D3D8-Umsetzung der W3D-Begriffe wandert ins DX8-Backend.** Das betrifft die WW3D2-Dateien, die neutrale Begriffe auf D3D8 abbilden: `shader.cpp` (`ShaderClass::Apply`, Blend-Tabellen), `texturefilter.cpp`, `vertmaterial.cpp` (`D3DMATERIAL8`), `mapper.cpp`/`matrixmapper.cpp` (Texturmatrix, `TEXCOORDINDEX`), `formconv.cpp` (`WW3DFormat` ↔ `D3DFORMAT`), `dx8fvf`, `dx8renderer.cpp`, `sortingrenderer.cpp`. Das ist keine Übersetzung im Spielcode, sondern die Umsetzung im Referenz-Backend. Unter DX11 gibt es dafür schon `ShaderBits`, `TexCoords`, `Lighting`, `VertexFormat`, `TextureFormat`.
+- **Shader-Code gehört ins Backend.** Heute stehen D3D8-Pixel-Shader als Bytecode im Spielcode (`W3DWater.cpp`: `riverWaterShader[]` …) bzw. werden als `.pso/.vso` vom Spielcode geladen. Künftig sagt der Spielcode nur „Effekt `WaterRiver`“. Das DX8-Backend hält den alten Bytecode, das DX11-Backend den HLSL-Shader.
+- **Eigene Mathematik statt D3DX:** `matrix3d`/`matrix4` (Umwandlung nach `D3DMATRIX`) und `BezierSegment`/`BezFwdIterator` (rechnen mit `D3DXMATRIX`/`D3DXVECTOR4`) bekommen eigene Rechnungen. Achtung: Die Bezier-Rechnung kann Spiellogik sein. Vorher prüfen, ob sie die Logik berührt (Determinismus!), und dann bitgleich nachrechnen.
+- **Transform:** `Renderer::Set_Transform` / `Get_Transform` mit `Matrix4x4` für World, View, Projection. Texturmatrizen (`D3DTS_TEXTUREn`) verschwinden aus dem Spielcode: Sie sind entweder Mapper (Material) oder Schicht-Matrizen.
+- Licht (`RenderLight` statt `D3DLIGHT8`), Farben (`Pack_Color`, `uint32_t`) und „kein Gerätezeiger mehr“ bleiben wie im Entwurf oben.
+
+**Tote Teile** (auf heutigen PCs bzw. in Zero Hour unerreichbar): die Shader-Manager-Fassungen für alte Karten (2 Stufen, NVIDIA-8-Stufen-Trick, `DOT3`-Schwarz-Weiß), `getChipset`-Herstellertabelle, die `#if 0`-Teile von `TerrainTex`, Wassertyp 1 und 2 (Meer, Spiegelung, Himmel, Mond, `wave.vso/pso`, Bump-Texturen), Shader `WaterReflection`. **Offene Entscheidung (dem Nutzer vorgelegt):** löschen statt umstellen?
+
+**Reihenfolge (Vorschlag):**
+1. Prüf-Übersetzer (`FixedFunction*`, `LegacyShader`) in eine eigene Prüf-Bibliothek, damit das DX11-Backend sie nicht erreichen kann.
+2. Grundbegriffe in `Renderer.h` + DX8-Backend: `Set_Transform(Matrix4x4)`, `Pack_Color`, `RenderLight`, projizierte Schicht, Effekt-Mechanik. Kleine Dateien zuerst umstellen, jeweils Replay-pixelgleich.
+3. Erster Effekt: **Wasser** (`WaterRiver`, `WaterSurface`), weil ganz verstanden und mit `messung-wasser.rep` prüfbar. Typ 3 (Gitter) braucht vorher ein Mess-Replay.
+4. Dann Shader-Manager/Gelände/Straßen/Bildschirmfilter, `TerrainTex`, `W3DScene` + Schatten (vorher ganz lesen).
+5. WW3D2-Umsetzung ins DX8-Backend.
+6. Zähler „Ziel“ auf 0, dann `D3D11Backend.cpp`.
