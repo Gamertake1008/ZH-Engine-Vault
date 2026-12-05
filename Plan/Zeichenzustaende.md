@@ -90,8 +90,31 @@ DirectX 11 hat keine festverdrahtete Grafik (Texturstufen, Licht, Nebel) mehr. D
 - **dp3** darf in ps.1.1 nicht nur Alpha schreiben, sonst lehnt D3D8 den Shader ab.
 - Treiber meldet PixelShaderVersion 1.4.
 
-## Nächster Schritt
-- **Der DX11-Hintergrund des DX8Wrapper.** Er sammelt die Zustände in einem `FixedFunctionState` und zeichnet über den Übersetzer. `Create_Pixel_Shader`/`Create_Vertex_Shader` übersetzen dabei über `LegacyShader`.
+## FixedFunctionRenderer (2026-12-05, Engine `dfc6a2111`)
+- `Render/FixedFunctionRenderer` ist der Zeichenweg, an den der DX8Wrapper unter DX11 andockt.
+  - **Eingabe pro Zeichenaufruf:** D3D8-Zustand (`FixedFunctionState`), Welt-, Sicht- und Projektionsmatrix, Material, Licht, bis zu 4 Texturen, optional übersetzte Shader (`LegacyShaderObject`).
+  - **Ergebnis:** Pipeline, Konstantenpuffer, Texturen und Sampler sind gebunden. Der Aufrufer setzt nur noch Vertex- und Indexpuffer und zeichnet.
+  - **Caches:** Pipelines und Sampler werden nach ihrem Inhalt zwischengespeichert, Shader einmal übersetzt. Die FLAT-Variante entsteht erst bei Bedarf.
+- `materialtest` zeichnet drawstates und shaders darüber. Das Bild ist unverändert (drawstates 0 Pixel Abweichung). drawstates braucht 28 statt 81 Pipelines und 6 statt 324 Sampler je Bild.
+
+## Nächster Schritt: DX8Wrapper unter DX11
+Der Wrapper hält schon alles, was der Renderer braucht:
+- `RenderStates[256]` und `TextureStageStates[stufe][32]`
+- `DX8Transforms`
+- Licht (`D3DLIGHT8`), Material und Shader-Handles
+
+Das entspricht fast 1:1 dem `FixedFunctionState`. DirectX 8 ruft er selbst nur noch an etwa 70 Stellen auf (`dx8wrapper.cpp`/`.h`, `DX8Backend.cpp`).
+
+Reihenfolge:
+1. **Ressourcen-Klassen auf DX11** (190 Stellen, `count-d3d8.py`):
+   - `TextureClass`, `SurfaceClass`, `ZTextureClass` und der Textur-Lader → `TextureResource`
+   - `VertexBufferClass`, `IndexBufferClass` und die dynamischen Zugriffe → `BufferResource`
+2. **Build-Schalter für DX11.** Die ~70 Geräteaufrufe des Wrappers bekommen eine DX11-Fassung:
+   - Zustände sammeln in den vorhandenen Tabellen
+   - beim Zeichnen `FixedFunctionState` füllen → `FixedFunctionRenderer::apply` → zeichnen
+3. **Gerät und Fenster:** Swapchain, Present, Größenänderung/Vollbild, Render-Targets, Bildschirmkopie, Gamma, Mauszeiger (als Windows-Cursor).
+4. **Prüfen:** Replay-Bildvergleich DX8-exe gegen DX11-exe (`port-check.ps1`).
+
 - **Kampagne ist vorerst nicht wichtig** (spielt kaum jemand; Wunsch vom 2026-12-05). Ihre Lücken (Zwischenszenen, niedrige Detailstufen) kommen ans Ende.
 
 ## Früher geplant (überholt)

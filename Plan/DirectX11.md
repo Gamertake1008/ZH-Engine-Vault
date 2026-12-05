@@ -235,3 +235,8 @@
 - Gemessene D3D8-Eigenheiten stehen in [[Plan/Zeichenzustaende]] unter „Spiel-Shader“: texbem-Matrix transponiert, oFog-Startwert 0, texcoord-Komponenten, kein Begrenzen der Zwischenwerte.
 - Beide offenen Fragen vom letzten Eintrag sind damit geklärt.
 - Engine `bf5a5eaae`. **Nächstes:** der DX11-Hintergrund des DX8Wrapper (Zustände sammeln → Übersetzer → zeichnen).
+
+### 2026-12-05 (Nacht, weiter) — FixedFunctionRenderer als Andockstelle
+- Den DX11-Zeichenweg aus `materialtest` als `Render/FixedFunctionRenderer` in die Render-Bibliothek gezogen. Zwischenspeicher für Pipelines, Sampler und Shader sind eingebaut. Prüfszenen unverändert, 12/12 gpu-Tests grün.
+- Den Plan für den DX8Wrapper unter DX11 (Ressourcen-Klassen → Build-Schalter → Gerät → Replay-Vergleich) steht in [[Plan/Zeichenzustaende]].
+- Engine `dfc6a2111`.
