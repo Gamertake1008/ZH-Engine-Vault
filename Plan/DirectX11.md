@@ -45,7 +45,7 @@ Die `Renderer`-Schnittstelle von TheSuperHackers ist schon neutral (`WW3DFormat`
 8. **Kein Gerätezeiger mehr** (`_Get_D3D_Device8` usw.): vorhandene `Renderer`-Funktionen oder neue, eng gefasste.
 9. **Shader-Code gehört ins Backend.** Heute stehen D3D8-Shader als Bytecode im Spielcode (`W3DWater.cpp`) oder werden als `.pso/.vso` geladen. Künftig sagt der Spielcode nur „Effekt `WaterRiver`“; das DX8-Backend hält den alten Code, das DX11-Backend den HLSL-Shader.
 10. **Die D3D8-Umsetzung der W3D-Begriffe wandert ins DX8-Backend:** `shader.cpp` (`ShaderClass::Apply`), `texturefilter.cpp`, `vertmaterial.cpp`, `mapper.cpp`/`matrixmapper.cpp` (`Apply`), `formconv.cpp`, `dx8fvf`, `dx8renderer.cpp`, `sortingrenderer.cpp`.
-11. **Eigene Mathematik statt D3DX** (`matrix3d`/`matrix4` → `D3DMATRIX`, `BezierSegment`/`BezFwdIterator` mit `D3DXMATRIX`). Achtung: Die Bezier-Rechnung kann Spiellogik sein. Vorher prüfen, ob sie die Logik berührt (Determinismus!), dann bitgleich nachrechnen.
+11. **Eigene Mathematik statt D3DX** (`matrix3d`/`matrix4` → `D3DMATRIX`). D3DX-Rechnungen im Grafikcode (`W3DShaderManager`, `W3DWater`, `TerrainTex`, `W3DTreeBuffer`: Matrix-Inverse, Skalierung, Verschiebung, Multiplikation) sind reine Grafik. **`BezierSegment`/`BezFwdIterator` ist Spiellogik** (Flugbahn in `DumbProjectileBehavior`). TheSuperHackers hat dafür schon eine deterministische Fassung (`BezierMath`, `USE_DETERMINISTIC_MATH`); sie ist aber nur aktiv, wenn `RETAIL_COMPATIBLE_CRC` aus ist. Heute ruft sie also noch D3DX 8 auf.
 
 ## Weg (Reihenfolge)
 1. **Material-Shader** `W3DMaterial.hlsl` bauen, mit `materialtest` gegen echtes D3D8 prüfen. ← **jetzt**
@@ -56,7 +56,8 @@ Die `Renderer`-Schnittstelle von TheSuperHackers ist schon neutral (`WW3DFormat`
 6. **`D3D11Backend.cpp`** auf RHI + `core_render`.
 7. DX8-exe gegen DX11-exe pixelgleich: alle Karten, Multiplayer.
 8. WorldBuilder (Zero Hour) auf DX11 (Nutzer: ja, aber nach dem Spiel).
-9. D3D8/D3DX8 komplett löschen, auch Caps und Bildschirmmodi (dann über DXGI).
+9. **Checkpunkt vor dem Löschen:** Die [[#Bekannte Prüflücken (vor der Abnahme schließen)|Prüflücken]] sind geschlossen: Replays dafür aufgenommen, Referenzbilder mit der DX8-exe gezogen, gegen DX11 verglichen. Ohne DX8-Backend lassen sich keine Referenzbilder mehr erzeugen. `RTS_BUILD_OPTION_RETAIL_COMPATIBLE_GAME=OFF` ist umgelegt (sonst ruft die Bezier-Rechnung noch D3DX, siehe Punkt 11 oben).
+10. D3D8/D3DX8 komplett löschen, auch Caps und Bildschirmmodi (dann über DXGI).
 
 **Offene Entscheidung:** Teile, die auf heutigen PCs bzw. in Zero Hour unerreichbar sind, löschen statt umbauen? Betrifft die Shader-Manager-Fassungen für alte Karten, die `getChipset`-Herstellertabelle, die `#if 0`-Teile von `TerrainTex`, Wassertyp 1 und 2 und den Shader `WaterReflection` (Einzelheiten in [[Plan/Effekte]]).
 
@@ -83,6 +84,7 @@ Die `Renderer`-Schnittstelle von TheSuperHackers ist schon neutral (`WW3DFormat`
 - `scripts/renderer/assemble-shaders.py`: Assembler für die alten Shader-Quellen; alle 18 ausgelieferten Shader kommen tokengleich heraus (für `materialtest`).
 
 ## Bekannte Prüflücken (vor der Abnahme schließen)
+Bewusst erst kurz vor dem Löschen von D3D8 (Weg, Schritt 9), nicht jetzt. Die Basis-exe lässt sich jederzeit neu bauen (Commit `0e728c77d` + Patches), Referenzbilder sind also bis dahin erzeugbar.
 - **Schnee** (Punkt-Sprites): umgebaut, nie im Bild geprüft. Braucht ein Replay auf einer Karte mit Schneefall.
 - **Wassertyp 3** (Gitter): nur per Karten-Skript `enableWaterGrid`, braucht ein eigenes Mess-Replay.
 - **Nebel** (Nachtkarten), **Bildschirmfilter mit Kantenglättung**, **Kampagne** (zuletzt).
