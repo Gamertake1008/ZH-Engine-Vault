@@ -110,7 +110,8 @@ Reihenfolge:
    - ✅ `VertexBufferClass`, `IndexBufferClass` → `RenderBuffer` (Engine `cae7fffb5`, 190 → 170)
    - ✅ `SurfaceClass` → `RenderSurface` (Engine `cc715ebe1`, 170 → 145)
    - ✅ `TextureClass`, `ZTextureClass`, Cube/Volume, Textur-Lader, `MissingTexture`, `ddsfile` → `RenderTexture` (Engine `2f05e7cd2`, 145 → 0)
-   - offen: DX11-Fassung der Handles auf `BufferResource`/`TextureResource`
+   - ✅ Objekte für die DX11-Fassung: `Render/DeviceResources` (Engine `c5cc0d80e`, 431 Fälle gleich mit D3D8)
+   - offen: `DX11Backend.cpp`, das sie an die Handles hängt
 2. **Build-Schalter für DX11.** Die ~70 Geräteaufrufe des Wrappers bekommen eine DX11-Fassung:
    - Zustände sammeln in den vorhandenen Tabellen
    - beim Zeichnen `FixedFunctionState` füllen → `FixedFunctionRenderer::apply` → zeichnen
