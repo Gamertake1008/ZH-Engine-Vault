@@ -383,3 +383,26 @@
   2. **Wo die beiden Prüf-Übersetzer liegen.** Heute sind sie in der Laufzeit-Bibliothek `core_render`, aus der auch das DX11-Backend bauen wird. Sauberer wäre eine eigene Prüf-Bibliothek, damit das Backend sie gar nicht erreichen kann. Entscheiden, wenn das Backend gebaut wird.
   3. **Prüflücken:** Schnee (Runde 11) und Wassertyp 3 (Runde 7) wurden umgebaut, aber nie im Bild geprüft. Für die DX11-Abnahme braucht es Mess-Replays mit Schneefall bzw. `enableWaterGrid`.
 - **Nächstes:** Entwurf der neutralen Begriffe prüfen. Dafür `W3DShaderManager.cpp` (3.712 Zeilen), `W3DWater.cpp` (3.392) und `TerrainTex.cpp` (984) ganz lesen und daraus die echten Effekte ableiten.
+
+### 2026-12-05 (spät, weiter) — Neuer Zähler: D3D-Begriffe außerhalb des Backends
+- **`scripts/renderer/count-d3d-terms.py`** (Engine `3b3d9c724`) ersetzt `count-d3d8.py`. Der alte Zähler hat nur direkte Gerätezugriffe gezählt. Der neue findet alles, was der alte fand (gegengeprüft), und dazu jeden D3D-Typ, jede D3D-Konstante, D3DX und die nach D3D8 benannten Wrapper-Funktionen (`Set_DX8_Render_State`, `_Get_D3D_Device8` …). Kommentare und Texte in Anführungszeichen zählen nicht.
+- **Gruppen:**
+  - **Ziel** = Core + GeneralsMD. Muss auf 0.
+  - **DX8-Kern** = `dx8wrapper`, `dx8caps`, `dx8convert`, `drawstatelog`. Geht ins DX8-Backend oder wird gelöscht.
+  - **Generals** = das Basisspiel ohne Zero Hour (`Generals/Code`), getrennt gezeigt.
+  - **Editoren** = WorldBuilder usw., getrennt gezeigt.
+  - Nicht gezählt: `Backend/DX8Backend.cpp`, die neue Render-Bibliothek und die Prüfprogramme gegen echtes D3D8.
+- Zusätzlich zeigt er, wie viele Dateien `d3d8.h`/`dx8wrapper.h` einbinden und wie viele Zeilen `DX8Wrapper::` überhaupt aufrufen. Auch der Wrapper selbst muss aus dem Spielcode verschwinden; TheSuperHackers ersetzen ihn durch `Renderer`.
+- `port-check.ps1` meldet jetzt die Zeile „Ziel“. Hilfe: `--files`, `--group Ziel`, `--lines <datei>`.
+- **Ausgangswerte 2026-12-05:**
+
+| Gruppe | Zeilen mit D3D-Begriffen | Dateien | binden D3D8/Wrapper ein | Zeilen mit `DX8Wrapper::` |
+|---|---|---|---|---|
+| Ziel | **2.103** | 51 | 61 | 1.488 |
+| DX8-Kern | 1.066 | 6 | 6 | 226 |
+| Generals | 361 | 15 | 11 | 171 |
+| Editoren | 38 | 3 | 1 | 14 |
+
+- Die frühere Zahl „2.637 Zeilen in 49 Dateien“ war eine einfache Suche ohne Kommentarfilter und anders abgegrenzt. Ab jetzt gilt dieser Zähler.
+- Größte Dateien im Ziel: `W3DShaderManager.cpp` 667, `shader.cpp` 256, `TerrainTex.cpp` 244, `W3DWater.cpp` 192, `W3DScene.cpp` 88, `formconv.cpp` 80, `W3DVolumetricShadow.cpp` 76.
+- **Offene Frage an den Nutzer:** Soll das Basisspiel **Generals** (ohne Zero Hour) auch auf DX11? Wenn D3D8 am Ende gelöscht wird, baut es sonst nicht mehr. Dasselbe gilt für die Editoren (WorldBuilder).
