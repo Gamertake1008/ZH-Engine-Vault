@@ -69,13 +69,29 @@ DirectX 11 hat keine festverdrahtete Grafik (Texturstufen, Licht, Nebel) mehr. D
 - **MIN/MAG-Filter:** Siehe [[Technik-Fallen]] (MaxLOD).
 
 ### Noch offen am Übersetzer
-- Nebel (Tabellen-Nebel, Nebelfarbe aus dem Zustand) ist eingebaut, aber nicht gegen D3D8 geprüft. Die Mess-Läufe hatten keinen Nebel.
-- Mehr als 2 Festfunktions-Stufen: kommen im Spiel nur zusammen mit Pixel-Shadern vor. Die bekommen eigenes HLSL (`terrainnoise2`, `roadnoise2`, `WaterTrapezoid`, `Trees.vso`).
+- Tabellen-Nebel ist eingebaut, aber nicht gegen D3D8 geprüft. Vertex-Nebel mit Pixel-Shader ist geprüft (Szene `shaders`).
 - Punkt-Sprites (Schnee), Wireframe/FILL_POINT.
 
+## Spiel-Shader (2026-12-05, Engine `bf5a5eaae`)
+- `Render/LegacyShader` übersetzt den D3D8-Bytecode der Spiel-Shader zur Ladezeit in HLSL. Der Bytecode kommt aus `.pso`/`.vso` und den Token-Feldern in `W3DWater.cpp`. Also laufen Mod-Shader genauso.
+- Szene `materialtest --scene shaders` (34 Kacheln, ctest `shaders_d3d8_vs_d3d11`):
+  - alle 17 Pixel-Shader des Spiels und 6 Test-Shader
+  - Alpha-Test, Vertex-Nebel, FLAT und Blending mit Pixel-Shader
+  - Trees.vso (mit und ohne Pixel-Shader), wave.vso, wave_alpha.vso und MotionBlur.vso
+  - Abweichung zu D3D8: höchstens 1 Farbstufe an ~200 Pixeln, nur bei `texbem`; alles andere 0.
+  - Die Wasser-Shader sind dabei, auch wenn die Mess-Läufe sie nicht zeigten.
+
+### Was die Messung über D3D8-Shader ergab
+- **texbem tN** nimmt die Bump-Matrix der Stufe N, aber **transponiert** gegenüber der Festfunktion `BUMPENVMAP`: u' = u + M00·du + M01·dv, v' = v + M10·du + M11·dv. Gemessen mit einer anderen, unsymmetrischen Matrix je Stufe.
+- **oFog**, das ein Vertex-Shader nicht schreibt, ist 0. Bei eingeschaltetem Nebel wird alles voll eingenebelt.
+- **texcoord** (ps): Komponenten, die die Stufe nicht ausgibt, sind 0. Gibt eine Stufe nur (u, v) aus, ist Blau also 0, nicht 1. Material.hlsl gibt deshalb nur noch COUNTn bzw. die Größe des Koordinatensatzes weiter, den Rest auf 0.
+- **Wertebereich:** `MaxPixelShaderValue` = FLT_MAX. Zwischenwerte im Pixel-Shader werden nicht auf [-1, 1] begrenzt (gemessen mit `range.pso`/`range4.pso`).
+- **mov a0.x** rundet ab (floor): Index 0,6 → 0, 2,5 → 2.
+- **dp3** darf in ps.1.1 nicht nur Alpha schreiben, sonst lehnt D3D8 den Shader ab.
+- Treiber meldet PixelShaderVersion 1.4.
+
 ## Nächster Schritt
-- **Eigene Shader des Spiels** als HLSL nachbauen und in `materialtest` gegen das D3D8-Original prüfen: `terrainnoise2.pso`, `roadnoise2.pso`, `WaterTrapezoid`, `Trees.vso`.
-- Danach: der DX11-Hintergrund des DX8Wrapper. Er sammelt die Zustände in einem `FixedFunctionState` und zeichnet über den Übersetzer.
+- **Der DX11-Hintergrund des DX8Wrapper.** Er sammelt die Zustände in einem `FixedFunctionState` und zeichnet über den Übersetzer. `Create_Pixel_Shader`/`Create_Vertex_Shader` übersetzen dabei über `LegacyShader`.
 - **Kampagne ist vorerst nicht wichtig** (spielt kaum jemand; Wunsch vom 2026-12-05). Ihre Lücken (Zwischenszenen, niedrige Detailstufen) kommen ans Ende.
 
 ## Früher geplant (überholt)

@@ -229,3 +229,9 @@
 - **Offen:**
   - Begrenzt ps.1.x Zwischenwerte auf einen Bereich? Mit `range.pso`/`range4.pso` messen und `MaxPixelShaderValue` aus den D3D8-Caps ausgeben.
   - Mit welchem Wert starten oD0 und oFog, wenn ein Vertex-Shader sie nicht schreibt?
+
+### 2026-12-05 (Nacht, weiter) — Spiel-Shader pixelgleich mit D3D8
+- Neue Szene `materialtest --scene shaders`: alle Spiel-Shader, als Pixel- und als Vertex-Shader, gegen echtes D3D8. Abweichung höchstens 1 Farbstufe, nur bei `texbem`, sonst 0. 12/12 gpu-Tests grün, die alten Szenen unverändert.
+- Gemessene D3D8-Eigenheiten stehen in [[Plan/Zeichenzustaende]] unter „Spiel-Shader“: texbem-Matrix transponiert, oFog-Startwert 0, texcoord-Komponenten, kein Begrenzen der Zwischenwerte.
+- Beide offenen Fragen vom letzten Eintrag sind damit geklärt.
+- Engine `bf5a5eaae`. **Nächstes:** der DX11-Hintergrund des DX8Wrapper (Zustände sammeln → Übersetzer → zeichnen).
