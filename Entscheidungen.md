@@ -57,3 +57,14 @@
 - **Das Basisspiel Generals kommt nicht auf DX11.** Der Nutzer wollte es nur, falls Zero Hour es zwingend braucht. Geprüft: Der Zero-Hour-Code (`GeneralsMD`) bindet nichts aus `Generals/Code` ein, beide bauen nur auf `Core` auf. Zero Hour braucht nur die **Daten** der Generals-Installation, nicht dessen Code.
 - Umsetzung (Engine `c08546631`): `RTS_BUILD_GENERALS` ist jetzt standardmäßig aus; `count-d3d-terms.py` zählt `Generals/Code` nicht mehr. Build grün, ctest `rhi` 13/13, Replay-Vergleich MATCH (7 Frames).
 - **Der WorldBuilder (Zero Hour, `GeneralsMD/Code/Tools/WorldBuilder`) muss auf DX11, aber erst später** (nach dem Spiel). Er bleibt bis dahin in der Zähler-Gruppe „Editoren“ (38 Zeilen in 3 Dateien) und muss weiter bauen.
+
+## 2026-12-05 (spät) — Auch `Material.hlsl` ist ein D3D8-Nachbau → wird Prüfwerkzeug
+- **Befund** (beim Auslagern der Prüf-Übersetzer, Dateien ganz gelesen): Das bisherige Materialsystem in `core_render` arbeitet im **Modell von D3D8**, nicht in W3D-Begriffen:
+  - `ShaderBits.cpp` übersetzt `ShaderClass` erst in D3D8-Texturstufen (`D3DTEXTUREOP`, `D3DTA_*`), genau wie `ShaderClass::Apply`.
+  - `Material.hlsl` wertet diese Stufen dann allgemein aus (26 D3D8-Operationen, Argument-Auswahl, `D3DCMPFUNC`), also ein Fixed-Function-Nachbau.
+  - `Lighting.h` = `D3DLIGHT8`/`D3DMATERIAL8`-Werte, `TexCoords.h` = `D3DTSS_TEXCOORDINDEX`/`TEXTURETRANSFORMFLAGS`/`D3DTS_TEXTUREn`.
+  - Das ist pixelgleich und sauber gebaut, aber es ist **ein Übersetzer**: D3D8 lebt zur Laufzeit in DX11 weiter. Die frühere Aussage „`Material.hlsl` bleibt, ist kein Übersetzer“ (Entwurf vom selben Abend) war **falsch** und ist hiermit überholt.
+- **Entscheidung** (folgt aus der Vorgabe des Nutzers „echtes DX11, kein Übersetzer, keine Umwege“):
+  1. Alles, was D3D8 nachbaut, wird **Prüfwerkzeug** in einer eigenen Bibliothek `core_render_check`: `FixedFunction`, `FixedFunctionRenderer`, `LegacyShader`, der Laufzeit-HLSL-Compiler, `ShaderBits`, `Lighting`, `TexCoords` und der bisherige `Material.hlsl` (umbenannt in `FixedFunction.hlsl`). Die Laufzeit (`core_render`) linkt sie nicht.
+  2. In `core_render` bleiben nur die Teile ohne D3D8-Modell: Texturen, Puffer, `DeviceResources`, `SurfaceOps`, Textur- und Vertexformate.
+  3. **Neuer Material-Shader in W3D-Begriffen**: Er bekommt `ShaderClass` (Verlauf, Detailfarbe, Detail-Alpha, Alpha-Test, Nebel), `VertexMaterialClass`, `LightClass` und die Textur-Mapper direkt und rechnet deren Formeln aus. Es gibt keine D3D8-Stufen dazwischen. Die Rechnung muss trotzdem pixelgleich sein (Eigenheiten wie Quelle 3 = DESTCOLOR bleiben); geprüft gegen echtes D3D8 mit `materialtest`.

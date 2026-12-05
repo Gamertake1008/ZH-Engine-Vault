@@ -439,3 +439,8 @@ Grundlage: die drei Dateien sind ganz gelesen, die Auswertung steht in [[Plan/Ef
 4. Dann Shader-Manager/Gelände/Straßen/Bildschirmfilter, `TerrainTex`, `W3DScene` + Schatten (vorher ganz lesen).
 5. WW3D2-Umsetzung ins DX8-Backend.
 6. Zähler „Ziel“ auf 0, dann `D3D11Backend.cpp`.
+
+### 2026-12-05 (spät, weiter) — Materialsystem war ein D3D8-Nachbau; Prüf-Bibliothek
+- Siehe [[Entscheidungen]] (gleiches Datum): Auch `ShaderBits` + `Material.hlsl` + `Lighting` + `TexCoords` bilden D3D8 nach (Texturstufen-Kaskade). Im Entwurf oben, Punkt 1 („Normales Material … bleibt“) ist das **überholt**.
+- **Schritt 1 (jetzt):** neue Bibliothek `core_render_check` (`Core/Libraries/Source/RenderCheck`), nur für `materialtest`. Sie bekommt alles D3D8-Nachbauende einschließlich des Laufzeit-HLSL-Compilers (er war nur für übersetzte D3D8-Shader da). `core_render` behält Texturen, Puffer, `DeviceResources`, `SurfaceOps`, `TextureFormat`, `VertexFormat`. Reine Verschiebung, kein Verhalten geändert.
+- **Schritt 2:** neuer Material-Shader in W3D-Begriffen in `core_render`. Davor `shader.cpp`, `vertmaterial.cpp`, `mapper.cpp`, `matrixmapper.cpp` und `dx8wrapper.cpp` (Licht) ganz lesen. Prüfung: `materialtest` zeichnet jede Materialeinstellung mit echtem D3D8 und mit dem neuen Shader.
