@@ -340,3 +340,29 @@
   2. Zeichnen: Zustand → `FixedFunctionState` → `FixedFunctionRenderer::apply` → Draw. Dazu Vertex-/Pixel-Shader über die vorhandenen Übersetzer.
   3. Build-Schalter `RTS_RENDERER=DX11` in eigenem Build-Ordner: kein `d3d8.lib`, D3DX-Texturfunktionen umleiten.
   4. Replay-Bildvergleich DX8-exe gegen DX11-exe (`port-check.ps1`).
+
+### 2026-12-05 (spät) — Umplanung: echtes DX11. Entwurf der neutralen Begriffe
+- **Entscheidung:** [[Entscheidungen]] vom 2026-12-05 abends. D3D8on11 ist überholt.
+- **Befund:** Die `Renderer`-Schnittstelle von TheSuperHackers ist schon neutral. Sie arbeitet mit `WW3DFormat`, `ShaderClass`, `VertexMaterialClass`, `TextureClass`/`ZTextureClass`, `RenderViewport`, `RenderPrimitive` und `Supports_*` statt Caps. Darauf bauen wir auf und erweitern sie, statt eine zweite Schnittstelle zu bauen.
+- **Grundregel:** Nur das Backend darf `d3d8.h` sehen (heute `DX8Backend.cpp`, später `D3D11Backend.cpp`). Das ganze D3D8-Wissen wandert ins DX8-Backend. Messgröße: `count-d3d8.py` zählt D3D-Typen außerhalb des Backends. **Ziel ist 0.**
+- **Neue bzw. erweiterte Begriffe (Entwurf):**
+  1. **Effekte statt Texturstufen-Schalter**, für 865 `Set_DX8_Texture_Stage_State` + einen Großteil der 496 `Set_DX8_Render_State`. Benannte Effekte wie `TerrainBlend`, `CloudShadow`, `Noise`, `WaterReflection`, `ShadowVolume`, `ProjectedShadow` mit einem kleinen Parameterblock (Texturen, Matrizen, Farben).
+     - Im DX8-Backend steht genau die alte Schalterfolge. Dadurch bleibt das DX8-Bild pixelgleich.
+     - Im DX11-Backend wird jeder Effekt ein HLSL-Shader.
+     - Größte Quellen: `W3DShaderManager` (532), `TerrainTex` (232), `W3DWater` (158), Schatten.
+  2. **`RenderStateDesc`** (neutral, passt 1:1 zu den RHI-Pipeline-Zuständen) für die restlichen Einzelfälle:
+     - Blend (Quelle, Ziel, Operation)
+     - Tiefe (Test, Schreiben, Vergleich)
+     - Culling, Farbmaske, Alpha-Test
+     - Stencil (Vergleich, Operationen, Referenz, Maske)
+     - Nebel an/aus und Farbe, Z-Bias
+  3. **`Renderer::Set_Transform(RenderTransform, const Matrix4x4&)`** mit World, View, Projection und Texture0..7. Ersetzt `_Set_DX8_Transform`/`_Get_DX8_Transform` und `D3DMATRIX`.
+  4. **Licht:** `LightClass` bzw. ein neutrales `RenderLight` statt `D3DLIGHT8` (betrifft `Set_DX8_Light`).
+  5. **Farben:** `Convert_Color` liefert schon ein 32-Bit-ARGB. Neuer Name `Pack_Color`, Typ `uint32_t` statt `D3DCOLOR`.
+  6. **Kein Gerätezeiger mehr:** Die 66 Stellen mit `_Get_D3D_Device8` und die Stellen mit `_Get_DX8_Back_Buffer`, `_Create_DX8_Surface` und `_Copy_DX8_Rects` gehen auf vorhandene `Renderer`-Funktionen (Render-Target, Screen-Copy, `SurfaceClass`) oder auf neue, eng gefasste Funktionen.
+  7. **Shader-Programme** (`Set_Vertex_Shader`/`Set_Pixel_Shader` mit D3D8-Handles): Effekte aus Punkt 1 übernehmen sie. Das DX8-Backend lädt intern die alten `.vso`/`.pso`, das DX11-Backend die fertigen HLSL-Fassungen.
+- **Reihenfolge:**
+  1. Neue Begriffe in `Renderer.h` anlegen und im DX8-Backend umsetzen.
+  2. Eine kleine Datei (z. B. `W3DSnow` oder `W3DSmudge`) als Probe umstellen und per Replay prüfen.
+  3. Dann `W3DShaderManager`/`TerrainTex` (Effekte), Wasser, Schatten, `W3DScene`.
+  4. Danach `D3D11Backend.cpp`.
