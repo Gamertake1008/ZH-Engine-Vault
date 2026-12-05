@@ -47,11 +47,36 @@ DirectX 11 hat keine festverdrahtete Grafik (Texturstufen, Licht, Nebel) mehr. D
 - **Nebel:** Karten mit Nebel, z. B. Nachtkarten.
 - **Fallender Schnee:** Punkt-Sprites. Der Lauf bestätigt, dass in `messung-wasser.rep` kein Schnee fällt, siehe [[Offene-Fragen]].
 - **Andere Wassertypen und Effekte:** `WaterRiver`, `WaterReflection`, Bildschirmfilter, Smudge.
-- **Kampagne/Zwischenszenen, niedrige Detailstufen:** Ohne Pixel-Shader nimmt das Gelände mehrere Durchgänge mit Festfunktion.
+- **Kampagne/Zwischenszenen, niedrige Detailstufen:** Ohne Pixel-Shader nimmt das Gelände mehrere Durchgänge mit Festfunktion. **Vorerst zurückgestellt** (2026-12-05: Kampagne spielt kaum jemand).
 - **Grundsatz:** Der DX11-Renderer setzt die Festfunktion **vollständig** um (alle Operationen und Argumente, 8 Stufen). Die Liste bestimmt, **was zuerst und am gründlichsten gegen DirectX 8 geprüft wird**. Sie begrenzt nicht, was gebaut wird.
 
+## Übersetzer „DX8-Zustand → DX11“ (2026-12-05, Engine `7e1d199d5`)
+- **`Render/FixedFunction.h/.cpp`** (`core_render`):
+  - `FixedFunctionState` hält die Werte, wie ein D3D8-Gerät sie hält: Render-States, Texturstufen-States, Texturmatrizen und welche Stufe eine Textur hat. Der Konstruktor setzt die D3D8-Startwerte.
+  - Daraus entstehen: Pipeline-Zustand (Mischen, Tiefe, Stencil, Culling, ZBIAS), `Material.hlsl`-Konstanten, Texturkoordinaten-Konstanten, Licht-Schalter und ein Sampler pro Stufe.
+- **`Material.hlsl`** rechnet jetzt **alle** D3DTOP-Operationen und D3DTA-Argumente (mit COMPLEMENT/ALPHAREPLICATE) und hat eine zweite Pixel-Shader-Variante für `SHADEMODE FLAT` (Farben nicht interpoliert, wie D3D8 die Farbe der ersten Ecke).
+- **Prüfung:** `materialtest --scene drawstates` (ctest `drawstates_d3d8_vs_d3d11`):
+  - 58 Kacheln, jede mit rohem D3D8-Zustand und über den Übersetzer gezeichnet: **0 abweichende Pixel**.
+  - Abgedeckt: die geloggten Stufen-Kombinationen inkl. Graustufen (MULTIPLYADD+DOTPRODUCT3), 6 Mischmodi inkl. Ziel-Alpha, Alphatest, ZFUNC, Culling, Farbmaske, Stencil (Objekte schreiben + Schattenvolumen mit Abdunkeln), erzeugte Texturkoordinaten, Licht (Material / COLOR1), gemischte MIN/MAG-Filter, FLAT, ZBIAS.
+  - Die D3D8-Seite dieser Szene benutzt wie das Spiel einen Backbuffer mit Alpha (A8R8G8B8), sonst ist Ziel-Alpha nicht prüfbar.
+
+### Was die Messung über D3D8 ergab (nicht in der Doku, auf dieser Grafikkarte gemessen)
+- **Stufe ohne Textur:** Liest die **Farb**-Operation die Textur, ist die ganze Stufe aus (wie COLOROP DISABLE). Auf Stufe 0 heißt das: nur Vertexfarbe, die Kaskade endet dort. Liest nur die **Alpha**-Operation die Textur, liest sie 0. Argumente, die die Operation gar nicht benutzt (z. B. ARG1 bei SELECTARG2), zählen nicht.
+  - Das Spiel hat beides: `S0 SELECTARG1(TEXTURE) tex=none` und viele `S1 MODULATE(TEXTURE,CURRENT) tex=none`.
+- **ALPHAOP DISABLE neben aktiver Farb-Operation:** Stufe 0 ergibt Alpha 1, spätere Stufen reichen das bisherige Alpha weiter. Kommt im Spiel bei Schattenvolumen (Farbe aus) und beim Graustufen-Bild (Stufe 1) vor.
+- **ZBIAS:** pro Stufe **2 Einheiten des D24-Tiefenpuffers + 0,15 × Tiefensteigung**. Gemessen mit schrägen Abziehbildern; in DX11 `DepthBias = -2·ZBIAS`, `SlopeScaledDepthBias = -0,15·ZBIAS`. Das Spiel benutzt ZBIAS 8 (Wasserspuren, `dx8renderer.cpp`).
+  - Achtung: Wie stark ZBIAS wirkt, hängt in D3D8 vom Treiber ab. Auf einer anderen Grafikkarte kann das Original anders aussehen; Ziel ist „gleich wie das Original auf diesem Rechner“.
+- **MIN/MAG-Filter:** Siehe [[Technik-Fallen]] (MaxLOD).
+
+### Noch offen am Übersetzer
+- Nebel (Tabellen-Nebel, Nebelfarbe aus dem Zustand) ist eingebaut, aber nicht gegen D3D8 geprüft. Die Mess-Läufe hatten keinen Nebel.
+- Mehr als 2 Festfunktions-Stufen: kommen im Spiel nur zusammen mit Pixel-Shadern vor. Die bekommen eigenes HLSL (`terrainnoise2`, `roadnoise2`, `WaterTrapezoid`, `Trees.vso`).
+- Punkt-Sprites (Schnee), Wireframe/FILL_POINT.
+
 ## Nächster Schritt
-- **Übersetzer „DX8-Zustand → DX11“** (`core_render`):
-  - Er liest dieselben Werte, die der DX8Wrapper hält (Render-States, Texturstufen-States, Texturen, Transformationen, Licht, Material) und macht daraus Pipeline-Zustand und Shader-Konstanten.
-  - Heute geht `Material.hlsl` von `ShaderBits` aus. Handgeschriebene Effekte setzen aber Texturstufen direkt, deshalb muss der Übersetzer vom **rohen Zustand** ausgehen.
-- **Prüfung:** `materialtest` bekommt die 96 Kombinationen aus `union.txt` als Testfälle. Jede wird mit echtem DX8 und mit DX11 gezeichnet und muss pixelgleich sein.
+- **Eigene Shader des Spiels** als HLSL nachbauen und in `materialtest` gegen das D3D8-Original prüfen: `terrainnoise2.pso`, `roadnoise2.pso`, `WaterTrapezoid`, `Trees.vso`.
+- Danach: der DX11-Hintergrund des DX8Wrapper. Er sammelt die Zustände in einem `FixedFunctionState` und zeichnet über den Übersetzer.
+- **Kampagne ist vorerst nicht wichtig** (spielt kaum jemand; Wunsch vom 2026-12-05). Ihre Lücken (Zwischenszenen, niedrige Detailstufen) kommen ans Ende.
+
+## Früher geplant (überholt)
+- Der Plan vom Vormittag (Übersetzer vom rohen Zustand aus, jede geloggte Kombination in `materialtest` gegen DX8) ist umgesetzt, siehe „Übersetzer“ oben. Die Szene prüft die geloggten Kombinationen nach Art (Stufen, Mischen, Stencil …), nicht jede der 96 Zeilen einzeln: Viele Zeilen unterscheiden sich nur im Texturformat oder Vertex-Format, und die sind in den Szenen `textureformat` und `vertexformat` geprüft.

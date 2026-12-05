@@ -207,3 +207,11 @@
 - Neues Protokoll `ZH_DRAWSTATE_LOG` und Skript `draw-states.ps1`: **96 Zustandskombinationen** in beiden Mess-Replays und im Hauptmenü. Ergebnis, Lücken und nächster Schritt stehen in [[Plan/Zeichenzustaende]].
 - Bestätigt: In `messung-wasser.rep` fällt **kein Schnee** (keine Punkt-Zeichenaufrufe). Runde 11 (Schnee) ist damit im Bild noch ungeprüft.
 - Bild unverändert (3 Frames MATCH). Engine `db6000db4`.
+
+### 2026-12-05 (später) — Übersetzer DX8-Zustand → DX11 steht, pixelgleich
+- `Render/FixedFunction` übersetzt den rohen D3D8-Zustand (Render-States, Texturstufen, Texturmatrizen, Licht-Schalter) in DX11-Pipeline-Zustand, Shader-Konstanten und Sampler. `Material.hlsl` kann jetzt alle Texturstufen-Operationen und hat eine FLAT-Variante.
+- Neue Prüfszene `materialtest --scene drawstates`: 58 Kacheln mit den geloggten Kombinationen, **0 abweichende Pixel** gegen echtes D3D8. 11/11 gpu-Tests grün, die alten Szenen unverändert.
+- Gemessenes D3D8-Verhalten (Stufen ohne Textur, ALPHAOP DISABLE, ZBIAS = 2 Einheiten + 0,15 × Steigung) steht in [[Plan/Zeichenzustaende]]. MIN/MAG-Falle in [[Technik-Fallen]].
+- Das Spiel läuft weiter über DX8; der Übersetzer ist noch nicht angeschlossen. Bild unverändert.
+- **Kampagne vorerst zurückgestellt** (spielt kaum jemand). Ziel „ganzes Spiel auf DX11“ bleibt, sie kommt aber zuletzt.
+- Engine `7e1d199d5`. Nächstes: die eigenen Shader des Spiels (`terrainnoise2`, `roadnoise2`, `WaterTrapezoid`, `Trees.vso`) als HLSL.
