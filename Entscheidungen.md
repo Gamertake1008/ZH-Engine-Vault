@@ -52,3 +52,8 @@
     - Das DX11-Backend kennt kein D3D8: keine Texturstufen-Schalter, keine D3D8-Zustände, keinen Shader-Übersetzer.
     - D3D8 lebt nur im alten DX8-Backend weiter, als Vergleich für den Replay-Bildvergleich, und wird am Ende gelöscht.
   - **Was bleibt:** RHI, D3D11-Gerät, Textur- und Puffer-Klassen, DeviceResources, SurfaceOps, die Bildvergleichs-Werkzeuge und die Messungen des D3D8-Verhaltens.
+
+## 2026-12-05 (spät, vom Nutzer entschieden) — Nur Zero Hour, Editoren später
+- **Das Basisspiel Generals kommt nicht auf DX11.** Der Nutzer wollte es nur, falls Zero Hour es zwingend braucht. Geprüft: Der Zero-Hour-Code (`GeneralsMD`) bindet nichts aus `Generals/Code` ein, beide bauen nur auf `Core` auf. Zero Hour braucht nur die **Daten** der Generals-Installation, nicht dessen Code.
+- Umsetzung (Engine `c08546631`): `RTS_BUILD_GENERALS` ist jetzt standardmäßig aus; `count-d3d-terms.py` zählt `Generals/Code` nicht mehr. Build grün, ctest `rhi` 13/13, Replay-Vergleich MATCH (7 Frames).
+- **Der WorldBuilder (Zero Hour, `GeneralsMD/Code/Tools/WorldBuilder`) muss auf DX11, aber erst später** (nach dem Spiel). Er bleibt bis dahin in der Zähler-Gruppe „Editoren“ (38 Zeilen in 3 Dateien) und muss weiter bauen.

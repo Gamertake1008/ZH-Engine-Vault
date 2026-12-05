@@ -405,7 +405,7 @@
 
 - Die frühere Zahl „2.637 Zeilen in 49 Dateien“ war eine einfache Suche ohne Kommentarfilter und anders abgegrenzt. Ab jetzt gilt dieser Zähler.
 - Größte Dateien im Ziel: `W3DShaderManager.cpp` 667, `shader.cpp` 256, `TerrainTex.cpp` 244, `W3DWater.cpp` 192, `W3DScene.cpp` 88, `formconv.cpp` 80, `W3DVolumetricShadow.cpp` 76.
-- **Offene Frage an den Nutzer:** Soll das Basisspiel **Generals** (ohne Zero Hour) auch auf DX11? Wenn D3D8 am Ende gelöscht wird, baut es sonst nicht mehr. Dasselbe gilt für die Editoren (WorldBuilder).
+- ~~Offene Frage: Generals und Editoren auch auf DX11?~~ **Entschieden** (siehe [[Entscheidungen]], 2026-12-05): Generals nein (wird nicht mehr gebaut, nicht mehr gezählt), WorldBuilder ja, aber nach dem Spiel.
 
 ### 2026-12-05 (spät, weiter) — Begriffe-Entwurf überarbeitet (nach `W3DShaderManager`, `TerrainTex`, `W3DWater`)
 Grundlage: die drei Dateien sind ganz gelesen, die Auswertung steht in [[Plan/Effekte]]. Die übrigen Dateien der Gruppe „Ziel“ sind bisher nur **stichprobenhaft** angesehen. Jede wird vor ihrem Umbau ganz gelesen.
