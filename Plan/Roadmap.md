@@ -36,7 +36,7 @@ Plan und Stand: [[Plan/DirectX11]]. Bis zur Abnahme bleibt `main` (D3D8) spielba
 Plan: [[Plan/64-Bit]]. Braucht Etappe 3 fertig + Ersatz für Miles (Audio) und Bink (Video).
 
 ## Etappe 5 — Logik
-- [ ] Pathfinding beschleunigen (zuerst TSH-Fixes per Retail-Kompatibilität AUS, dann eigene Algorithmen)
+- [ ] Pathfinding beschleunigen (zuerst die schnellere Wegfindung, die schon im Code steckt, per Retail-Kompatibilität AUS, dann eigene Algorithmen)
 - [ ] Mehrkern (deterministisch)
 - [ ] Logik/Render-Entkopplung → FPS-Limit weg
 - [ ] Mismatch-Ursachen fixen

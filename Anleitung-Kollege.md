@@ -30,7 +30,7 @@ Wir haben **keine Spieldateien verändert** — alle Änderungen stecken im Code
 7. Vault: dieses Repo klonen oder in Obsidian öffnen, Obsidian-Git-Plugin ist dabei.
 
 ## Zusammenarbeit mit zwei Claudes
-- Claude liest zuerst [[CLAUDE]] und [[Start]] — dort stehen die Regeln (Deutsch, Determinismus, nichts doppelt bauen).
+- Claude liest zuerst [[CLAUDE]] und [[Start]] — dort stehen die Regeln (Deutsch, Determinismus, eigene Engine ohne Übernahmen).
 - **Nicht beide gleichzeitig an denselben Dateien.** Jeder arbeitet auf einem **eigenen Zweig** (z. B. `kollege/<thema>`) und führt erst zusammen, wenn es fertig und getestet ist. `dx11` ist der Hauptzweig für den DirectX-11-Umbau.
 - Vor dem Arbeiten immer `git pull`, danach committen und pushen, sonst sieht der andere nichts.
 - Im Vault kurz in [[Plan/Roadmap]] eintragen, wer gerade woran arbeitet.

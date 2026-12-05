@@ -38,8 +38,8 @@ Die `Renderer`-Schnittstelle von TheSuperHackers ist schon neutral (`WW3DFormat`
 1. **Normales Material** in W3D-Begriffen: [[Plan/Material-Shader]].
 2. **Projizierte Schicht** = Textur + Matrix Welt→UV + Filter/Adresse (Wolken, Lichtkarte, Nebel des Krieges, Maske, Wasser-Rauschen). Auf einem normalen Material mit einer Verknüpfung (Farbe ×, Farbe und Alpha ×, ersetzen); in einem Effekt rechnet der Effekt sie selbst ein.
 3. **Benannte Effekte** mit eigener Parameter-Struktur und je einem HLSL-Shader: `Terrain`, `FlatTerrain`, `Road`, `WaterRiver`, `WaterSurface`, `ScreenCopy`, `ScreenMonochrome`, `ScreenCrossFade`, `ScreenZoomBlur`, Graustufen-Bild der Oberfläche, später die Schatten. **Ein Effekt setzt bei jedem Zeichnen seinen ganzen Zustand.** Dadurch verschwinden alle „zurückstellen“-Stellen (`restore()`, `Invalidate_Cached_Render_States`, `ZFUNC EQUAL` zurück …).
-4. **`RenderStateDesc`** nur für Szenen-Durchgänge in `W3DScene` (Farbmaske, Z-Bias, Drahtgitter, Stencil, Einfärben), mit `Push/Pop_Pass_State`. Wird beim Lesen von `W3DScene` festgelegt. **Achtung:** TheSuperHackers bauen Farbmaske, Füllmodus, Mischen und Tiefenvergleich gerade als einzelne `Renderer`-Aufrufe (siehe [[#Abstimmung mit TheSuperHackers]]). Beim Lesen von `W3DScene` prüfen, ob ihre Aufrufe reichen; ihre Namen gelten.
-5. **`Renderer::Set_Transform(RenderTransform, const Matrix4x4&)`** für Welt, Ansicht, Projektion. Texturmatrizen verschwinden aus dem Spielcode (sie sind Mapper oder Schicht-Matrizen). TheSuperHackers führen die Mapper-Matrizen über `Renderer::Set_Texture_Transform(stufe, matrix)` mit `Set_Texture_Coord_Source` und `Set_Texture_Transform_Count` (#3700, #3704). Das sind genau die Werte von `TextureMapping` im Material-Shader (Eingabe, UV-Satz, Matrix, projiziert) für Textur 0 und 1: Das DX11-Backend sammelt sie dort, ohne Texturstufen nachzubauen.
+4. **`RenderStateDesc`** nur für Szenen-Durchgänge in `W3DScene` (Farbmaske, Z-Bias, Drahtgitter, Stencil, Einfärben), mit `Push/Pop_Pass_State`. Wird beim Lesen von `W3DScene` festgelegt.
+5. **`Renderer::Set_Transform(RenderTransform, const Matrix4x4&)`** für Welt, Ansicht, Projektion. Texturmatrizen verschwinden aus dem Spielcode (sie sind Mapper oder Schicht-Matrizen). Ein Mapper liefert dem Renderer genau die Werte von `TextureMapping` im Material-Shader (Eingabe, UV-Satz, Matrix, projiziert).
 6. **`RenderLight`** statt `D3DLIGHT8`: Richtung oder Punkt, kein Spot (gebaut in `W3DMaterial.h`, [[Plan/Material-Shader]], Abschnitt 3).
 7. **Farben:** `Pack_Color` mit `uint32_t` statt `Convert_Color`/`D3DCOLOR`.
 8. **Kein Gerätezeiger mehr** (`_Get_D3D_Device8` usw.): vorhandene `Renderer`-Funktionen oder neue, eng gefasste.
@@ -52,8 +52,7 @@ Die `Renderer`-Schnittstelle von TheSuperHackers ist schon neutral (`WW3DFormat`
 ## Weg (Reihenfolge)
 1. ✅ **Material-Shader** `W3DMaterial.hlsl` gebaut und mit `materialtest` gegen echtes D3D8 geprüft.
 2. Grundbegriffe in `Renderer.h` anlegen und im DX8-Backend umsetzen (Punkte 2–13 oben). Kleine Dateien zuerst umstellen, jeweils Replay-pixelgleich. ← **jetzt**
-   - Zuerst die Begriffe, deren Dateien keine offene TSH-Arbeit haben: ✅ Sperr-Flags → Vertex-Material (`vertmaterial.cpp`, `D3DMATERIAL8` ins DX8-Backend) → Farben → D3DX-Mathe in `TerrainTex`, `W3DTreeBuffer`, `W3DVolumetricShadow`, `matrix3d`/`matrix4` (bitgleich gegen D3DX prüfen) → Vertex-Formate.
-   - Texturmatrizen, Mischen, Füllmodus, Farbmaske, Tiefenvergleich, Lichter in `sortingrenderer`: erst nach dem Merge der TSH-PRs, mit ihren Namen.
+   - Reihenfolge: ✅ Sperr-Flags → Vertex-Material (`vertmaterial.cpp`, `D3DMATERIAL8` ins DX8-Backend) → Lichter (`RenderLight`, auch `sortingrenderer`) → Mapper (`Get_Mapping`, Texturmatrizen) → Farben → D3DX-Mathe in `TerrainTex`, `W3DTreeBuffer`, `W3DVolumetricShadow`, `matrix3d`/`matrix4` (bitgleich gegen D3DX prüfen) → Vertex-Formate. Material, Licht und Mapper zuerst: Sie sind die Eingaben des fertigen Material-Shaders.
 3. Erster Effekt: **Wasser** (`WaterRiver`, `WaterSurface`), ganz verstanden und mit `messung-wasser.rep` prüfbar.
 4. Shader-Manager (Gelände, Straßen, Bildschirmfilter), `TerrainTex`, `W3DScene`, Schatten. Jede Datei vorher ganz lesen.
 5. WW3D2-Umsetzung ins DX8-Backend, bis der Zähler „Ziel“ auf 0 steht.
@@ -63,13 +62,7 @@ Die `Renderer`-Schnittstelle von TheSuperHackers ist schon neutral (`WW3DFormat`
 9. **Checkpunkt vor dem Löschen:** Die [[#Bekannte Prüflücken (vor der Abnahme schließen)|Prüflücken]] sind geschlossen: Replays dafür aufgenommen, Referenzbilder mit der DX8-exe gezogen, gegen DX11 verglichen. Ohne DX8-Backend lassen sich keine Referenzbilder mehr erzeugen. `RTS_BUILD_OPTION_RETAIL_COMPATIBLE_GAME=OFF` ist umgelegt (sonst ruft die Bezier-Rechnung noch D3DX, siehe Punkt 11 oben).
 10. D3D8/D3DX8 komplett löschen, auch Caps und Bildschirmmodi (dann über DXGI).
 
-**Unerreichbare Teile:** werden im DX11-Backend nicht nachgebaut und im geteilten Code nur beim Umbau gelöscht ([[Entscheidungen]]). Betrifft die Shader-Manager-Fassungen für alte Karten, die `getChipset`-Herstellertabelle, die `#if 0`-Teile von `TerrainTex`, Wassertyp 1 und 2 und den Shader `WaterReflection` (Einzelheiten in [[Plan/Effekte]]).
-
-## Abstimmung mit TheSuperHackers
-bobtista führt bei TheSuperHackers den Umbau auf `Renderer` weiter, Zustand für Zustand (offene PRs: [[Quellen]]). Ihre Arbeit kommt per Merge zu uns ([[Entscheidungen]]). Darum:
-- Vor jedem Begriff die offenen PRs prüfen (GitHub-Suche `repo:TheSuperHackers/GeneralsGameCode is:pr is:open Renderer`, Diffs unter `…/pull/<nr>.diff`). Dateien und Zeilen, die ein offener PR ändert, warten auf dessen Merge.
-- Wo sie einen Begriff schon gebaut haben, gelten ihre Namen (`RenderBlend`, `RenderCompare`, `RenderFillMode`, `RenderColorWriteMask`, `RenderTexcoordSource`). Wir bauen keinen zweiten.
-- Ihre Aufrufe sind einzelne Zustände. Für das DX11-Backend ist das kein Übersetzer, solange jeder Wert ein W3D-Begriff oder ein Pipeline-Zustand ist (Mischen, Tiefe, Farbmaske = Pipeline-Objekt; Texturkoordinaten-Quelle und Matrix = `TextureMapping`). Nicht übernommen werden darf ein Aufruf, der nur als Texturstufen-Rechnung Sinn ergibt; so einer wird zum Effekt.
+**Unerreichbare Teile:** werden im DX11-Backend nicht nachgebaut und im übrigen Code beim Umbau gelöscht ([[Entscheidungen]]). Betrifft die Shader-Manager-Fassungen für alte Karten, die `getChipset`-Herstellertabelle, die `#if 0`-Teile von `TerrainTex`, Wassertyp 1 und 2 und den Shader `WaterReflection` (Einzelheiten in [[Plan/Effekte]]).
 
 ## Werkzeuge
 **Bauen** (in der „x86 Native Tools Command Prompt for VS 2022“ bzw. nach `vcvars32.bat`): `cmake --preset win32`, dann `cmake --build build\win32 --config Release`. Tests: in `build\win32` `ctest -C Release -L rhi` (braucht `RTS_BUILD_OPTION_TESTS=ON`).

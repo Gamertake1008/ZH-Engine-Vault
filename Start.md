@@ -19,7 +19,7 @@ Langzeitprojekt: die Zero-Hour-Engine (SAGE, Quellcode von EA, GPL-3) modernisie
 | Was ist installiert | [[Ist-Stand/Installation]] |
 | **Fallen, die schon Zeit gekostet haben** | [[Technik-Fallen]] |
 | Was ist noch ungeklärt | [[Offene-Fragen]] |
-| Wer hat schon was gemacht (nicht doppelt bauen) | [[Quellen]] |
+| Herkunft des Codes, fremde Projekte | [[Quellen]] |
 | Vault und Code auf einem zweiten PC | [[Anleitung-Kollege]] |
 
 ## Wo der Code liegt

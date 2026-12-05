@@ -9,5 +9,4 @@ Beantwortete Fragen stehen nicht mehr hier, sondern in [[Entscheidungen]] bzw. [
 4. **Name** für das Projekt? (Der Fenstertitel zeigt heute den Autor des letzten Commits, siehe [[Technik-Fallen]].)
 
 ## Technisch (von Claude zu klären, wenn die Etappe dran ist)
-- Stand der FPS-Entkopplung und der Mismatch-Fixes bei TheSuperHackers (vor Etappe 5).
 - Welche Community-Lobbydienste für Online gibt es heute, was kostet ein eigener Lobbyserver (vor Etappe 6)?

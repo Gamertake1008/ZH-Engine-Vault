@@ -11,7 +11,7 @@ Reihenfolge der Umsetzung: [[Plan/Roadmap]]. Entscheidungen dazu: [[Entscheidung
 ## Die 5 Hauptziele (Liste des Nutzers, 2026-12-04)
 | # | Ziel | Einschätzung | Aufwand |
 |---|---|---|---|
-| 1 | **Logik von Framerate trennen** (30 Logik-Ticks, Bild 60–240 FPS mit Interpolation) | machbar, TheSuperHackers hat Vorarbeit (PR #1579). Macht das Bild flüssiger, aber die Schlacht nicht schneller. Fallen: Partikel, Kamera-Skripte, Animationen, Projektile, Maus-Picking. | groß |
+| 1 | **Logik von Framerate trennen** (30 Logik-Ticks, Bild 60–240 FPS mit Interpolation) | machbar, wird selbst gebaut. Macht das Bild flüssiger, aber die Schlacht nicht schneller. Fallen: Partikel, Kamera-Skripte, Animationen, Projektile, Maus-Picking. | groß |
 | 2 | **Single-Core-Limit aufheben** | heikel: Lockstep verlangt, dass alle PCs **exakt** gleich rechnen. Parallel *berechnen* (z. B. mehrere Pfadsuchen), Ergebnisse in fester Reihenfolge *anwenden*. Leichter Gewinn zuerst: Grafik/Audio/Laden auf eigene Threads. | sehr groß |
 | 3 | **DirectX 8 → DirectX 11** | läuft: [[Plan/DirectX11]]. Bringt 64 Bit, MSAA, bessere Schatten, moderne Auflösungen. | sehr groß |
 | 4 | **64 Bit + Speicher** („das Wichtigste“) | braucht zwingend #3 (keine 64-Bit-D3D8) + Ersatz für Miles und Bink: [[Plan/64-Bit]] | sehr groß |
