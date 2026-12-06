@@ -35,3 +35,17 @@ Wir haben **keine Spieldateien verändert** — alle Änderungen stecken im Code
 - Vor dem Arbeiten immer `git pull`, danach committen und pushen, sonst sieht der andere nichts.
 - Im Vault kurz in [[Plan/Roadmap]] eintragen, wer gerade woran arbeitet.
 - Keine Spieldateien, keine exe, keine Replays mit fremden Namen ins Code-Repo.
+
+## Freie Aufgaben, die den DX11-Umbau nicht stören
+Der DX11-Umbau (Weg Schritt 4, [[Plan/Effekte]]) ändert gerade laufend: `W3DShaderManager.cpp`, `Backend/DX8Effects.cpp`, `Renderer.h`, `rendereffect.h`, `TerrainTex.*`, `W3DScorch.cpp`, `HeightMap.cpp`, `FlatHeightMap.cpp`, `W3DDisplay.cpp`, als Nächstes die Bildschirmfilter und `W3DScene`. **Diese Dateien nicht anfassen.** Die Aufgaben unten brauchen sie nicht.
+
+1. **Replays für die Prüflücken aufnehmen** (kein Code, am wichtigsten). Die beiden Mess-Replays zeigen vieles nie ([[Plan/DirectX11]], „Bekannte Prüflücken“). Gebraucht werden kurze Gefechte (5–10 Minuten, gegen KI reicht), aufgenommen mit der **selbst gebauten** `generalszh.exe` vom Zweig `dx11` (nicht mit dem Original von Steam, sonst laufen sie bei uns nicht gleich ab):
+   - eine Karte mit **Schneefall**,
+   - eine Karte mit **Fluss** (z. B. „Winding River“, „Tournament City“),
+   - eine **Nachtkarte** (Nebel),
+   - ein, zwei Partien mit **vielen Einheiten, Explosionen, allen Fraktionen** (für seltene Modell-Effekte und Texture-Mapper).
+   Danach prüfen, dass jedes Replay mit derselben exe bis zum Ende abläuft (`generalszh.exe -replay <name>.rep`, keine Meldung über Abweichung). Die `.rep`-Dateien kommen in den Vault-Ordner `Replays/`, je eine Zeile in `Replays/Liste.md`: Dateiname, Karte, Länge in Frames, was zu sehen ist (Schnee ab Minute 2 …).
+2. **Die Karte mit dem Wasser-Gitter finden** (reine Suche). Das Gitter erscheint nur, wenn ein Karten-Skript `enableWaterGrid` aufruft (Wegpunkt `WaveGuide1`). Die Karten des Spiels danach durchsuchen und das Ergebnis in [[Plan/DirectX11]] bei den Prüflücken eintragen.
+3. **Vorarbeit „alle Karten automatisch prüfen“** (Weg Schritt 7, Programmieraufgabe). Ein Skript (neue Datei unter `scripts/renderer/`), das jede Karte ohne Mausklick lädt und an festen Stellen Bilder aufnimmt (`-captureFrames`), damit später DX8- und DX11-exe für alle Karten verglichen werden können. Erst herausfinden, wie eine Karte per Befehlszeile startet. Falls dafür Engine-Code nötig ist: nur in Dateien außerhalb der Liste oben, auf eigenem Zweig `kollege/alle-karten`, vorher in [[Plan/Roadmap]] eintragen.
+
+Für Aufgabe 1 und 2 läuft das Spiel auf dem eigenen PC. Auf dem Haupt-PC stören eigene Spielstarts die laufenden Bildvergleiche.
