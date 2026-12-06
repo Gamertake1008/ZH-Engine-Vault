@@ -3,6 +3,9 @@
 Basis: Vanilla Zero Hour + eigene Engine (Fork TheSuperHackers). Siehe [[Entscheidungen]], [[Plan/Hauptziele]].
 **Reihenfolge laut Nutzer: erst Engine-Umbau (DirectX 11 + 64 Bit), danach Pathfinding.**
 
+## Wer arbeitet gerade woran
+- **Kollege** (zweiter PC, Zweig `kollege/pruefluecken` im Vault, seit 2026-12-06): Replays für die Prüflücken ([[Anleitung-Kollege]], Aufgabe 1; Liste in `Replays/Liste.md`). Fasst keinen Engine-Code an. Aufgabe 2 (Wasser-Gitter-Karte) ist erledigt.
+
 ## Etappe 1 — Fundament ✅
 - [x] TheSuperHackers-Code geklont → `Desktop\ZH-Engine`, privat auf GitHub `Gamertake1008/ZH-Engine`
 - [x] exe bauen (Preset `win32`, VS 2022). Brauchte VS-Komponente **MFC**.

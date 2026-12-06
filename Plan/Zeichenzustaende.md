@@ -34,5 +34,5 @@ Jeder Zeichenaufruf des Spiels hat einen bestimmten Zustand (Texturstufen, Misch
 ## Was die Läufe nicht abdecken (vor der Abnahme nachholen)
 - **Nebel:** Karten mit Nebel, z. B. Nachtkarten.
 - **Fallender Schnee** (Punkt-Sprites): In `messung-wasser.rep` fällt keiner.
-- **Wasser: Fluss und Gitter** (Gitter nur per Karten-Skript `enableWaterGrid`), Bildschirmfilter mit Kantenglättung, Smudge.
+- **Wasser: Fluss und Gitter** (Gitter nur auf CHI03, GLA01, USA06, siehe [[Plan/DirectX11]]), Bildschirmfilter mit Kantenglättung, Smudge.
 - **Kampagne/Zwischenszenen, niedrige Detailstufen:** vorerst zurückgestellt (Kampagne spielt kaum jemand, Wunsch vom 2026-12-05). Kommt zuletzt, das Ziel bleibt das ganze Spiel.

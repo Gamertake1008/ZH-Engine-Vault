@@ -101,7 +101,7 @@ Stand 2026-12-06 (Engine `5e6c5ae08`, [[Plan/DirectX11]] Weg Schritt 3). Erster 
 
 ### Was es gibt
 - **Fluss** (`drawRiverWater`) und **Wasserfläche** (`drawTrapezoidWater`, Vierecke aus dem Polygon-Trigger) je Wasserfläche der Karte.
-- **Wassergitter** (`renderWaterMesh`): nur wenn ein Karten-Skript `enableWaterGrid` einschaltet (Wegpunkt `WaveGuide1`) und kein Fluss gezeichnet wurde. Höhen werden auf der CPU simuliert (`update`, `addVelocity`, `changeGridHeight`: Geschwindigkeit, Dämpfung 0,93, Schwerkraft); das bleibt so, nur das Zeichnen ist Grafik.
+- **Wassergitter** (`renderWaterMesh`): nur auf Karten mit Wegpunkt `WaveGuide1` und Eintrag in `GameData.ini` (CHI03, GLA01, USA06 aus Generals, siehe [[Plan/DirectX11]]) und kein Fluss gezeichnet wurde. Höhen werden auf der CPU simuliert (`update`, `addVelocity`, `changeGridHeight`: Geschwindigkeit, Dämpfung 0,93, Schwerkraft); das bleibt so, nur das Zeichnen ist Grafik.
 - **`WaterType` aus der INI wirkt nicht mehr.** Das Wasser hängt immer in der Szene und zeichnet den Weg, den früher Typ 0 und 3 gemeinsam hatten (Zero Hour setzt keinen Typ, also lief immer Typ 0). Gelöscht sind Typ 1 (Bildspiegelung, wurde nie in die Szene gehängt), Typ 2 (Meer: Spiegel-Rendertextur, Himmel, Mond, `drawSea`, `wave.nvv/.nvp`, Bump-Texturen; von EA schon stillgelegt), der nie gesetzte Pixel-Shader `WaterReflection`, die Wolkenschicht-Umschaltung und die Statistik-Teile. `W3DWater.cpp` hat jetzt 1.660 statt 3.363 Zeilen.
 - Die Skybox (`m_drawSkyBox`) ist ein normales W3D-Modell, das gefiederte Wasser (`m_featherWater`, nur Debug-Taste) zeichnet die Fläche mehrmals versetzt; beide brauchen keinen eigenen Effekt.
 

@@ -45,7 +45,7 @@ Der DX11-Umbau (Weg Schritt 4, [[Plan/Effekte]]) ändert gerade laufend: `W3DSha
    - eine **Nachtkarte** (Nebel),
    - ein, zwei Partien mit **vielen Einheiten, Explosionen, allen Fraktionen** (für seltene Modell-Effekte und Texture-Mapper).
    Danach prüfen, dass jedes Replay mit derselben exe bis zum Ende abläuft (`generalszh.exe -replay <name>.rep`, keine Meldung über Abweichung). Die `.rep`-Dateien kommen in den Vault-Ordner `Replays/`, je eine Zeile in `Replays/Liste.md`: Dateiname, Karte, Länge in Frames, was zu sehen ist (Schnee ab Minute 2 …).
-2. **Die Karte mit dem Wasser-Gitter finden** (reine Suche). Das Gitter erscheint nur, wenn ein Karten-Skript `enableWaterGrid` aufruft (Wegpunkt `WaveGuide1`). Die Karten des Spiels danach durchsuchen und das Ergebnis in [[Plan/DirectX11]] bei den Prüflücken eintragen.
+2. ✅ **Die Karte mit dem Wasser-Gitter finden** (2026-12-06): CHI03, GLA01, USA06 aus der Generals-Kampagne, Einzelheiten in [[Plan/DirectX11]] bei den Prüflücken.
 3. **Vorarbeit „alle Karten automatisch prüfen“** (Weg Schritt 7, Programmieraufgabe). Ein Skript (neue Datei unter `scripts/renderer/`), das jede Karte ohne Mausklick lädt und an festen Stellen Bilder aufnimmt (`-captureFrames`), damit später DX8- und DX11-exe für alle Karten verglichen werden können. Erst herausfinden, wie eine Karte per Befehlszeile startet. Falls dafür Engine-Code nötig ist: nur in Dateien außerhalb der Liste oben, auf eigenem Zweig `kollege/alle-karten`, vorher in [[Plan/Roadmap]] eintragen.
 
 Für Aufgabe 1 und 2 läuft das Spiel auf dem eigenen PC. Auf dem Haupt-PC stören eigene Spielstarts die laufenden Bildvergleiche.
