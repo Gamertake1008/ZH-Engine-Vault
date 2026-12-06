@@ -20,12 +20,12 @@ Plan und Stand: [[Plan/DirectX11]]. Bis zur Abnahme bleibt `main` (D3D8) spielba
 - [x] Render-Bibliothek: Vertex- und Texturformate, Textur-/Puffer-Klassen, DeviceResources, SurfaceOps (alles gegen D3D8 geprüft)
 - [x] Spielcode greift nicht mehr am Wrapper vorbei aufs D3D8-Gerät zu; Puffer/Surfaces/Texturen sind neutrale `Renderer`-Handles (Replay-geprüft)
 - [x] Prüf-Bibliothek `core_render_check`: alles, was D3D8 nachbaut, ist vom Laufzeit-Code getrennt
-- [x] Zähler `count-d3d-terms.py` (Stand: **1.134 Zeilen** mit D3D-Begriffen im Spielcode, Ziel 0; aktuelle Zahl in [[Plan/DirectX11]])
+- [x] Zähler `count-d3d-terms.py` (Stand: **1.079 Zeilen** mit D3D-Begriffen im Spielcode, Ziel 0; aktuelle Zahl in [[Plan/DirectX11]])
 - [x] Gelesen und beschrieben: Wasser, Shader-Manager, `TerrainTex` ([[Plan/Effekte]]); Entwurf Material-Shader ([[Plan/Material-Shader]])
 - [x] Material-Shader `W3DMaterial.hlsl` in `core_render` gebaut, mit `materialtest` gegen echtes D3D8 geprüft
 - [x] Grundbegriffe in `Renderer` angelegt und im DX8-Backend umgesetzt, soweit sie nicht an Effekten hängen (Sperr-Flags, Vertex-Material, Lichter, Mapper, Farben, D3DX-Mathe, Vertex-Formate; [[Plan/DirectX11]], Weg Schritt 2)
 - [x] Erster Effekt: Wasser (`Renderer::Draw_Water`, `DX8Effects.cpp`, pixelgleich; [[Plan/Effekte]])
-- [ ] **Jetzt:** Shader-Manager (Gelände, Straßen, Bildschirmfilter), `TerrainTex`, `W3DScene`, Schatten. Teile 4a–4e in [[Plan/Effekte]]; ✅ 4a alte Grafikkarten-Fassungen gelöscht, ✅ 4b projizierte Schichten auf Materialien, als Nächstes 4c1 Gelände
+- [ ] **Jetzt:** Shader-Manager (Gelände, Straßen, Bildschirmfilter), `TerrainTex`, `W3DScene`, Schatten. Teile 4a–4e in [[Plan/Effekte]]; ✅ 4a alte Grafikkarten-Fassungen gelöscht, ✅ 4b projizierte Schichten auf Materialien, ✅ 4c1 Gelände, als Nächstes 4c2 Straßen
 - [ ] Spielcode Datei für Datei umstellen, bis der Zähler „Ziel“ auf 0 steht, jeweils Replay-pixelgleich
 - [ ] Natives `D3D11Backend.cpp`
 - [ ] DX8-exe gegen DX11-exe pixelgleich (alle Karten, Multiplayer)
