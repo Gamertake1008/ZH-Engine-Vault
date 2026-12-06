@@ -14,6 +14,7 @@ Jeder Zeichenaufruf des Spiels hat einen bestimmten Zustand (Texturstufen, Misch
   - Macht das Spiel stark langsamer, nur für Mess-Läufe.
 - **`scripts/renderer/draw-states.ps1`** lässt beide Mess-Replays und das Hauptmenü (900 Frames) laufen und schreibt `union.txt` nach `%LOCALAPPDATA%\ZH-Engine\drawstates`.
 - Ergebnis: [[Messungen/zeichenzustaende-2026-12-05.txt]]
+- **Vorher/nachher-Vergleich:** Kombinationen ohne Zähler vergleichen, dann Zähler. Das Menü zeichnet nach Uhrzeit, der Ladebalken alle 500 ms (Oberflächen-Zeilen schwanken ±2).
 
 ## Ergebnis 2026-12-05
 **96 Kombinationen** bei 3,9 Mio. (`messung1.rep`) + 7,5 Mio. (`messung-wasser.rep`) Zeichenaufrufen + Hauptmenü.
@@ -33,5 +34,5 @@ Jeder Zeichenaufruf des Spiels hat einen bestimmten Zustand (Texturstufen, Misch
 ## Was die Läufe nicht abdecken (vor der Abnahme nachholen)
 - **Nebel:** Karten mit Nebel, z. B. Nachtkarten.
 - **Fallender Schnee** (Punkt-Sprites): In `messung-wasser.rep` fällt keiner.
-- **Wassertyp 3** (Gitter, nur per Karten-Skript `enableWaterGrid`), Bildschirmfilter mit Kantenglättung, Smudge.
+- **Wasser: Fluss und Gitter** (Gitter nur per Karten-Skript `enableWaterGrid`), Bildschirmfilter mit Kantenglättung, Smudge.
 - **Kampagne/Zwischenszenen, niedrige Detailstufen:** vorerst zurückgestellt (Kampagne spielt kaum jemand, Wunsch vom 2026-12-05). Kommt zuletzt, das Ziel bleibt das ganze Spiel.

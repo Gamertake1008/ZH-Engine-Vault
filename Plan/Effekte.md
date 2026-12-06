@@ -71,7 +71,7 @@ Texturklassen des Geländes. Zwei Aufgaben sind hier vermischt:
 
 ## W3DWater.cpp — umgebaut ✅
 
-Stand 2026-12-06 (Engine Zweig `dx11`, Commit siehe [[Plan/DirectX11]], Weg Schritt 3). Erster Effekt nach dem neuen Muster: Der Spielcode beschreibt, **was** gezeichnet wird, der Renderer setzt alles selbst.
+Stand 2026-12-06 (Engine `5e6c5ae08`, [[Plan/DirectX11]] Weg Schritt 3). Erster Effekt nach dem neuen Muster: Der Spielcode beschreibt, **was** gezeichnet wird, der Renderer setzt alles selbst.
 
 ### Was es gibt
 - **Fluss** (`drawRiverWater`) und **Wasserfläche** (`drawTrapezoidWater`, Vierecke aus dem Polygon-Trigger) je Wasserfläche der Karte.
