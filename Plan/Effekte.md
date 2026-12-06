@@ -2,7 +2,7 @@
 
 Teil von [[Plan/DirectX11]]. Hier steht, was die großen D3D8-Nutzer im Spielcode **inhaltlich** machen. Daraus werden die neutralen Begriffe für echtes DX11 abgeleitet: **kein Übersetzer**, handgeschriebene HLSL-Shader ([[Entscheidungen]], 2026-12-05).
 
-Stand: 2026-12-05. Gelesen: `W3DShaderManager.cpp` (vollständig, 3.712 Zeilen) samt seinen Aufrufern, `TerrainTex.cpp` (vollständig, 984 Zeilen), `W3DWater.cpp` (vollständig, 3.392 Zeilen). `W3DWaterTracks.cpp` (Uferwellen) ist eine eigene Datei und hier nicht mit drin.
+Stand: 2026-12-06. Gelesen: `W3DShaderManager.cpp` (vollständig, 3.712 Zeilen) samt seinen Aufrufern, `TerrainTex.cpp` (vollständig, 984 Zeilen). **Umgebaut:** `W3DWater.cpp` (Wasser, erster Effekt). `W3DWaterTracks.cpp` (Uferwellen) ist eine eigene Datei und hier nicht mit drin.
 
 ## W3DShaderManager.cpp
 
@@ -20,7 +20,7 @@ Stand: 2026-12-05. Gelesen: `W3DShaderManager.cpp` (vollständig, 3.712 Zeilen) 
 |---|---|---|---|---|
 | **Wolken** (`ST_CLOUD_TEXTURE`, `updateNoise1`) | Skalierung 1/(63·MAP_XY_FACTOR/2), Verschiebung `m_xOffset/m_yOffset` (wandert mit der Logik-Zeit, `updateCloud`) | linear, Wrap | Farbe und Alpha × Textur | Brücken (Stufe 1), Gelände, Straßen |
 | **Lichtkarte / Rauschen** (`updateNoise2`) | gleiche Skalierung, keine Verschiebung | MIN Punkt / MAG linear, Wrap | Farbe × Textur | Gelände, Straßen |
-| **Nebel des Krieges** (`ST_SHROUD_TEXTURE`, `setShroudTex`) | Ursprung der Karte + 1 Zelle, 1 Texel je Zelle | Clamp | Farbe × Textur; als eigener Durchgang mit Multiplikativ-Blending und `ZFUNC EQUAL` | Gelände, Wasser (Stufe 0/1/3), Uferwellen, Brücken, Objekte (`W3DShroudMaterialPassClass`), Bäume (`setShroudTex(1)`) |
+| **Nebel des Krieges** (`ST_SHROUD_TEXTURE`, `setShroudTex`) | Ursprung der Karte + 1 Zelle, 1 Texel je Zelle | Clamp | Farbe × Textur; als eigener Durchgang mit Multiplikativ-Blending und `ZFUNC EQUAL` | Gelände, Wasser (Stufe 3, über `RenderProjectedLayer`), Uferwellen, Brücken, Objekte (`W3DShroudMaterialPassClass`), Bäume (`setShroudTex(1)`) |
 | **Maske** (`ST_MASK_TEXTURE`) | um die Bildschirmmitte auf dem Gelände, Größe wächst mit dem Überblenden | — | ersetzt Farbe | Überblend-Effekt (`W3DMaskMaterialPassClass`) |
 
 **Gelände** (`ST_TERRAIN_BASE`, `_NOISE1`, `_NOISE2`, `_NOISE12`): zwei Texturen aus dem Atlas mit eigenen UV-Sätzen, gemischt nach Vertex-Alpha, × Vertexfarbe (Licht), dazu optional Wolken und Lichtkarte. Pixel-Shader `terrain.pso`, `terrainnoise.pso`, `terrainnoise2.pso`. Filter je nach `m_bilinearTerrainTex` / `m_trilinearTerrainTex`, Clamp.
@@ -69,66 +69,50 @@ Texturklassen des Geländes. Zwei Aufgaben sind hier vermischt:
 3. Die Filterwahl des Geländes (`m_bilinearTerrainTex` / `m_trilinearTerrainTex`, MIP bei „bilinear“ in Stufe 1 linear, in Stufe 0 Punkt) gehört als Parameter in den Gelände-Effekt. Diese Asymmetrie (Stufe 0 MIP Punkt, Stufe 1 MIP linear) muss exakt übernommen werden, sonst ändert sich das Bild.
 4. Vor dem Umbau prüfen: Welche der Gelände-Wege laufen auf diesem PC wirklich (Pixel-Shader-Fassung, `m_multiPassTerrain`, 3-Wege-Mischung `renderExtraBlendTiles`)? → Zeichenzustands-Protokoll (`ZH_DRAWSTATE_LOG`) bzw. Haltepunkte.
 
-## W3DWater.cpp
+## W3DWater.cpp — umgebaut ✅
 
-### Welche Wassertypen es gibt und welche leben
-Der Typ kommt aus `GameData.ini` (`WaterType`, Standard 0). Zero Hour setzt ihn nicht, also läuft **Typ 0**.
-| Typ | Was gezeichnet wird | Lebt? |
-|---|---|---|
-| 0 Durchscheinend | je Wasserfläche (Polygon-Trigger mit Wasser): **Fluss** (`drawRiverWater`) oder **Wasserfläche** (`drawTrapezoidWater`, Vierecke aus dem Polygon); dazu das **Wassergitter** (`renderWaterMesh`), wenn ein Karten-Skript `enableWaterGrid` einschaltet und kein Fluss gezeichnet wurde | **ja, das ist das Wasser im Spiel** |
-| 3 Gitter | genau derselbe Zweig wie Typ 0 (`case` teilt sich den Code) | wie Typ 0 |
-| 2 Meer | `renderMirror` (gespiegelte Szene + Himmel in eine Rendertextur), `drawSea` (`wave.vso`/`wave.pso`, Spiegelung über Bump-Textur verzerrt), zweiter Durchgang Nebel des Krieges | **von EA stillgelegt:** die Bump-Texturen werden nie geladen (`#if 0`, „MD does not support the old bump-mapped water“), das Meer wird eine milchige Fläche. Nur per eigener `GameData.ini` erreichbar. |
-| 1 Bildspiegelung | wird gar nicht in die Szene gehängt (`W3DTerrainVisual`, Zeile auskommentiert); ohne `CLIP_GEOMETRY_TO_PLANE` bliebe nur `renderWater` | **tot** |
+Stand 2026-12-06 (Engine Zweig `dx11`, Commit siehe [[Plan/DirectX11]], Weg Schritt 3). Erster Effekt nach dem neuen Muster: Der Spielcode beschreibt, **was** gezeichnet wird, der Renderer setzt alles selbst.
 
-Weitere tote Teile: der Pixel-Shader `WaterReflection` (`texbem`) wird erzeugt, aber nirgends gesetzt. `renderSky`/`renderSkyBody` laufen nur in `renderMirror` (Typ 2). Die Skybox (`m_drawSkyBox`, Standard aus) ist ein normales W3D-Modell, kein eigener Effekt. Das gefiederte Wasser (`m_featherWater`, Standard aus, nur per Debug-Taste) zeichnet die Wasserfläche 1–5-mal leicht versetzt mit kleinerem Alpha und braucht keinen eigenen Effekt.
+### Was es gibt
+- **Fluss** (`drawRiverWater`) und **Wasserfläche** (`drawTrapezoidWater`, Vierecke aus dem Polygon-Trigger) je Wasserfläche der Karte.
+- **Wassergitter** (`renderWaterMesh`): nur wenn ein Karten-Skript `enableWaterGrid` einschaltet (Wegpunkt `WaveGuide1`) und kein Fluss gezeichnet wurde. Höhen werden auf der CPU simuliert (`update`, `addVelocity`, `changeGridHeight`: Geschwindigkeit, Dämpfung 0,93, Schwerkraft); das bleibt so, nur das Zeichnen ist Grafik.
+- **`WaterType` aus der INI wirkt nicht mehr.** Das Wasser hängt immer in der Szene und zeichnet den Weg, den früher Typ 0 und 3 gemeinsam hatten (Zero Hour setzt keinen Typ, also lief immer Typ 0). Gelöscht sind Typ 1 (Bildspiegelung, wurde nie in die Szene gehängt), Typ 2 (Meer: Spiegel-Rendertextur, Himmel, Mond, `drawSea`, `wave.nvv/.nvp`, Bump-Texturen; von EA schon stillgelegt), der nie gesetzte Pixel-Shader `WaterReflection`, die Wolkenschicht-Umschaltung und die Statistik-Teile. `W3DWater.cpp` hat jetzt 1.660 statt 3.363 Zeilen.
+- Die Skybox (`m_drawSkyBox`) ist ein normales W3D-Modell, das gefiederte Wasser (`m_featherWater`, nur Debug-Taste) zeichnet die Fläche mehrmals versetzt; beide brauchen keinen eigenen Effekt.
 
-### Effekt „Fluss“ (`setupJbaWaterShader` + Pixel-Shader `WaterRiver`)
-- **Eingaben:**
-  - t0 Flusstextur (`m_standingWaterTexture` der Karte), UV-Satz 0, linear.
-  - t1 Funkeln (`WaterSurfaceBubbles.tga`), UV-Satz 0, Wrap, linear.
-  - t2 Rauschen (`Noise0000.tga`) als **projizierte Schicht**: UV = Welt-XY / 16 + `m_riverVOrigin` (D3D8: Kameraraum × inverse View × Skalierung × Verschiebung, `COUNT2`), Wrap, linear.
-  - t3 Alpha-Kante (`TWAlphaEdge.tga`), UV-Satz 1, Wrap, linear.
-  - Vertexfarbe v0: Licht der Karte × Wasserfarbe, **Nebel des Krieges schon eingerechnet** (`getRiverVertexDiffuse`, TSH-Fix gegen doppeltes Abdunkeln an den Rändern). Alpha aus der INI.
-- **Rechnung (aus dem Shader-Code):**
-  - Farbe = v0.rgb · t0.rgb + (t1.rgb · t2.rgb + t3.rgb) · v0.a
-  - Alpha = t0.a · t3.a
-- **Blending:** Alpha-Blending, oder additiv, wenn `m_additiveBlend` (dann Quelle × SRCALPHA statt ONE, damit die Kante abdunkelt). Kein Culling.
-- Die Konstante c0 = 0,1 wird gesetzt, aber vom Shader nicht gelesen. `D3DTSS_ALPHAOP ADD` auf Stufe 0 wirkt nicht, weil ein Pixel-Shader läuft.
-- Das Fluss-Zeichnen beginnt mit `Invalidate_Cached_Render_States()` („Figure out why rivers don't draw without reset“): ein Zeichen dafür, dass vorher Zustand liegen bleibt.
+### Neue Schnittstelle
+- **`WW3D2/rendereffect.h`:** `RenderProjectedLayer` (Textur, `origin`, `scale`, `offset`; u = (x + origin) · scale + offset, ebenso v) und `RenderWaterDesc` (Art Fluss/Fläche, Wassertextur, Funkeln, Rauschen als Schicht, Alpha-Kante, Nebel des Krieges als Schicht, additiv, weicher Rand). Die Rechnungen stehen dort als Kommentar, für das DX11-Backend.
+- **`Renderer::Draw_Water(desc, Vertexpuffer, Indexpuffer, …)`** für Fluss und Fläche, **`Renderer::Draw_Water_Grid(desc, Welt, Vertexpuffer, Indexpuffer, …)`** für das Gitter.
+- `W3DWater::getWaterDesc` füllt die Beschreibung: Rauschen mit Skalierung 1/16 und Verschiebung `m_riverVOrigin`, beim Fluss die Alpha-Kante, bei Flächen den Nebel des Krieges über `W3DShroud::getProjectedLayer` (gleiche Rechnung wie `ShroudTextureShader::set`: Ursprung −Zeichenursprung + 1 Zelle, nur wenn es eine Karte gibt; Skalierung 1/(Zellbreite · Texturbreite)).
+- **DX8-Backend: `Backend/DX8Effects.cpp`.** Spielt die alte D3D8-Aufrufreihenfolge genau nach, auch was danach liegen bleibt (der nächste Zeichenaufruf des Spiels kann davon abhängen). Hält die beiden alten Pixel-Shader als Token (`WaterRiver`, `WaterTrapezoid`, wortgleich), die weiße 1×1-Textur und gibt sie bei `Reset_Device` und `Renderer::Shutdown` frei. `Set_Projected_Layer_Transform` rechnet die Texturmatrix mit `Inverse_SSE` und `Matrix4x4 *` bitgleich wie die alte D3DX-Rechnung, in zwei Reihenfolgen:
+  - Nebel des Krieges: invers · T(Ursprung) · S
+  - Rauschen: invers · S · T(Verschiebung)
+  - Eine Verschiebung um 0 wird trotzdem multipliziert (sie kann aus −0 ein +0 machen).
+- `W3DShaderManager::noteShroudSetByEffect(stage, reset)` hält die Buchführung des Shader-Managers gleich (aktueller Shader, Durchgang, `m_stageOfSet`), weil das DX8-Backend den Nebel selbst auf Stufe 3 setzt. Flächen melden (3, zurückgesetzt), das Gitter (3, nicht zurückgesetzt).
 
-### Effekt „Wasserfläche“ (`setupFlatWaterShader` + Pixel-Shader `WaterTrapezoid`)
-- **Eingaben:**
-  - t0 Wassertextur (dieselbe `m_riverTexture`), UV-Satz 0 (Welt/150 plus kleines Wackeln), linear.
-  - t1 Funkeln, UV-Satz 0, Wrap.
-  - t2 Rauschen als projizierte Schicht, genau wie beim Fluss.
-  - t3 **Nebel des Krieges** als projizierte Schicht (`ST_SHROUD_TEXTURE` auf Stufe 3). Ohne Nebel eine weiße 1×1-Textur („GF4 erzeugt sonst Zufallsfarben“).
-  - v0: Licht × Wasserfarbe, Alpha aus der INI.
-- **Rechnung:**
-  - Farbe = (v0.rgb · t0.rgb + t1.rgb · t2.rgb) · t3.rgb
-  - Alpha = v0.a · t0.a
-- **Blending:**
-  - Normal: Alpha-Blending, bzw. additiv (ONE/ONE).
-  - **Weicher Wasserrand:** wenn der Hintergrundpuffer Alpha hat (A8R8G8B8), `m_showSoftWaterEdge` an ist (Standard) und die Karte eine Tiefe hat: Quelle × **Ziel-Alpha**, Ziel × (1 − Ziel-Alpha). Das Ziel-Alpha schreibt vorher das Gelände (Uferkacheln in `BaseHeightMap`) bzw. `startRenderToTexture`. Das gehört also zu einem Verbund aus drei Stellen.
-  - Mit Nebel des Krieges: Tiefenvergleich LESSEQUAL statt des EQUAL des Nebel-Shaders, danach wieder EQUAL.
-  - Kein Culling.
-- c0 = 0,1 wird auch hier gesetzt und nicht gelesen.
-- Kleiner Fehler im Original: Nach dem Zeichnen wird der Pixel-Shader nur zurückgesetzt, wenn `m_riverWaterPixelShader` existiert (statt `m_trapezoidWaterPixelShader`). Da beide immer zusammen entstehen, ohne Folgen.
+### Effekt „Fluss“ (Pixel-Shader `WaterRiver`)
+- t0 Flusstextur, UV-Satz 0, linear. t1 Funkeln (`WaterSurfaceBubbles.tga`), UV-Satz 0, Wrap, linear. t2 Rauschen (`Noise0000.tga`) als projizierte Schicht, Wrap, linear. t3 Alpha-Kante (`TWAlphaEdge.tga`), UV-Satz 1, Wrap, linear.
+- Vertexfarbe v0: Licht der Karte × Wasserfarbe, **Nebel des Krieges schon eingerechnet** (`getRiverVertexDiffuse`). Alpha aus der INI.
+- Farbe = v0.rgb · t0.rgb + (t1.rgb · t2.rgb + t3.rgb) · v0.a; Alpha = t0.a · t3.a.
+- Alpha-Blending; additiv mit Quelle × SRCALPHA (die Kante dunkelt ab). Kein Culling.
+- `Renderer::Invalidate_Cached_Render_States()` bleibt im Spielcode als erste Zeile von `drawRiverWater` („rivers don't draw without reset“), auch für übersprungene Flüsse (`m_disableRiver`, gesetzt von `addVelocity` auf Gitter-Karten). Fällt im DX11-Backend weg.
 
-### Wassergitter (`renderWaterMesh`, nur mit `enableWaterGrid`)
-- Höhen werden auf der CPU simuliert (`update`, `addVelocity`, `changeGridHeight`: Geschwindigkeit, Dämpfung 0,93, Schwerkraft). Das ist Spiellogik der Grafik und bleibt so; nur der Puffer ist Grafik.
-- Gezeichnet wird mit **demselben Effekt „Wasserfläche“** (`setupFlatWaterShader`), aus eigenem dynamischem Puffer (`DISCARD`/`NOOVERWRITE`), als Streifen.
-- Das vorher gesetzte Material (`m_meshVertexMaterialClass`, Licht) und `m_shaderClass` (Culling an, Tiefe nicht schreiben) werden von `setupFlatWaterShader` sofort wieder überschrieben (`PRELIT_DIFFUSE`, Preset-Alpha). Gilt also nicht. Beim Umbau bewusst übernehmen, was **wirklich** wirkt, nicht was dasteht.
-- Prüflücke: nicht im Mess-Replay (siehe [[Plan/DirectX11]], Prüflücken).
+### Effekt „Wasserfläche“ (Pixel-Shader `WaterTrapezoid`), auch das Gitter
+- t0 Wassertextur, UV-Satz 0, t1 Funkeln, t2 Rauschen wie beim Fluss, t3 **Nebel des Krieges** als projizierte Schicht (Clamp, Filter der Nebeltextur); ohne Nebel die weiße 1×1-Textur.
+- Farbe = (v0.rgb · t0.rgb + t1.rgb · t2.rgb) · t3.rgb; Alpha = v0.a · t0.a.
+- Alpha-Blending bzw. additiv (ONE/ONE). **Weicher Rand** (Hintergrundpuffer mit Alpha, `m_showSoftWaterEdge`, Karte hat Tiefe): Quelle × Ziel-Alpha, Ziel × (1 − Ziel-Alpha). Das Ziel-Alpha schreiben vorher das Gelände (Uferkacheln in `BaseHeightMap`) bzw. `startRenderToTexture`: ein Verbund aus drei Stellen, der zusammen umgestellt werden muss.
+- Mit Nebel: Tiefe LESSEQUAL zum Zeichnen, danach bleibt EQUAL stehen (wie das Original).
+- Das Gitter: Puffer immer mit `Discard` ab Stelle 0 gefüllt, als Streifen gezeichnet. Material und `ShaderClass`, die früher vorher gesetzt wurden, überschrieb das Flächen-Setup sofort; sie sind gelöscht.
 
-### Meer (Typ 2), nur zur Vollständigkeit
-- `renderMirror`: Kamera an der Wasserebene spiegeln, Culling umdrehen, Viewport auf die ganze Textur, Himmel (`renderSky`: Ebene mit wanderndem UV, Farben je Tageszeit) und nachts Mond (`renderSkyBody`), dann die Szene in eine 256er-Rendertextur.
-- `drawSea`: Kacheln eines festen Gitters (`PATCH_SIZE`), eigener Vertex-Shader mit Welt×View×Projektion als Konstante und einer Projektionsmatrix für die Spiegeltextur, Pixel-Shader `wave.pso`, Bump-Matrix 2×2. Danach Nebel des Krieges als eigener Durchgang.
-- Stellt am Ende View/Projektion von Hand zurück.
+### Funde beim Umbau
+- **Mip-Filter der Stufen 1 und 2 setzt das Wasser nie:** Er bleibt vom Zeichenaufruf davor liegen (gemessen: Stufe 1 mal NONE, mal POINT). Das DX11-Backend braucht einen festen Wert; das ist eine **bekannte kleine Abweichung**, beim DX11-Vergleich prüfen (Funkeln-Textur hat Mip-Stufen).
+- Die Konstante c0 = 0,1 wird gesetzt, keiner der beiden Shader liest sie. `ALPHAOP ADD` auf Stufe 0 wirkt nicht (Pixel-Shader läuft).
+- Der Fall „Nebel-Shader ist schon auf Stufe 3 gesetzt, `setShader` wird übersprungen“ ist praktisch unerreichbar: Das Gelände ruft vor dem Wasser in jedem Bild `setShader`/`resetShader`, und das Wasser selbst setzt vorher `setShader(SHROUD, 1)`.
+- Kleiner Fehler im Original: Nach einer Fläche wurde der Pixel-Shader nur zurückgesetzt, wenn `m_riverWaterPixelShader` existierte. Ohne Folgen (beide entstehen zusammen), im Backend sauber.
+- **Prüfung:** Ein temporärer Messeinbau verglich die neuen Texturmatrizen mit der alten D3DX-Rechnung: Nebel 4.800 und Rauschen 4.800 Prüfungen, 0 abweichend (wieder entfernt). Beide Mess-Replays pixelgleich. Zeichenzustände: alle Kombinationen gleich, Wasser-Zeichnungen gleich oft (4.546 + 254 im Wasser-Replay; die zwei Zeilen unterscheiden sich nur im liegen gebliebenen Mip-Filter).
+- **Prüflücken:** Fluss (kein Mess-Replay mit Fluss) und Gitter, siehe [[Plan/DirectX11]].
 
-### Folgen
-1. **Zwei lebende Wasser-Effekte:** Fluss und Wasserfläche (das Gitter nutzt die Wasserfläche). Unter DX11 je ein handgeschriebener HLSL-Shader mit genau den Rechnungen oben. Sie stehen als D3D8-Shader-Code im Spiel und lassen sich 1:1 nachrechnen; die Bildgleichheit prüft der Replay-Vergleich (Typ 0, `messung-wasser.rep`).
-2. **Projizierte Schicht genauer:** Bei Effekten mit eigenem Shader legt **der Effekt** fest, wie eine Schicht verrechnet wird (beim Wasser: Rauschen × Funkeln, Nebel × Ergebnis). Die Schicht liefert nur Textur + Matrix Welt→UV + Filter/Adresse. Die „Verknüpfung“ aus der Tabelle oben gilt nur für Schichten auf einem normalen Material.
-3. **Ziel-Alpha als Blendfaktor** muss `RenderStateDesc` können (DESTALPHA / INVDESTALPHA), und der DX11-Hintergrundpuffer braucht einen Alpha-Kanal (R8G8B8A8 hat ihn). Der weiche Wasserrand ist ein Verbund aus Gelände (schreibt Ziel-Alpha), Bildschirmvorbereitung (löscht Alpha) und Wasser (liest es). Alle drei müssen zusammen umgestellt und geprüft werden.
-4. **Zustand zurückstellen entfällt:** Blend zurück, `ZFUNC EQUAL` zurück, Pixel-Shader 0, `Invalidate_Cached_Render_States`, Culling-Merker. Das gibt es nur, weil Zustand global liegen bleibt. Effekte, die bei jedem Zeichnen ihren ganzen Zustand angeben, brauchen das nicht.
-5. **Tote Teile:** Typ 1, Typ 2 (Meer, Spiegelung, Himmel, Mond, `wave.vso/pso`, Bump-Texturen, `initBumpMap`), Shader `WaterReflection`. Ob sie gelöscht werden, statt sie umzustellen, ist eine Entscheidung (offen, dem Nutzer vorgelegt): Typ 2 ist nur über eine eigene `GameData.ini` erreichbar und dort schon kaputt.
-6. Die Vertexfarben (Licht der Karte × Wasserfarbe, Nebel beim Fluss) werden auf der CPU gerechnet. Das ist kein D3D und bleibt so, damit das Bild gleich bleibt.
+### Für das DX11-Backend
+1. Zwei HLSL-Shader mit genau den Rechnungen oben; die Schichten rechnen ihre UV im Vertex-Shader aus der Weltposition (keine inverse Ansichtsmatrix nötig).
+2. Ziel-Alpha als Blendfaktor (DESTALPHA / INVDESTALPHA), Hintergrundpuffer mit Alpha-Kanal.
+3. Kein Zurückstellen: Blend, `ZFUNC EQUAL`, Pixel-Shader 0, `Invalidate_Cached_Render_States`, Culling-Merker fallen weg.
+4. Die Vertexfarben (Licht × Wasserfarbe, Nebel beim Fluss) rechnet weiter die CPU.
