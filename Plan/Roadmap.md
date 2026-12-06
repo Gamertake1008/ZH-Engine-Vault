@@ -25,7 +25,7 @@ Plan und Stand: [[Plan/DirectX11]]. Bis zur Abnahme bleibt `main` (D3D8) spielba
 - [x] Material-Shader `W3DMaterial.hlsl` in `core_render` gebaut, mit `materialtest` gegen echtes D3D8 geprüft
 - [x] Grundbegriffe in `Renderer` angelegt und im DX8-Backend umgesetzt, soweit sie nicht an Effekten hängen (Sperr-Flags, Vertex-Material, Lichter, Mapper, Farben, D3DX-Mathe, Vertex-Formate; [[Plan/DirectX11]], Weg Schritt 2)
 - [x] Erster Effekt: Wasser (`Renderer::Draw_Water`, `DX8Effects.cpp`, pixelgleich; [[Plan/Effekte]])
-- [ ] **Jetzt:** Shader-Manager (Gelände, Straßen, Bildschirmfilter), `TerrainTex`, `W3DScene`, Schatten. Teile 4a–4e in [[Plan/Effekte]]; ✅ 4a alte Grafikkarten-Fassungen gelöscht, ✅ 4b projizierte Schichten auf Materialien, ✅ 4c1 Gelände, ✅ 4c2 Straßen, als Nächstes 4c3 flaches Gelände
+- [ ] **Jetzt:** Shader-Manager (Gelände, Straßen, Bildschirmfilter), `TerrainTex`, `W3DScene`, Schatten. Teile 4a–4e in [[Plan/Effekte]]; ✅ 4a alte Grafikkarten-Fassungen gelöscht, ✅ 4b projizierte Schichten auf Materialien, ✅ 4c1 Gelände, ✅ 4c2 Straßen, ✅ 4c3 flaches Gelände, als Nächstes 4c4 `TerrainTex`
 - [ ] Spielcode Datei für Datei umstellen, bis der Zähler „Ziel“ auf 0 steht, jeweils Replay-pixelgleich
 - [ ] Natives `D3D11Backend.cpp`
 - [ ] DX8-exe gegen DX11-exe pixelgleich (alle Karten, Multiplayer)

@@ -14,7 +14,7 @@ Jeder Zeichenaufruf des Spiels hat einen bestimmten Zustand (Texturstufen, Misch
   - Macht das Spiel stark langsamer, nur für Mess-Läufe.
 - **`scripts/renderer/draw-states.ps1 -OutDir <ordner>`** lässt beide Mess-Replays und das Hauptmenü (900 Frames, mit `-nologo`) laufen und schreibt `union.txt` (Standard `%LOCALAPPDATA%\ZH-Engine\drawstates`). Ohne `-nologo` hing es an der Ladezeit, ob Bild 900 noch das Intro-Video oder schon die Hintergrund-Karte zeigt (1.573 statt rund 379.000 Zeichenaufrufe).
 - Ergebnis: [[Messungen/zeichenzustaende-2026-12-05.txt]]
-- **Vorher/nachher-Vergleich:** Kombinationen ohne Zähler vergleichen, dann Zähler. Das Menü zeichnet nach Uhrzeit, der Ladebalken alle 500 ms: Oberflächen-Zeilen schwanken zwischen zwei Läufen um ein paar Zeichenaufrufe (gesehen: +2 und +4), das ist kein Fehler.
+- **Vorher/nachher-Vergleich:** Kombinationen ohne Zähler vergleichen, dann Zähler. Das Menü zeichnet nach Uhrzeit, der Ladebalken alle 500 ms: Oberflächen-Zeilen schwanken zwischen zwei Läufen um ein paar Zeichenaufrufe (gesehen: +2 und +4), das ist kein Fehler. Selten zeigt auch das Menü bei Bild 900 schon mehr Oberfläche (gesehen: 388.301 statt 379.074 Aufrufe, nur 2D-Zeilen mit `ZFUNC=ALWAYS`); dann das Menü mit derselben Exe zweimal wiederholen, beide Male gleich = Zeitrauschen.
 
 ## Ergebnis 2026-12-05
 **96 Kombinationen** bei 3,9 Mio. (`messung1.rep`) + 7,5 Mio. (`messung-wasser.rep`) Zeichenaufrufen + Hauptmenü.
