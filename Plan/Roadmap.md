@@ -4,7 +4,9 @@ Basis: Vanilla Zero Hour + eigene Engine (Fork TheSuperHackers). Siehe [[Entsche
 **Reihenfolge laut Nutzer: erst Engine-Umbau (DirectX 11 + 64 Bit), danach Pathfinding.**
 
 ## Wer arbeitet gerade woran
-- **Kollege** (zweiter PC, Zweig `kollege/pruefluecken` im Vault, seit 2026-12-06): Replays für die Prüflücken ([[Anleitung-Kollege]], Aufgabe 1): 4 Replays aufgenommen und geprüft (2026-12-07, `Replays/Liste.md`); Bitter Winter (1:10), Winding River (1:26) und Lights Out (3:33) sind kürzer als 5 Minuten. Fasst keinen Engine-Code an. Aufgabe 2 (Wasser-Gitter-Karte) ist erledigt. Auf dem zweiten PC: Engine in `C:\Users\leonh\ZH-Engine` (Zweig `dx11`, Build von `bddba6f8`), Testordner `D:\ZH-Engine-Test` (Hardlinks/Junctions auf die Steam-Installation in `D:\SteamLibrary`, die liegt auf D:), Start über die Desktop-Verknüpfung „ZH-Engine starten“.
+- **Kollege** (zweiter PC, seit 2026-12-06):
+  - **Jetzt (seit 2026-12-07): Aufgabe 3, „alle Karten automatisch prüfen“** ([[Anleitung-Kollege]]). Zweig `kollege/alle-karten` in Engine und Vault. Neues Skript unter `scripts/renderer/`; kein Engine-Code, keine gesperrte Datei.
+  - Erledigt: Aufgabe 1 (4 Replays aufgenommen und geprüft, 2026-12-07, `Replays/Liste.md`; Bitter Winter 1:10, Winding River 1:26 und Lights Out 3:33 sind kürzer als 5 Minuten) und Aufgabe 2 (Wasser-Gitter-Karte). Auf dem zweiten PC: Engine in `C:\Users\leonh\ZH-Engine` (Zweig `dx11`, Build von `bddba6f8`), Testordner `D:\ZH-Engine-Test` (Hardlinks/Junctions auf die Steam-Installation in `D:\SteamLibrary`, die liegt auf D:), Start über die Desktop-Verknüpfung „ZH-Engine starten“.
 
 ## Etappe 1 — Fundament ✅
 - [x] TheSuperHackers-Code geklont → `Desktop\ZH-Engine`, privat auf GitHub `Gamertake1008/ZH-Engine`
