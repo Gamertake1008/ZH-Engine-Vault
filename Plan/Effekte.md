@@ -41,7 +41,7 @@ Stand: 2026-12-05. Gelesen: `W3DShaderManager.cpp` (vollständig, 3.712 Zeilen) 
 2. **Gelände, flaches Gelände und Straßen** sind echte Effekte: eigene Texturmischung, mit 0–3 Schichten. In DX11 je ein HLSL-Shader mit Schalter für die Schichten.
 3. **Bildschirmfilter** sind Vollbild-Durchgänge auf der Bildschirmkopie: Kopie, Schwarz-Weiß (Tönung, Stärke), Überblenden (Maske, Radius), Zoom-Unschärfe (Mittelpunkt, Faktor, Alpha, additiv).
 4. **Die Fassungen für alte Karten fallen weg.** Unter DX11 gibt es je Effekt genau eine Fassung. Im DX8-Backend bleibt für den Vergleich nur die Pixel-Shader-Fassung nötig. Ob die anderen Fassungen dort sofort mitgelöscht werden, ist eine eigene Entscheidung (sie sind auf heutigen PCs unerreichbar).
-5. **Vollbild-Quads** werden in jedem Filter von Hand gebaut (`D3DXVECTOR4`, `D3DFVF_XYZRHW`, −0,5 Pixel). Neutral: `Draw_Screen_Quad` mit Bildschirm-Rechteck und UV-Rechteck; der halbe Pixel gehört ins DX8-Backend.
+5. **Vollbild-Quads** werden in jedem Filter von Hand gebaut (`D3DXVECTOR4`, `RenderVertex_XYZRHW`, −0,5 Pixel). Neutral: `Draw_Screen_Quad` mit Bildschirm-Rechteck und UV-Rechteck; der halbe Pixel gehört ins DX8-Backend.
 6. Alle Sonderzustände, die heute per `Set_DX8_Render_State` gesetzt werden (Tiefe aus, `ZFUNC EQUAL`, Farbmaske nur Alpha, Blending), sind Teil des jeweiligen Effekts bzw. von `RenderStateDesc`.
 
 ## TerrainTex.cpp
