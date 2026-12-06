@@ -12,9 +12,9 @@ Jeder Zeichenaufruf des Spiels hat einen bestimmten Zustand (Texturstufen, Misch
   - Nur Zustände, die gerade wirken, kommen in den Schlüssel (z. B. Mischfaktoren nur bei eingeschaltetem Blending).
   - ALPHAREF und TEXTUREFACTOR sind Werte, keine Zustände (ausblendende Objekte zählen ALPHAREF herunter). In DX11 sind das Shader-Konstanten.
   - Macht das Spiel stark langsamer, nur für Mess-Läufe.
-- **`scripts/renderer/draw-states.ps1`** lässt beide Mess-Replays und das Hauptmenü (900 Frames) laufen und schreibt `union.txt` nach `%LOCALAPPDATA%\ZH-Engine\drawstates`.
+- **`scripts/renderer/draw-states.ps1 -OutDir <ordner>`** lässt beide Mess-Replays und das Hauptmenü (900 Frames, mit `-nologo`) laufen und schreibt `union.txt` (Standard `%LOCALAPPDATA%\ZH-Engine\drawstates`). Ohne `-nologo` hing es an der Ladezeit, ob Bild 900 noch das Intro-Video oder schon die Hintergrund-Karte zeigt (1.573 statt rund 379.000 Zeichenaufrufe).
 - Ergebnis: [[Messungen/zeichenzustaende-2026-12-05.txt]]
-- **Vorher/nachher-Vergleich:** Kombinationen ohne Zähler vergleichen, dann Zähler. Das Menü zeichnet nach Uhrzeit, der Ladebalken alle 500 ms (Oberflächen-Zeilen schwanken ±2).
+- **Vorher/nachher-Vergleich:** Kombinationen ohne Zähler vergleichen, dann Zähler. Das Menü zeichnet nach Uhrzeit, der Ladebalken alle 500 ms: Oberflächen-Zeilen schwanken zwischen zwei Läufen um ein paar Zeichenaufrufe (gesehen: +2 und +4), das ist kein Fehler.
 
 ## Ergebnis 2026-12-05
 **96 Kombinationen** bei 3,9 Mio. (`messung1.rep`) + 7,5 Mio. (`messung-wasser.rep`) Zeichenaufrufen + Hauptmenü.
