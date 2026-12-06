@@ -10,12 +10,18 @@ Stand: 2026-12-06. Gelesen: `W3DShaderManager.cpp` (vollständig, 3.712 Zeilen) 
 - Zwei Arten von Bausteinen:
   - **Shader** (`W3DShaderInterface`, Liste `MasterShaderList`): `set(pass)` / `reset()`. Der Aufrufer bindet eigene Puffer, ruft `setShader(typ, pass)` und zeichnet selbst. Texturen gibt er vorher mit `W3DShaderManager::setTexture(i, tex)` mit.
   - **Bildschirmfilter** (`W3DFilterInterface`, `MasterFilterList`): `preRender` (Umleiten in die Bildschirmkopie), `postRender` (Vollbild-Quad mit der Kopie zeichnen), `setup`.
-- **Für jeden Shader gibt es mehrere Fassungen je Grafikkarten-Generation** (2 Stufen, 8 Stufen nur für alte NVIDIA, Pixel-Shader 1.1). `init()` nimmt die erste, die auf der Karte läuft. Die Auswahl hängt an `getChipset()` (Hersteller-/Geräte-IDs aus 2002 plus Caps: Texturstufen, Pixel-Shader-Version).
-  - **Auf jedem heutigen PC läuft die Pixel-Shader-Fassung** (`DC_GENERIC_PIXEL_SHADER_1_1` oder höher). Die anderen Fassungen sind für DX11 toter Code. Gegen welche Fassung verglichen wird: immer die, die das DX8-Spiel auf diesem PC nimmt → vor dem Vergleich in `capture_info.txt` mitschreiben.
-  - `getChipset()` entscheidet auch über `getGPUPerformanceIndex()` (Detailstufen-Vorschlag) und darüber, ob Shader-Dateien überhaupt geladen werden. Unter DX11 braucht es diese Hersteller-Tabelle nicht mehr; die Funktion muss aber für den Rest des Spiels sinnvoll antworten (→ immer „kann Pixel-Shader“).
+- **Je Shader gibt es nur noch die Pixel-Shader-Fassung** (Weg 4a, siehe unten). Früher gab es Fassungen je Grafikkarten-Generation (2 Stufen, 8 Stufen für alte NVIDIA, Schwarz-Weiß über DOT3); auf heutigen PCs liefen sie nie, nur per `-noshaders` oder `ChipsetType` in der INI. Gelöscht (Entscheidung des Nutzers 2026-12-06).
+  - Ausnahme, weil lebendig: **`RoadShader2Stage`** zeichnet Straßen mit keiner oder einer Schicht (Grundtextur, nur Wolken, nur Lichtkarte); nur mit beiden Schichten zeichnet `roadnoise2.pso`.
+  - `getChipset()` (Hersteller-/Geräte-IDs aus 2002 plus Caps) entscheidet noch über `getGPUPerformanceIndex()`, die Detailstufen-Vorgaben in `GameLOD` (`m_videoType`), einen GeForce-2-Sonderfall in `W3DDisplay` und darüber, ob Shader-Dateien geladen werden. Heutige NVIDIA-Karten melden sich wegen ihrer Geräte-ID als `DC_GEFORCE4`, andere über die Caps als `DC_GENERIC_PIXEL_SHADER_2_0`. Wird in 4e ersetzt; die Antwort für den Rest des Spiels muss gleich bleiben.
 
 ### Die Bausteine im Einzelnen
-**Projizierte Schichten** (das Wichtigste). Eine Textur wird von oben über die Welt gelegt: Die Texturkoordinate entsteht aus der Weltposition (D3D8: Kameraraum-Position × inverse View-Matrix × Skalierung/Verschiebung, `CAMERASPACEPOSITION` + `COUNT2`). Sie werden auf **beliebige Stufen** gelegt, über ein normales W3D-Material:
+**Projizierte Schichten** (das Wichtigste). Genaue D3DX-Reihenfolgen der Matrizen (müssen bitgleich bleiben, siehe Wasser):
+- Nebel des Krieges (alle Stellen): invers · T(Ursprung) · S.
+- Wolken (`updateNoise1`): invers · S · T(Wolken-Versatz).
+- Lichtkarte (`updateNoise2`): invers · S, **ohne** Verschiebung (eine Verschiebung um 0 dazuzunehmen könnte −0 zu +0 machen).
+- Maske: invers · T(−Mitte) · S · T(0,5); wenn die Breite 0 ist: invers · T(−Mitte) · S(0, 0) ohne die letzte Verschiebung.
+
+ Eine Textur wird von oben über die Welt gelegt: Die Texturkoordinate entsteht aus der Weltposition (D3D8: Kameraraum-Position × inverse View-Matrix × Skalierung/Verschiebung, `CAMERASPACEPOSITION` + `COUNT2`). Sie werden auf **beliebige Stufen** gelegt, über ein normales W3D-Material:
 | Schicht | Matrix (Welt → UV) | Filter/Adresse | Verknüpfung | genutzt von |
 |---|---|---|---|---|
 | **Wolken** (`ST_CLOUD_TEXTURE`, `updateNoise1`) | Skalierung 1/(63·MAP_XY_FACTOR/2), Verschiebung `m_xOffset/m_yOffset` (wandert mit der Logik-Zeit, `updateCloud`) | linear, Wrap | Farbe und Alpha × Textur | Brücken (Stufe 1), Gelände, Straßen |
@@ -31,16 +37,25 @@ Stand: 2026-12-06. Gelesen: `W3DShaderManager.cpp` (vollständig, 3.712 Zeilen) 
 
 **Bildschirmfilter** (alle: Vollbild-Quad der Bildschirmkopie, Tiefe aus):
 - `ScreenDefaultFilter`: nur Kopie zeichnen. Seit einem TSH-Fix aus (`preRender` liefert `FALSE`).
-- `ScreenBWFilter`: Schwarz-Weiß mit `monochrome.pso`: Luminanz (0,3/0,59/0,11), Tönung (weiß/rot/grün), Überblendwert. Ersatz ohne Pixel-Shader: `ScreenBWFilterDOT3`.
+- `ScreenBWFilter`: Schwarz-Weiß mit `monochrome.pso`: Luminanz (0,3/0,59/0,11), Tönung (weiß/rot/grün), Überblendwert.
 - `ScreenCrossFadeFilter`: altes Bild und neues Bild über eine Maskentextur (`exmask_g.tga`, Kreis wächst) überblenden.
 - `ScreenMotionBlurFilter`: Zoom-Unschärfe: das Bild wird bis zu 30-mal leicht vergrößert mit wenig Alpha übereinander gezeichnet (additiv oder Alpha), auch als Schwenk-Unschärfe.
 - `startRenderToTexture`: bei weichem Wasserrand wird vorher das Ziel-Alpha auf `m_minWaterOpacity` gelöscht (oder nur der Alpha-Kanal per Vollbild-Quad).
+
+### Umbau (Weg Schritt 4), Reihenfolge
+Jeder Teil einzeln, je pixelgleich (beide Mess-Replays) und mit Zeichenzustands-Vergleich, je ein Commit.
+- **4a ✅ Alte Fassungen gelöscht:** 2-/8-Stufen-Gelände, 2-Stufen-Flachgelände, Schwarz-Weiß-DOT3, der unbenutzte `FlatShroudTextureShader` (`ST_FLAT_SHROUD_TEXTURE`, kein Aufrufer), der Zweig von `RoadShader2Stage` für beide Schichten, `-noshaders`, die `ChipsetType`-Übersteuerung (wird noch gelesen, wirkt nicht). Wolkenbewegung und Schicht-Matrizen stehen in `TerrainNoiseLayers`.
+- **4b Projizierte Schichten auf normalen Materialien:** Nebel des Krieges (`ST_SHROUD_TEXTURE`: Objekte/Gelände-Durchgang in `W3DShroud`, Brücken, Uferwellen; `setShroudTex`: Bäume), Wolken (`ST_CLOUD_TEXTURE`: Brücken), Maske (`ST_MASK_TEXTURE`). Neutral: `RenderProjectedLayer` + Verknüpfung + Stufe; die Reihenfolgen oben brauchen zwei weitere Fälle in `Set_Projected_Layer_Transform` (nur Skalierung; Maske). Vorher klären, wie der DX11-Material-Shader eine Schicht bekommt.
+- **4c Gelände, flaches Gelände, Straßen** als Effekte (`Renderer::Draw_Terrain` o. ä.), mit `HeightMap`, `FlatHeightMap`, `W3DRoadBuffer`, `TerrainTex` (`AlphaTerrainTextureClass::Apply`, `restore()`). Pixel-Shader als Token ins DX8-Backend wie beim Wasser.
+- **4d Bildschirmfilter** (Schwarz-Weiß, Überblenden, Zoom-Unschärfe, `drawViewport`, `startRenderToTexture`/`endRenderToTexture`) mit `Draw_Screen_Quad`. Prüfung über `filter-test.patch` ([[Plan/DirectX11]], Werkzeuge).
+- **4e `getChipset`** ersetzen (Antwort für `GameLOD`/`W3DDisplay` gleich halten), `LoadAndCreateD3DShader` nur noch für `Trees` bis zu deren Umbau.
+- Danach `W3DScene`, Schatten.
 
 ### Folgen für die neutralen Begriffe
 1. **Projizierte Schicht ist ein eigener Begriff.** Die einzelnen „Shader“ Wolken, Nebel des Krieges, Lichtkarte und Maske sind keine eigenständigen Effekte, sondern Zusätze zu einem Material. Neutral: Schicht = Textur + Matrix Welt→UV + Verknüpfung + Filter/Adresse. Die Matrix wird **in Weltkoordinaten** angegeben; das DX8-Backend rechnet selbst die inverse View-Matrix davor (genau wie heute, damit das Bild gleich bleibt), das DX11-Backend nimmt die Weltposition direkt im Vertex-Shader.
 2. **Gelände, flaches Gelände und Straßen** sind echte Effekte: eigene Texturmischung, mit 0–3 Schichten. In DX11 je ein HLSL-Shader mit Schalter für die Schichten.
 3. **Bildschirmfilter** sind Vollbild-Durchgänge auf der Bildschirmkopie: Kopie, Schwarz-Weiß (Tönung, Stärke), Überblenden (Maske, Radius), Zoom-Unschärfe (Mittelpunkt, Faktor, Alpha, additiv).
-4. **Die Fassungen für alte Karten fallen weg.** Unter DX11 gibt es je Effekt genau eine Fassung. Im DX8-Backend bleibt für den Vergleich nur die Pixel-Shader-Fassung nötig. Ob die anderen Fassungen dort sofort mitgelöscht werden, ist eine eigene Entscheidung (sie sind auf heutigen PCs unerreichbar).
+4. **Die Fassungen für alte Karten sind gelöscht** (4a). Unter DX11 gibt es je Effekt genau eine Fassung.
 5. **Vollbild-Quads** werden in jedem Filter von Hand gebaut (`D3DXVECTOR4`, `RenderVertex_XYZRHW`, −0,5 Pixel). Neutral: `Draw_Screen_Quad` mit Bildschirm-Rechteck und UV-Rechteck; der halbe Pixel gehört ins DX8-Backend.
 6. Alle Sonderzustände, die heute per `Set_DX8_Render_State` gesetzt werden (Tiefe aus, `ZFUNC EQUAL`, Farbmaske nur Alpha, Blending), sind Teil des jeweiligen Effekts bzw. von `RenderStateDesc`.
 
