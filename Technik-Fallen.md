@@ -38,5 +38,6 @@ GenTool (`d3d8.dll` im Spielordner) meldet „not compatible with this game exec
 - **Skripte als Bash-Heredoc (Claude):** Ein `\\n` in einem Python-String kommt dort als echter Zeilenumbruch an. C-Code mit `\\n` in Zeichenketten deshalb mit dem Edit-Werkzeug ändern.
 - **Selbst gebaute Test-exe aus der Claude-App starten:** Die App leitet neue Dateien unter AppData (auch den Scratchpad) um. Ein von dort gestartetes `cmd.exe` sieht die gerade gebaute exe nicht. Solche exe direkt aus Bash starten.
 - **Datei-Zeitstempel:** Eine mit `Copy-Item` zurückgelegte Quelldatei behält ihr altes Änderungsdatum → ninja baut sie nicht neu, die exe enthält noch den Zwischenstand. Danach `LastWriteTime` setzen.
+- **Arbeitsstand nie während eines Builds ändern** (`git stash`, `git checkout`, Patch anwenden): Der Build liest dann womöglich halb alte Dateien. Laufenden Build erst abbrechen oder abwarten, danach neu bauen.
 - **`port-check.ps1 -NoBuild`** vergleicht die zuletzt **kopierte** exe (`generalszh-port.exe`). Ein `cmake --build` allein kopiert nichts: Nach einer Änderung immer zuerst ohne `-NoBuild` laufen lassen.
 - **Menü-Läufe ohne `-nologo`:** Ob Bild 900 noch das Intro-Video oder schon das Hauptmenü zeigt, hängt an der Ladezeit. Vergleiche des Menüs deshalb immer mit `-nologo` (`draw-states.ps1` macht das selbst).
