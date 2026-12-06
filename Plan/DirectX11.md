@@ -1,4 +1,4 @@
-# DirectX 11: Plan und Stand (Stand 2026-12-05)
+# DirectX 11: Plan und Stand (Stand 2026-12-06)
 
 > **PRIO 1:** Niemals schnell fertig werden wollen. Zeit lassen, logisch denken, keine Umwege und keine Abkürzungen. Der Nutzer hat mehr als genug Zeit. Siehe [[CLAUDE]].
 
@@ -27,8 +27,8 @@ Zero Hour läuft auf **echtem DirectX 11**: Der Spielcode spricht neutrale Grafi
 
 | Gruppe | Zeilen | Dateien | binden D3D8/Wrapper ein | Zeilen mit `DX8Wrapper::` |
 |---|---|---|---|---|
-| **Ziel** (Core + GeneralsMD, muss auf 0) | **1.845** | 43 | 58 | 1.306 |
-| DX8-Kern (`dx8wrapper`, `dx8caps`, `drawstatelog`) | 1.071 | 5 | 5 | |
+| **Ziel** (Core + GeneralsMD, muss auf 0) | **1.844** | 43 | 45 | 1.242 |
+| DX8-Kern (`dx8wrapper`, `dx8caps`, `drawstatelog`) | 1.079 | 5 | 5 | |
 | Editoren (WorldBuilder, später) | 22 | 3 | 1 | |
 
 - Größte Brocken im Ziel: `W3DShaderManager.cpp`, `shader.cpp`, `TerrainTex.cpp`, `W3DWater.cpp`, `W3DScene.cpp`, `formconv.cpp`, `W3DVolumetricShadow.cpp`.
@@ -43,7 +43,8 @@ Die `Renderer`-Schnittstelle von TheSuperHackers ist schon neutral (`WW3DFormat`
 6. **Lichter:** `RenderLightDesc` statt `D3DLIGHT8` (Richtung oder Punkt, kein Spot), `Renderer::Set_Light`/`Clear_Light`/`Set_Ambient`/`Set_Normalize_Normals`. Die Lichtumgebung liefert sie (`Get_Render_Light`), der DX8-Kern macht erst beim Anwenden `D3DLIGHT8` daraus; das DX11-Backend übernimmt sie in `RenderLight` (`W3DMaterial.h`). ✅ Engine `e8218b648`, beide Mess-Replays pixelgleich ([[Plan/Material-Shader]], Abschnitt 3).
    - **Sortier-Renderer:** setzte seine Lichter früher sofort am Zustandsspeicher vorbei (Speicher und Gerät konnten danach verschiedene Lichter halten). Jetzt läuft er über `Renderer::Set_Light` wie DX11 es braucht. Gemessen mit einem Prüfeinbau: in beiden Mess-Replays über 16.000 bzw. 32.000 beleuchtete sortierte Zeichnungen, keine einzige mit anderen Lichtern.
    - Noch offen im Licht-Umfeld: `D3DRS_LIGHTING` aus in `W3DShaderManager` und den Schatten (gehört zu den Effekten), `D3DRS_SPECULARENABLE` in `shader.cpp` (gehört zu `ShaderClass::Apply`).
-7. **Farben:** `Pack_Color` mit `uint32_t` statt `Convert_Color`/`D3DCOLOR`.
+7. **Farben:** `WW3D2/packedcolor.h` mit `Pack_Color` (Vector3 + Alpha, Vector4), `Pack_Color_Clamp`, `Unpack_Color`, alles `uint32_t` = 0xAARRGGBB (D3D8: `D3DCOLOR`, DX11: `B8G8R8A8_UNORM`). Gepackt wird auf der CPU, für beide Backends gleich. Rundung wie das Original: ×255 und **abschneiden**; Werte über 1 laufen in den Nachbarkanal über, negative sind undefiniert, deshalb nie „verbessern“. `DX8Wrapper::Convert_Color`, `Convert_Color_Clamp`, `Clamp_Color`, `Set_Alpha` (unbenutzt), der alte `__asm`-Zweig und die `#if 0`-Fassung sind gelöscht; Nebelfarbe ist `uint32_t`. 16 Dateien binden `dx8wrapper.h` nicht mehr ein. Geprüft: für alle 2³² Float-Werte bitgleich mit der alten Rechnung (Release-Compileroptionen), beide Mess-Replays pixelgleich. ✅ Engine `402e0b54a`.
+   - Noch nicht dabei (gehört zu anderen Punkten): `D3DCOLORWRITEENABLE_*` in `W3DScene`, `BaseHeightMap`, `HeightMap`, `FlatHeightMap`, `W3DShaderManager` (Farbmaske, Punkt 4 bzw. Effekte), `D3DVSDT_D3DCOLOR` in den Vertex-Shader-Deklarationen (Effekte), `D3DRS_FOGCOLOR` in `shader.cpp` (Punkt 10).
 8. **Kein Gerätezeiger mehr** (`_Get_D3D_Device8` usw.): vorhandene `Renderer`-Funktionen oder neue, eng gefasste.
 9. **Shader-Code gehört ins Backend.** Heute stehen D3D8-Shader als Bytecode im Spielcode (`W3DWater.cpp`) oder werden als `.pso/.vso` geladen. Künftig sagt der Spielcode nur „Effekt `WaterRiver`“; das DX8-Backend hält den alten Code, das DX11-Backend den HLSL-Shader.
 10. **Die D3D8-Umsetzung der W3D-Begriffe wandert ins DX8-Backend:** `shader.cpp` (`ShaderClass::Apply`), `texturefilter.cpp`, `vertmaterial.cpp` (✅ `DX8Wrapper::Apply_Vertex_Material`, Engine `1fde64872`), `mapper.cpp`/`matrixmapper.cpp` (✅ `DX8Wrapper::Apply_Texture_Mapping`, Punkt 14), `formconv.cpp`, `dx8fvf`, `dx8renderer.cpp`, `sortingrenderer.cpp`.
@@ -55,10 +56,11 @@ Die `Renderer`-Schnittstelle von TheSuperHackers ist schon neutral (`WW3DFormat`
 ## Weg (Reihenfolge)
 1. ✅ **Material-Shader** `W3DMaterial.hlsl` gebaut und mit `materialtest` gegen echtes D3D8 geprüft.
 2. Grundbegriffe in `Renderer.h` anlegen und im DX8-Backend umsetzen (Punkte 2–13 oben). Kleine Dateien zuerst umstellen, jeweils Replay-pixelgleich. ← **jetzt**
-   - Reihenfolge: ✅ Sperr-Flags → ✅ Vertex-Material (eigene Farben `ColorsType`, D3D8-Teil im DX8-Kern, pixelgleich) → ✅ Lichter (`RenderLightDesc`, pixelgleich) → ✅ Mapper (`Get_Mapping`, pixelgleich) → Farben → D3DX-Mathe in `TerrainTex`, `W3DTreeBuffer`, `W3DVolumetricShadow`, `matrix3d`/`matrix4` (bitgleich gegen D3DX prüfen) → Vertex-Formate. Material, Licht und Mapper zuerst: Sie sind die Eingaben des fertigen Material-Shaders.
-   - **Nächster Begriff: Farben** (Punkt 7). Vorgehen wie bei Material/Licht/Mapper: erst ganz lesen, dann planen, dann bauen, Replays pixelgleich, ungeprüfte Fälle per temporärem Zähl-Einbau messen (nie einchecken).
-     - `DX8Wrapper::Convert_Color` (4 Fassungen, `dx8wrapper.h` ab Zeile ~450 und ~947): aktiv ist bei heutigem MSVC `Vector3::Convert_To_ARGB` bzw. die `Vector4`-Fassung; der `__asm`-Zweig gilt nur für MSVC < 1300, die `#if 0`-Fassung mit `D3DCOLOR_COLORVALUE` ist tot. Neue Packfunktion muss **bitgleich** runden wie die aktive Fassung.
-     - Größte Nutzer im Ziel: `meshmatdesc.cpp`, `meshmdlio.cpp`, `vertmaterial.cpp` (je ~10), `shattersystem`, `seglinerenderer`, `W3DScene`, `light.cpp`, `W3DShaderManager`, dann viele kleine (`linegrp`, `w3d_util`, `pointgr`, `dx8vertexbuffer`, `dazzle`, `streakRender`, `dynamesh` …).
+   - Reihenfolge: ✅ Sperr-Flags → ✅ Vertex-Material (eigene Farben `ColorsType`, D3D8-Teil im DX8-Kern, pixelgleich) → ✅ Lichter (`RenderLightDesc`, pixelgleich) → ✅ Mapper (`Get_Mapping`, pixelgleich) → ✅ Farben (`Pack_Color`, bitgleich) → D3DX-Mathe in `TerrainTex`, `W3DTreeBuffer`, `W3DVolumetricShadow`, `matrix3d`/`matrix4` (bitgleich gegen D3DX prüfen) → Vertex-Formate. Material, Licht und Mapper zuerst: Sie sind die Eingaben des fertigen Material-Shaders.
+   - **Nächster Begriff: D3DX-Mathe** (Punkt 11). Vorgehen wie bisher: erst ganz lesen, dann planen, dann bauen, **bitgleich gegen D3DX 8 prüfen** (wie bei den Farben: alle Fälle in einem Prüfprogramm mit den Release-Compileroptionen, dazu beide Replays), ungeprüfte Fälle per temporärem Zähl-Einbau messen (nie einchecken).
+     - D3DX im Ziel (Stand 2026-12-06): `W3DShaderManager` (47× `D3DXMATRIX`, 39× `D3DXVECTOR4`, 15× Inverse, 9× Skalierung, 8× Verschiebung), `W3DWater` (18× Matrix, Multiplikation, Inverse, Skalierung, Verschiebung, Einheit, Transponieren), `TerrainTex` (7× Matrix, Inverse, Skalierung, Verschiebung), `W3DTreeBuffer` (Multiplikation, Transponieren, ein Vektor), `W3DVolumetricShadow` (5× `D3DXVECTOR4`), `matrix3d`/`matrix4` (Umwandlung nach `D3DXMATRIX`, `matrix4.h` ruft `D3DXMatrixInverse`).
+     - **Nicht anfassen:** `BezierSegment`/`BezFwdIterator` (Spiellogik, Punkt 11 oben, erst bei Weg Schritt 9).
+     - Vorschlag zur Reihenfolge: zuerst `matrix4`/`matrix3d` (eigene Inverse, die bitgleich wie `D3DXMatrixInverse` rechnet, ist der Kern), dann die kleinen Nutzer `W3DTreeBuffer`, `TerrainTex`, `W3DVolumetricShadow`. `W3DShaderManager` und `W3DWater` erst mit ihren Effekten (Weg 3 und 4), weil die Matrizen dort fast alle als D3D8-Texturmatrizen (`D3DTS_TEXTUREn`) gesetzt werden und beim Umbau zu Schicht-Matrizen der Effekte werden (Punkt 2 und 5).
 3. Erster Effekt: **Wasser** (`WaterRiver`, `WaterSurface`), ganz verstanden und mit `messung-wasser.rep` prüfbar.
 4. Shader-Manager (Gelände, Straßen, Bildschirmfilter), `TerrainTex`, `W3DScene`, Schatten. Jede Datei vorher ganz lesen.
 5. WW3D2-Umsetzung ins DX8-Backend, bis der Zähler „Ziel“ auf 0 steht.
