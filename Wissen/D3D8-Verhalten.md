@@ -52,6 +52,15 @@ Nachgebaut in `Render/SurfaceOps`, Byte für Byte geprüft (`surfaceopstest`, 43
 - **Dreiecksfilter 2:1:** trennbare Gewichte `1,7,7,1 /16` als float-Produkte, am Rand umgebrochen (Wrap), Summe in Speicherreihenfolge der Quelle, in float summiert, mit dem double-Weg kodiert.
 - **Lücke:** Bei DXT erzeugt `D3DXFilterTexture` die unteren Stufen mit eigenem DXT-Kompressor. Den haben wir nicht. Das Spiel braucht es nicht (Textur aus Surface nur für umgefärbte 16/32-Bit-Kopien).
 
+## D3DX 8 (Matrizen)
+Gemessen auf AMD Ryzen 5 9600X mit `d3dx8.lib` aus dem Engine-Build (Disassembly und `d3dxmathtest`).
+- **D3DX 8 wählt seinen Rechenweg je CPU**, beim ersten Aufruf (`D3DXCpuOptimizations`, Wert `g_CpuOptimization`): Registry `HKLM\Software\Microsoft\Direct3D\DisableD3DXPSGP` gesetzt → C/x87; sonst 3DNow! vorhanden → AMD-3DNow!-Weg (1); sonst SSE2 → SSE2-Weg (2); sonst SSE (3); sonst x87 (0). Heutige CPUs (alle Intel, AMD seit vielen Jahren) haben kein 3DNow! → **immer SSE2**. Nur sehr alte AMD-CPUs rechneten anders.
+- Betrifft `D3DXMatrixMultiply`, `…Inverse`, `…MultiplyTranspose`, `D3DXVec4Transform` u. a. Skalierung, Verschiebung, Transponieren haben nur C/3DNow!-Fassungen (rechnen aber nichts).
+- **SSE und SSE2 rechnen Multiplikation und Inverse bitgleich**, der C- und x87-Weg weichen bei fast jeder Matrix in den letzten Bits ab. Die x87-Genauigkeit (D3D8 stellt ohne `FPU_PRESERVE` auf 24 Bit) ändert am SSE-Weg nichts.
+- **Multiplikation (SSE2):** jede Ergebniszeile `((a0·B0 + a1·B1) + a2·B2) + a3·B3`, einfache Genauigkeit, erst alles lesen, dann schreiben (Ausgabe darf Eingabe sein).
+- **Inverse (SSE2):** Intels Verfahren AP-928 (Cramersche Regel), `1/det` = `rcpss` + ein Newton-Schritt `2r − det·r²`. Determinante 0 **oder NaN** → gibt `NULL` zurück, Ausgabe und Determinante bleiben unverändert. `rcpss` ist eine Näherung, die **je CPU-Hersteller verschieden** ausfällt: Das Original rechnet die Inverse auf Intel und AMD in den letzten Bits verschieden. Unsere Nachbildung benutzt denselben Befehl und ist damit auf jeder CPU gleich wie das Original auf derselben CPU.
+- Folge für die Spiellogik: Die Bezier-Flugbahn ruft `D3DXVec4Transform`; auf 3DNow!-CPUs rechnete das Original sie anders als auf SSE-CPUs.
+
 ## Gerät
 - `D3DSURFACE_DESC::Size` rechnet mit auf 4 Bytes aufgefüllten Zeilen (1×1 R5G6B5 = 4). Back- und Auto-Tiefenpuffer melden **Size 0**.
 - Das D3D8 von Windows 10 läuft intern über D3D9. Unbekannte Zustandsnummern beantwortet es mit `0xBAADCAFE` statt mit einem Fehler.
