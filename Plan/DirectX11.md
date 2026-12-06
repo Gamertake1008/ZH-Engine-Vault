@@ -27,7 +27,7 @@ Zero Hour läuft auf **echtem DirectX 11**: Der Spielcode spricht neutrale Grafi
 
 | Gruppe | Zeilen | Dateien | binden D3D8/Wrapper ein | Zeilen mit `DX8Wrapper::` |
 |---|---|---|---|---|
-| **Ziel** (Core + GeneralsMD, muss auf 0) | **1.517** | 33 | 38 | 1.090 |
+| **Ziel** (Core + GeneralsMD, muss auf 0) | **1.205** | 33 | 38 | 804 |
 | DX8-Kern (`dx8wrapper`, `dx8caps`, `drawstatelog`; das DX8-Backend `DX8Backend.cpp`/`DX8Effects.cpp` zählt nicht) | 1.098 | 5 | 5 | |
 | Editoren (WorldBuilder, später) | 22 | 3 | 1 | |
 
@@ -73,7 +73,7 @@ Die `Renderer`-Schnittstelle von TheSuperHackers ist schon neutral (`WW3DFormat`
    - **Stand:** Alle Grundbegriffe, die nicht an einem Effekt hängen, sind fertig. Was übrig ist, entsteht mit den Effekten: projizierte Schicht (Punkt 2), benannte Effekte (3), `RenderStateDesc` (4, beim Lesen von `W3DScene`), Texturmatrizen (5), Shader-Code ins Backend (9). Welt/Ansicht/Projektion stehen nur noch in `W3DShaderManager`, `W3DWater`, `TerrainTex` (Effekte) und `sortingrenderer.cpp` (Punkt 10) auf D3D8.
    - Kleine Dateien mit Zuständen, die zu keinem Effekt in [[Plan/Effekte]] gehören und noch keinen neutralen Begriff haben: `W3DSnow` (Punkt-Sprites), `W3DSmudge` (Hitzeflimmern über der Bildschirmkopie), `W3DWaterTracks`, `W3DStatusCircle`, `render2d`, `ww3d.cpp`. Vor dem Umbau ganz lesen und einem Effekt oder Begriff zuordnen.
 3. ✅ Erster Effekt: **Wasser** (Fluss, Fläche, Gitter) über `Renderer::Draw_Water`/`Draw_Water_Grid`, Engine `5e6c5ae08`. Beide Mess-Replays pixelgleich, Zeichenzustände unverändert. Toter Wassercode (Typ 1 und 2, Meer, `WaterReflection`, `wave.nvv/.nvp`) gelöscht. Einzelheiten: [[Plan/Effekte]].
-4. Shader-Manager (Gelände, Straßen, Bildschirmfilter), `TerrainTex`, `W3DScene`, Schatten. Jede Datei vorher ganz lesen. ← **jetzt**
+4. Shader-Manager (Gelände, Straßen, Bildschirmfilter), `TerrainTex`, `W3DScene`, Schatten. Jede Datei vorher ganz lesen. ← **jetzt**. Teile 4a–4e in [[Plan/Effekte]] (Umbau, Reihenfolge). ✅ 4a: alte Grafikkarten-Fassungen gelöscht, Engine `41b366252`.
 5. WW3D2-Umsetzung ins DX8-Backend, bis der Zähler „Ziel“ auf 0 steht.
 6. **`D3D11Backend.cpp`** auf RHI + `core_render`.
 7. DX8-exe gegen DX11-exe pixelgleich: alle Karten, Multiplayer.
@@ -81,7 +81,7 @@ Die `Renderer`-Schnittstelle von TheSuperHackers ist schon neutral (`WW3DFormat`
 9. **Checkpunkt vor dem Löschen:** Die [[#Bekannte Prüflücken (vor der Abnahme schließen)|Prüflücken]] sind geschlossen: Replays dafür aufgenommen, Referenzbilder mit der DX8-exe gezogen, gegen DX11 verglichen. Ohne DX8-Backend lassen sich keine Referenzbilder mehr erzeugen. `RTS_BUILD_OPTION_RETAIL_COMPATIBLE_GAME=OFF` ist umgelegt (sonst ruft die Bezier-Rechnung noch D3DX, siehe Punkt 11 oben).
 10. D3D8/D3DX8 komplett löschen, auch Caps und Bildschirmmodi (dann über DXGI).
 
-**Unerreichbare Teile:** werden im DX11-Backend nicht nachgebaut und im übrigen Code beim Umbau gelöscht ([[Entscheidungen]]). Betrifft die Shader-Manager-Fassungen für alte Karten, die `getChipset`-Herstellertabelle und die `#if 0`-Teile von `TerrainTex` (Einzelheiten in [[Plan/Effekte]]). Beim Wasser schon gelöscht.
+**Unerreichbare Teile:** werden im DX11-Backend nicht nachgebaut und im übrigen Code beim Umbau gelöscht ([[Entscheidungen]]). Betrifft noch die `getChipset`-Herstellertabelle und die `#if 0`-Teile von `TerrainTex` (Einzelheiten in [[Plan/Effekte]]). Beim Wasser und bei den Shader-Manager-Fassungen für alte Karten schon gelöscht.
 
 ## Werkzeuge
 **Bauen** (in der „x86 Native Tools Command Prompt for VS 2022“ bzw. nach `vcvars32.bat`): `cmake --preset win32`, dann `cmake --build build\win32 --config Release`. Tests: in `build\win32` `ctest -C Release -L rhi` (braucht `RTS_BUILD_OPTION_TESTS=ON`).
