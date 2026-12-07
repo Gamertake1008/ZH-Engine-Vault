@@ -140,5 +140,50 @@ Werkzeug: [[Werkzeuge/grauknopf-test.patch]] (nur lokal, nie einchecken). `ZH_TE
 - Empfehlung für den Haupt-PC: `tournament-city` `3650,5850` und `textur-schatten` `6900,7800` (je fünf bzw. vier graue Knöpfe, über 12.000 Pixel). `blitze` `6340` ist der kurze Fall mit zwei Knöpfen.
 - Einmal hing ein Lauf (blitze, erster Versuch) über 600 s ohne Bild. Die Wiederholung lief normal durch (145 s). Die Ursache ist nicht bekannt.
 
+## Texturfilter-Einstellungen (neue Aufgabe 3, 2026-12-07 nachts)
+Vorarbeit für `texturefilter.cpp` und `shader.cpp`. Gemessen auf dem zweiten PC (RTX 3060) mit `dx11` `017524e9`, `imagediff --tolerance 0 --max-bad-percent 0`.
+
+**Welche Einstellungen die Filterung ändern:** nur zwei Zeilen in der Options-Datei, `TextureFilter` und `AnisotropyLevel`. Gelesen werden sie in `GlobalData.cpp`, angewendet in `W3DDisplay.cpp` (`TextureFilterClass::_Init_Filters`). Erlaubt sind `None`, `Point`, `Bilinear` (Standard, wenn die Zeile fehlt), `Trilinear` und `Anisotropic`. `AnisotropyLevel` gilt nur bei `Anisotropic` und wird auf 2–16 begrenzt.
+- Nicht geprüft und für Prüfbilder ohne Wirkung: Detailstufe und `TextureReduction`. `-captureFrames` erzwingt die Detailstufe „Very High“ (`GameLOD.cpp`), und `TextureReduction` wirkt nur bei der Detailstufe „Custom“.
+- **Achtung, welche Datei:** Ein Replay-Lauf ist die zweite Instanz des Spiels und liest `Options_Instance02.ini`, nicht `Options.ini` (`OptionPreferences.cpp`). Die Zeilen müssen also dort stehen.
+
+Was die Modi tun (`texturefilter.cpp`, Stufe 0, „beste“ Filterung):
+
+| `TextureFilter` | Verkleinern / Vergrößern | Mip-Stufen |
+|---|---|---|
+| `None` | Punkt | keine |
+| `Point` | Punkt | Punkt |
+| `Bilinear` (Standard) | linear | Punkt |
+| `Trilinear` | linear | linear |
+| `Anisotropic` + `AnisotropyLevel` | anisotrop (ab Stufe 1 linear) | linear |
+
+**Prüfbilder:** `messung1` `300,900,1800,3600` und `tournament-city` `1250,2050,4300,4360,4390`. Je Einstellung zwei Läufe, **alle 18 Paare pixelgleich**. Bei der Anisotropie (Abkürzung, mit dem Nutzer abgesprochen) gab es den zweiten Lauf nur, wenn das Bild vom Standard abweicht. Das tun alle vier Stufen, darum haben auch sie zwei Läufe. Pixel anders gegen den Standard, je Bild in der Reihenfolge der Frames (von 921.600):
+
+| Einstellung | messung1 | tournament-city |
+|---|---|---|
+| fehlt (Standard) | 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 / 0 |
+| `Bilinear` | 0 / 0 / 0 / 0 (gleich dem Standard) | 0 / 0 / 0 / 0 / 0 |
+| `None` | 372.864 / 407.037 / 227.635 / 361.252 | 399.399 / 373.008 / 404.925 / 491.553 / 477.851 |
+| `Point` | 362.219 / 392.234 / 227.216 / 353.856 | 393.377 / 362.969 / 371.499 / 461.266 / 448.279 |
+| `Trilinear` | 104.488 / 125.250 / 15.178 / 72.036 | 97.337 / 141.407 / 122.261 / 188.535 / 192.226 |
+| `Anisotropic`, 2 | 133.684 / 182.072 / 19.167 / 76.730 | 90.375 / 117.988 / 172.580 / 233.805 / 235.615 |
+| `Anisotropic`, 4 | 132.873 / 181.102 / 18.876 / 76.888 | 90.277 / 117.922 / 172.979 / 233.012 / 235.006 |
+| `Anisotropic`, 8 | 132.648 / 180.382 / 18.603 / 76.915 | 90.197 / 117.651 / 172.969 / 231.682 / 233.748 |
+| `Anisotropic`, 16 | 132.657 / 180.386 / 18.604 / 76.917 | 90.198 / 117.654 / 172.967 / 231.684 / 233.757 |
+
+Die Stufen untereinander sind ebenfalls verschieden, der Abstand wird aber kleiner:
+- `None` gegen `Point`: messung1 16.770–144.361, tournament-city 62.120–217.519.
+- 2 gegen 4: 6.041–53.494 bzw. 16.647–74.371.
+- 4 gegen 8: 3.131–27.874 bzw. 6.170–24.340.
+- 8 gegen 16: nur noch 85–1.830 bzw. 228–620.
+- Für den Umbau reichen also `None`, `Point`, `Bilinear`, `Trilinear`, `Anisotropic` 2 und 16. 4 und 8 liegen dazwischen.
+
+**Rezept (zum Nachmachen):**
+1. `Options_Instance02.ini` aus `Dokumente\Command and Conquer Generals Zero Hour Data` sichern (beim zweiten PC stand darin nur `IdealStaticGameLOD = Low` und `StaticGameLOD = Low`).
+2. Für eine Einstellung die Zeilen anhängen, z. B. `TextureFilter = Anisotropic` und `AnisotropyLevel = 16`. Für `Bilinear` usw. nur die erste Zeile.
+3. Replay mit `-win -xres 1280 -yres 720 -noaudio -nomusic -noFPSLimit -replay pruefluecken\<name>.rep -captureFrames <liste> -captureDir <ordner>` aufnehmen, zweimal, dann vergleichen.
+4. Danach die gesicherte Datei zurückkopieren und den Hash vergleichen. Auf dem zweiten PC sind `Options_Instance02.ini` und `Options.ini` danach wieder gleich der Sicherung (Hash geprüft).
+- `messung1.rep` liegt im Vault unter `Messungen/`. Für den Lauf muss es nach `Replays\pruefluecken\` kopiert werden.
+
 ## Noch offen
 - Wasser-Gitter: nur auf Generals-Kampagnenkarten (CHI03, GLA01, USA06), siehe [[Plan/DirectX11]].
