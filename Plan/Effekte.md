@@ -81,7 +81,7 @@ Jeder Teil einzeln, je pixelgleich (beide Mess-Replays) und mit Zeichenzustands-
   - Gelöscht, weil nie aufgerufen: `getGPUPerformanceIndex`, `GetCPUBenchTime`.
   - `LoadAndCreateD3DShader` bleibt nur für die Bäume (`Trees.vso`/`.pso`) bis zu deren Umbau.
   - **Prüflücke:** Der NVIDIA-Weg (`chip=11`) ist hier nicht prüfbar (AMD-Karte), Aufgabe des Kollegen ([[Anleitung-Kollege]], Aufgabe 5).
-- **Als Nächstes:** `W3DScene`, Schatten (vorher ganz lesen).
+- **Weiter:** `W3DScene` und Schatten, 4f–4j in [[Plan/Szene-und-Schatten]].
 
 ### Folgen für die neutralen Begriffe
 1. **Projizierte Schicht ist ein eigener Begriff.** Die einzelnen „Shader“ Wolken, Nebel des Krieges, Lichtkarte und Maske sind keine eigenständigen Effekte, sondern Zusätze zu einem Material. Neutral: Schicht = Textur + Matrix Welt→UV + Verknüpfung + Filter/Adresse. Die Matrix wird **in Weltkoordinaten** angegeben; das DX8-Backend rechnet selbst die inverse View-Matrix davor (genau wie heute, damit das Bild gleich bleibt), das DX11-Backend nimmt die Weltposition direkt im Vertex-Shader.
