@@ -3,7 +3,7 @@
 Reihenfolge der Umsetzung: [[Plan/Roadmap]]. Entscheidungen dazu: [[Entscheidungen]].
 
 ## Was den Nutzer am meisten stört (2026-12-04)
-1. **Mismatches.** Lösung: alle haben exakt dieselbe exe und dieselben Daten (Launcher prüft per Prüfsumme), bekannte Determinismus-Fehler beheben (TheSuperHackers hat schon einige), Mismatch-Logs auswerten.
+1. **Mismatches.** Laut Erfahrung des Nutzers (2026-12-07) kommen **rund 99 % von überlasteter Wegfindung** (Pathfinding am Limit in großen Schlachten); Mismatch-Fälle bei LAN-Runden zu sammeln geht derzeit nicht (keine Runden). Lösung: alle haben exakt dieselbe exe und dieselben Daten (Launcher prüft per Prüfsumme), bekannte Determinismus-Fehler beheben (TheSuperHackers hat schon einige), Mismatch-Logs auswerten.
 2. **Langsames Gameplay in großen Schlachten.** Gemessen: Die Wegfindung braucht ~70 % der Logikzeit ([[Ist-Stand/Messungen]]).
 3. **FPS-Limit.**
 4. **LAN über Radmin/Hamachi** soll so gut wie möglich laufen.
