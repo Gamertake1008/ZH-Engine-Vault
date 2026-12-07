@@ -1,0 +1,15 @@
+diff --git a/Core/Libraries/Source/WWVegas/WW3D2/Backend/DX8Backend.cpp b/Core/Libraries/Source/WWVegas/WW3D2/Backend/DX8Backend.cpp
+index 8a7e090c5..fb9e6cd87 100644
+--- a/Core/Libraries/Source/WWVegas/WW3D2/Backend/DX8Backend.cpp
++++ b/Core/Libraries/Source/WWVegas/WW3D2/Backend/DX8Backend.cpp
+@@ -508,6 +508,10 @@ RenderVertexShader Renderer::Create_Vertex_Shader(const char * name, const unsig
+                                                   const unsigned long * d3d8_code, unsigned long usage)
+ {
+     (void)name; // the Direct3D 11 renderer picks its HLSL shader by this name
++    // TEST ONLY (trees-fixed-test.patch): ZH_TEST_NO_TREE_SHADER=1 fails the tree shader, so the
++    // trees are drawn by the fixed pipeline (W3DTreeBuffer's fallback).
++    if (getenv("ZH_TEST_NO_TREE_SHADER") && strstr(name, "Trees"))
++        return 0;
+     IDirect3DDevice8 * device = DX8Wrapper::_Get_D3D_Device8();
+     DWORD shader = 0;
+     if (device == nullptr || FAILED(device->CreateVertexShader(declaration, d3d8_code, &shader, usage)))

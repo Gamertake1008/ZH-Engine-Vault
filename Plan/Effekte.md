@@ -79,7 +79,7 @@ Jeder Teil einzeln, je pixelgleich (beide Mess-Replays) und mit Zeichenzustands-
   - `getChipset` fragt den Renderer statt der D3D8-Caps. `W3DShaderManager.cpp` bindet kein `dx8wrapper.h`/`dx8caps.h` mehr ein und hat keine D3D-Zeile mehr.
   - Nach der Mindestanforderung (Feature-Level 11_0, [[Entscheidungen]]) ist von der Tabelle von 2002 nur „NVIDIA = GeForce 4“ übrig (alle NVIDIA-Karten ab GTX 400 haben Geräte-IDs ab 0x06C0, die Tabelle gab ab 0x250 GeForce 4). Voodoo, TNT, GeForce 2/3 und alte Radeons sind gelöscht, ebenso der GeForce-2-Sonderfall bei den Videos (`W3DDisplay`), der leere Kartentest in `ScreenDefaultFilter::init` und Hersteller/Treiberversion (nur auskommentiert gelesen).
   - Gelöscht, weil nie aufgerufen: `getGPUPerformanceIndex`, `GetCPUBenchTime`.
-  - `LoadAndCreateD3DShader` bleibt nur für die Bäume (`Trees.vso`/`.pso`) bis zu deren Umbau.
+  - `LoadAndCreateD3DShader` ist mit dem Baum-Umbau gelöscht (Weg 5, [[Plan/DirectX11]]).
   - **NVIDIA-Weg (`chip=11`) geprüft** (2026-12-07, Kollege, GeForce RTX 3060): exe von `ecc8df446` mit `filter-test.patch`, `lights-out.rep` mit den sieben Vergleichs-Frames ([[Replays/Liste]]): `chip=11`, alle sieben Bilder pixelgleich (`imagediff --tolerance 0 --max-bad-percent 0`) mit der exe `bddba6f8e` von vor 4e.
 - **Weiter:** `W3DScene` und Schatten, 4f–4j in [[Plan/Szene-und-Schatten]].
 
