@@ -9,6 +9,7 @@ Aufgenommen mit der selbst gebauten `generalszh.exe` vom Zweig `dx11` (Commit st
 | `winding-river.rep` | Winding River | `bddba6f8` | 2.584 (1:26) | Fluss in jedem Bild, Regen (Striche über dem Wasser), Brücke (Frame 900); 1 gegen 1 KI (schwer) |
 | `tournament-city.rep` | Tournament City | `bddba6f8` | 18.042 (10:01) | Nacht, viele Einheiten und Fraktionen, Explosionen, Laser, Partikelkanone; 1 Spieler gegen 5 KI (schwer). Die Kamera bleibt in der Nähe der eigenen Basis: **kein Fluss im Bild** (Fluss: Winding River) |
 | `emp-patriot.rep` | Tournament Desert | `bddba6f8` | 12.732 (7:04) | EMP-Kugeln (Texture-Mapper **Grid**, Modell `EXEMPSPHERE`) bei jedem Treffer der EMP-Patriot-Batterien; Superwaffen-General gegen 1 KI China (schwer). Aufgenommen 2026-12-07 vom Nutzer für die Prüflücke „Texture-Mapper“ |
+| `blitze.rep` | Rocky Rampage | `4c12252f` | 8.041 (4:28) | Blitze des Kartenskripts `Rain / Lightning` (Addieren-Blende in `W3DStatusCircle`), Regen; Spieler mit einer China-Fraktion (Fraktion 8 im Replay-Kopf) gegen 3 KI (schwer). Aufgenommen 2026-12-07 vom Nutzer für die Prüflücke „Skript-Blenden“ (Aufgabe 3) |
 
 ## Frames für den Bildvergleich
 Ausgesucht 2026-12-07 aus Bildern alle 300 Frames. Jede Liste wurde zweimal mit derselben exe aufgenommen und mit `imagediff --tolerance 0 --max-bad-percent 0` verglichen: alle 37 Bilder pixelgleich (0 abweichende Pixel). Bildgröße 1280 × 720.
@@ -20,11 +21,13 @@ Ausgesucht 2026-12-07 aus Bildern alle 300 Frames. Jede Liste wurde zweimal mit 
 | `winding-river.rep` | `600,900,1500,2100,2400` | ![[winding-river-frame600.jpg]] |
 | `tournament-city.rep` | `2100,3300,5100,5400,6900,9900,10200,11400,12600,13500` | ![[tournament-city-frame5400.jpg]] |
 | `emp-patriot.rep` | `3600,3750,5850,6000,6750,7050,7800,11100,11250,11400` | ![[emp-patriot-frame3750.jpg]] |
+| `blitze.rep` | `576,579,583,584,1358,1362,1363,2136,2138,2139,2142,2146,2147` | ![[blitze-frame576.jpg]] |
 
 - **Tournament City ab Frame 13.800 nicht verwenden:** Dort weichen zwei Läufe derselben exe in Explosionen und Rauch ab (dynamische Detailstufe hängt an der echten Bildrate, [[Technik-Fallen]]). Bis Frame 13.500 waren alle 45 Bilder (alle 300 Frames) in zwei Läufen gleich.
 - Lights Out, Bitter Winter, Winding River: alle Bilder alle 300 Frames waren in zwei Läufen gleich; die Auswahl nimmt die mit Gebäuden, Einheiten oder Fluss im Bild.
 - EMP-Patriot: alle 84 Bilder alle 150 Frames waren in zwei Läufen gleich. Die Auswahl nimmt die Bilder, in denen eine EMP-Kugel groß im Bild ist; vor Frame 3.600 gibt es noch keine Treffer.
 - Bitter Winter und Winding River sind kurz (1:10, 1:26), zeigen das Gesuchte aber in jedem Bild; neu aufnehmen ist nicht nötig.
+- **Blitze (2026-12-07, Build `4c12252f`, zweiter PC):** Die ersten 2.400 Frames wurden in jedem zweiten Frame aufgenommen, die Helligkeit wurde im 3D-Bereich gemessen (ohne Leiste unten). Normal ist sie etwa 60, bei einem Blitz etwa 210. Drei Blitze, etwa alle 780 Frames: um 576, 1.358 und 2.136. Danach wurde dort jeder einzelne Frame aufgenommen. Ein Blitz ist kein gleichmäßiges Aufhellen, sondern flackert: Einzelne Frames sind ganz hell (576, 579, 584, 1.358, 1.363, 2.136, 2.138, 2.139, 2.142, 2.147), einige halb hell (583, 1.362, 2.146), dazwischen normale. Die Liste nimmt alle hellen und halb hellen Frames. Zwei Läufe mit dieser Liste waren bei allen 13 Bildern pixelgleich, ebenso gegen einen dritten Lauf mit einer anderen Liste (jeder Frame um die Blitze). `-headless -replay` läuft durch, Exitcode 0.
 - **Tournament City, Nachprüfung 2026-12-07 (Build `4c12252f`, zweiter PC):** vier Läufe mit der Liste oben. Drei davon sind bei allen 10 Bildern bitgleich. Der erste Lauf der frisch gebauten Test-exe wich ab Bild 2100 in Explosionen, Rauch und Animationen ab, bei Bild 5400 in 32 % der Pixel. Geld, Erfahrung und Einheiten waren gleich, die Logik also nicht. Die Regel „eine Abweichung zählt erst, wenn sie sich wiederholt“ gilt also auch hier.
 - **In allen fünf Replays spielt der Mensch den Superwaffen-General** (Fraktion 5 im Replay-Kopf `S=H…,TT,-1,5,…`). Seine Einheiten heißen `SupW_…` und stehen in `SuperWeaponGeneral.ini`, nicht in `AmericaVehicle.ini`.
 
@@ -42,7 +45,13 @@ Gezählt mit `Werkzeuge/occlusion-test.patch` auf `dx11` `4c12252f`, nur lokal g
 - **Der Fall „8 oder mehr Farben“ kommt in keinem Replay vor.** Gezählt werden Spieler mit Einheiten im Bild (`m_potentialOccludees` nach Spieler), sobald mindestens ein Gebäude im Bild ist. Die meisten Spieler hat Tournament City mit 6. Dort sind es im Mittel 1,3 Farben je Bild mit Umrissen (`fills`/`frames`).
 - `fills` in Tournament City: zwei Läufe derselben Test-exe ergaben 16.592 und 16.593. Das ist dieselbe Abweichung beim ersten Lauf wie oben, die Bilder der späteren Läufe sind gleich.
 - Die Test-exe und die normale exe `4c12252f` zeichnen gleich: Bitter Winter, alle 5 Bilder bitgleich (`imagediff --tolerance 0 --max-bad-percent 0`).
-- **Noch offen:** ein Gefecht auf einer 8-Spieler-Karte mit 7 KI, bei dem alle 8 Farben gleichzeitig im Bild sind. Ein künstliches Replay wie in `all-maps.py` reicht dafür nicht: Der Beobachter hat keine Einheiten, dann sind es höchstens 7 Farben. Muss gespielt und aufgenommen werden.
+- **8-Spieler-Gefecht (2026-12-07, vom Nutzer gespielt):** Fortress Avalanche, der Nutzer gegen 7 KI (schwer), 21.597 Frames (12:00). Gezählt bis Frame 21.500: `frames=19.950 fills=32.423 clears=0`. **Auch hier kein 8-Farben-Fall.** Eine lokale Erweiterung des Test-Patches zählte zusätzlich, wie viele Bilder es mit wie vielen Farben gab. Sie wurde nicht eingecheckt und nach dem Bauen zurückgenommen.
+
+  | Farben im Bild | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+  |---|---|---|---|---|---|---|---|---|
+  | Bilder | 10.496 | 7.364 | 1.421 | 426 | 226 | 17 (zuletzt Frame 5.058) | 0 | 0 |
+
+  Zwei Läufe ergaben genau dieselben Zahlen. **Warum es so schwer ist:** Abgespielt wird mit der Kamera des Spielers, und gegnerische Einheiten im Nebel werden nicht gezeichnet, zählen also nicht. Es müssen also Einheiten aller 8 Spieler gleichzeitig sichtbar im Bild des Spielers stehen, auch eigene. Ein künstliches Replay wie in `all-maps.py` hilft nicht: Der Beobachter sieht zwar die ganze Karte, hat aber keine Einheiten, dann sind es höchstens 7 Farben. Das Replay liegt nur auf dem zweiten PC (`pruefluecken\acht-farben.rep`), noch nicht im Vault.
 
 ## Textur-Schatten als Mod (Aufgabe 2, 2026-12-07): noch nicht prüfbar
 Versucht auf dem zweiten PC mit Build `4c12252f`:
