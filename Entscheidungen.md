@@ -18,6 +18,7 @@ Nur was **heute gilt**. Verworfene Wege stehen unten, je eine Zeile, damit sie n
 - Wissen in diesem Vault (GitHub `Gamertake1008/ZH-Engine-Vault`), Code nur im Engine-Repo.
 
 ## Grafik: DirectX 11
+- **Mindestanforderung: Direct3D 11 Feature-Level 11_0, Windows 10/11.** Also NVIDIA ab GeForce GTX 400, AMD ab Radeon HD 5000, Intel ab HD Graphics 4000 (alles ab etwa 2010). Was nur darunter lief, ist unerreichbar und wird nach der Regel „Toter Code“ gelöscht. (2026-12-07, Nutzer: „Ja, festlegen“)
 - **Echtes DirectX 11, kein Übersetzer, nirgends.** (2026-12-05, Nutzer ausdrücklich: „echtes DirectX 11, kein Übersetzer“, „keine Umwege, um schneller ans Ziel zu kommen“)
   - Der Spielcode spricht keine D3D8-Begriffe mehr, sondern neutrale Begriffe: normales Material in W3D-Begriffen, projizierte Schichten, benannte Effekte.
   - Jeder Effekt hat einen **von Hand geschriebenen** HLSL-Shader, beim Bauen kompiliert.
@@ -35,6 +36,7 @@ Nur was **heute gilt**. Verworfene Wege stehen unten, je eine Zeile, damit sie n
 - **Toter Code:** In DX11-Backend und HLSL wird Unerreichbares nicht nachgebaut. Im übrigen Code wird er gelöscht, wenn wir die Datei umbauen (Replay-geprüft wie jeder Umbau). (2026-12-05)
   - **Wasser:** Typ 1, Typ 2 (Meer, `wave.nvv/.nvp`, Bump-Texturen; von EA stillgelegt) und der nie gesetzte Shader `WaterReflection` sind gelöscht. **`WaterType` in der INI wirkt nicht mehr.** Eine Wasserspiegelung fürs Grafikmenü wird später unter DX11 neu gebaut. (2026-12-06, Engine `5e6c5ae08`)
   - **Shader-Manager:** Die Fassungen für Grafikkarten von 2002 (2-/8-Stufen-Gelände, DOT3-Schwarz-Weiß) sind gelöscht, obwohl sie per `-noshaders` oder `ChipsetType` erzwingbar waren. `-noshaders` gibt es nicht mehr, `ChipsetType` wirkt nicht mehr. (2026-12-06, Nutzer: „Löschen“, Engine `41b366252`)
+  - **Kartenerkennung (`getChipset`):** Von der Tabelle von 2002 bleibt nur „NVIDIA = GeForce 4“, alle anderen Karten werden nach Fähigkeiten eingeordnet; jede Karte ab der Mindestanforderung bekommt dieselbe Antwort wie vorher. Der GeForce-2-Sonderfall bei den Videos ist gelöscht. (2026-12-07)
 
 ## Verworfene Wege (nicht wieder aufgreifen)
 - **DirectX 9 als Zwischenschritt:** verworfen, direkt DirectX 11. (2026-12-04)
