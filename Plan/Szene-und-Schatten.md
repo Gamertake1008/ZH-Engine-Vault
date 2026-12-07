@@ -2,14 +2,14 @@
 
 Teil von [[Plan/DirectX11]], Weg Schritt 4 (nach [[Plan/Effekte]] 4a–4e). Hier steht, was `W3DScene` und die Schatten **inhaltlich** machen, was davon tot ist und in welcher Reihenfolge sie umgebaut werden.
 
-Stand: 2026-12-07, Engine `25c33f4fd`. Ganz gelesen: `W3DScene.cpp` (2.002 Zeilen) und `.h`, `Shadow/W3DShadow.cpp` (250), `W3DVolumetricShadow.cpp` (4.051), `W3DProjectedShadow.cpp` (2.456), `W3DBufferManager.cpp` (455), dazu die Kopfdateien und `GameClient/Shadow.h`. Aufrufer geprüft: `W3DView::draw`, `W3DDisplay`, `HeightMap`, `W3DWater`, `CommandXlat`, `ScriptActions`, `GameLOD`.
+Stand: 2026-12-07, Engine `beb34a93a` (nach 4f). Ganz gelesen: `W3DScene.cpp` (2.002 Zeilen) und `.h`, `Shadow/W3DShadow.cpp` (250), `W3DVolumetricShadow.cpp` (4.051), `W3DProjectedShadow.cpp` (2.456), `W3DBufferManager.cpp` (455), dazu die Kopfdateien und `GameClient/Shadow.h`. Aufrufer geprüft: `W3DView::draw`, `W3DDisplay`, `HeightMap`, `W3DWater`, `CommandXlat`, `ScriptActions`, `GameLOD`.
 
 ## Ablauf eines Bildes (`RTS3DScene`)
 
 `W3DView` setzt den Durchgang (`setCustomPassMode`, beim Überblend-Filter `SCENE_PASS_ALPHA_MASK`), dann `doRender` → `WW3D::Render` → `RTS3DScene::Render`:
 
 1. `Renderer::Set_Fog`. `m_enableBehindBuildingMarkers` wird mit `Has_Stencil` verknüpft (ohne Stencil keine Umrisse).
-2. **Normaler Durchgang:** `updatePlayerColorPasses` (leer, siehe tot), `updateFixedLightEnvironments` (Standard-Licht, Licht im Nebel = Licht × `fogAlpha/clearAlpha`, Infanterie-Licht × `InfantryLightScale`, auf 1 begrenzt), `Customized_Render`, `Flush`.
+2. **Normaler Durchgang:** `updateFixedLightEnvironments` (Standard-Licht, Licht im Nebel = Licht × `fogAlpha/clearAlpha`, Infanterie-Licht × `InfantryLightScale`, auf 1 begrenzt), `Customized_Render`, `Flush`.
 3. **`Customized_Render`:** Sichtbarkeit (`Visibility_Check`, siehe unten). `On_Frame_Update` für alle Objekte der Update-Liste (nicht im Spiegel-Durchgang, sonst doppelt). **Gelände zuerst**, mit Nebel-Durchgang (`m_shroudMaterialPass`) bzw. Masken-Durchgang. Dann alle sichtbaren Objekte über `renderOneObject`; zurückgehalten werden Objekte mit `ERF_DELAYED_RENDER`, `ERF_POTENTIAL_OCCLUDER`, `ERF_IS_NON_OCCLUDER_OR_OCCLUDEE` (die kommen in `Flush`). Am Ende: Schatten für dieses Bild anmelden (`queueShadows(TRUE)`, nur mit Gelände, nicht im Spiegel, nicht im Drahtgitter) und Partikel anmelden.
 4. **`Flush`, feste Reihenfolge** (wichtig für das Bild):
    1. `PrepareShadows` (sichtbarer Geländeausschnitt für die Flecken-Schatten).
@@ -36,13 +36,12 @@ Stencil-Bits: Bit 7 = „liegt hinter einem Verdecker“, Bits 3–6 = Farbnumme
 6. **Ab 8 sichtbaren Spielerfarben** (und Volumen-Schatten an): Stencil wird per Vollbild-Rechteck geleert (Bit 7 bleibt, wo Umrisse sind; Tiefe NEVER, Farbe nicht schreiben), Maske = `0x80808080`.
 7. Am Ende Stencil aus, `Renderer::Set_Ambient` (Szenen-Umgebung zurück).
 - Ohne Verdeckte oder ohne Verdecker: alle zurückgehaltenen Listen normal zeichnen (durchscheinende Verdeckte nicht, die kommen später; TSH-Fix).
-- **Eigenheiten:** Das Vollbild-Rechteck wird gebaut wie bei den Schatten: Ecken (x+b, y+h), (x+b, **0**), (x, y+h), (x, **0**), oben also immer 0 statt y. Nach dem Rechteck: Alpha-Blending aus, `SRCBLEND ONE`, `DESTBLEND ZERO`, **`ZFUNC ALWAYS`** bleibt liegen. Farbmaske wird nur zurückgestellt, wenn sie verändert wurde (Merker `0x12345678`). Gezeichnet wird nur, wenn `_Is_Triangle_Draw_Enabled`.
+- **Eigenheiten:** Das Vollbild-Rechteck wird gebaut wie bei den Schatten: Ecken (x+b, y+h), (x+b, **0**), (x, y+h), (x, **0**), oben also immer 0 statt y. Nach dem Rechteck: Alpha-Blending aus, `SRCBLEND ONE`, `DESTBLEND ZERO`, **`ZFUNC ALWAYS`** bleibt liegen. Die Farbmaske wird nur im Leeren-Fall (Punkt 6) gesichert, abgeschaltet und danach zurückgestellt. Gezeichnet wird nur, wenn `_Is_Triangle_Draw_Enabled`.
 
 ## Sonder-Durchgänge in `RTS3DScene::Render`
 
 - **`SCENE_PASS_ALPHA_MASK`** (Überblend-Filter, 4d): Farbmaske nur Alpha, `ZBIAS 0`, Masken-Durchgang darf sich nicht zwischendurch abbauen (`setAllowUninstall(FALSE)`), Gelände mit Masken-Durchgang, Objekte nur mit dem Masken-Durchgang (`ADDITIONAL_PASSES_ONLY`). Kein Schatten, keine Durchscheinenden, keine Partikel. Danach Farbmaske RGB, `ShaderClass::Invalidate`. Gelände und Wasser fragen diesen Durchgang selbst ab (`HeightMap.cpp`, `W3DWater.cpp`).
 - **Drahtgitter `EXTRA_PASS_CLEAR_LINE`**: nur im Debug-Build (Taste `MSG_META_DEMO_TOGGLE_BW_VIEW` in `CommandXlat`, ganz in `RTS_DEBUG`). Schwarz löschen (nur Farbe), Masken-Durchgang wie oben, dann Drahtgitter mit `Enable_Coloring(0xff008000)` (Eigenheit aus [[Plan/Material-Shader]]: sichtbar wird der letzte Texturfaktor), Texturen aus, Tiefenbereich hinten um 0,0001 verkleinert.
-- **Tot:** der Zweig „old W3D custom rendering“ (`EXTRA_PASS_LINE` und das zweite `CLEAR_LINE` darin): `EXTRA_PASS_LINE` setzt niemand, `CLEAR_LINE` landet schon im Zweig davor.
 
 ## Schatten
 
@@ -80,17 +79,15 @@ Licht: eine Sonne, `LightPosWorld[0]` = −Lichtrichtung × 10.000, bei Tageszei
 ### Textur-Schatten `SHADOW_PROJECTION` (keine Original-Daten nutzen ihn)
 Rendert das Modell schwarz in das 512×512-Renderziel (`TexProjectClass`, Licht 2000 Einheiten entfernt), kopiert es in eine eigene Textur und projiziert sie auf Gelände (`renderProjectedTerrainShadow`, mit Stencil +1 und D3D-Zuständen) und auf getroffene Modelle (zusätzlicher Material-Durchgang). Erreichbar nur, wenn eine Mod `Shadow = SHADOW_PROJECTION` schreibt. `updateRenderTargetTextures` läuft jedes Bild aus `W3DDisplay`, tut ohne solche Schatten aber nichts. **Bleibt für Mods** (Nutzer, 2026-12-07, [[Entscheidungen]]). Weil die Originaldaten ihn nie auslösen, prüft ihn beim Umbau ein Test-Schalter, der Volumen-Schatten zu Textur-Schatten macht.
 
-## Tot (beim Umbau löschen, [[Entscheidungen]] Mindestanforderung FL 11_0)
-- `USE_NON_STENCIL_OCCLUSION` ist nirgends gesetzt: `flagOccludedObjects`, `flushOccludedObjects`, der Inhalt von `updatePlayerColorPasses`, `m_occludedMaterialPass`. Ebenso der auskommentierte „Cheater Foil“-Block am Dateiende, `m_frenzyMaterialPass` (nie angelegt), `m_infantryAmbient` (nur geschrieben).
-- Der Zweig „old W3D custom rendering“ in `Render` (siehe oben).
-- **Farbmaske nicht abschaltbar** (Fallback über Blending `ZERO`/`ONE`) in `renderStenciledPlayerColor` und `renderShadows`: Jede D3D11-Karte kann die Farbmaske. Vor dem Löschen mit einem Prüfzähler bestätigen, dass D3D8 hier `D3DPMISCCAPS_COLORWRITEENABLE` meldet (sonst wäre das Bild heute anders als nach dem Löschen).
-- `DO_TERRAIN_SHADOW_VOLUMES` (Gelände-Schatten), `SV_DEBUG`, `SV_DEBUG_BOUNDS` samt `RenderMeshVolumeBounds`, `CNC3`, `ASSUME_NEAR_LIGHTSOURCE`, `RECORD_SHADOW_STRIP_STATS`, `USE_WWSHADE`, `ALLOW_TEMPORARIES`: alle nie gesetzt. `#if 0`-Testcode (`TestBlendRender`) und die auskommentierten Zustandsblöcke in `flushDecals`. `W3DShadowGeometry::init`, `loadTerrainShadows`-Aufruf (auskommentiert), `W3DShadowTextureManager::registerMissing/isMissing`.
-- **Ohne Stencil**: Unter D3D11 gibt es immer einen Tiefenpuffer mit Stencil (D24S8 bzw. `D24_UNORM_S8_UINT`), D3D8 wählt ihn heute auch. `Has_Stencil` bleibt als Abfrage, die Zweige „ohne Stencil“ werden aber nie genommen. Erst löschen, wenn das DX8-Backend weg ist (dann ist es sicher immer wahr).
+## Tot
+Gelöscht in 4f (Engine `beb34a93a`, Liste im Commit): Verdeckung ohne Stencil, der alte Drahtgitter-Zweig (`EXTRA_PASS_LINE`, auch in `SceneClass::Render`), der Ausweichweg ohne abschaltbare Farbmaske (D3D8 meldet `D3DPMISCCAPS_COLORWRITEENABLE`, gemessen mit `ZH-Engine-Test\caps8`, `PrimitiveMiscCaps` = `0x3f8cf2`), die nie gesetzten Schalter in den Volumen-Schatten, Testcode und die Tabelle fehlender Schatten-Texturen.
+
+Bleibt vorerst: **Ohne Stencil**. Unter D3D11 gibt es immer einen Tiefenpuffer mit Stencil (`D24_UNORM_S8_UINT`), D3D8 wählt ihn heute auch. `Has_Stencil` bleibt als Abfrage, die Zweige „ohne Stencil“ werden aber nie genommen. Erst löschen, wenn das DX8-Backend weg ist.
 
 ## Umbau (Weg Schritt 4), Reihenfolge
 Muster wie bei den Effekten: Spielcode beschreibt, das DX8-Backend spielt die alte Aufrufreihenfolge genau nach (auch was liegen bleibt), je Teil pixelgleich (beide Mess-Replays) + Zeichenzustands-Vergleich + eigene Prüfung für Zweige, die die Replays nicht treffen. Je ein Commit.
 
-- **4f Totes löschen** (Liste oben; `SHADOW_PROJECTION` bleibt): keine Bildänderung, beide Replays pixelgleich, Zeichenzustände gleich.
+- ✅ **4f Totes löschen** (Engine `beb34a93a`): beide Replays pixelgleich, Zeichenzustände gleich.
 - **4g Szenen-Durchgänge** (`RenderStateDesc` aus [[Plan/DirectX11]] Punkt 4): Farbmaske (nur Alpha / RGB / aus), Z-Bias, Füllart (Drahtgitter), Einfärben. `Renderer::Push_Pass_State`/`Pop_Pass_State` statt `Set_DX8_Render_State` in `Render`. Prüfung: Überblend-Filter über `filter-test.patch` (4 und 5), Drahtgitter mit einem Test-Schalter im Release-Build.
 - **4h Umrisse hinter Gebäuden:** `RenderStencilDesc` (an, Test, Referenz, Lese-/Schreibmaske, Fehlschlag/Tiefe-Fehlschlag/Bestanden) als Teil des Durchgangszustands, `Renderer::Draw_Stencil_Fill(RenderScreenQuad, Stencil, Blend)` für das Vollbild-Rechteck (halber Pixel und die „oben = 0“-Ecken im DX8-Backend). Prüfung: Prüfzähler (nicht einchecken), ob die Replays Verdeckte hinter Gebäuden haben; sonst Test-Schalter. Fall „≥ 8 Spielerfarben“ per Test-Schalter erzwingen.
 - **4i Volumen-Schatten:** `Renderer::Begin_Shadow_Volumes(Schatten-Maske)`, `Set_Shadow_Volume_Side(vorn/hinten)`, `End_Shadow_Volumes`, `Draw_Shadow_Fill(Schattenfarbe, Rechteck, Maske)`. Das Zeichnen der Teile (Puffer, Welt, `Draw_Triangles`) läuft schon über `Renderer::`. Prüfung: Replays (Schatten an, `capture_info` zeigt `shadowVolumes=1`), dazu Schatten aus (nur Rechteck) und ohne Flecken.
@@ -99,6 +96,6 @@ Muster wie bei den Effekten: Spielcode beschreibt, das DX8-Backend spielt die al
 
 ## Für das DX11-Backend
 1. Stencil-Zustände als `D3D11_DEPTH_STENCIL_DESC` (vorn und hinten getrennt möglich: die Volumen-Schatten könnten in **einem** Durchgang mit zweiseitigem Stencil laufen, aber erst nach dem Pixelvergleich DX8 gegen DX11, Schritt 7).
-2. Kein Zurückstellen nötig (`ZFUNC ALWAYS` bleibt liegen, `Invalidate_Cached_Render_States`, Merker `0x12345678`): jeder Durchgang setzt seinen ganzen Zustand. Was das Original liegen lässt und der nächste Zeichenaufruf mitbenutzt, muss beim DX8-gegen-DX11-Vergleich auffallen; Verdachtsstellen: `ZFUNC ALWAYS` nach dem Schatten-Rechteck (danach kommt das Wasser).
+2. Kein Zurückstellen nötig (`ZFUNC ALWAYS` bleibt liegen, `Invalidate_Cached_Render_States`, gesicherte Farbmaske): jeder Durchgang setzt seinen ganzen Zustand. Was das Original liegen lässt und der nächste Zeichenaufruf mitbenutzt, muss beim DX8-gegen-DX11-Vergleich auffallen; Verdachtsstellen: `ZFUNC ALWAYS` nach dem Schatten-Rechteck (danach kommt das Wasser).
 3. Farbe nicht schreiben = `RenderTargetWriteMask 0`.
 4. Flache Schattierung ist bei einfarbigen Rechtecken und Stencil-Volumen ohne sichtbare Wirkung (alle Ecken gleiche Farbe bzw. Farbe aus).
