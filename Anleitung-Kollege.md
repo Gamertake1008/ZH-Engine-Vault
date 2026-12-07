@@ -50,8 +50,7 @@ Offen, in dieser Reihenfolge:
 Danach, wenn 1–4 fertig sind:
 
 5. **Kartenerkennung auf NVIDIA prüfen** (klein, nur mit NVIDIA-Karte). Das Spiel ordnet die Grafikkarte über eine Tabelle von 2002 ein (`W3DShaderManager::getChipset`): jede heutige NVIDIA-Karte gilt als „GeForce 4“ (Zahl 11), AMD und Intel über die Fähigkeiten als „Pixel-Shader 1.4“ (Zahl 12). Auf dem Haupt-PC (AMD) ist nur die 12 geprüft. Mit einer exe vom Zweig `dx11` + `filter-test.patch` (Kopie im Vault: `Werkzeuge/filter-test.patch`; im Engine-Repo mit `git apply` anwenden, nach dem Bauen mit `git apply -R` wieder entfernen, **nie einchecken**; `AntiAliasing = 0` ist dafür nicht nötig) ein Replay mit `-captureFrames` aufnehmen; in `capture_info.txt` muss `chip=11` stehen. Ergebnis in [[Plan/Effekte]] bei 4e.
-6. **Vorarbeit 64 Bit: Ton und Videos** (suchen und recherchieren, kein Code). Für 64 Bit müssen Miles (Ton) und Bink (Videos) ersetzt werden ([[Plan/64-Bit]]). Alle Stellen im Code auflisten, die Miles bzw. Bink benutzen (Dateien, Funktionen, was sie damit tun: 2D-/3D-Ton, Streams, Musik, Sprache, Videos im Menü/Ladebildschirm). Freie Ersatz-Bibliotheken vergleichen (z. B. OpenAL Soft, miniaudio, FFmpeg): Lizenz, Aufwand, was ginge verloren (Formate, Effekte wie Hall). Alles in [[Plan/64-Bit]] eintragen.
 
-`W3DScene` und die Schatten liest und beschreibt der Haupt-PC selbst (gehört zum laufenden Umbau). Den eigenen Launcher (Etappe 6) baut der Kollege erst, wenn der Engine-Umbau so weit ist (Nutzer, 2026-12-07).
+`W3DScene` und die Schatten sowie die Vorarbeit 64 Bit (Ton und Videos) übernimmt der Haupt-PC selbst (Nutzer, 2026-12-07). Den eigenen Launcher (Etappe 6) baut der Kollege erst, wenn der Engine-Umbau so weit ist (Nutzer, 2026-12-07).
 
 Das Spiel läuft dafür auf dem eigenen PC. Auf dem Haupt-PC stören eigene Spielstarts die laufenden Bildvergleiche.
