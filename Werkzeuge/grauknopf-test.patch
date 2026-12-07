@@ -1,0 +1,39 @@
+diff --git a/Core/GameEngineDevice/Source/W3DDevice/GameClient/GUI/Gadget/W3DPushButton.cpp b/Core/GameEngineDevice/Source/W3DDevice/GameClient/GUI/Gadget/W3DPushButton.cpp
+index 2b89eb1e56..881944786e 100644
+--- a/Core/GameEngineDevice/Source/W3DDevice/GameClient/GUI/Gadget/W3DPushButton.cpp
++++ b/Core/GameEngineDevice/Source/W3DDevice/GameClient/GUI/Gadget/W3DPushButton.cpp
+@@ -56,6 +56,7 @@
+ #include "W3DDevice/GameClient/W3DGameWindow.h"
+ #include "W3DDevice/GameClient/W3DDisplay.h"
+ #include "W3DDevice/GameClient/W3DGadget.h"
++#include "GameLogic/GameLogic.h"
+ 
+ 
+ 
+@@ -385,6 +386,26 @@ void W3DGadgetPushButtonImageDrawOne( GameWindow *window,
+ 					if( !BitIsSet( window->winGetStatus(), WIN_STATUS_ALWAYS_COLOR ) )
+ 					{
+ 						drawMode=Display::DRAW_IMAGE_GRAYSCALE;
++						// ZH_TEST_GRAY_LOG / ZH_TEST_EFFECTS_OFF=grayscale (local measurement patch, never checked in)
++						static FILE* zhLog = nullptr;
++						static bool zhTried = false;
++						static bool zhOff = false;
++						if (!zhTried)
++						{
++							zhTried = true;
++							const char* path = getenv("ZH_TEST_GRAY_LOG");
++							if (path && *path)
++								zhLog = fopen(path, "w");
++							const char* off = getenv("ZH_TEST_EFFECTS_OFF");
++							zhOff = off && strstr(off, "grayscale") != nullptr;
++						}
++						if (zhLog)
++						{
++							fprintf(zhLog, "%u %d %d %d %d\n", TheGameLogic ? TheGameLogic->getFrame() : 0u, start.x, start.y, size.x, size.y);
++							fflush(zhLog);
++						}
++						if (zhOff)
++							drawMode=Display::DRAW_IMAGE_ALPHA;
+ 					}
+ 					else
+ 					{

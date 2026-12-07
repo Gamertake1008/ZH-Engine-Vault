@@ -112,5 +112,33 @@ Neueste `dx11`-exe `4535cb833` (W3DStatusCircle, W3DSnow und W3DSmudge umgebaut)
 
 Zusammen 56 von 56 Bildern pixelgleich. Auch auf NVIDIA zeichnet Weg 5 bisher also dasselbe wie vorher.
 
+### Gegenprobe Weg Schritt 5, Teil 2 auf NVIDIA (2026-12-07 nachts, zweiter PC, RTX 3060)
+Neueste `dx11`-exe `017524e9` (dazu umgebaut: W3DTreeBuffer, W3DTerrainParticles, W3DWaterTracks) gegen die exe von `6542bb6c7`, gleiche Frame-Listen, `imagediff --tolerance 0 --max-bad-percent 0`:
+
+| Datei | Replay, Frames | Ergebnis |
+|---|---|---|
+| `W3DTreeBuffer` (umkippende Bäume) | lights-out `3840`–`4020` alle 30 (7), blitze `5480,5520,5560,5600,5640` (5) | gleich, 0 Pixel |
+| `W3DTerrainParticles` | tournament-city mit Test-INI `5260,5280,5380,5470,5520,5560,5630,5650` (8) | gleich, 0 Pixel |
+| `W3DWaterTracks` (Wellen) | wellen `80,140,150` (3) | gleich, 0 Pixel |
+
+Zusammen 23 von 23 Bildern pixelgleich. Die Test-INI lag nur für diesen Lauf in `Data\INI\` und ist danach wieder entfernt.
+
+## Graue Knöpfe (neue Aufgabe 2, 2026-12-07 nachts)
+Grau gezeichnet wird nur an einer Stelle: `W3DPushButton.cpp` (`DRAW_IMAGE_GRAYSCALE` → `Render2DClass::Enable_Grayscale`), und nur bei Knöpfen mit `WIN_STATUS_USE_OVERLAY_STATES`, die gesperrt sind, nicht „noch nicht bereit“ (`NOT_READY`) und nicht `ALWAYS_COLOR`. Solche Knöpfe setzt nur die Leiste unten (`ControlBar.cpp`, `ControlBarCommand.cpp`: Befehlsknöpfe, Upgrade-Bilder, Generalsfähigkeiten, Warteschlange) und die Beobachter-Leiste (`ControlBarObserver.cpp`). **Die Menüs zeichnen nie grau**, dort braucht man also keine Prüfbilder. Anders als `grayscale-test.patch` des Haupt-PCs (macht jedes 2D-Bild grau) zeigen diese Bilder echte gesperrte Knöpfe, so wie das Spiel sie grau zeichnet.
+
+Werkzeug: [[Werkzeuge/grauknopf-test.patch]] (nur lokal, nie einchecken). `ZH_TEST_GRAY_LOG=<Datei>` schreibt je grauem Knopf eine Zeile `Frame x y Breite Höhe`. Mit `ZH_TEST_EFFECTS_OFF=grayscale` zeichnet es dieselben Knöpfe normal statt grau. Gebaut auf `dx11` `0a82bb27`. Gesucht in allen neun Replays: wellen, bitter-winter, winding-river und lights-out zeichnen keinen grauen Knopf, acht-farben-2 auch nicht. Alle anderen tun es. Die Knöpfe stehen in 1280×720 an `1144,580`, `1144,622`, `1144,666`, `1068,666` und `995,666`.
+
+| Replay | Grau gezeichnet (Frames, Knöpfe) | Prüf-Frames (zwei Läufe gleich) | Pixel anders ohne Grau |
+|---|---|---|---|
+| `blitze.rep` | 6.338–6.936 zwei Knöpfe, bis 8.030 einer | `6340,7000,8000` (4 von 4 gleich, mit `6330` als Bild ohne Grau) | 5.869 / 2.949 / 2.949; `6330` 0 |
+| `textur-schatten.rep` | 1.489–1.647 einer, 6.751–7.035 und 7.256–7.437 fünf, 7.438–8.435 vier | `1550,6900,7800` (4 von 4 gleich, mit `6740` als Bild ohne Grau) | 2.920 / 15.107 / 12.102; `6740` 0 |
+| `tournament-city.rep` | 3.251–6.338 meist fünf, 5.617–6.088 ohne Pause fünf | `3650,5850` (2 von 2 gleich) | 15.111 / 15.111 |
+| `emp-patriot.rep` | 1.396–10.399 einer, in Abschnitten (z. B. 4.550–4.844, 8.787–9.061) | nicht aufgenommen | – |
+| `acht-farben.rep` | 5.964–6.029 fünf, 16.093–17.127 vier | nicht aufgenommen (lang) | – |
+
+- `textur-schatten.rep` lief hier **ohne** die Mod-INI. Die Schattenart ändert die Logik nicht, beide Läufe waren gleich. Für die grauen Knöpfe ist die Mod-INI also nicht nötig.
+- Empfehlung für den Haupt-PC: `tournament-city` `3650,5850` und `textur-schatten` `6900,7800` (je fünf bzw. vier graue Knöpfe, über 12.000 Pixel). `blitze` `6340` ist der kurze Fall mit zwei Knöpfen.
+- Einmal hing ein Lauf (blitze, erster Versuch) über 600 s ohne Bild. Die Wiederholung lief normal durch (145 s). Die Ursache ist nicht bekannt.
+
 ## Noch offen
 - Wasser-Gitter: nur auf Generals-Kampagnenkarten (CHI03, GLA01, USA06), siehe [[Plan/DirectX11]].
