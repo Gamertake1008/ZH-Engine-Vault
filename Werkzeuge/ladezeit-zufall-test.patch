@@ -1,0 +1,98 @@
+diff --git a/Core/GameEngine/Source/Common/RandomValue.cpp b/Core/GameEngine/Source/Common/RandomValue.cpp
+index bc7444443..09e8c19fe 100644
+--- a/Core/GameEngine/Source/Common/RandomValue.cpp
++++ b/Core/GameEngine/Source/Common/RandomValue.cpp
+@@ -221,6 +221,27 @@ Real GetGameAudioRandomValueReal( Real lo, Real hi, const char *file, int line )
+ 	return rval;
+ }
+ 
++
++// ZH_TEST_CLIENTRANDLOG: every client random call with logic frame and call site (local measurement patch)
++int g_zhDraws = 0;
++static void zhLogClientRandom(const char* file, int line)
++{
++	static FILE* f = nullptr;
++	static bool tried = false;
++	if (!tried)
++	{
++		tried = true;
++		const char* path = getenv("ZH_TEST_CLIENTRANDLOG");
++		if (path && *path)
++			f = fopen(path, "w");
++	}
++	if (f)
++	{
++		const char* base = file ? strrchr(file, '\\') : nullptr;
++		fprintf(f, "%d d%d %s:%d\n", TheGameLogic ? (int)TheGameLogic->getFrame() : -1, g_zhDraws, base ? base + 1 : (file ? file : "?"), line);
++	}
++}
++
+ //
+ // Integer random value
+ //
+@@ -230,6 +251,7 @@ Int GetGameClientRandomValue( int lo, int hi, const char *file, int line )
+ 		return hi;
+ 
+ 	const UnsignedInt delta = hi - lo + 1;
++	zhLogClientRandom(file, line);
+ 	const Int rval = ((Int)(randomValue(theGameClientSeed) % delta)) + lo;
+ 
+ #ifdef DEBUG_RANDOM_CLIENT
+@@ -250,6 +272,7 @@ Real GetGameClientRandomValueReal( Real lo, Real hi, const char *file, int line
+ 		return hi;
+ 
+ 	const Real delta = hi - lo;
++	zhLogClientRandom(file, line);
+ 	const Real rval = ((Real)(randomValue(theGameClientSeed)) * theMultFactor) * delta + lo;
+ 
+ #ifdef DEBUG_RANDOM_CLIENT
+diff --git a/Core/GameEngineDevice/Source/W3DDevice/GameClient/W3DDisplay.cpp b/Core/GameEngineDevice/Source/W3DDevice/GameClient/W3DDisplay.cpp
+index 7ed39aad8..f1e7bd4e5 100644
+--- a/Core/GameEngineDevice/Source/W3DDevice/GameClient/W3DDisplay.cpp
++++ b/Core/GameEngineDevice/Source/W3DDevice/GameClient/W3DDisplay.cpp
+@@ -1935,6 +1935,7 @@ void W3DDisplay::step()
+ //DECLARE_PERF_TIMER(W3DDisplay_draw)
+ void W3DDisplay::draw()
+ {
++	extern int g_zhDraws; ++g_zhDraws;
+ 	//USE_PERF_TIMER(W3DDisplay_draw)
+ 
+ 	extern HWND ApplicationHWnd;
+diff --git a/GeneralsMD/Code/GameEngine/Source/GameLogic/System/GameLogic.cpp b/GeneralsMD/Code/GameEngine/Source/GameLogic/System/GameLogic.cpp
+index b1a838cc0..25799e7dc 100644
+--- a/GeneralsMD/Code/GameEngine/Source/GameLogic/System/GameLogic.cpp
++++ b/GeneralsMD/Code/GameEngine/Source/GameLogic/System/GameLogic.cpp
+@@ -3959,6 +3959,33 @@ void GameLogic::update()
+ 
+ 
+ 
++	// ZH_TEST_LOGICLOG: one line per logic frame (local measurement patch, never checked in)
++	if (!m_startNewGame)
++	{
++		static FILE* zhLog = nullptr;
++		static bool zhTried = false;
++		if (!zhTried)
++		{
++			zhTried = true;
++			const char* zhPath = getenv("ZH_TEST_LOGICLOG");
++			if (zhPath && *zhPath)
++				zhLog = fopen(zhPath, "w");
++		}
++		if (zhLog)
++		{
++			unsigned int count = 0;
++			double sum = 0.0;
++			for (Object* o = m_objList; o; o = o->getNextObject())
++			{
++				const Coord3D* p = o->getPosition();
++				++count;
++				sum += p->x * 1.0 + p->y * 3.0 + p->z * 7.0 + (double)o->getID() * 0.001 * (p->x + p->y);
++			}
++			fprintf(zhLog, "%u rnd=%08X n=%u pos=%.4f\n", m_frame, GetGameLogicRandomSeedCRC(), count, sum);
++			fflush(zhLog);
++		}
++	}
++
+ 	// increment world time
+ 	if (!m_startNewGame)
+ 	{
