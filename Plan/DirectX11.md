@@ -27,11 +27,11 @@ Zero Hour läuft auf **echtem DirectX 11**: Der Spielcode spricht neutrale Grafi
 
 | Gruppe | Zeilen | Dateien | binden D3D8/Wrapper ein | Zeilen mit `DX8Wrapper::` |
 |---|---|---|---|---|
-| **Ziel** (Core + GeneralsMD, muss auf 0) | **569** | 28 | 58 | 268 |
+| **Ziel** (Core + GeneralsMD, muss auf 0) | **554** | 27 | 56 | 251 |
 | DX8-Kern (`dx8wrapper`, `dx8caps`, `drawstatelog`; das DX8-Backend `DX8Backend.cpp`/`DX8Effects.cpp` zählt nicht) | 1.098 | 5 | 5 | |
 | Editoren (WorldBuilder, später) | 22 | 3 | 6 | |
 
-- Stand nach 4i (2026-12-07). Größte Brocken im Ziel: `shader.cpp` (254), `formconv.cpp` (80), `texturefilter.cpp` (64), `W3DProfilerFrameCapture.cpp`, `ww3d.cpp`, `W3DProjectedShadow.cpp` (4j), `render2d.cpp`, `W3DSmudge.cpp`, `W3DTreeBuffer.cpp`.
+- Stand nach 4j (2026-12-07). Größte Brocken im Ziel: `shader.cpp` (254), `formconv.cpp` (80), `texturefilter.cpp` (64), `W3DProfilerFrameCapture.cpp` (28), `ww3d.cpp`, `render2d.cpp`, `W3DSmudge.cpp`, `W3DTreeBuffer.cpp`, `W3DSnow.cpp`.
 
 ## Neutrale Begriffe (Entwurf, Grundlage: [[Plan/Effekte]])
 Die `Renderer`-Schnittstelle von TheSuperHackers ist schon neutral (`WW3DFormat`, `ShaderClass`, `VertexMaterialClass`, `TextureClass`, `RenderViewport`, `Supports_*` statt Caps). Wir erweitern sie, statt eine zweite zu bauen. Neu bzw. erweitert:
