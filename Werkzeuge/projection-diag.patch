@@ -1,0 +1,388 @@
+diff --git a/Core/Libraries/Source/WWVegas/WW3D2/dx8wrapper.cpp b/Core/Libraries/Source/WWVegas/WW3D2/dx8wrapper.cpp
+index 3b002e592..14e3a58c4 100644
+--- a/Core/Libraries/Source/WWVegas/WW3D2/dx8wrapper.cpp
++++ b/Core/Libraries/Source/WWVegas/WW3D2/dx8wrapper.cpp
+@@ -1682,11 +1682,12 @@ void DX8_Assert()
+ 	DX8_THREAD_ASSERT();
+ }
+ 
++int DiagDrawCount = 0; long DiagBeginSceneHr = 0; long DiagDrawHr = 0; void *DiagStateFile = nullptr; int DiagForce = 0;
+ void DX8Wrapper::Begin_Scene()
+ {
+ 	DX8_THREAD_ASSERT();
+ 
+-	DX8CALL(BeginScene());
++	DiagBeginSceneHr = D3DDevice->BeginScene();
+ }
+ 
+ void DX8Wrapper::End_Scene(bool flip_frames)
+@@ -2086,12 +2087,53 @@ void DX8Wrapper::Draw(
+ 				}*/
+ 				DX8_RECORD_RENDER(polygon_count,vertex_count,render_state.shader);
+ 				DX8_RECORD_DRAW_CALLS();
+-				DX8CALL(DrawIndexedPrimitive(
++				++DiagDrawCount;
++				if (DiagForce & 1) D3DDevice->SetRenderState(D3DRS_ZENABLE, FALSE);
++				if (DiagForce & 2) D3DDevice->SetRenderState(D3DRS_CULLMODE, D3DCULL_NONE);
++				if (DiagForce & 4) D3DDevice->SetRenderState(D3DRS_CLIPPING, FALSE);
++				if (DiagForce & 8) D3DDevice->SetRenderState(D3DRS_ALPHATESTENABLE, FALSE);
++				if (DiagForce & 16) D3DDevice->SetRenderState(D3DRS_ALPHABLENDENABLE, FALSE);
++				if (DiagForce & 32) D3DDevice->SetRenderState(D3DRS_STENCILENABLE, FALSE);
++				if (DiagForce & 64) { D3DDevice->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_SELECTARG1); D3DDevice->SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE); }
++				if (DiagStateFile)
++				{
++					DWORD a2=0, aa2=0, tf=0, cv=0, dms=0, amb=0;
++					D3DDevice->GetTextureStageState(0, D3DTSS_COLORARG2, &a2); D3DDevice->GetTextureStageState(0, D3DTSS_ALPHAARG2, &aa2);
++					D3DDevice->GetRenderState(D3DRS_TEXTUREFACTOR, &tf); D3DDevice->GetRenderState(D3DRS_COLORVERTEX, &cv);
++					D3DDevice->GetRenderState(D3DRS_DIFFUSEMATERIALSOURCE, &dms); D3DDevice->GetRenderState(D3DRS_AMBIENT, &amb);
++					DWORD c1op=0; D3DDevice->GetTextureStageState(1, D3DTSS_COLOROP, &c1op);
++					fprintf((FILE*)DiagStateFile, "    colorarg2=%lx alphaarg2=%lx tfactor=%08lx colorvertex=%lu diffusesource=%lu ambient=%08lx stage1colorop=%lu\n", a2, aa2, tf, cv, dms, amb, c1op);
++				}
++				if (DiagStateFile)
++				{
++					DWORD st[16] = {};
++					const D3DRENDERSTATETYPE ids[16] = { D3DRS_STENCILENABLE, D3DRS_STENCILFUNC, D3DRS_STENCILREF, D3DRS_ALPHATESTENABLE, D3DRS_ALPHAFUNC, D3DRS_ALPHAREF,
++						D3DRS_ALPHABLENDENABLE, D3DRS_SRCBLEND, D3DRS_DESTBLEND, D3DRS_COLORWRITEENABLE, D3DRS_CLIPPING, D3DRS_LIGHTING, D3DRS_ZENABLE, D3DRS_ZFUNC, D3DRS_CULLMODE, D3DRS_FOGENABLE };
++					for (int i = 0; i < 16; ++i) D3DDevice->GetRenderState(ids[i], &st[i]);
++					D3DMATRIX w, v, p; D3DDevice->GetTransform(D3DTS_WORLD, &w); D3DDevice->GetTransform(D3DTS_VIEW, &v); D3DDevice->GetTransform(D3DTS_PROJECTION, &p);
++					DWORD vs = 0; D3DDevice->GetVertexShader(&vs);
++					{ DWORD tci=0, ttf=0; D3DDevice->GetTextureStageState(0, D3DTSS_TEXCOORDINDEX, &tci); D3DDevice->GetTextureStageState(0, D3DTSS_TEXTURETRANSFORMFLAGS, &ttf);
++					  DWORD au=0, av=0; D3DDevice->GetTextureStageState(0, D3DTSS_ADDRESSU, &au); D3DDevice->GetTextureStageState(0, D3DTSS_ADDRESSV, &av);
++					  D3DMATRIX t; D3DDevice->GetTransform(D3DTS_TEXTURE0, &t); IDirect3DBaseTexture8 *tx = nullptr; D3DDevice->GetTexture(0, &tx);
++					  fprintf((FILE*)DiagStateFile, "    tex0=%p texcoordindex=%lx ttflags=%lu address=%lu/%lu T=[%.4f %.4f %.4f %.4f / %.4f %.4f %.4f %.4f / %.4f %.4f %.4f %.4f / %.4f %.4f %.4f %.4f]\n", (void*)tx, tci, ttf, au, av,
++					    t._11,t._12,t._13,t._14,t._21,t._22,t._23,t._24,t._31,t._32,t._33,t._34,t._41,t._42,t._43,t._44); if (tx) tx->Release(); }
++					{ D3DVIEWPORT8 dvp = {}; D3DDevice->GetViewport(&dvp); IDirect3DSurface8 *drt = nullptr; D3DSURFACE_DESC drd = {}; D3DDevice->GetRenderTarget(&drt); if (drt) { drt->GetDesc(&drd); }
++					  fprintf((FILE*)DiagStateFile, "    viewport=%lu,%lu %lux%lu z=%.3f..%.3f rt=%p %ux%u fmt=%d\n", dvp.X, dvp.Y, dvp.Width, dvp.Height, dvp.MinZ, dvp.MaxZ, (void*)drt, drd.Width, drd.Height, (int)drd.Format); if (drt) drt->Release(); }
++					DWORD ps = 0; D3DDevice->GetPixelShader(&ps);
++					DWORD cop=0, ca1=0, aop=0, aa1=0; D3DDevice->GetTextureStageState(0, D3DTSS_COLOROP, &cop); D3DDevice->GetTextureStageState(0, D3DTSS_COLORARG1, &ca1);
++					D3DDevice->GetTextureStageState(0, D3DTSS_ALPHAOP, &aop); D3DDevice->GetTextureStageState(0, D3DTSS_ALPHAARG1, &aa1);
++					fprintf((FILE*)DiagStateFile, "  draw prims=%u verts=%u stencil=%lu/%lu/%lu alphatest=%lu/%lu/%lu blend=%lu/%lu/%lu colorwrite=%lx clip=%lu light=%lu z=%lu/%lu cull=%lu fog=%lu vs=%lx ps=%lx tss0 col=%lu/%lu alpha=%lu/%lu\n",
++						polygon_count, vertex_count, st[0], st[1], st[2], st[3], st[4], st[5], st[6], st[7], st[8], st[9], st[10], st[11], st[12], st[13], st[14], st[15], vs, ps, cop, ca1, aop, aa1);
++					fprintf((FILE*)DiagStateFile, "    W=[%.2f %.2f %.2f %.2f / %.2f %.2f %.2f %.2f / %.2f %.2f %.2f %.2f / %.2f %.2f %.2f %.2f]\n", w._11,w._12,w._13,w._14,w._21,w._22,w._23,w._24,w._31,w._32,w._33,w._34,w._41,w._42,w._43,w._44);
++					fprintf((FILE*)DiagStateFile, "    V=[%.2f %.2f %.2f %.2f / %.2f %.2f %.2f %.2f / %.2f %.2f %.2f %.2f / %.2f %.2f %.2f %.2f]\n", v._11,v._12,v._13,v._14,v._21,v._22,v._23,v._24,v._31,v._32,v._33,v._34,v._41,v._42,v._43,v._44);
++					fprintf((FILE*)DiagStateFile, "    P=[%.4f %.4f %.4f %.4f / %.4f %.4f %.4f %.4f / %.4f %.4f %.4f %.4f / %.4f %.4f %.4f %.4f]\n", p._11,p._12,p._13,p._14,p._21,p._22,p._23,p._24,p._31,p._32,p._33,p._34,p._41,p._42,p._43,p._44);
++				}
++				DiagDrawHr = D3DDevice->DrawIndexedPrimitive(
+ 					(D3DPRIMITIVETYPE)primitive_type,
+ 					min_vertex_index,
+ 					vertex_count,
+ 					start_index+render_state.iba_offset,
+-					polygon_count));
++					polygon_count);
+ 			}
+ 			break;
+ 		case BUFFER_TYPE_SORTING:
+diff --git a/Core/Libraries/Source/WWVegas/WW3D2/texproject.cpp b/Core/Libraries/Source/WWVegas/WW3D2/texproject.cpp
+index d75667f3f..efdf139c5 100644
+--- a/Core/Libraries/Source/WWVegas/WW3D2/texproject.cpp
++++ b/Core/Libraries/Source/WWVegas/WW3D2/texproject.cpp
+@@ -48,6 +48,9 @@
+ #include "matpass.h"
+ #include "assetmgr.h"
+ #include "Renderer.h"
++#include "dx8wrapper.h"
++#include <cstdio>
++#include <cstdlib>
+ 
+ 
+ // DEBUG DEBUG
+@@ -735,7 +738,25 @@ bool TexProjectClass::Compute_Texture
+ 		/*
+ 		** Set up the camera
+ 		*/
++		static const bool diagFixSize = getenv("ZH_TEST_PROJDIAG_FIXSIZE") != nullptr;
++		const int diagSizeBefore = Get_Texture_Size();
++		if (diagFixSize && Get_Texture_Size() == 0) Set_Texture_Size(rtarget->Get_Width());
+ 		Configure_Camera(context->Camera);
++		{
++			static int diagCam = 0;
++			const char *dd = getenv("ZH_TEST_PROJDIAG");
++			if (dd && diagCam < 20)
++			{
++				++diagCam;
++				Vector2 vmin, vmax; context->Camera.Get_Viewport(vmin, vmax);
++				char path[512]; snprintf(path, sizeof(path), "%s/diag-camera.txt", dd);
++				if (FILE *f = fopen(path, "a"))
++				{
++					fprintf(f, "Configure_Camera #%d textureSizeBefore=%d textureSize=%d rtarget=%d viewport min=(%f,%f) max=(%f,%f)\n", diagCam, diagSizeBefore, Get_Texture_Size(), rtarget->Get_Width(), vmin.X, vmin.Y, vmax.X, vmax.Y);
++					fclose(f);
++				}
++			}
++		}
+ 
+ 		/*
+ 		** Render the object
+@@ -746,15 +767,81 @@ bool TexProjectClass::Compute_Texture
+ 		}
+ 
+ 		bool zclear=ztarget!=nullptr;
++		static const bool diagZClear = getenv("ZH_TEST_PROJDIAG_ZCLEAR") != nullptr;
++		if (diagZClear) zclear = true;
+ 
+ 		bool snapshot=WW3D::Is_Snapshot_Activated();
+ 		SNAPSHOT_SAY(("TexProjectCLass::Begin_Render()"));
+ 		WW3DErrorType renderResult=WW3D::Begin_Render(true,zclear,color);
+ 		if (renderResult == WW3D_ERROR_OK)
+ 		{
++			static int diagCount = 0;
++			const char *diagDir = getenv("ZH_TEST_PROJDIAG");
++			if (diagDir && diagCount < 5)
++			{
++				++diagCount;
++				char path[512]; snprintf(path, sizeof(path), "%s\\diag-texproject.txt", diagDir);
++				if (FILE *f = fopen(path, "a"))
++				{
++					IDirect3DDevice8 *dev = DX8Wrapper::_Get_D3D_Device8();
++					IDirect3DSurface8 *rt = nullptr, *ds = nullptr;
++					D3DSURFACE_DESC rd = {}, dd = {};
++					HRESULT hrRt = dev->GetRenderTarget(&rt);
++					HRESULT hrDs = dev->GetDepthStencilSurface(&ds);
++					if (rt) { rt->GetDesc(&rd); rt->Release(); }
++					if (ds) { ds->GetDesc(&dd); ds->Release(); }
++					D3DVIEWPORT8 vp = {}; dev->GetViewport(&vp);
++					DWORD zen=0, zfn=0, zwr=0, cull=0;
++					dev->GetRenderState(D3DRS_ZENABLE, &zen);
++					dev->GetRenderState(D3DRS_ZFUNC, &zfn);
++					dev->GetRenderState(D3DRS_ZWRITEENABLE, &zwr);
++					dev->GetRenderState(D3DRS_CULLMODE, &cull);
++					fprintf(f, "Compute_Texture #%d zclear=%d ztarget=%p rt(hr=%lx %ux%u fmt=%d ms=%d) ds(hr=%lx %ux%u fmt=%d ms=%d) vp=%lu,%lu %lux%lu z=%.2f..%.2f ZENABLE=%lu ZFUNC=%lu ZWRITE=%lu CULL=%lu msaaMode=%d\n",
++						diagCount, (int)zclear, (void*)ztarget,
++						(unsigned long)hrRt, rd.Width, rd.Height, (int)rd.Format, (int)rd.MultiSampleType,
++						(unsigned long)hrDs, dd.Width, dd.Height, (int)dd.Format, (int)dd.MultiSampleType,
++						vp.X, vp.Y, vp.Width, vp.Height, vp.MinZ, vp.MaxZ, zen, zfn, zwr, cull, (int)WW3D::Get_MSAA_Mode());
++					fclose(f);
++				}
++			}
++			extern int DiagDrawCount; extern long DiagBeginSceneHr; extern long DiagDrawHr;
++			const int diagDrawsBefore = DiagDrawCount;
++			const long diagBeginHr = DiagBeginSceneHr;
++			DiagDrawHr = 0;
++			extern void *DiagStateFile;
++			static int diagStateRenders = 0;
++			FILE *diagStateFile = nullptr;
++			if (diagDir && diagStateRenders < 3)
++			{
++				++diagStateRenders;
++				char spath[512]; snprintf(spath, sizeof(spath), "%s/diag-states.txt", diagDir);
++				diagStateFile = fopen(spath, "a");
++				if (diagStateFile) fprintf(diagStateFile, "Shadow render %d\n", diagStateRenders);
++				DiagStateFile = diagStateFile;
++			}
++			extern int DiagForce;
++			static const int diagForce = getenv("ZH_TEST_PROJDIAG_FORCE") ? atoi(getenv("ZH_TEST_PROJDIAG_FORCE")) : 0;
++			DiagForce = diagForce;
+ 			WW3D::Render(*model,*context);
++			DiagForce = 0;
++			DiagStateFile = nullptr;
++			if (diagStateFile) fclose(diagStateFile);
++			const int diagDraws = DiagDrawCount - diagDrawsBefore;
++			const long diagDrawHr = DiagDrawHr;
+ 			SNAPSHOT_SAY(("TexProjectCLass::End_Render()"));
+ 			WW3D::End_Render(false);
++			static int diagCount2 = 0;
++			if (diagDir && diagCount2 < 20)
++			{
++				++diagCount2;
++				char path[512]; snprintf(path, sizeof(path), "%s/diag-texproject.txt", diagDir);
++				if (FILE *f = fopen(path, "a"))
++				{
++					fprintf(f, "Render #%d draws=%d beginSceneHr=%lx lastDrawHr=%lx class=%d hidden=%d textureSize=%d\n", diagCount2, diagDraws,
++						(unsigned long)diagBeginHr, (unsigned long)diagDrawHr, model->Class_ID(), (int)model->Is_Hidden(), Get_Texture_Size());
++					fclose(f);
++				}
++			}
+ 		}
+ 		WW3D::Activate_Snapshot(snapshot);	// End_Render() ends the shapsnot, so restore the state
+ 
+diff --git a/GeneralsMD/Code/GameEngineDevice/Source/W3DDevice/GameClient/Shadow/W3DProjectedShadow.cpp b/GeneralsMD/Code/GameEngineDevice/Source/W3DDevice/GameClient/Shadow/W3DProjectedShadow.cpp
+index ddcd2c3ff..a68539a98 100644
+--- a/GeneralsMD/Code/GameEngineDevice/Source/W3DDevice/GameClient/Shadow/W3DProjectedShadow.cpp
++++ b/GeneralsMD/Code/GameEngineDevice/Source/W3DDevice/GameClient/Shadow/W3DProjectedShadow.cpp
+@@ -74,6 +74,70 @@ Maybe project onto a deformed terrain patch that molds to trays/bibs.
+ #define DEFAULT_RENDER_TARGET_HEIGHT		512
+ 
+ W3DProjectedShadowManager *TheW3DProjectedShadowManager=nullptr;	//global singleton
++
++// TEST ONLY (projection-test.patch): counts texture shadows drawn on the terrain and on
++// objects into ZH_TEST_PROJECTION_LOG.
++#include <cstdio>
++#include <cstdlib>
++
++// TEST ONLY (projection-diag.patch, second PC): why texture shadows are invisible on NVIDIA.
++// ZH_TEST_PROJDIAG=<folder> writes diag.txt and the first render target / texture as TGA.
++#include "WW3D2/dx8wrapper.h"
++static int DiagUpdates = 0;
++static FILE *Diag_File()
++{
++	static FILE *f = nullptr; static bool tried = false;
++	if (!tried) { tried = true; if (const char *dir = getenv("ZH_TEST_PROJDIAG")) { char p[512]; snprintf(p, sizeof(p), "%s\\diag.txt", dir); f = fopen(p, "w"); } }
++	return f;
++}
++static void Diag_Surface(IDirect3DSurface8 *s, const char *label, int n)
++{
++	FILE *f = Diag_File(); if (!f || !s) return;
++	D3DSURFACE_DESC d; s->GetDesc(&d);
++	IDirect3DDevice8 *dev = DX8Wrapper::_Get_D3D_Device8();
++	IDirect3DSurface8 *read = s; IDirect3DSurface8 *tmp = nullptr; HRESULT hrCopy = S_OK;
++	if (d.Pool == D3DPOOL_DEFAULT)
++	{
++		HRESULT hr = dev->CreateImageSurface(d.Width, d.Height, d.Format, &tmp);
++		if (hr != S_OK) { fprintf(f, "%s #%d: CreateImageSurface hr=0x%08lx\n", label, n, (unsigned long)hr); fflush(f); return; }
++		POINT pt = {0, 0}; hrCopy = dev->CopyRects(s, nullptr, 0, tmp, &pt); read = tmp;
++	}
++	D3DLOCKED_RECT lr; HRESULT hrLock = read->LockRect(&lr, nullptr, D3DLOCK_READONLY);
++	fprintf(f, "%s #%d: %ux%u format=%d pool=%d readcopy=0x%08lx lock=0x%08lx", label, n, d.Width, d.Height, (int)d.Format, (int)d.Pool, (unsigned long)hrCopy, (unsigned long)hrLock);
++	if (hrLock == S_OK && (d.Format == D3DFMT_A8R8G8B8 || d.Format == D3DFMT_X8R8G8B8))
++	{
++		unsigned a0 = 0, a255 = 0, aMid = 0, black = 0, white = 0, other = 0, minRgb = 255, maxRgb = 0;
++		for (unsigned y = 0; y < d.Height; ++y) {
++			const unsigned *row = (const unsigned *)((const char *)lr.pBits + y * lr.Pitch);
++			for (unsigned x = 0; x < d.Width; ++x) {
++				unsigned c = row[x], a = c >> 24, r = (c >> 16) & 255, g = (c >> 8) & 255, b = c & 255;
++				if (a == 0) ++a0; else if (a == 255) ++a255; else ++aMid;
++				if (!r && !g && !b) ++black; else if (r == 255 && g == 255 && b == 255) ++white; else ++other;
++				if (r < minRgb) minRgb = r; if (r > maxRgb) maxRgb = r;
++			}
++		}
++		fprintf(f, " alpha0=%u alpha255=%u alphaMid=%u black=%u white=%u otherRgb=%u red=%u..%u", a0, a255, aMid, black, white, other, minRgb, maxRgb);
++		const char *dir = getenv("ZH_TEST_PROJDIAG");
++		if (n < 3 && dir) {
++			char p[512]; snprintf(p, sizeof(p), "%s\\%s-%d.tga", dir, label, n);
++			if (FILE *t = fopen(p, "wb")) {
++				unsigned char h[18] = {0, 0, 2, 0,0,0,0,0, 0,0,0,0, (unsigned char)(d.Width & 255), (unsigned char)(d.Width >> 8), (unsigned char)(d.Height & 255), (unsigned char)(d.Height >> 8), 32, 0x28};
++				fwrite(h, 1, 18, t);
++				for (unsigned y = 0; y < d.Height; ++y) fwrite((const char *)lr.pBits + y * lr.Pitch, 4, d.Width, t);
++				fclose(t);
++			}
++		}
++	}
++	if (hrLock == S_OK) read->UnlockRect();
++	if (tmp) tmp->Release();
++	fprintf(f, "\n"); fflush(f);
++}
++static int TestProjectionTerrain = 0, TestProjectionObjects = 0, TestProjectionFrames = 0, TestProjectionTooLarge = 0;
++static void Test_Projection_Write()
++{
++	if (const char *path = getenv("ZH_TEST_PROJECTION_LOG"))
++		if (FILE *f = fopen(path, "w")) { fprintf(f, "projshadows=%d terrain=%d objects=%d toolarge=%d%c", TestProjectionFrames, TestProjectionTerrain, TestProjectionObjects, TestProjectionTooLarge, 10); fclose(f); }
++}
+ ProjectedShadowManager	*TheProjectedShadowManager;				//global singleton with simpler interface.
+ extern const FrustumClass *shadowCameraFrustum;	//defined in W3DShadow.
+ ///@todo: Externs from volumetric shadow renderer - these need to be moved into W3DBufferManager
+@@ -265,6 +329,7 @@ Bool W3DProjectedShadowManager::ReAcquireResources()
+ 			//try again without.
+ 			m_dynamicRenderTarget=Renderer::Create_Render_Target (DEFAULT_RENDER_TARGET_WIDTH, DEFAULT_RENDER_TARGET_HEIGHT);
+ 	}
++	if (FILE *f = Diag_File()) { fprintf(f, "ReAcquire: renderTarget=%s hasAlpha=%d\n", m_dynamicRenderTarget ? "ok" : "null", (int)m_renderTargetHasAlpha); fflush(f); }
+ 
+ 	DEBUG_ASSERTCRASH(Renderer::Has_Device(), ("Trying to ReAcquireResources on W3DProjectedShadowManager without device"));
+ 	DEBUG_ASSERTCRASH(shadowDecalIndexBuffer == nullptr && shadowDecalIndexBuffer == nullptr, ("ReAcquireResources not released in W3DProjectedShadowManager"));
+@@ -369,6 +434,11 @@ Int W3DProjectedShadowManager::renderProjectedTerrainShadow(W3DProjectedShadow *
+ 
+ 		Int numVerts = vertsPerRow *vertsPerColumn;	//number of terrain vertices
+ 
++		// TEST ONLY (projection-test.patch): a terrain patch larger than the shadow buffers
++		// writes past their end in the original code and crashes; skip it in the test.
++		if (numVerts > SHADOW_VERTEX_SIZE || (endX - startX) * (endY-startY)*6 > SHADOW_INDEX_SIZE)
++		{	++TestProjectionTooLarge; return 0; }
++
+ 		if (nShadowVertsInBuf > (SHADOW_VERTEX_SIZE-numVerts))	//check if room for model verts
+ 		{
+ 			//flush the buffer by drawing the contents and re-locking again
+@@ -472,7 +542,33 @@ Int W3DProjectedShadowManager::renderProjectedTerrainShadow(W3DProjectedShadow *
+ 
+ 		// multiply the shadow texture into the frame buffer, count it in the stencil
+ 		Renderer::Begin_Projected_Shadow();
++		extern void *DiagStateFile;
++		static int diagTerrainDraws = 0;
++		FILE *diagTerrainFile = nullptr;
++		if (getenv("ZH_TEST_PROJDIAG") && diagTerrainDraws < 5)
++		{
++			++diagTerrainDraws;
++			char tpath[512]; snprintf(tpath, sizeof(tpath), "%s/diag-terrain.txt", getenv("ZH_TEST_PROJDIAG"));
++			diagTerrainFile = fopen(tpath, "a");
++			if (diagTerrainFile) fprintf(diagTerrainFile, "terrain shadow draw %d numPolys=%d numVerts=%d copiedShadowTexture=%p sharedRenderTarget=%p projectorMaterialTexture=%p\n", diagTerrainDraws, numPolys, numVerts,
++				(void*)shadow->m_shadowTexture[0]->getTexture()->Peek_Render_Texture(), (void*)TheW3DProjectedShadowManager->getRenderTarget()->Peek_Render_Texture(),
++				(void*)(shadow->getShadowProjector()->Get_Texture() ? shadow->getShadowProjector()->Get_Texture()->Peek_Render_Texture() : nullptr));
++			if (diagTerrainDraws == 1)
++			{
++				SurfaceClass *rtSurface = TheW3DProjectedShadowManager->getRenderTarget()->Get_Surface_Level();
++				Diag_Surface(reinterpret_cast<IDirect3DSurface8*>(rtSurface->Peek_Render_Surface()), "rendertarget-at-terrain-draw", 99);
++				REF_PTR_RELEASE(rtSurface);
++			}
++			DiagStateFile = diagTerrainFile;
++		}
++		extern int DiagForce;
++		static const int diagTerrainForce = getenv("ZH_TEST_PROJDIAG_TERRAINFORCE") ? atoi(getenv("ZH_TEST_PROJDIAG_TERRAINFORCE")) : 0;
++		DiagForce = diagTerrainForce;
+ 		Renderer::Draw_Triangles(nShadowStartBatchIndex,numPolys,0,numVerts);
++		DiagForce = 0;
++		if (diagTerrainForce) Renderer::Invalidate_Cached_Render_States();
++		DiagStateFile = nullptr;
++		if (diagTerrainFile) fclose(diagTerrainFile);
+ 		Renderer::End_Projected_Shadow();
+ 
+ 		nShadowVertsInBuf += numVerts;
+@@ -1149,8 +1245,9 @@ Int W3DProjectedShadowManager::renderShadows(RenderInfoClass & rinfo)
+ 					//terrain is always visible and affected by all shadows so must render
+ 					projector->Peek_Material_Pass()->Install_Materials();
+ 					Renderer::Apply_Render_State_Changes();	//force update of view and projection matrices
++					if (TestProjectionFrames++ == 0) atexit(Test_Projection_Write);
+ 					if (renderProjectedTerrainShadow(shadow, aaBox))
+-						projectionCount++;
++					{	projectionCount++; ++TestProjectionTerrain; }
+ 					projector->Peek_Material_Pass()->UnInstall_Materials();
+ 
+ 					SimpleObjectIterator *iter;
+@@ -1186,6 +1283,7 @@ Int W3DProjectedShadowManager::renderShadows(RenderInfoClass & rinfo)
+ 												rinfo.Pop_Override_Flags();
+ 												rinfo.Pop_Material_Pass();
+ 												projectionCount++;	//keep track of number of shadow projections
++												++TestProjectionObjects;
+ 											}
+ 									}
+ 								}
+@@ -1935,10 +2033,23 @@ void W3DProjectedShadow::updateTexture(Vector3 &lightPos)
+ 		SurfaceClass *newSurface=TheW3DProjectedShadowManager->getRenderTarget()->Get_Surface_Level();
+ 
+ 		//Copy shadow from temporary video-memory surface into a permanent texture
++		const int diagN = DiagUpdates++;
++		IDirect3DSurface8 *diagRt = reinterpret_cast<IDirect3DSurface8 *>(newSurface->Peek_Render_Surface());
++		IDirect3DSurface8 *diagTex = reinterpret_cast<IDirect3DSurface8 *>(oldSurface->Peek_Render_Surface());
++		if (diagN < 20) Diag_Surface(diagRt, "rendertarget", diagN);
++		if (diagN < 20) {
++			// the same copy the game does next, only to see its result code
++			POINT pt = {0, 0}; RECT rc = {0, 0, DEFAULT_RENDER_TARGET_WIDTH, DEFAULT_RENDER_TARGET_HEIGHT};
++			HRESULT hr = DX8Wrapper::_Get_D3D_Device8()->CopyRects(diagRt, &rc, 1, diagTex, &pt);
++			if (FILE *f = Diag_File()) { fprintf(f, "copy #%d: CopyRects(rendertarget -> texture) hr=0x%08lx\n", diagN, (unsigned long)hr); fflush(f); }
++		}
+ 		oldSurface->Copy(0,0,0,0,DEFAULT_RENDER_TARGET_WIDTH,DEFAULT_RENDER_TARGET_HEIGHT,newSurface);
++		if (diagN < 20) Diag_Surface(diagTex, "texture", diagN);
+ 		REF_PTR_RELEASE(newSurface);
+ 		REF_PTR_RELEASE(oldSurface);
+ 		m_shadowTexture[0]->updateBounds(TheW3DShadowManager->getLightPosWorld(0),m_robj);	//update local shadow bounds
++		if (getenv("ZH_TEST_PROJDIAG_USECOPY"))
++			m_shadowProjector->Set_Texture(m_shadowTexture[0]->getTexture());
+ 	}
+ 	else
+ 	if (m_type == SHADOW_DECAL)
+diff --git a/GeneralsMD/Code/GameEngineDevice/Source/W3DDevice/GameClient/Shadow/W3DShadow.cpp b/GeneralsMD/Code/GameEngineDevice/Source/W3DDevice/GameClient/Shadow/W3DShadow.cpp
+index e0a049ec2..2a8f75eb8 100644
+--- a/GeneralsMD/Code/GameEngineDevice/Source/W3DDevice/GameClient/Shadow/W3DShadow.cpp
++++ b/GeneralsMD/Code/GameEngineDevice/Source/W3DDevice/GameClient/Shadow/W3DShadow.cpp
+@@ -179,6 +179,15 @@ Shadow *W3DShadowManager::addShadow( RenderObjClass *robj, Shadow::ShadowTypeInf
+ 	if (shadowInfo)
+ 		type = shadowInfo->m_type;
+ 
++	// TEST ONLY (projection-test.patch): ZH_TEST_PROJECTION makes every volume shadow a
++	// texture shadow (SHADOW_PROJECTION from the model, as a mod can ask for in its INI).
++	if (type == SHADOW_VOLUME && getenv("ZH_TEST_PROJECTION"))
++	{
++		if (TheW3DProjectedShadowManager)
++			return (Shadow *)TheW3DProjectedShadowManager->addShadow(robj, nullptr, draw);
++		return nullptr;
++	}
++
+ 	switch(type)
+ 	{
+ 		case	SHADOW_VOLUME:
