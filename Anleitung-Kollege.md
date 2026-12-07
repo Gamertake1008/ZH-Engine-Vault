@@ -36,8 +36,21 @@ Wir haben **keine Spieldateien verändert** — alle Änderungen stecken im Code
 - Im Vault kurz in [[Plan/Roadmap]] eintragen, wer gerade woran arbeitet.
 - Keine Spieldateien, keine exe, keine Replays mit fremden Namen ins Code-Repo.
 
+## Was der Kollege NICHT machen soll (gilt ab 2026-12-07 nachts, bis es hier gelöscht wird)
+Der Haupt-PC arbeitet ohne Nutzer automatisch weiter am DX11-Umbau, Weg Schritt 4f–4j ([[Plan/Szene-und-Schatten]]). Damit nichts kollidiert:
+- **Nicht auf den Zweig `dx11` pushen** und nichts in `dx11` zusammenführen. Eigene Arbeit nur auf `kollege/<thema>`.
+- **Diese Engine-Dateien nicht anfassen** (auch nicht auf dem eigenen Zweig, sonst gibt es später Konflikte):
+  - Szene und Schatten: `W3DScene.*`, alles in `GameClient/Shadow/` (`W3DShadow.*`, `W3DVolumetricShadow.*`, `W3DProjectedShadow.*`, `W3DBufferManager.*`), `GameClient/Shadow.h`, `DrawableInfo.h`
+  - Szenen-Grundklasse: `WW3D2/scene.cpp`, `WW3D2/scene.h`
+  - Renderer und Backend: `Renderer.h`, `rendereffect.h`, `Backend/DX8Backend.cpp`, `Backend/DX8Effects.cpp`, `dx8wrapper.*`, `dx8caps.*`
+  - Dazu alles, was schon im Umbau steckt: `W3DShaderManager.*`, `TerrainTex.*`, `W3DScorch.cpp`, `HeightMap.cpp`, `FlatHeightMap.cpp`, `W3DWater.cpp`, `W3DView.cpp`, `W3DDisplay.cpp`
+  - Prüfskripte des Haupt-PCs: `scripts/renderer/port-check.ps1`, `count-d3d-terms.py`
+- **Keine Aufgaben aus dem Umbau übernehmen:** Szene/Schatten (4f–4j) und die 64-Bit-Vorarbeit für Ton und Videos (Miles/Bink) macht der Haupt-PC.
+- **Im Vault diese Notizen nicht bearbeiten:** [[Plan/Szene-und-Schatten]], [[Plan/Effekte]], [[Plan/64-Bit]], [[Entscheidungen]], [[Start]]. In [[Plan/DirectX11]] nur in den Abschnitten zu den eigenen Aufgaben schreiben (Werkzeuge/`all-maps.py`, Prüflücken), nichts anderes umstellen. Vor jedem Schreiben `git pull`, danach sofort pushen.
+
+Die freien Aufgaben unten brauchen keine dieser Dateien.
+
 ## Freie Aufgaben, die den DX11-Umbau nicht stören
-Der DX11-Umbau (Weg Schritt 4, [[Plan/Effekte]]) ändert gerade laufend: `W3DShaderManager.*`, `Backend/DX8Effects.cpp`, `Backend/DX8Backend.cpp`, `Renderer.h`, `rendereffect.h`, `TerrainTex.*`, `W3DScorch.cpp`, `HeightMap.cpp`, `FlatHeightMap.cpp`, `W3DDisplay.cpp`, als Nächstes `getChipset` (4e) und `W3DScene`. **Diese Dateien nicht anfassen.** Die Aufgaben unten brauchen sie nicht.
 
 Erledigt (2026-12-06/07): Prüflücken-Replays aufgenommen (`Replays/Liste.md`), Wasser-Gitter-Karte gefunden (CHI03, GLA01, USA06), `scripts/renderer/all-maps.py` (Zweig `kollege/alle-karten`, Beschreibung in [[Plan/DirectX11]], „Werkzeuge“).
 
