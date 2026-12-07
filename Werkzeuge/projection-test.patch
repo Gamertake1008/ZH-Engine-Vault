@@ -1,0 +1,73 @@
+diff --git a/GeneralsMD/Code/GameEngineDevice/Source/W3DDevice/GameClient/Shadow/W3DProjectedShadow.cpp b/GeneralsMD/Code/GameEngineDevice/Source/W3DDevice/GameClient/Shadow/W3DProjectedShadow.cpp
+index bfd93d413..34d309fec 100644
+--- a/GeneralsMD/Code/GameEngineDevice/Source/W3DDevice/GameClient/Shadow/W3DProjectedShadow.cpp
++++ b/GeneralsMD/Code/GameEngineDevice/Source/W3DDevice/GameClient/Shadow/W3DProjectedShadow.cpp
+@@ -76,6 +76,17 @@ Maybe project onto a deformed terrain patch that molds to trays/bibs.
+ #define DEFAULT_RENDER_TARGET_HEIGHT		512
+ 
+ W3DProjectedShadowManager *TheW3DProjectedShadowManager=nullptr;	//global singleton
++
++// TEST ONLY (projection-test.patch): counts texture shadows drawn on the terrain and on
++// objects into ZH_TEST_PROJECTION_LOG.
++#include <cstdio>
++#include <cstdlib>
++static int TestProjectionTerrain = 0, TestProjectionObjects = 0, TestProjectionFrames = 0, TestProjectionTooLarge = 0;
++static void Test_Projection_Write()
++{
++	if (const char *path = getenv("ZH_TEST_PROJECTION_LOG"))
++		if (FILE *f = fopen(path, "w")) { fprintf(f, "projshadows=%d terrain=%d objects=%d toolarge=%d%c", TestProjectionFrames, TestProjectionTerrain, TestProjectionObjects, TestProjectionTooLarge, 10); fclose(f); }
++}
+ ProjectedShadowManager	*TheProjectedShadowManager;				//global singleton with simpler interface.
+ extern const FrustumClass *shadowCameraFrustum;	//defined in W3DShadow.
+ ///@todo: Externs from volumetric shadow renderer - these need to be moved into W3DBufferManager
+@@ -371,6 +382,11 @@ Int W3DProjectedShadowManager::renderProjectedTerrainShadow(W3DProjectedShadow *
+ 
+ 		Int numVerts = vertsPerRow *vertsPerColumn;	//number of terrain vertices
+ 
++		// TEST ONLY (projection-test.patch): a terrain patch larger than the shadow buffers
++		// writes past their end in the original code and crashes; skip it in the test.
++		if (numVerts > SHADOW_VERTEX_SIZE || (endX - startX) * (endY-startY)*6 > SHADOW_INDEX_SIZE)
++		{	++TestProjectionTooLarge; return 0; }
++
+ 		if (nShadowVertsInBuf > (SHADOW_VERTEX_SIZE-numVerts))	//check if room for model verts
+ 		{
+ 			//flush the buffer by drawing the contents and re-locking again
+@@ -1206,8 +1222,9 @@ Int W3DProjectedShadowManager::renderShadows(RenderInfoClass & rinfo)
+ 					//terrain is always visible and affected by all shadows so must render
+ 					projector->Peek_Material_Pass()->Install_Materials();
+ 					Renderer::Apply_Render_State_Changes();	//force update of view and projection matrices
++					if (TestProjectionFrames++ == 0) atexit(Test_Projection_Write);
+ 					if (renderProjectedTerrainShadow(shadow, aaBox))
+-						projectionCount++;
++					{	projectionCount++; ++TestProjectionTerrain; }
+ 					projector->Peek_Material_Pass()->UnInstall_Materials();
+ 
+ 					SimpleObjectIterator *iter;
+@@ -1243,6 +1260,7 @@ Int W3DProjectedShadowManager::renderShadows(RenderInfoClass & rinfo)
+ 												rinfo.Pop_Override_Flags();
+ 												rinfo.Pop_Material_Pass();
+ 												projectionCount++;	//keep track of number of shadow projections
++												++TestProjectionObjects;
+ 											}
+ 									}
+ 								}
+diff --git a/GeneralsMD/Code/GameEngineDevice/Source/W3DDevice/GameClient/Shadow/W3DShadow.cpp b/GeneralsMD/Code/GameEngineDevice/Source/W3DDevice/GameClient/Shadow/W3DShadow.cpp
+index 50cd56fe8..040c06ed9 100644
+--- a/GeneralsMD/Code/GameEngineDevice/Source/W3DDevice/GameClient/Shadow/W3DShadow.cpp
++++ b/GeneralsMD/Code/GameEngineDevice/Source/W3DDevice/GameClient/Shadow/W3DShadow.cpp
+@@ -182,6 +182,15 @@ Shadow *W3DShadowManager::addShadow( RenderObjClass *robj, Shadow::ShadowTypeInf
+ 	if (shadowInfo)
+ 		type = shadowInfo->m_type;
+ 
++	// TEST ONLY (projection-test.patch): ZH_TEST_PROJECTION makes every volume shadow a
++	// texture shadow (SHADOW_PROJECTION from the model, as a mod can ask for in its INI).
++	if (type == SHADOW_VOLUME && getenv("ZH_TEST_PROJECTION"))
++	{
++		if (TheW3DProjectedShadowManager)
++			return (Shadow *)TheW3DProjectedShadowManager->addShadow(robj, nullptr, draw);
++		return nullptr;
++	}
++
+ 	switch(type)
+ 	{
+ 		case	SHADOW_VOLUME:

@@ -38,6 +38,7 @@ Nur was **heute gilt**. Verworfene Wege stehen unten, je eine Zeile, damit sie n
   - **Shader-Manager:** Die Fassungen für Grafikkarten von 2002 (2-/8-Stufen-Gelände, DOT3-Schwarz-Weiß) sind gelöscht, obwohl sie per `-noshaders` oder `ChipsetType` erzwingbar waren. `-noshaders` gibt es nicht mehr, `ChipsetType` wirkt nicht mehr. (2026-12-06, Nutzer: „Löschen“, Engine `41b366252`)
   - **Kartenerkennung (`getChipset`):** Von der Tabelle von 2002 bleibt nur „NVIDIA = GeForce 4“, alle anderen Karten werden nach Fähigkeiten eingeordnet; jede Karte ab der Mindestanforderung bekommt dieselbe Antwort wie vorher. Der GeForce-2-Sonderfall bei den Videos ist gelöscht. (2026-12-07)
   - **Textur-Schatten (`SHADOW_PROJECTION`) bleiben für Mods**, obwohl kein Original-Objekt sie nutzt. Was eine Mod per INI auslösen kann, gilt als erreichbar. (2026-12-07, Nutzer: „Für Mods behalten“)
+- **Abstürze des Originals werden repariert, nicht nachgebaut.** Pixelgleich gilt für alles, was das Original zeichnet; wo das Original über einen Puffer hinaus schreibt und abstürzt, zeichnen wir richtig. Erster Fall: Textur-Schatten auf zu viel Gelände werden in Kacheln gezeichnet statt über das Ende der Schattenpuffer zu schreiben ([[Plan/Szene-und-Schatten]], 4j). Nur Zeichnen, die Spiellogik bleibt unberührt. (2026-12-07, Nutzer: „Ja macht Sinn“)
 
 ## Verworfene Wege (nicht wieder aufgreifen)
 - **DirectX 9 als Zwischenschritt:** verworfen, direkt DirectX 11. (2026-12-04)
