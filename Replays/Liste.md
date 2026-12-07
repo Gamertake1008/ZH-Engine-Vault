@@ -98,5 +98,19 @@ Gezählt mit `dx11` `6542bb6c7` + Patch, jedes Replay ganz (Tournament City bis 
 - Smudge: Der Mikrowellen-Panzer kann laut Nutzer weder Infanterie töten noch Gebäude räumen. Sein Strahl wird trotzdem gezeichnet, solange er feuert.
 - **Wellen am Strand (2026-12-07 abends):** Ein selbst gespieltes Gefecht taugt dafür nicht. Das Replay speichert die Kamera nicht, beim Abspielen bleibt sie an der Startbasis (Nutzer-Replay Bombardment Beach, 1.865 Frames: Wellen in jedem Frame gezeichnet, in keinem der 12 Bilder 150–1.800 sichtbar). `wellen.rep` ist deshalb das künstliche Replay aus `scripts/renderer/all-maps.py make --maps "bombardment beach"`: Ein Beobachter führt die Kamera über Startpunkte und ein 3×3-Raster, je 10 Frames, Bilder bei `60,70,…,160`. Mit `ZH_TEST_EFFECTS_OFF=water-tracks` ändern sich die Frames 80, 140 und 150, zwei Läufe sind bei allen 11 Bildern pixelgleich. Neu erzeugen geht jederzeit mit dem Skript (gleicher Seed). Gebaut mit `dx11` `6542bb6c7` + `effects-test.patch`.
 
+### Gegenprobe Weg Schritt 5 auf NVIDIA (2026-12-07 abends, zweiter PC, RTX 3060)
+Neueste `dx11`-exe `4535cb833` (W3DStatusCircle, W3DSnow und W3DSmudge umgebaut) gegen die exe von `6542bb6c7` (vor Weg 5; aufgenommen mit `effects-test.patch` ohne `ZH_TEST_EFFECTS_OFF`, der nur zählt). Gleiche Frame-Listen wie in der Tabelle, `imagediff --tolerance 0 --max-bad-percent 0`:
+
+| Datei | Replay, Frames | Ergebnis |
+|---|---|---|
+| `W3DSnow` (Schnee) | bitter-winter `300`–`2100` (7), lights-out `600`–`5400` (12) | gleich, 0 Pixel |
+| `W3DSnow` (Regen) | winding-river `300`–`2400` (8) | gleich, 0 Pixel |
+| `W3DStatusCircle` (Blitze, Addieren-Blende) | blitze `576,579,583,584,1358,1362,1363,2136,2138,2139,2142,2146,2147` (13) | gleich, 0 Pixel |
+| `W3DSmudge` (Hitzeflimmern) | textur-schatten mit Mod-INI `5400`–`9900` (8, davon 6 mit Flimmern) | gleich, 0 Pixel |
+| `W3DTerrainParticles` (noch nicht umgebaut) | tournament-city mit Test-INI `5260`–`5650` (8) | gleich, 0 Pixel |
+| `W3DTreeBuffer` | – | noch nicht geprüft, in [[Plan/DirectX11]] noch nicht abgehakt |
+
+Zusammen 56 von 56 Bildern pixelgleich. Auch auf NVIDIA zeichnet Weg 5 bisher also dasselbe wie vorher.
+
 ## Noch offen
 - Wasser-Gitter: nur auf Generals-Kampagnenkarten (CHI03, GLA01, USA06), siehe [[Plan/DirectX11]].
