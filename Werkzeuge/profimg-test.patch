@@ -1,0 +1,52 @@
+TEST ONLY, never check in. With ZH_TEST_PROFIMG=<folder> the profile build (Tracy) acts as if
+the profiler were connected and writes every new frame image the profiler would get into the
+folder (img_NNNN.raw, R G B A bytes, 256 wide; at most 300) instead of sending it.
+Weg 5, W3DProfilerFrameCapture.
+
+diff --git a/Core/Libraries/Source/Lib/Include/Lib/Profile.h b/Core/Libraries/Source/Lib/Include/Lib/Profile.h
+index 4ab9ebefa..67938fcc8 100644
+--- a/Core/Libraries/Source/Lib/Include/Lib/Profile.h
++++ b/Core/Libraries/Source/Lib/Include/Lib/Profile.h
+@@ -36,6 +36,29 @@
+ #if defined(RTS_PROFILE_TRACY)
+ 
+ #include <tracy/Tracy.hpp>
++#include <cstdio>
++#include <cstdlib>
++#include <cstring>
++#include <vector>
++
++static inline void ZH_Test_Frame_Image(const void * image, unsigned width, unsigned height)
++{
++	static std::vector<unsigned char> last;
++	static int count = 0;
++	const unsigned char * p = static_cast<const unsigned char *>(image);
++	const size_t size = (size_t)width * height * 4;
++	if (count >= 300 || (last.size() == size && memcmp(last.data(), p, size) == 0))
++		return;
++	last.assign(p, p + size);
++	char name[512];
++	snprintf(name, sizeof(name), "%s/img_%04d.raw", getenv("ZH_TEST_PROFIMG"), count++);
++	FILE * f = fopen(name, "wb");
++	if (f)
++	{
++		fwrite(p, 1, size, f);
++		fclose(f);
++	}
++}
+ 
+ #define PROFILER_ENABLED
+ #define PROFILER_FRAME_IMAGE_SIZE 256 // Horizontal size of the frame image in pixels.
+@@ -47,10 +70,10 @@
+ #define PROFILER_SECTION_DYNAMIC(text) ZoneScopedN("Dynamic"); ZoneName(text, strlen(text))
+ #define PROFILER_FRAME_MARK FrameMark
+ #define PROFILER_FRAME_MARK_NAME(name) FrameMarkNamed(name)
+-#define PROFILER_FRAME_IMAGE(image, width, height, offset, flip) FrameImage(image, width, height, offset, flip)
++#define PROFILER_FRAME_IMAGE(image, width, height, offset, flip) ZH_Test_Frame_Image(image, width, height)
+ #define PROFILER_MSG(txt, size) TracyMessage(txt, size)
+ #define PROFILER_PLOT(name, value) TracyPlot(name, value)
+-#define PROFILER_IS_CONNECTED TracyIsConnected
++#define PROFILER_IS_CONNECTED (getenv("ZH_TEST_PROFIMG") != nullptr)
+ 
+ #else
+ 
