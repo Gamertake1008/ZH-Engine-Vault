@@ -1,0 +1,495 @@
+diff --git a/Core/GameEngineDevice/Source/W3DDevice/GameClient/W3DSmudge.cpp b/Core/GameEngineDevice/Source/W3DDevice/GameClient/W3DSmudge.cpp
+index a111ddfc7..ccf222b50 100644
+--- a/Core/GameEngineDevice/Source/W3DDevice/GameClient/W3DSmudge.cpp
++++ b/Core/GameEngineDevice/Source/W3DDevice/GameClient/W3DSmudge.cpp
+@@ -42,6 +42,81 @@
+ #include "WW3D2/camera.h"
+ #include "WW3D2/sortingrenderer.h"
+ 
++// TEST ONLY (effects-test.patch): counts the draw calls of this file per logic frame and
++// appends one line per counter to the file named by ZH_TEST_EFFECTS_LOG when the game exits.
++// ZH_TEST_EFFECTS_OFF=name,name skips the draw calls of these counters (to see where an
++// effect is on screen: frames that change when it is off).
++#include <cstdio>
++#include <cstdlib>
++#include <cstring>
++#include <vector>
++#include "GameLogic/GameLogic.h"
++namespace
++{
++struct TestEffectCounter
++{
++	const char *name;
++	long draws;
++	long prims;
++	std::vector<unsigned> frames;
++	int disabled = -1;
++	bool count(long primitiveCount)
++	{
++		if (disabled < 0)
++		{
++			disabled = 0;
++			if (const char *off = getenv("ZH_TEST_EFFECTS_OFF"))
++			{
++				const size_t n = strlen(name);
++				for (const char *p = off; *p; )
++				{
++					const char *e = strchr(p, ',');
++					const size_t len = e ? (size_t)(e - p) : strlen(p);
++					if (len == n && strncmp(p, name, n) == 0)
++						disabled = 1;
++					if (!e)
++						break;
++					p = e + 1;
++				}
++			}
++		}
++		++draws;
++		prims += primitiveCount;
++		const unsigned frame = TheGameLogic ? TheGameLogic->getFrame() : 0;
++		if (frames.empty() || frames.back() != frame)
++			frames.push_back(frame);
++		return disabled == 0;
++	}
++	void write(FILE *f) const
++	{
++		fprintf(f, "%s draws=%ld prims=%ld frames=%u ranges=", name, draws, prims, (unsigned)frames.size());
++		for (size_t i = 0; i < frames.size(); )
++		{
++			size_t j = i;
++			while (j + 1 < frames.size() && frames[j + 1] == frames[j] + 1)
++				++j;
++			if (j == i) fprintf(f, "%s%u", i ? "," : "", frames[i]);
++			else fprintf(f, "%s%u-%u", i ? "," : "", frames[i], frames[j]);
++			i = j + 1;
++		}
++		fprintf(f, "%c", 10);
++	}
++};
++}
++static TestEffectCounter TestSmudge = { "smudge", 0, 0, {} };
++static TestEffectCounter TestSmudgeSupportTest = { "smudge-support-test", 0, 0, {} };
++static void Test_Effect_Write()
++{
++	if (const char *path = getenv("ZH_TEST_EFFECTS_LOG"))
++		if (FILE *f = fopen(path, "a"))
++		{
++			TestSmudge.write(f);
++			TestSmudgeSupportTest.write(f);
++			fclose(f);
++		}
++}
++static const int TestEffectInit = (atexit(Test_Effect_Write), 0);
++
+ 
+ SmudgeManager *TheSmudgeManager=nullptr;
+ 
+@@ -197,6 +272,7 @@ Bool W3DSmudgeManager::testHardwareSupport()
+ 		//draw polygons like this is very inefficient but for only 2 triangles, it's
+ 		//not worth bothering with index/vertex buffers.
+ 		const RenderVertexFormat format = RenderVertex_XYZRHW | RenderVertex_Diffuse | RenderVertex_UV1;
++		if (TestSmudgeSupportTest.count(2))
+ 		Renderer::Draw_User_Primitives(RenderPrimitive_TriangleStrip, 2, format, v, sizeof(_TRANS_LIT_TEX_VERTEX));
+ 
+ 		DWORD refData[BLOCK_SIZE*BLOCK_SIZE];
+@@ -473,6 +549,7 @@ void W3DSmudgeManager::render(RenderInfoClass &rinfo)
+ flushSmudges:
+ 		Renderer::Set_Vertex_Buffer(vb_access);
+ 
++		if (TestSmudge.count(smudgesInRenderBatch*4))
+ 		Renderer::Draw_Triangles(0,smudgesInRenderBatch*4, 0, smudgesInRenderBatch*5);
+ 
+ //Debug Code which draws outline around smudge
+diff --git a/Core/GameEngineDevice/Source/W3DDevice/GameClient/W3DSnow.cpp b/Core/GameEngineDevice/Source/W3DDevice/GameClient/W3DSnow.cpp
+index 93ebca21d..21ea69563 100644
+--- a/Core/GameEngineDevice/Source/W3DDevice/GameClient/W3DSnow.cpp
++++ b/Core/GameEngineDevice/Source/W3DDevice/GameClient/W3DSnow.cpp
+@@ -27,6 +27,81 @@
+ #include "WW3D2/camera.h"
+ #include "WW3D2/assetmgr.h"
+ 
++// TEST ONLY (effects-test.patch): counts the draw calls of this file per logic frame and
++// appends one line per counter to the file named by ZH_TEST_EFFECTS_LOG when the game exits.
++// ZH_TEST_EFFECTS_OFF=name,name skips the draw calls of these counters (to see where an
++// effect is on screen: frames that change when it is off).
++#include <cstdio>
++#include <cstdlib>
++#include <cstring>
++#include <vector>
++#include "GameLogic/GameLogic.h"
++namespace
++{
++struct TestEffectCounter
++{
++	const char *name;
++	long draws;
++	long prims;
++	std::vector<unsigned> frames;
++	int disabled = -1;
++	bool count(long primitiveCount)
++	{
++		if (disabled < 0)
++		{
++			disabled = 0;
++			if (const char *off = getenv("ZH_TEST_EFFECTS_OFF"))
++			{
++				const size_t n = strlen(name);
++				for (const char *p = off; *p; )
++				{
++					const char *e = strchr(p, ',');
++					const size_t len = e ? (size_t)(e - p) : strlen(p);
++					if (len == n && strncmp(p, name, n) == 0)
++						disabled = 1;
++					if (!e)
++						break;
++					p = e + 1;
++				}
++			}
++		}
++		++draws;
++		prims += primitiveCount;
++		const unsigned frame = TheGameLogic ? TheGameLogic->getFrame() : 0;
++		if (frames.empty() || frames.back() != frame)
++			frames.push_back(frame);
++		return disabled == 0;
++	}
++	void write(FILE *f) const
++	{
++		fprintf(f, "%s draws=%ld prims=%ld frames=%u ranges=", name, draws, prims, (unsigned)frames.size());
++		for (size_t i = 0; i < frames.size(); )
++		{
++			size_t j = i;
++			while (j + 1 < frames.size() && frames[j + 1] == frames[j] + 1)
++				++j;
++			if (j == i) fprintf(f, "%s%u", i ? "," : "", frames[i]);
++			else fprintf(f, "%s%u-%u", i ? "," : "", frames[i], frames[j]);
++			i = j + 1;
++		}
++		fprintf(f, "%c", 10);
++	}
++};
++}
++static TestEffectCounter TestSnowPoints = { "snow-points", 0, 0, {} };
++static TestEffectCounter TestSnowQuads = { "snow-quads", 0, 0, {} };
++static void Test_Effect_Write()
++{
++	if (const char *path = getenv("ZH_TEST_EFFECTS_LOG"))
++		if (FILE *f = fopen(path, "a"))
++		{
++			TestSnowPoints.write(f);
++			TestSnowQuads.write(f);
++			fclose(f);
++		}
++}
++static const int TestEffectInit = (atexit(Test_Effect_Write), 0);
++
+ 
+ 
+ #define SNOW_VERTEX_FORMAT (RenderVertex_XYZ)
+@@ -304,6 +379,7 @@ flush_particles:
+ 		if (numberInBatch)
+ 		{
+ 			Debug_Statistics::Record_DX8_Polys_And_Vertices(numberInBatch*2,numberInBatch*4,ShaderClass::_PresetOpaqueShader);
++			if (TestSnowPoints.count(numberInBatch))
+ 			Renderer::Draw_Points(m_dwBase, numberInBatch);
+ 			totalPart -= numberInBatch;
+ 			m_dwBase += numberInBatch;
+@@ -555,6 +631,7 @@ flush_particles:
+ 		if (numberInBatch)
+ 		{
+ 			Renderer::Set_Vertex_Buffer(vb_access);
++			if (TestSnowQuads.count(numberInBatch*2))
+ 			Renderer::Draw_Triangles(	0,numberInBatch*2, 0, numberInBatch*4);
+ 			totalPart -= numberInBatch;
+ 		}
+diff --git a/Core/GameEngineDevice/Source/W3DDevice/GameClient/W3DTerrainParticles.cpp b/Core/GameEngineDevice/Source/W3DDevice/GameClient/W3DTerrainParticles.cpp
+index 70c5b619e..6d95dae95 100644
+--- a/Core/GameEngineDevice/Source/W3DDevice/GameClient/W3DTerrainParticles.cpp
++++ b/Core/GameEngineDevice/Source/W3DDevice/GameClient/W3DTerrainParticles.cpp
+@@ -34,6 +34,79 @@
+ #include "WWMath/vector4.h"
+ #include "WWMath/wwmath.h"
+ 
++// TEST ONLY (effects-test.patch): counts the draw calls of this file per logic frame and
++// appends one line per counter to the file named by ZH_TEST_EFFECTS_LOG when the game exits.
++// ZH_TEST_EFFECTS_OFF=name,name skips the draw calls of these counters (to see where an
++// effect is on screen: frames that change when it is off).
++#include <cstdio>
++#include <cstdlib>
++#include <cstring>
++#include <vector>
++#include "GameLogic/GameLogic.h"
++namespace
++{
++struct TestEffectCounter
++{
++	const char *name;
++	long draws;
++	long prims;
++	std::vector<unsigned> frames;
++	int disabled = -1;
++	bool count(long primitiveCount)
++	{
++		if (disabled < 0)
++		{
++			disabled = 0;
++			if (const char *off = getenv("ZH_TEST_EFFECTS_OFF"))
++			{
++				const size_t n = strlen(name);
++				for (const char *p = off; *p; )
++				{
++					const char *e = strchr(p, ',');
++					const size_t len = e ? (size_t)(e - p) : strlen(p);
++					if (len == n && strncmp(p, name, n) == 0)
++						disabled = 1;
++					if (!e)
++						break;
++					p = e + 1;
++				}
++			}
++		}
++		++draws;
++		prims += primitiveCount;
++		const unsigned frame = TheGameLogic ? TheGameLogic->getFrame() : 0;
++		if (frames.empty() || frames.back() != frame)
++			frames.push_back(frame);
++		return disabled == 0;
++	}
++	void write(FILE *f) const
++	{
++		fprintf(f, "%s draws=%ld prims=%ld frames=%u ranges=", name, draws, prims, (unsigned)frames.size());
++		for (size_t i = 0; i < frames.size(); )
++		{
++			size_t j = i;
++			while (j + 1 < frames.size() && frames[j + 1] == frames[j] + 1)
++				++j;
++			if (j == i) fprintf(f, "%s%u", i ? "," : "", frames[i]);
++			else fprintf(f, "%s%u-%u", i ? "," : "", frames[i], frames[j]);
++			i = j + 1;
++		}
++		fprintf(f, "%c", 10);
++	}
++};
++}
++static TestEffectCounter TestTerrainParticles = { "terrain-particles", 0, 0, {} };
++static void Test_Effect_Write()
++{
++	if (const char *path = getenv("ZH_TEST_EFFECTS_LOG"))
++		if (FILE *f = fopen(path, "a"))
++		{
++			TestTerrainParticles.write(f);
++			fclose(f);
++		}
++}
++static const int TestEffectInit = (atexit(Test_Effect_Write), 0);
++
+ enum CPP_11( : UnsignedByte)
+ {
+ 	U_MIN = 1 << 0,
+@@ -260,6 +333,7 @@ void W3DTerrainParticles::flushBatch()
+ 		Renderer::Set_Index_Buffer(indexAccess, 0);
+ 		Renderer::Set_Vertex_Buffer(vertexAccess);
+ 		DX8_RECORD_TERRAIN_PARTICLE_BATCH(m_numIndices / 3);
++		if (TestTerrainParticles.count(m_numIndices / 3))
+ 		Renderer::Draw_Triangles(0,
+ 		                         m_numIndices / 3,
+ 		                         0,
+diff --git a/Core/GameEngineDevice/Source/W3DDevice/GameClient/W3DTreeBuffer.cpp b/Core/GameEngineDevice/Source/W3DDevice/GameClient/W3DTreeBuffer.cpp
+index 72da0afbd..da0f9ff3b 100644
+--- a/Core/GameEngineDevice/Source/W3DDevice/GameClient/W3DTreeBuffer.cpp
++++ b/Core/GameEngineDevice/Source/W3DDevice/GameClient/W3DTreeBuffer.cpp
+@@ -89,6 +89,83 @@ enum
+ #include "WW3D2/mesh.h"
+ #include "WW3D2/meshmdl.h"
+ 
++// TEST ONLY (effects-test.patch): counts the draw calls of this file per logic frame and
++// appends one line per counter to the file named by ZH_TEST_EFFECTS_LOG when the game exits.
++// ZH_TEST_EFFECTS_OFF=name,name skips the draw calls of these counters (to see where an
++// effect is on screen: frames that change when it is off).
++#include <cstdio>
++#include <cstdlib>
++#include <cstring>
++#include <vector>
++#include "GameLogic/GameLogic.h"
++namespace
++{
++struct TestEffectCounter
++{
++	const char *name;
++	long draws;
++	long prims;
++	std::vector<unsigned> frames;
++	int disabled = -1;
++	bool count(long primitiveCount)
++	{
++		if (disabled < 0)
++		{
++			disabled = 0;
++			if (const char *off = getenv("ZH_TEST_EFFECTS_OFF"))
++			{
++				const size_t n = strlen(name);
++				for (const char *p = off; *p; )
++				{
++					const char *e = strchr(p, ',');
++					const size_t len = e ? (size_t)(e - p) : strlen(p);
++					if (len == n && strncmp(p, name, n) == 0)
++						disabled = 1;
++					if (!e)
++						break;
++					p = e + 1;
++				}
++			}
++		}
++		++draws;
++		prims += primitiveCount;
++		const unsigned frame = TheGameLogic ? TheGameLogic->getFrame() : 0;
++		if (frames.empty() || frames.back() != frame)
++			frames.push_back(frame);
++		return disabled == 0;
++	}
++	void write(FILE *f) const
++	{
++		fprintf(f, "%s draws=%ld prims=%ld frames=%u ranges=", name, draws, prims, (unsigned)frames.size());
++		for (size_t i = 0; i < frames.size(); )
++		{
++			size_t j = i;
++			while (j + 1 < frames.size() && frames[j + 1] == frames[j] + 1)
++				++j;
++			if (j == i) fprintf(f, "%s%u", i ? "," : "", frames[i]);
++			else fprintf(f, "%s%u-%u", i ? "," : "", frames[i], frames[j]);
++			i = j + 1;
++		}
++		fprintf(f, "%c", 10);
++	}
++};
++}
++static TestEffectCounter TestTrees = { "trees", 0, 0, {} };
++static TestEffectCounter TestTreesToppling = { "trees-toppling", 0, 0, {} };
++static TestEffectCounter TestTreesPushedAside = { "trees-pushed-aside", 0, 0, {} };
++static void Test_Effect_Write()
++{
++	if (const char *path = getenv("ZH_TEST_EFFECTS_LOG"))
++		if (FILE *f = fopen(path, "a"))
++		{
++			TestTrees.write(f);
++			TestTreesToppling.write(f);
++			TestTreesPushedAside.write(f);
++			fclose(f);
++		}
++}
++static const int TestEffectInit = (atexit(Test_Effect_Write), 0);
++
+ 
+ // If TEST_AND_BLEND is defined, it will do an alpha test and blend.  Otherwise just alpha test. jba. [5/30/2003]
+ #define dontTEST_AND_BLEND 1
+@@ -1534,6 +1611,10 @@ void W3DTreeBuffer::drawTrees(CameraClass * camera, RefRenderObjListIterator *pD
+ 			continue;
+ 		}
+ 		const W3DTreeDrawModuleData *moduleData = m_treeTypes[type].m_data;
++		if (m_trees[curTree].m_toppleState != TOPPLE_UPRIGHT && m_trees[curTree].visible)
++			TestTreesToppling.count(1);
++		if (m_trees[curTree].pushAsideDelta != 0.0f && m_trees[curTree].visible)
++			TestTreesPushedAside.count(1);
+ 		if(m_trees[curTree].m_toppleState == TOPPLE_FALLING ||
+ 			 m_trees[curTree].m_toppleState == TOPPLE_FOGGED) {
+ 			updateTopplingTree(m_trees+curTree, timeScale);
+@@ -1720,6 +1801,7 @@ void W3DTreeBuffer::drawTrees(CameraClass * camera, RefRenderObjListIterator *pD
+ 			DX8Wrapper::Set_DX8_Texture_Stage_State(1,  D3DTSS_TEXCOORDINDEX, 1);
+ 			DX8Wrapper::Set_DX8_Texture_Stage_State(1,  D3DTSS_TEXTURETRANSFORMFLAGS, D3DTTFF_DISABLE);
+ 		}
++		if (TestTrees.count(m_curNumTreeIndices[bNdx]/3))
+ 		Renderer::Draw_Triangles(	0, m_curNumTreeIndices[bNdx]/3, 0,	m_curNumTreeVertices[bNdx]);
+ 	}
+ 
+diff --git a/Core/GameEngineDevice/Source/W3DDevice/GameClient/Water/W3DWaterTracks.cpp b/Core/GameEngineDevice/Source/W3DDevice/GameClient/Water/W3DWaterTracks.cpp
+index bd1f48db8..831bba77d 100644
+--- a/Core/GameEngineDevice/Source/W3DDevice/GameClient/Water/W3DWaterTracks.cpp
++++ b/Core/GameEngineDevice/Source/W3DDevice/GameClient/Water/W3DWaterTracks.cpp
+@@ -65,6 +65,79 @@
+ #include "WW3D2/dx8wrapper.h"
+ #include "WW3D2/Renderer.h"
+ 
++// TEST ONLY (effects-test.patch): counts the draw calls of this file per logic frame and
++// appends one line per counter to the file named by ZH_TEST_EFFECTS_LOG when the game exits.
++// ZH_TEST_EFFECTS_OFF=name,name skips the draw calls of these counters (to see where an
++// effect is on screen: frames that change when it is off).
++#include <cstdio>
++#include <cstdlib>
++#include <cstring>
++#include <vector>
++#include "GameLogic/GameLogic.h"
++namespace
++{
++struct TestEffectCounter
++{
++	const char *name;
++	long draws;
++	long prims;
++	std::vector<unsigned> frames;
++	int disabled = -1;
++	bool count(long primitiveCount)
++	{
++		if (disabled < 0)
++		{
++			disabled = 0;
++			if (const char *off = getenv("ZH_TEST_EFFECTS_OFF"))
++			{
++				const size_t n = strlen(name);
++				for (const char *p = off; *p; )
++				{
++					const char *e = strchr(p, ',');
++					const size_t len = e ? (size_t)(e - p) : strlen(p);
++					if (len == n && strncmp(p, name, n) == 0)
++						disabled = 1;
++					if (!e)
++						break;
++					p = e + 1;
++				}
++			}
++		}
++		++draws;
++		prims += primitiveCount;
++		const unsigned frame = TheGameLogic ? TheGameLogic->getFrame() : 0;
++		if (frames.empty() || frames.back() != frame)
++			frames.push_back(frame);
++		return disabled == 0;
++	}
++	void write(FILE *f) const
++	{
++		fprintf(f, "%s draws=%ld prims=%ld frames=%u ranges=", name, draws, prims, (unsigned)frames.size());
++		for (size_t i = 0; i < frames.size(); )
++		{
++			size_t j = i;
++			while (j + 1 < frames.size() && frames[j + 1] == frames[j] + 1)
++				++j;
++			if (j == i) fprintf(f, "%s%u", i ? "," : "", frames[i]);
++			else fprintf(f, "%s%u-%u", i ? "," : "", frames[i], frames[j]);
++			i = j + 1;
++		}
++		fprintf(f, "%c", 10);
++	}
++};
++}
++static TestEffectCounter TestWaterTracks = { "water-tracks", 0, 0, {} };
++static void Test_Effect_Write()
++{
++	if (const char *path = getenv("ZH_TEST_EFFECTS_LOG"))
++		if (FILE *f = fopen(path, "a"))
++		{
++			TestWaterTracks.write(f);
++			fclose(f);
++		}
++}
++static const int TestEffectInit = (atexit(Test_Effect_Write), 0);
++
+ //number of vertex pages allocated - allows double buffering of vertex updates.
+ //while one is being rendered, another is being updated.  Improves HW parallelism.
+ #define WATER_VB_PAGES	1000
+@@ -487,6 +560,7 @@ Int WaterTracksObj::render(DX8VertexBufferClass	*vertexBuffer, Int batchStart)
+ 	Int idxCount=(m_y-1)*(m_x*2+2) - 2;	//index count
+ 
+ 	Renderer::Set_Index_Buffer(TheWaterTracksRenderSystem->m_indexBuffer,batchStart);
++	if (TestWaterTracks.count(idxCount-2))
+ 	Renderer::Draw_Strip(0,idxCount-2,0,m_x*m_y);	//there are always n-2 primitives for n index strip.
+ 
+ 	return batchStart+m_x*m_y;	//return new offset into unused area of vertex buffer
