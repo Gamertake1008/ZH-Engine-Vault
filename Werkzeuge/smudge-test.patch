@@ -1,0 +1,15 @@
+diff --git a/Core/GameEngine/Source/GameClient/System/ParticleSys.cpp b/Core/GameEngine/Source/GameClient/System/ParticleSys.cpp
+index 3c059ed2f..599be1eaf 100644
+--- a/Core/GameEngine/Source/GameClient/System/ParticleSys.cpp
++++ b/Core/GameEngine/Source/GameClient/System/ParticleSys.cpp
+@@ -1209,6 +1209,10 @@ void ParticleSystemInfo::validate()
+ 		m_particleType = ParticleSystemInfo::SMUDGE;
+ 	}
+ #endif
++	// TEST ONLY (smudge-test.patch): ZH_TEST_SMUDGE=1 turns every particle system of type
++	// PARTICLE into smudges (heat shimmer), to check W3DSmudge in any replay.
++	if (getenv("ZH_TEST_SMUDGE") && m_particleType == ParticleSystemInfo::PARTICLE)
++		m_particleType = ParticleSystemInfo::SMUDGE;
+ 
+ 	validateAlphaKeyframes(m_alphaKey, ARRAY_SIZE(m_alphaKey));
+ 
