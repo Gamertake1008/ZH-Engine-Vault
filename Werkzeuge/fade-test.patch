@@ -1,0 +1,23 @@
+diff --git a/GeneralsMD/Code/GameEngineDevice/Source/W3DDevice/GameClient/W3DStatusCircle.cpp b/GeneralsMD/Code/GameEngineDevice/Source/W3DDevice/GameClient/W3DStatusCircle.cpp
+index f9f7218da..a4e660e6c 100644
+--- a/GeneralsMD/Code/GameEngineDevice/Source/W3DDevice/GameClient/W3DStatusCircle.cpp
++++ b/GeneralsMD/Code/GameEngineDevice/Source/W3DDevice/GameClient/W3DStatusCircle.cpp
+@@ -335,6 +335,10 @@ void W3DStatusCircle::Render(RenderInfoClass & rinfo)
+ 
+ 
+ 	ScriptEngine::TFade fade = TheScriptEngine->getFade();
++	// TEST ONLY (fade-test.patch): ZH_TEST_FADE=1..4 forces the script fade (subtract, add,
++	// saturate, multiply) with the value ZH_TEST_FADE_VALUE (default 0.5).
++	static const char *testFade = getenv("ZH_TEST_FADE");
++	if (testFade) fade = (ScriptEngine::TFade)atoi(testFade);
+ 	if (fade == ScriptEngine::FADE_NONE) {
+ 		return;
+ 	}
+@@ -347,6 +351,7 @@ void W3DStatusCircle::Render(RenderInfoClass & rinfo)
+ 
+ 	tm.Make_Identity();
+ 	Real intensity = TheScriptEngine->getFadeValue();
++	if (testFade) { const char *v = getenv("ZH_TEST_FADE_VALUE"); intensity = v ? (Real)atof(v) : 0.5f; }
+ 	Int clr = 255*intensity;
+ 	Int diffuse = (0xff<<24)|(clr<<16)|(clr<<8)|clr;	 // b g<<8 r<<16 a<<24.
+ 	updateScreenVB(diffuse);
