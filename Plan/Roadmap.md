@@ -5,7 +5,7 @@ Basis: Vanilla Zero Hour + eigene Engine (Fork TheSuperHackers). Siehe [[Entsche
 
 ## Wer arbeitet gerade woran
 - **Kollege** (zweiter PC, seit 2026-12-06):
-  - **Jetzt (seit 2026-12-07): offene Aufgabe 1, „Prüflücken-Replays prüfbar machen“** ([[Anleitung-Kollege]]): Bilder alle 300 Frames, passende Frames aussuchen, zweimal aufnehmen und vergleichen. Kein Code. Danach Aufgaben 2–4 der Reihe nach.
+  - **Jetzt (seit 2026-12-07): offene Aufgabe 2, „`all-maps.py` einmal ganz durchlaufen lassen“** ([[Anleitung-Kollege]]): alle 62 Karten zweimal aufnehmen, streng vergleichen, Ursachen notieren. Skript-Änderungen nur auf Engine-Zweig `kollege/alle-karten`. Danach Aufgaben 3 und 4. Aufgabe 1 ist erledigt.
   - Was schon erledigt ist, steht in [[Anleitung-Kollege]]. `all-maps.py` liegt auf dem Engine-Zweig `kollege/alle-karten` (nicht in `dx11` gemischt).
   - Auf dem zweiten PC: Engine in `C:\Users\leonh\ZH-Engine` (Zweig `dx11`, Build von `bddba6f8`), Testordner `D:\ZH-Engine-Test` (Hardlinks/Junctions auf die Steam-Installation in `D:\SteamLibrary`, die liegt auf D:), Start über die Desktop-Verknüpfung „ZH-Engine starten“.
 
