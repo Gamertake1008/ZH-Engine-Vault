@@ -5,8 +5,8 @@ Basis: Vanilla Zero Hour + eigene Engine (Fork TheSuperHackers). Siehe [[Entsche
 
 ## Wer arbeitet gerade woran
 - **Kollege** (zweiter PC, seit 2026-12-06):
-  - **Jetzt (seit 2026-12-07): Aufgabe 5, Kartenerkennung auf NVIDIA prüfen** ([[Anleitung-Kollege]]; zweiter PC hat eine GeForce RTX 3060). Wartet auf eine Rückfrage beim Nutzer (wohin das Ergebnis kommt, weil [[Plan/Effekte]] für den Kollegen gesperrt ist). Aufgaben 1 bis 4 sind erledigt; 6 und 7 übernimmt ein anderer Kollege.
-  - Was schon erledigt ist, steht in [[Anleitung-Kollege]]. `all-maps.py` liegt auf dem Engine-Zweig `kollege/alle-karten` (nicht in `dx11` gemischt).
+  - **Jetzt: nichts in Arbeit.** Die freien Aufgaben 1 bis 5 aus [[Anleitung-Kollege]] sind erledigt (2026-12-07); 6 und 7 übernimmt ein anderer Kollege. Das NVIDIA-Ergebnis (Aufgabe 5, `chip=11`) steht in [[Plan/DirectX11]] bei den Prüflücken und muss vom Haupt-PC noch nach [[Plan/Effekte]] (4e) übertragen werden.
+  - Was schon erledigt ist, steht in [[Anleitung-Kollege]]. Die Skripte liegen auf eigenen Engine-Zweigen (nicht in `dx11` gemischt): `all-maps.py` auf `kollege/alle-karten`, `texture-mappers.py` auf `kollege/texture-mapper`, `screen-filter-scripts.py` auf `kollege/bildschirmfilter`.
   - Auf dem zweiten PC: Engine in `C:\Users\leonh\ZH-Engine` (Zweig `dx11`, Build von `bddba6f8`), Testordner `D:\ZH-Engine-Test` (Hardlinks/Junctions auf die Steam-Installation in `D:\SteamLibrary`, die liegt auf D:), Start über die Desktop-Verknüpfung „ZH-Engine starten“.
 
 ## Etappe 1 — Fundament ✅
