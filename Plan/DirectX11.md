@@ -27,11 +27,11 @@ Zero Hour läuft auf **echtem DirectX 11**: Der Spielcode spricht neutrale Grafi
 
 | Gruppe | Zeilen | Dateien | binden D3D8/Wrapper ein | Zeilen mit `DX8Wrapper::` |
 |---|---|---|---|---|
-| **Ziel** (Core + GeneralsMD, muss auf 0) | **717** | 31 | 59 | 418 |
+| **Ziel** (Core + GeneralsMD, muss auf 0) | **569** | 28 | 58 | 268 |
 | DX8-Kern (`dx8wrapper`, `dx8caps`, `drawstatelog`; das DX8-Backend `DX8Backend.cpp`/`DX8Effects.cpp` zählt nicht) | 1.098 | 5 | 5 | |
-| Editoren (WorldBuilder, später) | 22 | 3 | 1 | |
+| Editoren (WorldBuilder, später) | 22 | 3 | 6 | |
 
-- Größte Brocken im Ziel: `W3DShaderManager.cpp`, `shader.cpp`, `TerrainTex.cpp`, `W3DScene.cpp`, `formconv.cpp`, `W3DVolumetricShadow.cpp`.
+- Stand nach 4i (2026-12-07). Größte Brocken im Ziel: `shader.cpp` (254), `formconv.cpp` (80), `texturefilter.cpp` (64), `W3DProfilerFrameCapture.cpp`, `ww3d.cpp`, `W3DProjectedShadow.cpp` (4j), `render2d.cpp`, `W3DSmudge.cpp`, `W3DTreeBuffer.cpp`.
 
 ## Neutrale Begriffe (Entwurf, Grundlage: [[Plan/Effekte]])
 Die `Renderer`-Schnittstelle von TheSuperHackers ist schon neutral (`WW3DFormat`, `ShaderClass`, `VertexMaterialClass`, `TextureClass`, `RenderViewport`, `Supports_*` statt Caps). Wir erweitern sie, statt eine zweite zu bauen. Neu bzw. erweitert:
@@ -41,7 +41,7 @@ Die `Renderer`-Schnittstelle von TheSuperHackers ist schon neutral (`WW3DFormat`
    - ✅ Auf normalen Materialien (Weg 4b, Engine `3885df6e8`): Nebel-Durchgang, Nebel als Schicht (Uferwellen, Bäume), Wolken (Brücken), Überblend-Maske als `Renderer::Begin_Shroud_Pass` … `End_Mask_Pass`.
 3. **Benannte Effekte** mit eigener Parameter-Struktur und je einem HLSL-Shader: `Terrain`, `FlatTerrain`, `Road`, `WaterRiver`, `WaterSurface`, `ScreenCopy`, `ScreenMonochrome`, `ScreenCrossFade`, `ScreenZoomBlur`, Graustufen-Bild der Oberfläche, später die Schatten. **Ein Effekt setzt bei jedem Zeichnen seinen ganzen Zustand.** Dadurch verschwinden alle „zurückstellen“-Stellen (`restore()`, `Invalidate_Cached_Render_States`, `ZFUNC EQUAL` zurück …).
    - Muster (seit dem Wasser): eine Beschreibung in `rendereffect.h` (z. B. `RenderWaterDesc`) + ein Aufruf `Renderer::Draw_<Effekt>`. Das DX8-Backend (`Backend/DX8Effects.cpp`) spielt die alte Aufrufreihenfolge genau nach, auch was danach liegen bleibt. ✅ Wasser (Fluss, Fläche, Gitter), Engine `5e6c5ae08`.
-4. **Szenen-Durchgänge** in `W3DScene`: ✅ `RenderScenePassDesc` + `Renderer::Begin_Scene_Pass`/`End_Scene_Pass` (Farbmaske nur Alpha mit Z-Bias 0, Drahtgitter; Engine `ecc8df446`). ✅ Stencil für Umrisse hinter Gebäuden über `RenderStencilDesc` + `Renderer::Set_Stencil`/`Disable_Stencil`/`Draw_Occluded_Colour` (Engine `1bd0cd681`). Schatten folgen mit 4i/4j in [[Plan/Szene-und-Schatten]].
+4. **Szenen-Durchgänge** in `W3DScene`: ✅ `RenderScenePassDesc` + `Renderer::Begin_Scene_Pass`/`End_Scene_Pass` (Farbmaske nur Alpha mit Z-Bias 0, Drahtgitter; Engine `ecc8df446`). ✅ Stencil für Umrisse hinter Gebäuden über `RenderStencilDesc` + `Renderer::Set_Stencil`/`Disable_Stencil`/`Draw_Occluded_Colour` (Engine `1bd0cd681`). ✅ Volumen-Schatten über `RenderShadowVolumeDesc` + `Renderer::Begin_Shadow_Volumes`/`Set_Shadow_Volume_Back_Faces`/`End_Shadow_Volumes`/`Draw_Shadow_Fill` (Engine `6b9cecef0`). Textur-Schatten folgen mit 4j in [[Plan/Szene-und-Schatten]].
 5. **`Renderer::Set_Transform(RenderTransform, const Matrix4x4&)`** für Welt, Ansicht, Projektion. Texturmatrizen verschwinden aus dem Spielcode (sie sind Mapper oder Schicht-Matrizen). Ein Mapper liefert dem Renderer genau die Werte von `TextureMapping` im Material-Shader (Eingabe, UV-Satz, Matrix, projiziert).
 6. **Lichter:** `RenderLightDesc` statt `D3DLIGHT8` (Richtung oder Punkt, kein Spot), `Renderer::Set_Light`/`Clear_Light`/`Set_Ambient`/`Set_Normalize_Normals`. Die Lichtumgebung liefert sie (`Get_Render_Light`), der DX8-Kern macht erst beim Anwenden `D3DLIGHT8` daraus; das DX11-Backend übernimmt sie in `RenderLight` (`W3DMaterial.h`). ✅ Engine `e8218b648`, beide Mess-Replays pixelgleich ([[Plan/Material-Shader]], Abschnitt 3).
    - **Sortier-Renderer:** setzte seine Lichter früher sofort am Zustandsspeicher vorbei (Speicher und Gerät konnten danach verschiedene Lichter halten). Jetzt läuft er über `Renderer::Set_Light` wie DX11 es braucht. Gemessen mit einem Prüfeinbau: in beiden Mess-Replays über 16.000 bzw. 32.000 beleuchtete sortierte Zeichnungen, keine einzige mit anderen Lichtern.

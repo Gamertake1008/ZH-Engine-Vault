@@ -1,0 +1,40 @@
+diff --git a/GeneralsMD/Code/GameEngineDevice/Source/W3DDevice/GameClient/Shadow/W3DShadow.cpp b/GeneralsMD/Code/GameEngineDevice/Source/W3DDevice/GameClient/Shadow/W3DShadow.cpp
+index 50cd56fe8..632368e25 100644
+--- a/GeneralsMD/Code/GameEngineDevice/Source/W3DDevice/GameClient/Shadow/W3DShadow.cpp
++++ b/GeneralsMD/Code/GameEngineDevice/Source/W3DDevice/GameClient/Shadow/W3DShadow.cpp
+@@ -56,6 +56,18 @@
+ W3DShadowManager *TheW3DShadowManager=nullptr;
+ const FrustumClass *shadowCameraFrustum;
+ 
++// TEST ONLY (shadow-test.patch): ZH_TEST_SHADOW_FILL draws no shadow volumes, so
++// renderShadows takes its "only the shadow rectangle" branch whenever projected
++// shadows were drawn. Counts frames into ZH_TEST_SHADOW_LOG.
++#include <cstdio>
++#include <cstdlib>
++static int TestShadowFrames = 0, TestShadowProjected = 0, TestShadowVolumes = 0;
++static void Test_Shadow_Write()
++{
++	if (const char *path = getenv("ZH_TEST_SHADOW_LOG"))
++		if (FILE *f = fopen(path, "w")) { fprintf(f, "shadowframes=%d projected=%d volumes=%d%c", TestShadowFrames, TestShadowProjected, TestShadowVolumes, 10); fclose(f); }
++}
++
+ Vector3 LightPosWorld[ MAX_SHADOW_LIGHTS ] =
+ {
+ 
+@@ -90,7 +102,16 @@ void DoShadows(RenderInfoClass & rinfo, Bool stencilPass)
+ 			//This function gets called many times by the W3D renderer
+ 			//so we use this flag to make sure shadows rendered only once per frame.
+ 			if (TheW3DShadowManager->isShadowScene())
++			{
++				if (TestShadowFrames++ == 0) atexit(Test_Shadow_Write);
++				if (projectionCount) ++TestShadowProjected;
++				const Bool fillOnly = getenv("ZH_TEST_SHADOW_FILL") != nullptr;
++				const Bool oldVolumes = TheGlobalData->m_useShadowVolumes;
++				if (fillOnly) TheWritableGlobalData->m_useShadowVolumes = FALSE;
++				if (TheGlobalData->m_useShadowVolumes) ++TestShadowVolumes;
+ 				TheW3DVolumetricShadowManager->renderShadows(projectionCount);
++				TheWritableGlobalData->m_useShadowVolumes = oldVolumes;
++			}
+ 	}
+ 	if (TheW3DShadowManager && stencilPass)	//reset so no more shadow processing this frame.
+ 		TheW3DShadowManager->queueShadows(FALSE);
