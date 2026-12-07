@@ -1,0 +1,10 @@
+TEST ONLY, never check in. ZH_TEST_POLYMODE=0 (points), 1 (lines), 2 (filled) overrides the
+polygon mode of every scene, as WW3D::Render sets the fill mode from it (Weg 5, ww3d).
+
+--- a/GeneralsMD/Code/Libraries/Source/WWVegas/WW3D2/scene.h
++++ b/GeneralsMD/Code/Libraries/Source/WWVegas/WW3D2/scene.h
+@@ -133,3 +133,3 @@
+ 	void							Set_Polygon_Mode(PolyRenderType mode)					{ PolyRenderMode = mode; }
+-	PolyRenderType				Get_Polygon_Mode()										{ return PolyRenderMode; }
++	PolyRenderType				Get_Polygon_Mode()										{ const char * t = getenv("ZH_TEST_POLYMODE"); return t ? (PolyRenderType)(t[0] - '0') : PolyRenderMode; }
+ 
