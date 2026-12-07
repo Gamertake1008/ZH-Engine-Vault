@@ -5,8 +5,9 @@ Basis: Vanilla Zero Hour + eigene Engine (Fork TheSuperHackers). Siehe [[Entsche
 
 ## Wer arbeitet gerade woran
 - **Kollege** (zweiter PC, seit 2026-12-06):
-  - Erledigt: Aufgabe 3, „alle Karten automatisch prüfen“ (2026-12-07): `scripts/renderer/all-maps.py` auf Engine-Zweig `kollege/alle-karten` (nicht in `dx11` gemischt), kein Engine-Code, keine gesperrte Datei. Beschreibung in [[Plan/DirectX11]], „Werkzeuge“.
-  - Erledigt: Aufgabe 1 (4 Replays aufgenommen und geprüft, 2026-12-07, `Replays/Liste.md`; Bitter Winter 1:10, Winding River 1:26 und Lights Out 3:33 sind kürzer als 5 Minuten) und Aufgabe 2 (Wasser-Gitter-Karte). Auf dem zweiten PC: Engine in `C:\Users\leonh\ZH-Engine` (Zweig `dx11`, Build von `bddba6f8`), Testordner `D:\ZH-Engine-Test` (Hardlinks/Junctions auf die Steam-Installation in `D:\SteamLibrary`, die liegt auf D:), Start über die Desktop-Verknüpfung „ZH-Engine starten“.
+  - **Jetzt (seit 2026-12-07): offene Aufgabe 1, „Prüflücken-Replays prüfbar machen“** ([[Anleitung-Kollege]]): Bilder alle 300 Frames, passende Frames aussuchen, zweimal aufnehmen und vergleichen. Kein Code. Danach Aufgaben 2–4 der Reihe nach.
+  - Was schon erledigt ist, steht in [[Anleitung-Kollege]]. `all-maps.py` liegt auf dem Engine-Zweig `kollege/alle-karten` (nicht in `dx11` gemischt).
+  - Auf dem zweiten PC: Engine in `C:\Users\leonh\ZH-Engine` (Zweig `dx11`, Build von `bddba6f8`), Testordner `D:\ZH-Engine-Test` (Hardlinks/Junctions auf die Steam-Installation in `D:\SteamLibrary`, die liegt auf D:), Start über die Desktop-Verknüpfung „ZH-Engine starten“.
 
 ## Etappe 1 — Fundament ✅
 - [x] TheSuperHackers-Code geklont → `Desktop\ZH-Engine`, privat auf GitHub `Gamertake1008/ZH-Engine`
