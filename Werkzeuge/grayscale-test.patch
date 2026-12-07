@@ -1,0 +1,23 @@
+TEST ONLY, never check in. ZH_TEST_GRAYSCALE=1 draws every 2D image grey (as disabled
+buttons are drawn), ZH_TEST_GRAYSCALE=2 does the same and also takes DOT3 away from the
+device caps (the way without DOT3, VMware's). Applies to the state before and after
+Weg 5 render2d.
+
+--- a/GeneralsMD/Code/Libraries/Source/WWVegas/WW3D2/render2d.cpp
++++ b/GeneralsMD/Code/Libraries/Source/WWVegas/WW3D2/render2d.cpp
+@@ -600,6 +600,8 @@ void Render2DClass::Render()
+ 	if ( !Indices.Count() || IsHidden) {
+ 		return;
+ 	}
++	if (getenv("ZH_TEST_GRAYSCALE"))
++		IsGrayScale = true;
+
+ 	// save the view and projection matrices since we're nuking them
+ 	Matrix4x4 view,proj;
+--- a/Core/Libraries/Source/WWVegas/WW3D2/dx8caps.h
++++ b/Core/Libraries/Source/WWVegas/WW3D2/dx8caps.h
+@@ -235,3 +235,3 @@
+ 	bool Support_ModAlphaAddClr() const { return SupportModAlphaAddClr; }
+-	bool Support_Dot3() const { return SupportDot3; }
++	bool Support_Dot3() const { const char * t = getenv("ZH_TEST_GRAYSCALE"); return SupportDot3 && !(t && t[0] == '2'); }
+ 	bool Support_PointSprites() const { return SupportPointSprites; }
