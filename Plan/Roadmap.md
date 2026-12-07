@@ -6,7 +6,7 @@ Basis: Vanilla Zero Hour + eigene Engine (Fork TheSuperHackers). Siehe [[Entsche
 ## Wer arbeitet gerade woran
 - **Kollege** (zweiter PC, seit 2026-12-06):
   - **Erledigt 2026-12-07 nachmittags:** Aufgaben 1–3 aus [[Anleitung-Kollege]] (Ursache Textur-Schatten auf NVIDIA, Prüf-Frames für Weg Schritt 5, `textur-schatten.rep`), Ergebnisse in [[Replays/Liste]]. Offen: ein Replay mit Wellen am Strand.
-  - **Jetzt:** neue Aufgaben 1–3 aus [[Anleitung-Kollege]] (2026-12-07 abends): `wellen.rep`, Gegenprobe Weg 5 auf NVIDIA mit echten Replays, `all-maps.py` mit Kampagnenkarten.
+  - **Erledigt (2026-12-07 abends):** Aufgaben 1–3 aus [[Anleitung-Kollege]]: `wellen.rep`, Gegenprobe Weg 5 auf NVIDIA (56/56 gleich, Bäume offen bis W3DTreeBuffer abgehakt), `all-maps.py --campaign` (Zweig `kollege/kampagnen`).
   - Auf dem zweiten PC: Engine in `C:\Users\leonh\ZH-Engine` (Zweig `dx11`, Build von `4c12252f`), Testordner `D:\ZH-Engine-Test` (Hardlinks/Junctions auf die Steam-Installation in `D:\SteamLibrary`, die liegt auf D:; `Data` ist seit 2026-12-07 ein echter Ordner mit Junctions auf die Unterordner und eigenem `INI`), Start über die Desktop-Verknüpfung „ZH-Engine starten“. Ältere exe daneben als `generalszh-bddba6f8.exe`, Basis als `generalszh-base-0e728c77d.exe` (ohne `capture.patch`).
 
 ## Etappe 1 — Fundament ✅
