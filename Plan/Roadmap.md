@@ -5,8 +5,7 @@ Basis: Vanilla Zero Hour + eigene Engine (Fork TheSuperHackers). Siehe [[Entsche
 
 ## Wer arbeitet gerade woran
 - **Kollege** (zweiter PC, seit 2026-12-06):
-  - **Jetzt: nichts in Arbeit.** Die freien Aufgaben 1 bis 5 aus [[Anleitung-Kollege]] sind erledigt (2026-12-07); 6 und 7 übernimmt ein anderer Kollege. Das NVIDIA-Ergebnis (Aufgabe 5, `chip=11`) steht in [[Plan/DirectX11]] bei den Prüflücken und muss vom Haupt-PC noch nach [[Plan/Effekte]] (4e) übertragen werden.
-  - Was schon erledigt ist, steht in [[Anleitung-Kollege]]. Die Skripte liegen auf eigenen Engine-Zweigen (nicht in `dx11` gemischt): `all-maps.py` auf `kollege/alle-karten`, `texture-mappers.py` auf `kollege/texture-mapper`, `screen-filter-scripts.py` auf `kollege/bildschirmfilter`.
+  - **Jetzt:** neue Aufgaben 1–3 aus [[Anleitung-Kollege]] (2026-12-07): Umrisse hinter Gebäuden zählen (für 4h), Textur-Schatten als Mod testen (für 4j), Skript-Blenden-Replay (`W3DStatusCircle`). Erledigtes steht dort kurz; seine drei Skripte sind in `dx11` übernommen.
   - Auf dem zweiten PC: Engine in `C:\Users\leonh\ZH-Engine` (Zweig `dx11`, Build von `bddba6f8`), Testordner `D:\ZH-Engine-Test` (Hardlinks/Junctions auf die Steam-Installation in `D:\SteamLibrary`, die liegt auf D:), Start über die Desktop-Verknüpfung „ZH-Engine starten“.
 
 ## Etappe 1 — Fundament ✅
