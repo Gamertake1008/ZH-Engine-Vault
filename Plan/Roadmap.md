@@ -5,8 +5,8 @@ Basis: Vanilla Zero Hour + eigene Engine (Fork TheSuperHackers). Siehe [[Entsche
 
 ## Wer arbeitet gerade woran
 - **Kollege** (zweiter PC, seit 2026-12-06):
-  - **Jetzt:** neue Aufgaben 1–3 aus [[Anleitung-Kollege]] (2026-12-07): Umrisse hinter Gebäuden zählen (für 4h), Textur-Schatten als Mod testen (für 4j), Skript-Blenden-Replay (`W3DStatusCircle`). Erledigtes steht dort kurz; seine drei Skripte sind in `dx11` übernommen.
-  - Auf dem zweiten PC: Engine in `C:\Users\leonh\ZH-Engine` (Zweig `dx11`, Build von `bddba6f8`), Testordner `D:\ZH-Engine-Test` (Hardlinks/Junctions auf die Steam-Installation in `D:\SteamLibrary`, die liegt auf D:), Start über die Desktop-Verknüpfung „ZH-Engine starten“.
+  - **Jetzt:** neue Aufgaben 1–3 aus [[Anleitung-Kollege]] (2026-12-07). Aufgabe 1: Replays gezählt, `clears=0`, das Gefecht mit 8 Farben fehlt noch. Aufgabe 2 wartet auf den Haupt-PC: Textur-Schatten wird nicht gezeichnet, schon mit `bddba6f8`, [[Replays/Liste]]. Aufgabe 3: Gefecht wird aufgenommen. Seine drei Skripte sind in `dx11` übernommen.
+  - Auf dem zweiten PC: Engine in `C:\Users\leonh\ZH-Engine` (Zweig `dx11`, Build von `4c12252f`), Testordner `D:\ZH-Engine-Test` (Hardlinks/Junctions auf die Steam-Installation in `D:\SteamLibrary`, die liegt auf D:; `Data` ist seit 2026-12-07 ein echter Ordner mit Junctions auf die Unterordner und eigenem `INI`), Start über die Desktop-Verknüpfung „ZH-Engine starten“. Ältere exe daneben als `generalszh-bddba6f8.exe`, Basis als `generalszh-base-0e728c77d.exe` (ohne `capture.patch`).
 
 ## Etappe 1 — Fundament ✅
 - [x] TheSuperHackers-Code geklont → `Desktop\ZH-Engine`, privat auf GitHub `Gamertake1008/ZH-Engine`
