@@ -5,7 +5,7 @@ Basis: Vanilla Zero Hour + eigene Engine (Fork TheSuperHackers). Siehe [[Entsche
 
 ## Wer arbeitet gerade woran
 - **Kollege** (zweiter PC, seit 2026-12-06):
-  - **Jetzt:** neue Aufgaben 1–3 aus [[Anleitung-Kollege]] (2026-12-07). Aufgabe 1: Replays und zwei 8-Spieler-Gefechte gezählt, `clears=0`, höchstens 6 Farben gleichzeitig; der 8-Farben-Fall fehlt noch. Aufgabe 2 wartet auf den Haupt-PC: Auf NVIDIA (zweiter PC) sind Textur-Schatten unsichtbar, auch mit `projection-test.patch`, [[Replays/Liste]]. Aufgabe 3 ✅ `blitze.rep`. Seine drei Skripte sind in `dx11` übernommen.
+  - **Jetzt:** neue Aufgaben 1–3 aus [[Anleitung-Kollege]] (2026-12-07 nachmittags): Textur-Schatten auf NVIDIA (Ursache), Prüfbilder für die Dateien von Weg Schritt 5, Mod-Replay mit Textur-Schatten.
   - Auf dem zweiten PC: Engine in `C:\Users\leonh\ZH-Engine` (Zweig `dx11`, Build von `4c12252f`), Testordner `D:\ZH-Engine-Test` (Hardlinks/Junctions auf die Steam-Installation in `D:\SteamLibrary`, die liegt auf D:; `Data` ist seit 2026-12-07 ein echter Ordner mit Junctions auf die Unterordner und eigenem `INI`), Start über die Desktop-Verknüpfung „ZH-Engine starten“. Ältere exe daneben als `generalszh-bddba6f8.exe`, Basis als `generalszh-base-0e728c77d.exe` (ohne `capture.patch`).
 
 ## Etappe 1 — Fundament ✅
