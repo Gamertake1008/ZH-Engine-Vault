@@ -94,6 +94,7 @@ Gezählt mit `dx11` `6542bb6c7` + Patch, jedes Replay ganz (Tournament City bis 
 | `W3DWaterTracks` | eine `.wak`-Datei neben der Karte (19 Karten, u. a. Tournament Desert, Bombardment Beach, Flash Fire, Seaside Mutiny, TournamentA/B). Wird ohne Sichtprüfung immer gezeichnet | `wellen.rep` (Bombardment Beach, aus `all-maps.py make`); `emp-patriot` zeichnet sie zwar, aber nie im Bild | wellen: jeder Frame (182 Aufrufe je Frame) | wellen `80,140,150` (1.152 / 40.691 / 56.757 Pixel); emp-patriot keiner |
 | `W3DSmudge` | Partikel mit `ParticleName = SMUDGE.tga`: `MicrowaveEmitter` (FX `FX_MicrowaveTankEmitter` der Waffe `MicrowaveTankEmitterWeapon`, Mikrowellen-Panzer) und `GPSMicrowaveScambler` (GPS-Störsender). Typ `SMUDGE` steht in keiner INI, das Spiel erkennt sie am Namen | `textur-schatten` (nur mit Mod-INI abspielen, Punkt 6) | 7.033–8.105, 8.146–9.926 | textur-schatten `7100,7500,8500,9000,9500,9900` (63.379–147.623 Pixel, 7–16 %); `5400` und `8000` ohne Smudge im Bild |
 | `W3DTerrainParticles` | nur `IsGroundAligned = Conforming`, das steht in **keiner** EA-INI. Ohne Mod nie gezeichnet | keines; mit Test-INI (alle 145 `IsGroundAligned = Yes` → `Conforming` in einer losen `Data\INI\ParticleSystem.ini`) `tournament-city` 5.255–5.652 | – | nur mit Test-INI: tournament-city `5260,5280,5380,5470,5520,5560,5630,5650` (605–24.703 Pixel). Rezept: `ParticleSystem.ini` aus `INIZH.big` kopieren, jedes `IsGroundAligned = Yes` durch `Conforming` ersetzen, als lose Datei nach `Data\INI\` legen, danach entfernen |
+| `DecalMeshClass` (Abziehbilder, `Render_Decal_Meshes`, Z-Verschiebung 8) | nichts: Das Spiel legt nie ein `DecalSystemClass` an, keine INI und kein Modell erreicht den Weg (Abschnitt „Abziehbilder“ unten) | keines; in allen 159 Läufen 0 angelegt | nie | – |
 
 - Smudge: Der Mikrowellen-Panzer kann laut Nutzer weder Infanterie töten noch Gebäude räumen. Sein Strahl wird trotzdem gezeichnet, solange er feuert.
 - **Wellen am Strand (2026-12-07 abends):** Ein selbst gespieltes Gefecht taugt dafür nicht. Das Replay speichert die Kamera nicht, beim Abspielen bleibt sie an der Startbasis (Nutzer-Replay Bombardment Beach, 1.865 Frames: Wellen in jedem Frame gezeichnet, in keinem der 12 Bilder 150–1.800 sichtbar). `wellen.rep` ist deshalb das künstliche Replay aus `scripts/renderer/all-maps.py make --maps "bombardment beach"`: Ein Beobachter führt die Kamera über Startpunkte und ein 3×3-Raster, je 10 Frames, Bilder bei `60,70,…,160`. Mit `ZH_TEST_EFFECTS_OFF=water-tracks` ändern sich die Frames 80, 140 und 150, zwei Läufe sind bei allen 11 Bildern pixelgleich. Neu erzeugen geht jederzeit mit dem Skript (gleicher Seed). Gebaut mit `dx11` `6542bb6c7` + `effects-test.patch`.
@@ -184,6 +185,140 @@ Die Stufen untereinander sind ebenfalls verschieden, der Abstand wird aber klein
 3. Replay mit `-win -xres 1280 -yres 720 -noaudio -nomusic -noFPSLimit -replay pruefluecken\<name>.rep -captureFrames <liste> -captureDir <ordner>` aufnehmen, zweimal, dann vergleichen.
 4. Danach die gesicherte Datei zurückkopieren und den Hash vergleichen. Auf dem zweiten PC sind `Options_Instance02.ini` und `Options.ini` danach wieder gleich der Sicherung (Hash geprüft).
 - `messung1.rep` liegt im Vault unter `Messungen/`. Für den Lauf muss es nach `Replays\pruefluecken\` kopiert werden.
+
+## Shader-Kombinationen (neue Aufgabe 1, 2026-12-08)
+Vorarbeit für `shader.cpp`. Gezählt auf dem zweiten PC (RTX 3060) mit `dx11` `39d7c3abe` + [[Werkzeuge/shader-zaehl-test.patch]] (nur lokal, nie einchecken).
+- `ZH_TEST_SHADERBITS=<Datei>`: zählt bei **jedem Zeichenaufruf** die `ShaderBits` des Wrapper-Zustands.
+  - `DX8Wrapper::Draw`: `indexed`.
+  - `Renderer::Draw_Points`: `points`.
+  - `Renderer::Draw_User_Primitives`: `up`. Dieser Weg wendet `ShaderClass` nicht an, gezählt ist der zuletzt angewendete Shader.
+  - Je Kombination stehen in der Datei Anzahl und erster Logik-Frame.
+- `ZH_TEST_TRACKSHADER=hex,hex`: schreibt jeden Frame, in dem diese Kombinationen gezeichnet werden.
+- `ZH_TEST_SKIPSHADER=hex`: lässt die Zeichenaufrufe mit dieser Kombination weg.
+- Derselbe Patch zählt auch die Abziehbilder, die Textur-Formate und die Kantenglättung (Abschnitte unten).
+
+**Gezählt wurden 159 Läufe:**
+
+| Gruppe | Läufe | Wie weit |
+|---|---|---|
+| `messung1` | 1 | bis Frame 9.000 |
+| Hauptmenü | 1 | `-nologo`, bis Frame 900 |
+| Prüf-Replays | 11 | jedes ganz, tournament-city bis 13.500 |
+| Mehrspielerkarten | 62 | `all-maps.py` |
+| Kampagnenkarten | 85 | `all-maps.py --campaign` |
+
+Ergebnis:
+- Es gibt **35 Kombinationen**.
+- 20 davon kommen in `messung1` vor, **15 nicht**.
+- **`messung-wasser.rep` liegt auf dem zweiten PC nicht vor.** Der Vergleich ist deshalb nur gegen `messung1`. Ein Teil der 15 kommt vielleicht in messung-wasser vor.
+- „zuerst gesehen“ ist der erste Lauf in der Reihenfolge der Zählung (messung1, Menü, Prüf-Replays, Karten), nicht der früheste im Spiel.
+
+| Bits | Einstellungen | Zeichenaufrufe (davon `up`/`points`) | Läufe | messung1 | zuerst gesehen (Lauf, Frame) |
+|---|---|---|---|---|---|
+| `0009441b` | Tiefe LEQUAL, schreibt, Mischen ONE/ZERO, Verlauf MODULATE, Textur, Cull | 32.517.402 (up 128646) | 158 | ja | messung/messung1, Frame 1 |
+| `000984b7` | Tiefe ALWAYS, schreibt nicht, Mischen SRC_ALPHA/INV_SRC_ALPHA, Verlauf MODULATE, Textur, Cull | 9.722.369 | 159 | ja | messung/messung1, Frame 0 |
+| `000184b3` | Tiefe LEQUAL, schreibt nicht, Mischen SRC_ALPHA/INV_SRC_ALPHA, Verlauf MODULATE, Textur, kein Cull | 5.310.515 | 118 | nein | menue/menue, Frame 1 |
+| `000984b3` | Tiefe LEQUAL, schreibt nicht, Mischen SRC_ALPHA/INV_SRC_ALPHA, Verlauf MODULATE, Textur, Cull | 4.316.670 (points 137163) | 158 | ja | messung/messung1, Frame 2 |
+| `00094433` | Tiefe LEQUAL, schreibt nicht, Mischen ONE/ONE, Verlauf MODULATE, Textur, Cull | 3.874.329 | 139 | ja | messung/messung1, Frame 155 |
+| `000884b7` | Tiefe ALWAYS, schreibt nicht, Mischen SRC_ALPHA/INV_SRC_ALPHA, Verlauf MODULATE, ohne Textur, Cull | 2.779.607 | 159 | ja | messung/messung1, Frame 0 |
+| `00090053` | Tiefe LEQUAL, schreibt nicht, Mischen ZERO/SRC_COLOR, Verlauf DISABLE, Textur, Cull | 2.643.224 | 159 | ja | messung/messung1, Frame 1 |
+| `0029441b` | Tiefe LEQUAL, schreibt, Mischen ONE/ZERO, Verlauf MODULATE, Textur, Cull, Detail-Farbe SCALE | 2.314.260 | 159 | ja | messung/messung1, Frame 1 |
+| `000144b3` | Tiefe LEQUAL, schreibt nicht, Mischen ONE/INV_SRC_ALPHA, Verlauf MODULATE, Textur, kein Cull | 2.311.670 | 148 | ja | messung/messung1, Frame 1 |
+| `000d441b` | Tiefe LEQUAL, schreibt, Mischen ONE/ZERO, Verlauf MODULATE, Textur, Alpha-Test, Cull | 1.621.316 | 155 | ja | messung/messung1, Frame 1 |
+| `00014433` | Tiefe LEQUAL, schreibt nicht, Mischen ONE/ONE, Verlauf MODULATE, Textur, kein Cull | 984.672 | 16 | nein | menue/menue, Frame 367 |
+| `0008441b` | Tiefe LEQUAL, schreibt, Mischen ONE/ZERO, Verlauf MODULATE, ohne Textur, Cull | 476.913 | 152 | ja | messung/messung1, Frame 1 |
+| `00094413` | Tiefe LEQUAL, schreibt nicht, Mischen ONE/ZERO, Verlauf MODULATE, Textur, Cull | 360.062 | 147 | ja | messung/messung1, Frame 1 |
+| `0005441b` | Tiefe LEQUAL, schreibt, Mischen ONE/ZERO, Verlauf MODULATE, Textur, Alpha-Test, kein Cull | 342.694 | 147 | ja | messung/messung1, Frame 464 |
+| `0009401b` | Tiefe LEQUAL, schreibt, Mischen ONE/ZERO, Verlauf DISABLE, Textur, Cull | 182.882 | 61 | ja | messung/messung1, Frame 155 |
+| `00084417` | Tiefe ALWAYS, schreibt nicht, Mischen ONE/ZERO, Verlauf MODULATE, ohne Textur, Cull | 125.504 (up 125504) | 150 | ja | messung/messung1, Frame 1 |
+| `00090453` | Tiefe LEQUAL, schreibt nicht, Mischen ZERO/SRC_COLOR, Verlauf MODULATE, Textur, Cull | 123.802 | 153 | ja | messung/messung1, Frame 464 |
+| `0001441b` | Tiefe LEQUAL, schreibt, Mischen ONE/ZERO, Verlauf MODULATE, Textur, kein Cull | 110.983 | 21 | nein | pruef/acht-farben-2, Frame 12760 |
+| `00094013` | Tiefe LEQUAL, schreibt nicht, Mischen ONE/ZERO, Verlauf DISABLE, Textur, Cull | 71.353 | 126 | nein | menue/menue, Frame 1 |
+| `000584bb` | Tiefe LEQUAL, schreibt, Mischen SRC_ALPHA/INV_SRC_ALPHA, Verlauf MODULATE, Textur, Alpha-Test, kein Cull | 59.070 | 72 | ja | messung/messung1, Frame 1 |
+| `0000441b` | Tiefe LEQUAL, schreibt, Mischen ONE/ZERO, Verlauf MODULATE, ohne Textur, kein Cull | 58.158 | 3 | nein | pruef/lights-out, Frame 1 |
+| `010984b3` | Tiefe LEQUAL, schreibt nicht, Mischen SRC_ALPHA/INV_SRC_ALPHA, Verlauf MODULATE, Textur, Cull, Detail-Alpha DETAIL | 53.234 | 82 | nein | pruef/acht-farben-2, Frame 1 |
+| `000d84bb` | Tiefe LEQUAL, schreibt, Mischen SRC_ALPHA/INV_SRC_ALPHA, Verlauf MODULATE, Textur, Alpha-Test, Cull | 41.528 | 82 | ja | messung/messung1, Frame 1460 |
+| `000884b3` | Tiefe LEQUAL, schreibt nicht, Mischen SRC_ALPHA/INV_SRC_ALPHA, Verlauf MODULATE, ohne Textur, Cull | 37.665 | 6 | nein | pruef/acht-farben-2, Frame 5648 |
+| `00014437` | Tiefe ALWAYS, schreibt nicht, Mischen ONE/ONE, Verlauf MODULATE, Textur, kein Cull | 20.415 | 5 | ja | messung/messung1, Frame 403 |
+| `000984bb` | Tiefe LEQUAL, schreibt, Mischen SRC_ALPHA/INV_SRC_ALPHA, Verlauf MODULATE, Textur, Cull | 17.659 | 20 | ja | messung/messung1, Frame 4271 |
+| `00094037` | Tiefe ALWAYS, schreibt nicht, Mischen ONE/ONE, Verlauf DISABLE, Textur, Cull | 5.440 | 158 | ja | messung/messung1, Frame 1 |
+| `00294433` | Tiefe LEQUAL, schreibt nicht, Mischen ONE/ONE, Verlauf MODULATE, Textur, Cull, Detail-Farbe SCALE | 3.180 | 7 | nein | all-maps-campaign/hovercraft, Frame 102 |
+| `00084632` | Tiefe EQUAL, schreibt nicht, Mischen ONE/ONE, Nebel SCALE_FRAGMENT, Verlauf MODULATE, ohne Textur, Cull | 2.548 | 1 | nein | pruef/acht-farben-2, Frame 10195 |
+| `00214433` | Tiefe LEQUAL, schreibt nicht, Mischen ONE/ONE, Verlauf MODULATE, Textur, kein Cull, Detail-Farbe SCALE | 2.243 | 4 | nein | all-maps/manic-aggression, Frame 172 |
+| `000884bb` | Tiefe LEQUAL, schreibt, Mischen SRC_ALPHA/INV_SRC_ALPHA, Verlauf MODULATE, ohne Textur, Cull | 110 | 3 | nein | all-maps-campaign/md_chi05_intro, Frame 62 |
+| `00084633` | Tiefe LEQUAL, schreibt nicht, Mischen ONE/ONE, Nebel SCALE_FRAGMENT, Verlauf MODULATE, ohne Textur, Cull | 88 | 2 | nein | pruef/acht-farben, Frame 21254 |
+| `0049441b` | Tiefe LEQUAL, schreibt, Mischen ONE/ZERO, Verlauf MODULATE, Textur, Cull, Detail-Farbe ADD | 70 | 5 | nein | all-maps/free-fire-zone, Frame 142 |
+| `004984b3` | Tiefe LEQUAL, schreibt nicht, Mischen SRC_ALPHA/INV_SRC_ALPHA, Verlauf MODULATE, Textur, Cull, Detail-Farbe ADD | 70 | 5 | nein | all-maps/free-fire-zone, Frame 142 |
+| `0005451b` | Tiefe LEQUAL, schreibt, Mischen ONE/ZERO, Nebel an, Verlauf MODULATE, Textur, Alpha-Test, kein Cull | 10 | 1 | nein | all-maps/seaside-mutiny, Frame 102 |
+
+**Prüfstellen für die 15 Kombinationen, die in messung1 fehlen:**
+- „Pixel anders“ heißt: Bild mit `ZH_TEST_SKIPSHADER=<Kombination>` gegen das normale Bild.
+- „Zwei Läufe gleich“: Lauf a gegen Lauf b, `imagediff --tolerance 0 --max-bad-percent 0`.
+- Aufgenommen mit bis zu 12 Spielen gleichzeitig. Bei tournament-city war ein dritter Kontroll-Lauf in derselben Runde bei allen 8 Bildern gleich.
+
+| Kombination | Was es ist (gekürzt) | Prüfstelle | Pixel anders ohne sie | zwei Läufe gleich |
+|---|---|---|---|---|
+| `000184b3` | Alpha-Mischen, ohne Cull | tournament-city `2407,3169,5400,12741,12818` | 3.435 / 3.409 / 6.953 / 22.325 / 42.781 | ja |
+| `00014433` | Addieren (ONE/ONE), ohne Cull | tournament-city `5400,12715,12741,12818` | 11.938 / 2.750 / 27.416 / 420 | ja |
+| `0001441b` | deckend, ohne Cull | tournament-city `2407,12818` | 13 / 31 | ja |
+| `010984b3` | Alpha-Mischen, Detail-Alpha DETAIL | tournament-city `1641,2407,3169` | 2.451 / 2.621 / 627 | ja |
+| `000884b3` | Alpha-Mischen, ohne Textur | tournament-city `5400,12715` | 38 / 668 | ja |
+| `00094013` | ONE/ZERO, schreibt keine Tiefe, Verlauf DISABLE | seaside-mutiny `152,156,160` (all-maps); md_gla03 `66,70` | 68.759 / 68.750 / 68.785; 109.745 / 109.744 | ja |
+| `00084632` | Tiefe EQUAL, Addieren, Nebel SCALE_FRAGMENT, ohne Textur | acht-farben-2 `12300,12509` | 113 / 138 | ja |
+| `0049441b` | deckend, Detail-Farbe ADD | free-fire-zone `142,146,150` (all-maps) | 2.207 je Bild | ja |
+| `004984b3` | Alpha-Mischen, Detail-Farbe ADD | free-fire-zone `142,146,150` (all-maps) | 2.886 je Bild | ja |
+| `00214433` | Addieren, ohne Cull, Detail-Farbe SCALE | manic-aggression `175,180` (all-maps) | 165 je Bild | ja |
+| `000884bb` | Alpha-Mischen, schreibt Tiefe, ohne Textur | md_gla02 `92,96` (all-maps-campaign) | 1 je Bild | ja |
+| `0000441b` | deckend, ohne Textur, ohne Cull | gezeichnet in tournament-city (6.971 Frames) und lights-out (1–363) | 0 bei tournament-city `2407,9820` und lights-out `120,240,300,360` | – |
+| `00084633` | wie `00084632`, aber Tiefe LEQUAL | gezeichnet in tournament-city 4.061–4.738 (30 Frames) und acht-farben | 0 bei `4061,4065,4070,4730` | – |
+| `0005451b` | deckend, **Nebel an**, Alpha-Test, ohne Cull | nur seaside-mutiny 102–111, 1 Aufruf je Frame | 0 bei `102`–`111` | – |
+| `00294433` | Addieren, Detail-Farbe SCALE | nur Kampagnenkarten (hovercraft, md_gla03, md_usa02 …) | 0 bei hovercraft `105,112,120`, md_gla03 `82,86,90` | – |
+
+Was beim Suchen auffiel:
+- **Unter Last weicht tournament-city an späten Frames ab.** Frame 9995 war in einer Runde mit 12 Spielen gleichzeitig zwischen a und b 54.382 Pixel anders. Die Frames oben waren in beiden Runden gleich. Grund ist wohl die dynamische Detailstufe ([[Technik-Fallen]]).
+- **Kampagnenkarten sind teils nicht wiederholbar.** md_chi05_intro und md_usa02 weichen schon zwischen a und b ab (Ladebildschirm, siehe [[Plan/DirectX11]], Werkzeuge). Für `000884bb` ist deshalb md_gla02 genommen.
+- **Vier Kombinationen werden gezeichnet, ohne dass man es im Bild sieht** (letzte vier Zeilen). Prüfbar sind sie nur über die Zählung, also über den Vergleich der Zeichenzustände.
+- **`0005451b` hat das Nebel-Bit an.** Ob D3D-Nebel dabei wirklich gezeichnet wird, ist nicht gemessen (laut Code schaltet die Szene ihn nie ein).
+
+## Abziehbilder (neue Aufgabe 2, 2026-12-08): kommen in Zero Hour nicht vor
+- **Im Code:** Eine `DecalMeshClass` entsteht nur in `MeshClass::Create_Decal`. Dafür braucht es einen `DecalGeneratorClass` aus einem `DecalSystemClass` (`Lock_Decal_Generator`). Weder `GameEngine` noch `GameEngineDevice` legen je ein `DecalSystemClass` an oder rufen `Create_Decal` auf. Das tun nur `composite.cpp`, `hlod.cpp` und `mesh.cpp` innerhalb von WW3D2, die es weiterreichen. `w3d_file.h` kennt keinen Abziehbild-Block, Modelle bringen also keine mit.
+- **Gemessen:** In allen 159 Läufen der Zählung oben (Replays, alle 62 Mehrspieler- und 85 Kampagnenkarten, Hauptmenü) zählt der Patch **0 angelegte `DecalMeshClass`** und keinen Frame, in dem `Render_Decal_Meshes` etwas zu zeichnen hat. Der Schalter `ZH_TEST_DECALS_OFF` hat deshalb nichts zum Weglassen.
+- **Nicht zu verwechseln mit:**
+  - den „decals“ im Spiel-Code: Das sind die Textur-Schatten und Bodenmarken (`W3DProjectedShadow`, `W3DShadow`), ein eigener Weg.
+  - `GRADIENT_DISABLE`: Das steht im Code als „OpenGL ‚decal‘ texture blend“ und ist ein Shader-Wert, kein Abziehbild.
+- **Wodurch könnten Abziehbilder entstehen?** Nur durch neuen Code, der ein `DecalSystemClass` anlegt. Weder eine INI noch ein Modell kommt an diesen Weg heran, also auch keine Mod. Für den Umbau heißt das: `Render_Decal_Meshes` mit `ZBIAS 8` ist im Spiel toter Code, ein Prüfbild gibt es nicht.
+
+## 16-Bit-Texturen und Textur-Formate (neue Aufgabe 4, 2026-12-08)
+**Kann das Spiel Texturen in 16 Bit laden?** Ohne Code-Änderung nur in Notfällen.
+- `Options.ini` hat keinen Eintrag für die Bit-Tiefe, die Befehlszeile hat keinen Schalter, die Detailstufe ändert sie nicht.
+- `W3DDisplay::init` setzt die Textur-Bit-Tiefe auf die Bit-Tiefe der Anzeige, und die ist 32. 16 Bit gibt es nur in zwei Fällen:
+  - wenn das Gerät mit 32 Bit nicht entsteht (zweiter Versuch, „Voodoo“);
+  - wenn im Fenster der Desktop selbst 16 Bit hat (`Get_Device_Resolution`, dann wird in `Get_Valid_Texture_Format` A8R8G8B8 zu A4R4G4B4 und X8R8G8B8 zu R5G6B5).
+- Den Desktop auf 16 Bit zu stellen habe ich nicht versucht. Das wäre eine Windows-Einstellung, über den Kompatibilitätsmodus „Reduzierter Farbmodus“.
+- Nebenbei: `DEFAULT_TEXTURE_BIT_DEPTH` ist 16. Bis `W3DDisplay` die 32 setzt, steht die Textur-Bit-Tiefe also auf 16 (der Patch meldet direkt nach dem Gerätestart `texbits=16`). Texturen, die vor dieser Zeile angelegt werden, kämen als 16 Bit heraus.
+
+**Prüfbilder mit 16 Bit über einen lokalen Schalter:** `ZH_TEST_TEXBITS=16` im selben Patch setzt nach dem Start `Set_Texture_Bitdepth(16)`.
+- `messung1` `300,900,1800,3600`: zwei Läufe mit 16 Bit gleich (4 von 4).
+- Gegen 32 Bit (dieselbe exe ohne Schalter) sind **177.615–177.772 Pixel anders (19,3 %)**, in allen vier Bildern fast gleich viel. Betroffen sein können nur die unkomprimierten Formate (A8R8G8B8 → A4R4G4B4, X8R8G8B8 → R5G6B5). DXT bleibt DXT.
+- Die exe mit Patch, aber ohne Schalter, zeichnet genau wie die saubere `39d7c3abe` (0 Pixel).
+- Es wurde keine Options-Datei geändert.
+
+**Welche Textur-Formate vorkommen** (alle 159 Läufe, Anzahl angelegter Texturen; `texload` = aus Datei geladen, Quelle → angelegt):
+
+| Format | Anzahl | Woher |
+|---|---|---|
+| DXT1 → **DXT2** | 41.654 | DDS-Dateien. **Auf NVIDIA schaltet `DX8Caps::Vendor_Specific_Hacks` DXT1 ab** („DXT1 is broken on NVidia hardware“), `Get_Valid_Texture_Format` nimmt dann DXT2. Auf AMD bleibt es DXT1. Die DX8-Referenzbilder sind also je nach Karte mit anderem Format entstanden |
+| DXT5 | 42.101 | DDS-Dateien |
+| DXT3 | 3 | DDS, nur Hauptmenü, acht-farben, tournament-city |
+| A8R8G8B8 | 3.450 | u. a. TGA mit Alpha (1.479 Ladevorgänge) und 318 Renderziele (Pool Default) |
+| X8R8G8B8 | 548 | TGA ohne Alpha (R8G8B8 → X8R8G8B8, 381 Ladevorgänge) |
+| A4R4G4B4 | 171.492 | fast alles Schrift (`render2dsentence.cpp`, `font3d.cpp`), dazu Radar und eine weiße 1×1-Textur |
+| A1R5G5B5 | 318 | Gelände (`TerrainTex.cpp`), 2 je Lauf |
+| R5G6B5 | 159 | 1 je Lauf (Anleger nicht einzeln zugeordnet; im Code legen `W3DRadar.cpp` und `W3DDisplay.cpp` R5G6B5 an) |
+
+Nicht vorgekommen: L8, A8, P8, A8L8, die Bumpmap-Formate und DXT4. Ein Format, das die Karte nicht kann, kam auf NVIDIA nur bei DXT1 vor.
+
+EOF
 
 ## Noch offen
 - Wasser-Gitter: nur auf Generals-Kampagnenkarten (CHI03, GLA01, USA06), siehe [[Plan/DirectX11]].

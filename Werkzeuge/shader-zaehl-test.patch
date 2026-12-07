@@ -1,0 +1,302 @@
+TEST ONLY, never check in (Kollege, 2026-12-08). Counting patch for dx11 39d7c3abe:
+ZH_TEST_SHADERBITS=<file> counts ShaderBits per draw call, texture formats (texcreate/texload),
+decal meshes and the MSAA checks; ZH_TEST_TRACKSHADER=hex,hex logs the frames of these combinations;
+ZH_TEST_SKIPSHADER=hex leaves those draws out; ZH_TEST_DECALS_OFF skips Render_Decal_Meshes;
+ZH_TEST_TEXBITS=16 sets the texture bit depth to 16 after start.
+
+diff --git a/Core/GameEngineDevice/Source/W3DDevice/GameClient/W3DDisplay.cpp b/Core/GameEngineDevice/Source/W3DDevice/GameClient/W3DDisplay.cpp
+index 7ed39aad8e..45b205eb1e 100644
+--- a/Core/GameEngineDevice/Source/W3DDevice/GameClient/W3DDisplay.cpp
++++ b/Core/GameEngineDevice/Source/W3DDevice/GameClient/W3DDisplay.cpp
+@@ -916,6 +916,7 @@ void W3DDisplay::init()
+ 			// Texture filtering must also be updated after render device initialization
+ 			if (renderDeviceError == WW3D_ERROR_OK) {
+ 				TheWritableGlobalData->m_antiAliasLevel = (UnsignedInt)WW3D::Get_MSAA_Mode();
++				{ extern void ZhTest_Count(const char * key); char b[96]; snprintf(b, sizeof(b), "msaa game level after start=%u texbits=%d", (unsigned)TheWritableGlobalData->m_antiAliasLevel, WW3D::Get_Texture_Bitdepth()); ZhTest_Count(b); }
+ 				WW3D::Set_Texture_Filter(TheWritableGlobalData->m_textureFilteringMode);
+ 				TheWritableGlobalData->m_textureFilteringMode = WW3D::Get_Texture_Filter();
+ 				WW3D::Set_Anisotropy_Level(TheWritableGlobalData->m_textureAnisotropyLevel);
+@@ -935,6 +936,7 @@ void W3DDisplay::init()
+ 			return;
+ 		}
+ 		WW3D::Set_Texture_Bitdepth(getBitDepth());
++		if (getenv("ZH_TEST_TEXBITS") && atoi(getenv("ZH_TEST_TEXBITS")) == 16) WW3D::Set_Texture_Bitdepth(16); // local test switch, never checked in
+ 
+ 		//Check if level was never set and default to setting most suitable for system.
+ 		if (TheGameLODManager->getStaticLODLevel() == STATIC_GAME_LOD_UNKNOWN)
+@@ -1935,6 +1937,7 @@ void W3DDisplay::step()
+ //DECLARE_PERF_TIMER(W3DDisplay_draw)
+ void W3DDisplay::draw()
+ {
++	extern unsigned g_zhTestFrame; g_zhTestFrame = TheGameLogic ? TheGameLogic->getFrame() : 0;
+ 	//USE_PERF_TIMER(W3DDisplay_draw)
+ 
+ 	extern HWND ApplicationHWnd;
+diff --git a/Core/Libraries/Source/WWVegas/WW3D2/Backend/DX8Backend.cpp b/Core/Libraries/Source/WWVegas/WW3D2/Backend/DX8Backend.cpp
+index 04bd37a12e..5ee3007453 100644
+--- a/Core/Libraries/Source/WWVegas/WW3D2/Backend/DX8Backend.cpp
++++ b/Core/Libraries/Source/WWVegas/WW3D2/Backend/DX8Backend.cpp
+@@ -25,6 +25,8 @@
+ #include "WW3D2/dx8wrapper.h"
+ #include "WW3D2/dx8caps.h"
+ #include "WW3D2/drawstatelog.h"
++void ZhTest_Shader(const char * kind, unsigned bits);
++extern unsigned g_zhLastShader;
+ #include "WW3D2/Backend/DX8Effects.h"
+ #include "WW3D2/formconv.h"
+ #include "WW3D2/surfaceclass.h"
+@@ -431,6 +433,7 @@ void Renderer::Draw_User_Primitives(RenderPrimitive type, unsigned int primitive
+     WWASSERT(stride == VertexFormatInfoClass::Get_Vertex_Size(format));
+     DX8Wrapper::Set_Vertex_Shader(To_D3D_FVF(format));
+     DrawStateLog::Record("up", D3DTypes[type]);
++    ZhTest_Shader("up", g_zhLastShader);
+     device->DrawPrimitiveUP(D3DTypes[type], primitive_count, vertices, stride);
+ }
+ 
+@@ -607,6 +610,7 @@ void Renderer::Draw_Points(unsigned int start_vertex, unsigned int count)
+ {
+     DX8Wrapper::Apply_Render_State_Changes();
+     DrawStateLog::Record("points", D3DPT_POINTLIST);
++    ZhTest_Shader("points", g_zhLastShader);
+     DX8Wrapper::_Get_D3D_Device8()->DrawPrimitive(D3DPT_POINTLIST, start_vertex, count);
+ }
+ 
+diff --git a/Core/Libraries/Source/WWVegas/WW3D2/dx8renderer.cpp b/Core/Libraries/Source/WWVegas/WW3D2/dx8renderer.cpp
+index 80f9710a96..06546ff6db 100644
+--- a/Core/Libraries/Source/WWVegas/WW3D2/dx8renderer.cpp
++++ b/Core/Libraries/Source/WWVegas/WW3D2/dx8renderer.cpp
+@@ -2174,15 +2174,19 @@ void DX8MeshRendererClass::Add_To_Render_List(DecalMeshClass * decalmesh)
+ 	visible_decal_meshes = decalmesh;
+ }
+ 
++void ZhTest_Count(const char * key);
+ void DX8MeshRendererClass::Render_Decal_Meshes()
+ {
+ 	DecalMeshClass * decal_mesh = visible_decal_meshes;
+ 	if (!decal_mesh) return;
++	ZhTest_Count("decal frames with decals");
++	if (getenv("ZH_TEST_DECALS_OFF")) { visible_decal_meshes = nullptr; return; }
+ 
+ 	DX8Wrapper::Set_DX8_Render_State(D3DRS_ZBIAS,8);
+ 
+ 	while (decal_mesh != nullptr) {
+ 		decal_mesh->Render();
++		ZhTest_Count("decal meshes rendered");
+ 		decal_mesh = decal_mesh->Peek_Next_Visible();
+ 	}
+ 	visible_decal_meshes = nullptr;
+diff --git a/Core/Libraries/Source/WWVegas/WW3D2/dx8wrapper.cpp b/Core/Libraries/Source/WWVegas/WW3D2/dx8wrapper.cpp
+index 3b002e592e..4cc0eee752 100644
+--- a/Core/Libraries/Source/WWVegas/WW3D2/dx8wrapper.cpp
++++ b/Core/Libraries/Source/WWVegas/WW3D2/dx8wrapper.cpp
+@@ -82,6 +82,10 @@
+ 
+ #include "shdlib.h"
+ #include "drawstatelog.h"
++void ZhTest_Count(const char * key);
++void ZhTest_Shader(const char * kind, unsigned bits);
++void ZhTest_Write();
++void ZhTest_End_Frame();
+ #include "Backend/DX8Effects.h"
+ 
+ const int DEFAULT_RESOLUTION_WIDTH = 640;
+@@ -352,6 +356,7 @@ bool DX8Wrapper::Init(void * hwnd, bool lite)
+ 
+ void DX8Wrapper::Shutdown()
+ {
++	ZhTest_Write();
+ 	DrawStateLog::Shutdown();
+ 	if (D3DDevice) {
+ 
+@@ -1121,6 +1126,17 @@ bool DX8Wrapper::Set_Render_Device(int dev, int width, int height, int bits, int
+ 		}
+ 	}
+ 
++	{
++		char b[256];
++		HRESULT h1 = D3DInterface->CheckDeviceMultiSampleType(CurRenderDevice, D3DDEVTYPE_HAL, _PresentParameters.BackBufferFormat, IsWindowed, D3DMULTISAMPLE_2_SAMPLES);
++		HRESULT h2 = D3DInterface->CheckDeviceMultiSampleType(CurRenderDevice, D3DDEVTYPE_HAL, _PresentParameters.BackBufferFormat, IsWindowed, D3DMULTISAMPLE_4_SAMPLES);
++		HRESULT h3 = D3DInterface->CheckDeviceMultiSampleType(CurRenderDevice, D3DDEVTYPE_HAL, _PresentParameters.BackBufferFormat, IsWindowed, D3DMULTISAMPLE_8_SAMPLES);
++		HRESULT h4 = D3DInterface->CheckDeviceMultiSampleType(CurRenderDevice, D3DDEVTYPE_HAL, _PresentParameters.AutoDepthStencilFormat, IsWindowed, D3DMULTISAMPLE_4_SAMPLES);
++		snprintf(b, sizeof(b), "msaa final=%d windowed=%d bits=%d back=%d depth=%d swap=%d check2=%08lx check4=%08lx check8=%08lx depth4=%08lx",
++			(int)MultiSampleAntiAliasing, (int)IsWindowed, BitDepth, (int)_PresentParameters.BackBufferFormat, (int)_PresentParameters.AutoDepthStencilFormat,
++			(int)_PresentParameters.SwapEffect, (unsigned long)h1, (unsigned long)h2, (unsigned long)h3, (unsigned long)h4);
++		ZhTest_Count(b);
++	}
+ 	_PresentParameters.MultiSampleType = MultiSampleAntiAliasing;
+ 
+ 	/*
+@@ -1694,6 +1710,7 @@ void DX8Wrapper::End_Scene(bool flip_frames)
+ 	DX8_THREAD_ASSERT();
+ 	DX8CALL(EndScene());
+ 	DrawStateLog::End_Frame();
++	ZhTest_End_Frame();
+ 
+ 	if (flip_frames) {
+ 		DX8_Assert();
+@@ -2046,6 +2063,8 @@ void DX8Wrapper::Draw(
+ 	if (!_Is_Triangle_Draw_Enabled()) return;
+ 
+ 	DrawStateLog::Record("indexed", primitive_type);
++	ZhTest_Shader("indexed", render_state.shader.Get_Bits());
++	{ extern bool ZhTest_Skip(unsigned bits); if (ZhTest_Skip(render_state.shader.Get_Bits())) return; }
+ 
+ #ifdef DEBUG_LOGGING
+ 	if (WW3D::Is_Snapshot_Activated()) {
+@@ -2469,6 +2488,10 @@ IDirect3DTexture8 * DX8Wrapper::_Create_DX8_Texture
+ 
+ 	// Paletted textures not supported!
+ 	WWASSERT(format!=D3DFMT_P8);
++	{
++		char b[64]; snprintf(b, sizeof(b), "texcreate fmt=%d rt=%d pool=%d", (int)format, (int)rendertarget, (int)pool);
++		ZhTest_Count(b);
++	}
+ 
+ 	// NOTE: If 'format' is not supported as a texture format, this function will find the closest
+ 	// format that is supported and use that instead.
+diff --git a/Core/Libraries/Source/WWVegas/WW3D2/shader.cpp b/Core/Libraries/Source/WWVegas/WW3D2/shader.cpp
+index a73777206a..31f0d18e9b 100644
+--- a/Core/Libraries/Source/WWVegas/WW3D2/shader.cpp
++++ b/Core/Libraries/Source/WWVegas/WW3D2/shader.cpp
+@@ -41,6 +41,64 @@
+ 
+ 
+ bool ShaderClass::ShaderDirty=true;
++
++// ---- ZH_TEST_SHADERBITS (local measurement patch, never checked in) ----
++#include <map>
++#include <cstring>
++#include <string>
++#include <cstdio>
++#include <cstdlib>
++unsigned g_zhTestFrame = 0;
++unsigned g_zhLastShader = 0;
++static std::map<std::string, std::pair<unsigned long long, unsigned>> s_zhKeys;
++static int s_zhOn = -1;
++static unsigned s_zhEnd = 0;
++bool ZhTest_On()
++{
++	if (s_zhOn < 0) { const char * p = getenv("ZH_TEST_SHADERBITS"); s_zhOn = (p && *p) ? 1 : 0; }
++	return s_zhOn == 1;
++}
++void ZhTest_Count(const char * key)
++{
++	if (!ZhTest_On()) return;
++	auto & e = s_zhKeys[key];
++	if (e.first == 0) e.second = g_zhTestFrame;
++	++e.first;
++}
++void ZhTest_Shader(const char * kind, unsigned bits)
++{
++	if (!ZhTest_On()) return;
++	char b[64]; snprintf(b, sizeof(b), "shader %s %08x", kind, bits);
++	ZhTest_Count(b);
++	// ZH_TEST_TRACKSHADER=hex,hex: one line per logic frame in which such a combination is drawn
++	static const char * track = getenv("ZH_TEST_TRACKSHADER");
++	if (track) {
++		char h[16]; snprintf(h, sizeof(h), "%08x", bits);
++		if (strstr(track, h)) { snprintf(b, sizeof(b), "frame %08x %06u", bits, g_zhTestFrame); ZhTest_Count(b); }
++	}
++}
++// ZH_TEST_SKIPSHADER=hex: draws with this combination are left out (works without ZH_TEST_SHADERBITS)
++bool ZhTest_Skip(unsigned bits)
++{
++	static const char * skip = getenv("ZH_TEST_SKIPSHADER");
++	if (!skip) return false;
++	char h[16]; snprintf(h, sizeof(h), "%08x", bits);
++	return strstr(skip, h) != nullptr;
++}
++void ZhTest_Write()
++{
++	if (!ZhTest_On()) return;
++	FILE * f = fopen(getenv("ZH_TEST_SHADERBITS"), "w");
++	if (!f) return;
++	for (auto & k : s_zhKeys) fprintf(f, "%s\t%llu\t%u\n", k.first.c_str(), k.second.first, k.second.second);
++	fclose(f);
++}
++void ZhTest_End_Frame()
++{
++	if (!ZhTest_On()) return;
++	if (++s_zhEnd % 300 == 0) ZhTest_Write();
++}
++// ---- end ZH_TEST_SHADERBITS ----
+ unsigned long ShaderClass::CurrentShader=0;
+ unsigned long _PolygonCullMode = D3DCULL_CW;
+ 
+@@ -365,6 +423,7 @@ void ShaderClass::Apply()
+ 		diff=CurrentShader^ShaderBits;
+ 	}
+ 
++	g_zhLastShader=ShaderBits;
+ 	if(!diff) return;
+ 
+ 
+diff --git a/Core/Libraries/Source/WWVegas/WW3D2/textureloader.cpp b/Core/Libraries/Source/WWVegas/WW3D2/textureloader.cpp
+index 0aaf088919..3cbf19edd4 100644
+--- a/Core/Libraries/Source/WWVegas/WW3D2/textureloader.cpp
++++ b/Core/Libraries/Source/WWVegas/WW3D2/textureloader.cpp
+@@ -1526,6 +1526,11 @@ bool TextureLoadTaskClass::Begin_Compressed_Load()
+ 	}
+ 
+ 	Format = Get_Valid_Texture_Format(orig_format, Texture->Is_Compression_Allowed());
++	{
++		extern void ZhTest_Count(const char * key);
++		char b[64]; snprintf(b, sizeof(b), "texload dds src=%d dest=%d", (int)orig_format, (int)Format);
++		ZhTest_Count(b);
++	}
+ 
+ 	Reduction = orig_reduction;
+ 	Validate_Reduction(Texture, Reduction, orig_mip_count);
+@@ -1607,6 +1612,11 @@ bool TextureLoadTaskClass::Begin_Uncompressed_Load()
+ 		Format = Get_Valid_Texture_Format(Format, false);
+ 	}
+ 
++	{
++		extern void ZhTest_Count(const char * key);
++		char b[64]; snprintf(b, sizeof(b), "texload tga src=%d dest=%d", (int)src_format, (int)Format);
++		ZhTest_Count(b);
++	}
+ 	TextureHandle = Renderer::Create_Texture
+ 	(
+ 		Width,
+@@ -2058,6 +2068,11 @@ bool CubeTextureLoadTaskClass::Begin_Compressed_Load()
+ 	}
+ 
+ 	Format = Get_Valid_Texture_Format(orig_format, Texture->Is_Compression_Allowed());
++	{
++		extern void ZhTest_Count(const char * key);
++		char b[64]; snprintf(b, sizeof(b), "texload dds src=%d dest=%d", (int)orig_format, (int)Format);
++		ZhTest_Count(b);
++	}
+ 
+ 	Reduction = orig_reduction;
+ 	Validate_Reduction(Texture, Reduction, orig_mip_count);
+@@ -2354,6 +2369,11 @@ bool VolumeTextureLoadTaskClass::Begin_Compressed_Load()
+ 	}
+ 
+ 	Format = Get_Valid_Texture_Format(orig_format, Texture->Is_Compression_Allowed());
++	{
++		extern void ZhTest_Count(const char * key);
++		char b[64]; snprintf(b, sizeof(b), "texload dds src=%d dest=%d", (int)orig_format, (int)Format);
++		ZhTest_Count(b);
++	}
+ 
+ 	Reduction = orig_reduction;
+ 	Validate_Reduction(Texture, Reduction, orig_mip_count);
+diff --git a/GeneralsMD/Code/Libraries/Source/WWVegas/WW3D2/decalmsh.cpp b/GeneralsMD/Code/Libraries/Source/WWVegas/WW3D2/decalmsh.cpp
+index fd1e7b530b..766303005c 100644
+--- a/GeneralsMD/Code/Libraries/Source/WWVegas/WW3D2/decalmsh.cpp
++++ b/GeneralsMD/Code/Libraries/Source/WWVegas/WW3D2/decalmsh.cpp
+@@ -168,10 +168,12 @@ static DecalPolyClass _DecalPoly1;
+ ** DecalMeshClass Implementation
+ */
+ 
++void ZhTest_Count(const char * key);
+ DecalMeshClass::DecalMeshClass(MeshClass * parent,DecalSystemClass * system) :
+ 	Parent(parent),
+ 	DecalSystem(system)
+ {
++	ZhTest_Count("decal meshes created");
+ 	WWASSERT(Parent != nullptr);
+ 	WWASSERT(DecalSystem != nullptr);
+ }
