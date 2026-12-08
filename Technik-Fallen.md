@@ -50,3 +50,66 @@ GenTool (`d3d8.dll` im Spielordner) meldet „not compatible with this game exec
 - **SlowDeathScale (Determinismus, für Mods erreichbar):** Die dynamische Detailstufe setzt auch `SlowDeathScale` (`GameLOD.ini`, Block `DynamicGameLOD`), und den liest die **Spiellogik** (`SlowDeathBehavior.cpp`, `getSlowDeathScale`: bei 0 wird eine sterbende Einheit sofort gelöscht, sonst das Sterben verkürzt). Die Stufe folgt der echten Bildrate, also könnten zwei PCs mit verschiedener Bildrate auseinanderlaufen, sobald eine INI dort einen Wert ungleich 1 einträgt. Gemessen wird das vom Kollegen ([[Anleitung-Kollege]], Aufgabe 2).
 - **`-captureDir` aus Git Bash:** Die exe direkt aus Git Bash mit `-captureDir 'D:\…'` gestartet spielt das Replay ab, schreibt aber kein einziges Bild (2026-12-07, zweiter PC). Mit PowerShell `Start-Process -ArgumentList …` wie in `frame-compare.ps1` geht es. Der Ordner muss vorher da sein, die exe legt ihn nicht an.
 - **Menü-Läufe ohne `-nologo`:** Ob Bild 900 noch das Intro-Video oder schon das Hauptmenü zeigt, hängt an der Ladezeit. Vergleiche des Menüs deshalb immer mit `-nologo` (`draw-states.ps1` macht das selbst).
+
+## Determinismus: Bildrate und Wanduhr in der Spiellogik (Kollege, 2026-12-08)
+Gelesen im Code von `dx11` `39d7c3abe` und in `INIZH.big`, gemessen auf dem zweiten PC (RTX 3060).
+
+**Die dynamische Detailstufe**
+- `W3DDisplay::draw` rechnet die mittlere Bildrate der letzten Sekunde (`m_averageFPS`). Daraus wählt `GameLODManager::findDynamicLODLevel` eine Stufe: die höchste, deren `MinimumFPS` kleiner als die Bildrate ist.
+- Das passiert nur, wenn gezeichnet wird. Mit `-headless` bleibt die Stufe beim Startwert.
+- Abgeschaltet ist sie mit `DynamicLOD = no` in den Optionen oder durch ein Kartenskript (`setShowDynamicLOD`). Dann gilt immer VeryHigh.
+- `applyDynamicLODLevel` setzt fünf Werte. Zwei davon liest die **Spiellogik**:
+  - `SlowDeathScale` in `SlowDeathBehavior::beginSlowDeath` und `::update`. Bei 0 wird die sterbende Einheit sofort gelöscht, sonst werden Sinken und Löschen um diesen Faktor früher.
+  - `DebrisSkipMask` in `ObjectCreationList` (Trümmer-OCL mit dem allgemeinen Trümmer-Typ). Ist die Maske nicht 0, entstehen **weniger Logik-Objekte**, und die Objekt-IDs verschieben sich.
+  - Die anderen drei (`ParticleSkipMask`, `MinParticlePriority`, `MinParticleSkipPriority`) betreffen nur Partikel, also nur das Bild.
+
+**Was EA in `GameLOD.ini` eingetragen hat** (`INIZH.big`, `Data\INI\GameLOD.ini`, sonst in keinem Archiv):
+
+| Stufe | MinimumFPS | SlowDeathScale | DebrisSkipMask | ParticleSkipMask | MinParticlePriority |
+|---|---|---|---|---|---|
+| VeryHigh | 25 | 1.0 | 0 | 0 | WEAPON_EXPLOSION |
+| High | 20 | 1.0 (auskommentiert: 0.5) | 0 | 0 | UNIT_DAMAGE_FX |
+| Medium | 10 | 1.0 (auskommentiert: 0.3) | 0 (auskommentiert: 1, „to prevent desyncs“) | 1 | WEAPON_TRAIL |
+| Low | 0 | 1.0 (auskommentiert: 0.0) | 0 (auskommentiert: 4294967295) | 3 | AREA_EFFECT |
+
+- EA hat beide Logik-Werte selbst stillgelegt. Die Kommentare dazu sind „making this a no-op for now -MDC“ und „commented out to prevent desyncs“.
+- **Im normalen Spiel wirkt die Detailstufe deshalb nicht auf die Logik.** Sie schaltet nur Partikel weg, und das Bild hängt ohnehin an der Bildrate.
+- **Eine Mod kann es wieder einschalten.** Eine eigene `GameLOD.ini` mit `SlowDeathScale` < 1 oder `DebrisSkipMask` ≠ 0 reicht. Dann hängt die Logik an der Bildrate jedes einzelnen PCs, und Mehrspieler-Partien laufen auseinander (Messung unten).
+
+**Gemessen: Mit einer Mod-INI läuft dieselbe Partie auseinander.** Gemessen auf `dx11` `39d7c3abe`, also vor `cabbb7d60`, mit messung1 und `-captureFrames 9000`. Ein lokaler Patch schreibt je Logik-Frame den Zufallszähler, die Objektzahl und eine Positionssumme mit:
+
+| INI | Läufe | Stufenwechsel je Lauf | Ergebnis |
+|---|---|---|---|
+| Original (EA) | 1 allein | 25 | Referenz |
+| Original (EA) | 12 gleichzeitig | 51–67 | alle 12 **gleich** der Referenz bis Frame 9.000 |
+| Test, Schwellen 400/200/100 fps, daher immer Low mit `SlowDeathScale` 0 | 1 allein | – | weicht ab Frame 4.771 ab (erstes langsames Sterben) |
+| Test, EAs Schwellen 25/20/10, `SlowDeathScale` 1 / 0,5 / 0,3 / 0 (EAs auskommentierte Werte) | 1 allein | 14 | weicht ab Frame 7.265 ab, genau als die Stufe auf High fiel |
+| dieselbe | 12 gleichzeitig | 16–21 | weichen ab Frame 5.444–5.456 ab, enden in **4 verschiedenen Spielständen** |
+
+- Die Test-INI lag als lose `D:\ZH-Engine-Test\Data\INI\GameLOD.ini` und ist wieder entfernt.
+- **Die Replay-Prüfung merkt es.**
+  - 30 Frames nach der ersten Abweichung meldet das Replay „CRC Mismatch“, und die exe hält das Spiel an (TheSuperHackers-Änderung in `RecorderClass`). Ohne Zeitlimit bleibt der Lauf dann stehen.
+  - Im Mehrspieler wäre das ein Desync.
+- **Die Bildrate lag auch allein oft unter 25.** Vor `cabbb7d60` wurden in den Aufnahme-Läufen nur 25–28 fps gemessen, mit Einbrüchen bis 1. Schon der Einzellauf mit Original-INI wechselte 25-mal die Stufe.
+
+**Folge für unsere Prüfbilder (vor `cabbb7d60`):** `m_averageFPS` kam von der echten Uhr (`updatePerformanceMetrics`), auch mit `-captureFrames`.
+- Die dynamische Detailstufe schaltete also auch in Aufnahme-Läufen um, je mehr Spiele gleichzeitig liefen, desto öfter.
+- Mit EAs INI änderte das keine Logik, aber die Partikel: `MinParticlePriority` ist je Stufe anders, und Medium/Low lassen jeden zweiten bzw. vierten Partikel weg.
+- Seit `cabbb7d60` ist die Stufe im Aufnahme-Modus fest VeryHigh (Haupt-PC, gleichzeitig gefunden). Der Mod-Fall außerhalb von Aufnahmen bleibt bestehen.
+
+**Weitere Stellen**, gesucht nach `getAverageFPS`, `m_averageFPS`, `timeGetTime`, `GetTickCount`, `QueryPerformanceCounter`, `TheFramePacer`, `TheGameLODManager` und `TheDisplay`/`TheTacticalView` in der Logik:
+- **Statische Detailstufe beim Laden der Karte** (`GameLogic::startNewGame`, `forceFluffToProp` und `useTrees`): Unter „High“ werden entfernbare Objekte (Zierobjekte) nur im Client angelegt, sonst als Logik-Objekte. Bäume ausgeschaltet heißt keine Baum-Objekte.
+  - Im Mehrspieler fest überschrieben (`TheRecorder->isMultiplayer()`): immer Bäume, immer nur Client. Also sicher.
+  - **Bei Gefecht und Kampagne nicht.** Ein Replay davon, abgespielt mit anderer Detailstufe oder ohne Bäume, hat andere Logik-Objekte. Das ist nicht gemessen.
+- **Kamerafahrten aus Skripten.** Die Skript-Bedingung „Kamerabewegung fertig“ (`ScriptConditions`, `TheTacticalView->isCameraMovementFinished()`) ist Logik.
+  - Zoomen, Neigen und Drehen (`zoomCameraOneFrame`, `pitchCameraOneFrame`, `rotateCameraOneFrame`) gehen einen Schritt **je Bild**. `W3DView::update` läuft mit `GameClient::update` in jeder Runde der Hauptschleife, die Logik nur, wenn ihr Takt es erlaubt.
+  - Nur die Fahrt entlang von Wegpunkten rechnet schon mit der Logik-Zeit (TheSuperHackers-Änderung in `updateCameraMovements`).
+  - Läuft das Bild schneller als die Logik, ist eine geskriptete Zoom-, Neige- oder Drehfahrt in weniger Logik-Frames fertig, und Skripte, die darauf warten, laufen früher weiter.
+  - Das betrifft Kampagne und Herausforderungen, also Einzelspieler und deren Replays, nicht die Mehrspielerkarten. Nicht gemessen; ein Kandidat für die abweichenden Kampagnen-Replays.
+- **Harmlos (nur Zeitmessung, Ladebalken, Netzwerk):**
+  - `timeGetTime` in `GameLogic` beim Laden: nur der Ladebalken, alle 500 ms.
+  - `testTimeOut` und `lastHeardFrom`: Netzwerk-Wartezeit beim Laden.
+  - `GetTickCount` und `QueryPerformanceCounter` in `AIPathfind`, `PathfindZoneManager`, `ScriptEngine`, `PartitionManager`: nur `DEBUG_LOG` oder Statistik.
+  - `RailroadGuideAIUpdate`: `QueryPerformanceCounter` nur unter `RAILROAD_DESYNC_TEST`, einem absichtlichen Desync-Test, der nicht gebaut wird.
+  - `FrameMetrics` und `ConnectionManager`: Bildrate an die Mitspieler für den Vorlauf (run-ahead). Gehört zum Netzwerk, ist gewollt und für alle gleich.
+  - `SelectionXlat`: Wanduhr für den Doppelklick. Das ist Eingabe; die entstehenden Befehle stehen im Replay.

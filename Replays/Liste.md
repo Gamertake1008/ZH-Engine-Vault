@@ -210,46 +210,49 @@ Vorarbeit für `shader.cpp`. Gezählt auf dem zweiten PC (RTX 3060) mit `dx11` `
 Ergebnis:
 - Es gibt **35 Kombinationen**.
 - 20 davon kommen in `messung1` vor, **15 nicht**.
-- **`messung-wasser.rep` liegt auf dem zweiten PC nicht vor.** Der Vergleich ist deshalb nur gegen `messung1`. Ein Teil der 15 kommt vielleicht in messung-wasser vor.
+- **Nachtrag messung-wasser (2026-12-08 tags):** `messung-wasser.rep` bis Frame 4.800 gezählt (Spalte „messung-wasser“). Dort kommen 22 der 35 Kombinationen vor.
+  - **5 der 15 fehlenden** sind darin: `000184b3` (Frame 1–4.800), `00094013` (1–4.800), `010984b3` (1–4.800, 4.502 Frames), `00014433` (3.299–4.800), `000884b3` (3.304–4.788).
+  - In **beiden Haupt-Replays fehlen damit noch 10**: `0001441b`, `0000441b`, `00294433`, `00084632`, `00214433`, `000884bb`, `00084633`, `0049441b`, `004984b3`, `0005451b`. Ihre Prüfstellen stehen in der Tabelle unten.
+  - Umgekehrt fehlen in messung-wasser 3, die in messung1 vorkommen: `0009401b`, `000984bb`, `000d84bb`.
 - „zuerst gesehen“ ist der erste Lauf in der Reihenfolge der Zählung (messung1, Menü, Prüf-Replays, Karten), nicht der früheste im Spiel.
 
-| Bits | Einstellungen | Zeichenaufrufe (davon `up`/`points`) | Läufe | messung1 | zuerst gesehen (Lauf, Frame) |
-|---|---|---|---|---|---|
-| `0009441b` | Tiefe LEQUAL, schreibt, Mischen ONE/ZERO, Verlauf MODULATE, Textur, Cull | 32.517.402 (up 128646) | 158 | ja | messung/messung1, Frame 1 |
-| `000984b7` | Tiefe ALWAYS, schreibt nicht, Mischen SRC_ALPHA/INV_SRC_ALPHA, Verlauf MODULATE, Textur, Cull | 9.722.369 | 159 | ja | messung/messung1, Frame 0 |
-| `000184b3` | Tiefe LEQUAL, schreibt nicht, Mischen SRC_ALPHA/INV_SRC_ALPHA, Verlauf MODULATE, Textur, kein Cull | 5.310.515 | 118 | nein | menue/menue, Frame 1 |
-| `000984b3` | Tiefe LEQUAL, schreibt nicht, Mischen SRC_ALPHA/INV_SRC_ALPHA, Verlauf MODULATE, Textur, Cull | 4.316.670 (points 137163) | 158 | ja | messung/messung1, Frame 2 |
-| `00094433` | Tiefe LEQUAL, schreibt nicht, Mischen ONE/ONE, Verlauf MODULATE, Textur, Cull | 3.874.329 | 139 | ja | messung/messung1, Frame 155 |
-| `000884b7` | Tiefe ALWAYS, schreibt nicht, Mischen SRC_ALPHA/INV_SRC_ALPHA, Verlauf MODULATE, ohne Textur, Cull | 2.779.607 | 159 | ja | messung/messung1, Frame 0 |
-| `00090053` | Tiefe LEQUAL, schreibt nicht, Mischen ZERO/SRC_COLOR, Verlauf DISABLE, Textur, Cull | 2.643.224 | 159 | ja | messung/messung1, Frame 1 |
-| `0029441b` | Tiefe LEQUAL, schreibt, Mischen ONE/ZERO, Verlauf MODULATE, Textur, Cull, Detail-Farbe SCALE | 2.314.260 | 159 | ja | messung/messung1, Frame 1 |
-| `000144b3` | Tiefe LEQUAL, schreibt nicht, Mischen ONE/INV_SRC_ALPHA, Verlauf MODULATE, Textur, kein Cull | 2.311.670 | 148 | ja | messung/messung1, Frame 1 |
-| `000d441b` | Tiefe LEQUAL, schreibt, Mischen ONE/ZERO, Verlauf MODULATE, Textur, Alpha-Test, Cull | 1.621.316 | 155 | ja | messung/messung1, Frame 1 |
-| `00014433` | Tiefe LEQUAL, schreibt nicht, Mischen ONE/ONE, Verlauf MODULATE, Textur, kein Cull | 984.672 | 16 | nein | menue/menue, Frame 367 |
-| `0008441b` | Tiefe LEQUAL, schreibt, Mischen ONE/ZERO, Verlauf MODULATE, ohne Textur, Cull | 476.913 | 152 | ja | messung/messung1, Frame 1 |
-| `00094413` | Tiefe LEQUAL, schreibt nicht, Mischen ONE/ZERO, Verlauf MODULATE, Textur, Cull | 360.062 | 147 | ja | messung/messung1, Frame 1 |
-| `0005441b` | Tiefe LEQUAL, schreibt, Mischen ONE/ZERO, Verlauf MODULATE, Textur, Alpha-Test, kein Cull | 342.694 | 147 | ja | messung/messung1, Frame 464 |
-| `0009401b` | Tiefe LEQUAL, schreibt, Mischen ONE/ZERO, Verlauf DISABLE, Textur, Cull | 182.882 | 61 | ja | messung/messung1, Frame 155 |
-| `00084417` | Tiefe ALWAYS, schreibt nicht, Mischen ONE/ZERO, Verlauf MODULATE, ohne Textur, Cull | 125.504 (up 125504) | 150 | ja | messung/messung1, Frame 1 |
-| `00090453` | Tiefe LEQUAL, schreibt nicht, Mischen ZERO/SRC_COLOR, Verlauf MODULATE, Textur, Cull | 123.802 | 153 | ja | messung/messung1, Frame 464 |
-| `0001441b` | Tiefe LEQUAL, schreibt, Mischen ONE/ZERO, Verlauf MODULATE, Textur, kein Cull | 110.983 | 21 | nein | pruef/acht-farben-2, Frame 12760 |
-| `00094013` | Tiefe LEQUAL, schreibt nicht, Mischen ONE/ZERO, Verlauf DISABLE, Textur, Cull | 71.353 | 126 | nein | menue/menue, Frame 1 |
-| `000584bb` | Tiefe LEQUAL, schreibt, Mischen SRC_ALPHA/INV_SRC_ALPHA, Verlauf MODULATE, Textur, Alpha-Test, kein Cull | 59.070 | 72 | ja | messung/messung1, Frame 1 |
-| `0000441b` | Tiefe LEQUAL, schreibt, Mischen ONE/ZERO, Verlauf MODULATE, ohne Textur, kein Cull | 58.158 | 3 | nein | pruef/lights-out, Frame 1 |
-| `010984b3` | Tiefe LEQUAL, schreibt nicht, Mischen SRC_ALPHA/INV_SRC_ALPHA, Verlauf MODULATE, Textur, Cull, Detail-Alpha DETAIL | 53.234 | 82 | nein | pruef/acht-farben-2, Frame 1 |
-| `000d84bb` | Tiefe LEQUAL, schreibt, Mischen SRC_ALPHA/INV_SRC_ALPHA, Verlauf MODULATE, Textur, Alpha-Test, Cull | 41.528 | 82 | ja | messung/messung1, Frame 1460 |
-| `000884b3` | Tiefe LEQUAL, schreibt nicht, Mischen SRC_ALPHA/INV_SRC_ALPHA, Verlauf MODULATE, ohne Textur, Cull | 37.665 | 6 | nein | pruef/acht-farben-2, Frame 5648 |
-| `00014437` | Tiefe ALWAYS, schreibt nicht, Mischen ONE/ONE, Verlauf MODULATE, Textur, kein Cull | 20.415 | 5 | ja | messung/messung1, Frame 403 |
-| `000984bb` | Tiefe LEQUAL, schreibt, Mischen SRC_ALPHA/INV_SRC_ALPHA, Verlauf MODULATE, Textur, Cull | 17.659 | 20 | ja | messung/messung1, Frame 4271 |
-| `00094037` | Tiefe ALWAYS, schreibt nicht, Mischen ONE/ONE, Verlauf DISABLE, Textur, Cull | 5.440 | 158 | ja | messung/messung1, Frame 1 |
-| `00294433` | Tiefe LEQUAL, schreibt nicht, Mischen ONE/ONE, Verlauf MODULATE, Textur, Cull, Detail-Farbe SCALE | 3.180 | 7 | nein | all-maps-campaign/hovercraft, Frame 102 |
-| `00084632` | Tiefe EQUAL, schreibt nicht, Mischen ONE/ONE, Nebel SCALE_FRAGMENT, Verlauf MODULATE, ohne Textur, Cull | 2.548 | 1 | nein | pruef/acht-farben-2, Frame 10195 |
-| `00214433` | Tiefe LEQUAL, schreibt nicht, Mischen ONE/ONE, Verlauf MODULATE, Textur, kein Cull, Detail-Farbe SCALE | 2.243 | 4 | nein | all-maps/manic-aggression, Frame 172 |
-| `000884bb` | Tiefe LEQUAL, schreibt, Mischen SRC_ALPHA/INV_SRC_ALPHA, Verlauf MODULATE, ohne Textur, Cull | 110 | 3 | nein | all-maps-campaign/md_chi05_intro, Frame 62 |
-| `00084633` | Tiefe LEQUAL, schreibt nicht, Mischen ONE/ONE, Nebel SCALE_FRAGMENT, Verlauf MODULATE, ohne Textur, Cull | 88 | 2 | nein | pruef/acht-farben, Frame 21254 |
-| `0049441b` | Tiefe LEQUAL, schreibt, Mischen ONE/ZERO, Verlauf MODULATE, Textur, Cull, Detail-Farbe ADD | 70 | 5 | nein | all-maps/free-fire-zone, Frame 142 |
-| `004984b3` | Tiefe LEQUAL, schreibt nicht, Mischen SRC_ALPHA/INV_SRC_ALPHA, Verlauf MODULATE, Textur, Cull, Detail-Farbe ADD | 70 | 5 | nein | all-maps/free-fire-zone, Frame 142 |
-| `0005451b` | Tiefe LEQUAL, schreibt, Mischen ONE/ZERO, Nebel an, Verlauf MODULATE, Textur, Alpha-Test, kein Cull | 10 | 1 | nein | all-maps/seaside-mutiny, Frame 102 |
+| Bits | Einstellungen | Zeichenaufrufe (davon `up`/`points`) | Läufe | messung1 | messung-wasser | zuerst gesehen (Lauf, Frame) |
+|---|---|---|---|---|---|---|
+| `0009441b` | Tiefe LEQUAL, schreibt, Mischen ONE/ZERO, Verlauf MODULATE, Textur, Cull | 32.517.402 (up 128646) | 158 | ja | ja | messung/messung1, Frame 1 |
+| `000984b7` | Tiefe ALWAYS, schreibt nicht, Mischen SRC_ALPHA/INV_SRC_ALPHA, Verlauf MODULATE, Textur, Cull | 9.722.369 | 159 | ja | ja | messung/messung1, Frame 0 |
+| `000184b3` | Tiefe LEQUAL, schreibt nicht, Mischen SRC_ALPHA/INV_SRC_ALPHA, Verlauf MODULATE, Textur, kein Cull | 5.310.515 | 118 | ja | nein | menue/menue, Frame 1 |
+| `000984b3` | Tiefe LEQUAL, schreibt nicht, Mischen SRC_ALPHA/INV_SRC_ALPHA, Verlauf MODULATE, Textur, Cull | 4.316.670 (points 137163) | 158 | ja | ja | messung/messung1, Frame 2 |
+| `00094433` | Tiefe LEQUAL, schreibt nicht, Mischen ONE/ONE, Verlauf MODULATE, Textur, Cull | 3.874.329 | 139 | ja | ja | messung/messung1, Frame 155 |
+| `000884b7` | Tiefe ALWAYS, schreibt nicht, Mischen SRC_ALPHA/INV_SRC_ALPHA, Verlauf MODULATE, ohne Textur, Cull | 2.779.607 | 159 | ja | ja | messung/messung1, Frame 0 |
+| `00090053` | Tiefe LEQUAL, schreibt nicht, Mischen ZERO/SRC_COLOR, Verlauf DISABLE, Textur, Cull | 2.643.224 | 159 | ja | ja | messung/messung1, Frame 1 |
+| `0029441b` | Tiefe LEQUAL, schreibt, Mischen ONE/ZERO, Verlauf MODULATE, Textur, Cull, Detail-Farbe SCALE | 2.314.260 | 159 | ja | ja | messung/messung1, Frame 1 |
+| `000144b3` | Tiefe LEQUAL, schreibt nicht, Mischen ONE/INV_SRC_ALPHA, Verlauf MODULATE, Textur, kein Cull | 2.311.670 | 148 | ja | ja | messung/messung1, Frame 1 |
+| `000d441b` | Tiefe LEQUAL, schreibt, Mischen ONE/ZERO, Verlauf MODULATE, Textur, Alpha-Test, Cull | 1.621.316 | 155 | ja | ja | messung/messung1, Frame 1 |
+| `00014433` | Tiefe LEQUAL, schreibt nicht, Mischen ONE/ONE, Verlauf MODULATE, Textur, kein Cull | 984.672 | 16 | ja | nein | menue/menue, Frame 367 |
+| `0008441b` | Tiefe LEQUAL, schreibt, Mischen ONE/ZERO, Verlauf MODULATE, ohne Textur, Cull | 476.913 | 152 | ja | ja | messung/messung1, Frame 1 |
+| `00094413` | Tiefe LEQUAL, schreibt nicht, Mischen ONE/ZERO, Verlauf MODULATE, Textur, Cull | 360.062 | 147 | ja | ja | messung/messung1, Frame 1 |
+| `0005441b` | Tiefe LEQUAL, schreibt, Mischen ONE/ZERO, Verlauf MODULATE, Textur, Alpha-Test, kein Cull | 342.694 | 147 | ja | ja | messung/messung1, Frame 464 |
+| `0009401b` | Tiefe LEQUAL, schreibt, Mischen ONE/ZERO, Verlauf DISABLE, Textur, Cull | 182.882 | 61 | nein | ja | messung/messung1, Frame 155 |
+| `00084417` | Tiefe ALWAYS, schreibt nicht, Mischen ONE/ZERO, Verlauf MODULATE, ohne Textur, Cull | 125.504 (up 125504) | 150 | ja | ja | messung/messung1, Frame 1 |
+| `00090453` | Tiefe LEQUAL, schreibt nicht, Mischen ZERO/SRC_COLOR, Verlauf MODULATE, Textur, Cull | 123.802 | 153 | ja | ja | messung/messung1, Frame 464 |
+| `0001441b` | Tiefe LEQUAL, schreibt, Mischen ONE/ZERO, Verlauf MODULATE, Textur, kein Cull | 110.983 | 21 | nein | nein | pruef/acht-farben-2, Frame 12760 |
+| `00094013` | Tiefe LEQUAL, schreibt nicht, Mischen ONE/ZERO, Verlauf DISABLE, Textur, Cull | 71.353 | 126 | ja | nein | menue/menue, Frame 1 |
+| `000584bb` | Tiefe LEQUAL, schreibt, Mischen SRC_ALPHA/INV_SRC_ALPHA, Verlauf MODULATE, Textur, Alpha-Test, kein Cull | 59.070 | 72 | ja | ja | messung/messung1, Frame 1 |
+| `0000441b` | Tiefe LEQUAL, schreibt, Mischen ONE/ZERO, Verlauf MODULATE, ohne Textur, kein Cull | 58.158 | 3 | nein | nein | pruef/lights-out, Frame 1 |
+| `010984b3` | Tiefe LEQUAL, schreibt nicht, Mischen SRC_ALPHA/INV_SRC_ALPHA, Verlauf MODULATE, Textur, Cull, Detail-Alpha DETAIL | 53.234 | 82 | ja | nein | pruef/acht-farben-2, Frame 1 |
+| `000d84bb` | Tiefe LEQUAL, schreibt, Mischen SRC_ALPHA/INV_SRC_ALPHA, Verlauf MODULATE, Textur, Alpha-Test, Cull | 41.528 | 82 | nein | ja | messung/messung1, Frame 1460 |
+| `000884b3` | Tiefe LEQUAL, schreibt nicht, Mischen SRC_ALPHA/INV_SRC_ALPHA, Verlauf MODULATE, ohne Textur, Cull | 37.665 | 6 | ja | nein | pruef/acht-farben-2, Frame 5648 |
+| `00014437` | Tiefe ALWAYS, schreibt nicht, Mischen ONE/ONE, Verlauf MODULATE, Textur, kein Cull | 20.415 | 5 | ja | ja | messung/messung1, Frame 403 |
+| `000984bb` | Tiefe LEQUAL, schreibt, Mischen SRC_ALPHA/INV_SRC_ALPHA, Verlauf MODULATE, Textur, Cull | 17.659 | 20 | nein | ja | messung/messung1, Frame 4271 |
+| `00094037` | Tiefe ALWAYS, schreibt nicht, Mischen ONE/ONE, Verlauf DISABLE, Textur, Cull | 5.440 | 158 | ja | ja | messung/messung1, Frame 1 |
+| `00294433` | Tiefe LEQUAL, schreibt nicht, Mischen ONE/ONE, Verlauf MODULATE, Textur, Cull, Detail-Farbe SCALE | 3.180 | 7 | nein | nein | all-maps-campaign/hovercraft, Frame 102 |
+| `00084632` | Tiefe EQUAL, schreibt nicht, Mischen ONE/ONE, Nebel SCALE_FRAGMENT, Verlauf MODULATE, ohne Textur, Cull | 2.548 | 1 | nein | nein | pruef/acht-farben-2, Frame 10195 |
+| `00214433` | Tiefe LEQUAL, schreibt nicht, Mischen ONE/ONE, Verlauf MODULATE, Textur, kein Cull, Detail-Farbe SCALE | 2.243 | 4 | nein | nein | all-maps/manic-aggression, Frame 172 |
+| `000884bb` | Tiefe LEQUAL, schreibt, Mischen SRC_ALPHA/INV_SRC_ALPHA, Verlauf MODULATE, ohne Textur, Cull | 110 | 3 | nein | nein | all-maps-campaign/md_chi05_intro, Frame 62 |
+| `00084633` | Tiefe LEQUAL, schreibt nicht, Mischen ONE/ONE, Nebel SCALE_FRAGMENT, Verlauf MODULATE, ohne Textur, Cull | 88 | 2 | nein | nein | pruef/acht-farben, Frame 21254 |
+| `0049441b` | Tiefe LEQUAL, schreibt, Mischen ONE/ZERO, Verlauf MODULATE, Textur, Cull, Detail-Farbe ADD | 70 | 5 | nein | nein | all-maps/free-fire-zone, Frame 142 |
+| `004984b3` | Tiefe LEQUAL, schreibt nicht, Mischen SRC_ALPHA/INV_SRC_ALPHA, Verlauf MODULATE, Textur, Cull, Detail-Farbe ADD | 70 | 5 | nein | nein | all-maps/free-fire-zone, Frame 142 |
+| `0005451b` | Tiefe LEQUAL, schreibt, Mischen ONE/ZERO, Nebel an, Verlauf MODULATE, Textur, Alpha-Test, kein Cull | 10 | 1 | nein | nein | all-maps/seaside-mutiny, Frame 102 |
 
 **Prüfstellen für die 15 Kombinationen, die in messung1 fehlen:**
 - „Pixel anders“ heißt: Bild mit `ZH_TEST_SKIPSHADER=<Kombination>` gegen das normale Bild.
@@ -319,6 +322,67 @@ Was beim Suchen auffiel:
 Nicht vorgekommen: L8, A8, P8, A8L8, die Bumpmap-Formate und DXT4. Ein Format, das die Karte nicht kann, kam auf NVIDIA nur bei DXT1 vor.
 
 EOF
+
+## Sortier-Renderer (neue Aufgabe 3, 2026-12-08 tags)
+Vorarbeit für `sortingrenderer.cpp`. Gezählt auf dem zweiten PC (RTX 3060) mit `dx11` `39d7c3abe` + [[Werkzeuge/sort-modell-zaehl-test.patch]] (nur lokal, nie einchecken; enthält den Shader-Zählpatch).
+- Jede Aufrufstelle von `SortingRendererClass::Insert_Triangles` setzt vor dem Aufruf eine Marke.
+  - `ZH_TEST_SHADERBITS=<Datei>` zählt `sort <Marke>`.
+  - `ZH_TEST_TRACKSORT=1` schreibt jeden Logik-Frame mit dieser Marke.
+  - `ZH_TEST_SKIPSORT=<Marke>` lässt die Aufrufe weg.
+- Es sind **160 Läufe**: die 159 der Shader-Zählung und dazu messung-wasser bis 4.800.
+
+| Marke | Aufrufer | Aufrufe | Läufe | Frames mit | Prüfstelle | Pixel anders ohne ihn | a = b |
+|---|---|---|---|---|---|---|---|
+| `modell` | `DX8PolygonRendererClass::Render_Sorted` (Modelle mit `SORT`-Flag, aus `dx8renderer.cpp`) | 733.291 | 152 | 88.080 | messung1 `8826,8830`; messung-wasser `4467` | 1.340 / 1.359; 3.208 | ja |
+| `punkte` | `PointGroupClass::Render` (`pointgr.cpp` Zeile 611, Partikel als Punkte) | 354.419 | 149 | 105.679 | messung1 `403,1825,6382` | 1.363 / 436 / 46.346 | ja |
+| `streak` | `StreakRendererClass` (`streakRender.cpp`, Partikel-Schweife) | 174.701 | 18 | 26.310 | emp-patriot `6729,6819`; messung-wasser `4504` | 6.920 / 7.628; 6.396 | ja |
+| `segline` | `SegLineRendererClass` (`seglinerenderer.cpp`, Linien aus Segmenten: Laser, Strahlen) | 168.525 | 7 | 12.243 | messung1 `403`; emp-patriot `6729`; messung-wasser `2684` | 2.423; 12.483; 2.541 | ja |
+| `pktzwei` | `PointGroupClass::RenderVolumeParticle` (`pointgr.cpp` Zeile 1497, Volumen-Partikel) | 34.728 | 9 | 2.380 | textur-schatten `8860` | 5.020 | ja |
+| `dynamesh` | `DynamicMeshClass::Render` (2 Stellen) | 0 | 0 | – | – | – | – |
+| `ring` | `RingRenderObjClass::Render` | 0 | 0 | – | – | – | – |
+| `kugel` | `SphereRenderObjClass::Render` | 0 | 0 | – | – | – | – |
+| `linie` | `LineGroupClass::Render` (`linegrp.cpp`) | 0 | 0 | – | – | – | – |
+| `box` | `BoxRenderObjClass` über `DX8Wrapper::Draw_Triangles` mit Sortier-Puffer | 0 | 0 | – | – | – | – |
+
+- Die Spalte „Pixel anders ohne ihn“ gibt die Werte in derselben Reihenfolge wie die Frames der Prüfstelle an.
+- Alle Prüfstellen: a gegen b mit `imagediff --tolerance 0 --max-bad-percent 0` gleich (13 von 13 Bildern).
+  - Aufgenommen mit 6 Spielen gleichzeitig. Jeder Lauf hat die Stufenwechsel der dynamischen Detailstufe mitgeschrieben (siehe [[Technik-Fallen]]).
+  - In messung1 wechselt sie bei a und b an denselben Stellen (2638, 5456, 7253, 8127 …).
+- Außerhalb der Marken kam nichts an (`unbekannt` = 0). `DX8Wrapper::Draw_Triangles` mit Sortier-Puffer wird also nur von `boxrobj` erreicht.
+- **Die fünf Aufrufer, die nie vorkommen, und wodurch sie entstehen könnten:**
+  - `ring`, `kugel` und `box` entstehen nur aus Blöcken in W3D-Modellen (Prototypen in `ringobj.cpp`, `sphereobj.cpp`, `boxrobj.cpp`; im Spiel-Code legt sie niemand an).
+    - Ring und Kugel gehen nur dann in den Sortierer, wenn ihr Shader mischt.
+    - Box-Objekte sind in Modellen meist Kollisionskästen und werden nicht gezeichnet.
+    - Eine Mod mit solchen Modellen könnte sie auslösen.
+  - `linie` entsteht in `part_buf.cpp`: W3D-eigene Partikel-Emitter in Modellen mit Linien-Darstellung. Die Partikel von Zero Hour laufen über das eigene Partikelsystem (`punkte`, `streak`).
+  - `dynamesh` entsteht nur in `shattersystem.cpp` (Zersplittern von Modellen). Das benutzt das Spiel nicht.
+- **Auffällig:** Die Marke `punkte` kommt im Hauptmenü und auf fast allen Karten vor. `pktzwei` (Volumen-Partikel) kommt nur im Hauptmenü, auf textur-schatten und auf 7 Kampagnenkarten vor.
+
+## Modelle (neue Aufgabe 4, 2026-12-08 tags)
+Vorarbeit für `dx8renderer.cpp`. Gleicher Patch und gleiche 160 Läufe wie beim Sortier-Renderer. In `DX8MeshRendererClass` (bei `Get_ObjectScale`/`Get_Alpha_Override`) wird jedes Modellteil einem Fall zugeordnet und mit Namen gezählt (`modell <Fall>`, `modellname <Fall> <Name>`). `ZH_TEST_TRACKMODEL=1` schreibt die Frames, `ZH_TEST_SKIPMODEL=<Fall>` lässt die Teile weg.
+
+| Fall | Was der Code tut | Aufrufe | Läufe | Prüfstelle | Pixel anders ohne ihn | a = b |
+|---|---|---|---|---|---|---|
+| `ausblenden-alphatest` | Deckkraft < 1, Shader mit Alpha-Test: Material-Deckkraft = Wert, `ALPHAREF` = 0x60 × Wert | 15.885 | 9 | messung1 `6382,8658` | 6.207 / 18.609 | ja |
+| `ausblenden-ohnetest` | Deckkraft < 1, ohne Alpha-Test: Material-Deckkraft, Shader auf SRC_ALPHA/INV_SRC_ALPHA | 17.819 | 20 | messung1 `6382,8651,8658` | 2.917 / 134 / 12.157 | ja |
+| `ausblenden-additiv` | Deckkraft < 1 bei additivem Modell: Diffus statt Deckkraft | 0 | 0 | – | – | – |
+| `ausblenden-sortiert` | Deckkraft < 1, aber das Modell ist sortiert: **das Ausblenden wird nicht angewendet** (Sortier-Weg kennt es nicht) | 60 | 3 | – (acht-farben-2 10683–12445, je 2 Teile) | nicht gemessen | – |
+| `material-uv` | `USER_DATA_MATERIAL_OVERRIDE` mit Linear-Offset-Mapper: eigene UV-Verschiebung | 320.235 | 65 | messung1 `6382` | 2.092 | ja |
+| `material-ohneuv` / `material-sortiert` | Ersatz ohne passenden Mapper bzw. bei sortiertem Modell | 0 | 0 | – | – | – |
+| `skaliert` | `Get_ObjectScale() != 1`: Normalen werden normiert | 0 | 0 | – | – | – |
+
+- Die Spalte „Pixel anders ohne ihn“ gibt die Werte in derselben Reihenfolge wie die Frames der Prüfstelle an.
+- Bild gegen Lauf a; Lauf a gegen b gleich (5 von 5). An den übrigen messung1-Frames (`403,1825` und teils `8651`) ändert das Weglassen nichts.
+- **Ausblenden kommt von `Drawable::getEffectiveOpacity()`** (`W3DScene.cpp`, `rinfo.alphaOverride`), also Tarnung (`StealthUpdate`) und Ein-/Ausblenden (`Drawable::setDrawableOpacity`).
+  - Gesehen: getarnte Einheiten und Gebäude, z. B. `UBSTINGERS` (Stinger-Stellung), `UBUNDTUNN` (Tunnel), `AVSPYDRONE` (Spionagedrohne), `AVSENTRY` (Sentry-Drohne), `NVLOUTPOST`, `AIHERO`/`NIHERO` (Helden, Tarnung), `UISABOTR`, `NIHCKR` (Hacker), `UISMSD`.
+  - Mit Alpha-Test: `UBUNDTUNN.DIRT`, `UBSTINGERS.OILTANK01`/`PLANE01`, `AIPFDR_SKN`.
+- **Material-Ersatz** setzen nur `W3DTankDraw`/`W3DTankTruckDraw` (Ketten-Laufbänder, UV-Verschiebung je Fahrt) und `W3DGhostObject` (eingefrorene Gebäude im Nebel).
+  - Gesehen wurden nur Ketten: `*.TREADSL01`/`TREADSR01` von Laser-Panzer, Leopard (Crusader), Bulldozer, Thunderbolt, Quad-Kanone, Gattling, Dragon, Paladin, Overlord, Inferno, Nuke-Kanone … in 65 Läufen.
+  - Die Nebel-Platzhalter würden ebenfalls als `material-uv` zählen, kamen aber in keinem Lauf vor.
+- **Skaliert kommt nie vor.**
+  - W3D-Modelle werden beim Laden fest umgerechnet (`W3DAssetManager::Create_Render_Obj`, `Scale()` und eigener Prototyp).
+  - `Set_ObjectScale` setzen nur `W3DModelDraw`, `W3DDefaultDraw` und `W3DDebrisDraw` (Zufalls-Größe `getInstanceScale`), `W3DPropBuffer` und Granny-Modelle. Das geschieht auf dem ganzen Render-Objekt, die einzelnen Modellteile behalten 1.
+  - Der Normalen-Weg in `dx8renderer.cpp` greift deshalb nur bei einem einzelnen Mesh als Render-Objekt mit eigener Skalierung, und das kam in 160 Läufen nicht vor.
 
 ## Noch offen
 - Wasser-Gitter: nur auf Generals-Kampagnenkarten (CHI03, GLA01, USA06), siehe [[Plan/DirectX11]].
