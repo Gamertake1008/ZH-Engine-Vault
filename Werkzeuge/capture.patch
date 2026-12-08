@@ -1,0 +1,203 @@
+diff --git a/Core/GameEngine/Source/Common/CommandLine.cpp b/Core/GameEngine/Source/Common/CommandLine.cpp
+index 20dec8886..fbb460ebf 100644
+--- a/Core/GameEngine/Source/Common/CommandLine.cpp
++++ b/Core/GameEngine/Source/Common/CommandLine.cpp
+@@ -463,10 +463,11 @@ Int parseCaptureFrames(char *args[], int num)
+ 		}
+ 		std::sort(TheFrameCapture.frames.begin(), TheFrameCapture.frames.end());
+ 
+-		// The same replay must give the same picture on every run: no replay camera
+-		// (it follows the recorded camera with real-time movement) and no wall clock,
+-		// frame rate or latency text. Parsed after the user preferences, so this wins.
+-		TheWritableGlobalData->m_useCameraInReplay = FALSE;
++		// The same replay must give the same picture on every run: the recorded camera
++		// (deterministic, since the frame pacer runs on a fixed clock while capturing)
++		// and no wall clock, frame rate or latency text. Parsed after the user
++		// preferences, so this wins.
++		TheWritableGlobalData->m_useCameraInReplay = TRUE;
+ 		TheWritableGlobalData->m_renderFpsFontSize = 0;
+ 		TheWritableGlobalData->m_systemTimeFontSize = 0;
+ 		TheWritableGlobalData->m_networkLatencyFontSize = 0;
+diff --git a/Core/GameEngine/Source/Common/FramePacer.cpp b/Core/GameEngine/Source/Common/FramePacer.cpp
+index 992cd45c7..89222ef45 100644
+--- a/Core/GameEngine/Source/Common/FramePacer.cpp
++++ b/Core/GameEngine/Source/Common/FramePacer.cpp
+@@ -18,6 +18,7 @@
+ #include "PreRTS.h"
+ 
+ #include "Common/FramePacer.h"
++#include "Common/FrameCapture.h"
+ 
+ #include "GameClient/View.h"
+ 
+@@ -57,6 +58,12 @@ void FramePacer::update()
+ 	const UnsignedInt maxFps = getActualFramesPerSecondLimit();
+ 	m_updateTime = m_frameRateLimit.wait(maxFps);
+ 
++	// -captureFrames: a fixed clock instead of the wall clock. Every update counts as one
++	// logic frame (1/30 s), so the logic advances exactly one frame per drawn picture and
++	// everything animated by the update time (camera, effects) is the same on every run.
++	if (TheFrameCapture.isActive())
++		m_updateTime = SECONDS_PER_LOGICFRAME_REAL;
++
+ 	if (TheGameLogic != nullptr)
+ 	{
+ 		// Set or advance the logic frame phase by the render step that the next update will draw.
+diff --git a/Core/GameEngine/Source/GameLogic/System/GameLogicDispatch.cpp b/Core/GameEngine/Source/GameLogic/System/GameLogicDispatch.cpp
+index 345871931..59748aaf6 100644
+--- a/Core/GameEngine/Source/GameLogic/System/GameLogicDispatch.cpp
++++ b/Core/GameEngine/Source/GameLogic/System/GameLogicDispatch.cpp
+@@ -32,6 +32,8 @@
+ 
+ #include "Common/CRCDebug.h"
+ #include "Common/FramePacer.h"
++#include "Common/FrameCapture.h"
++#include "Common/GameUtility.h"
+ #include "Common/GameAudio.h"
+ #include "Common/GameEngine.h"
+ #include "Common/GlobalData.h"
+@@ -2318,6 +2320,12 @@ bool GameLogic::onSetReplayCamera(MAYBE_UNUSED GameMessage *msg)
+ {
+ 	Player *msgPlayer = getMessagePlayer(msg);
+ 
++	// -captureFrames: follow the camera of the player who recorded the replay, as if the
++	// viewer had picked that player in the observer bar. Without it the picture stays at
++	// the start position and most of the map (water, snow, aircraft) is never drawn.
++	if (TheFrameCapture.isActive() && TheRecorder->isPlaybackMode() && TheControlBar->getObserverLookAtPlayer() == nullptr)
++		rts::changeObservedPlayer(msgPlayer);
++
+ 	if (TheRecorder->isPlaybackMode() && TheGlobalData->m_useCameraInReplay && TheControlBar->getObserverLookAtPlayer() == msgPlayer)
+ 	{
+ 		if (TheTacticalView->isCameraMovementFinished())
+diff --git a/Core/GameEngineDevice/Source/W3DDevice/GameClient/W3DDisplay.cpp b/Core/GameEngineDevice/Source/W3DDevice/GameClient/W3DDisplay.cpp
+index 24f7a07db..100f6b103 100644
+--- a/Core/GameEngineDevice/Source/W3DDevice/GameClient/W3DDisplay.cpp
++++ b/Core/GameEngineDevice/Source/W3DDevice/GameClient/W3DDisplay.cpp
+@@ -1949,7 +1949,9 @@ void W3DDisplay::draw()
+ 	W3D_UpdateScreenshotMessages();
+ 
+ 	updatePerformanceMetrics();
+-	if (TheGlobalData->m_enableDynamicLOD && TheGameLogic->getShowDynamicLOD())
++	// -captureFrames: no dynamic LOD, it follows the real frame rate. Under load (several
++	// captures at once) it would skip particles, and the same replay would give other pictures.
++	if (TheGlobalData->m_enableDynamicLOD && TheGameLogic->getShowDynamicLOD() && !TheFrameCapture.isActive())
+ 	{
+ 		DynamicGameLODLevel lod=TheGameLODManager->findDynamicLODLevel(m_averageFPS);
+ 		TheGameLODManager->setDynamicLODLevel(lod);
+@@ -2212,6 +2214,18 @@ AGAIN:
+ 						TheFrameCapture.directory.isEmpty() ? "" : "\\", TheFrameCapture.frames.front());
+ 					if (!W3D_SaveBackBufferBMP(path.str()))
+ 						DEBUG_LOG(("FrameCapture: could not write %s", path.str()));
++					// Next to the pictures: the settings that decide what is drawn, so a
++					// comparison can tell which effects it covered.
++					AsciiString infoPath;
++					infoPath.format("%s%scapture_info.txt", TheFrameCapture.directory.str(),
++						TheFrameCapture.directory.isEmpty() ? "" : "\\");
++					if (FILE* info = fopen(infoPath.str(), "w"))
++					{
++						fprintf(info, "stencil=%d\nshadowVolumes=%d\nshadowDecals=%d\nstaticLOD=%d\n",
++							Renderer::Has_Stencil() ? 1 : 0, TheGlobalData->m_useShadowVolumes ? 1 : 0,
++							TheGlobalData->m_useShadowDecals ? 1 : 0, (int)TheGameLODManager->getStaticLODLevel());
++						fclose(info);
++					}
+ 					TheFrameCapture.frames.erase(TheFrameCapture.frames.begin());
+ 					if (!TheFrameCapture.isActive())
+ 						TheGameEngine->setQuitting(TRUE);
+diff --git a/Core/GameEngineDevice/Source/W3DDevice/GameClient/Water/W3DWaterTracks.cpp b/Core/GameEngineDevice/Source/W3DDevice/GameClient/Water/W3DWaterTracks.cpp
+index 12dafcc60..189ef1034 100644
+--- a/Core/GameEngineDevice/Source/W3DDevice/GameClient/Water/W3DWaterTracks.cpp
++++ b/Core/GameEngineDevice/Source/W3DDevice/GameClient/Water/W3DWaterTracks.cpp
+@@ -50,6 +50,7 @@
+ #include "GameClient/InGameUI.h"
+ #include "GameClient/Water.h"
+ #include "GameLogic/TerrainLogic.h"
++#include "Common/FrameCapture.h"
+ #include "Common/FramePacer.h"
+ #include "Common/GameState.h"
+ #include "Common/GlobalData.h"
+@@ -838,6 +839,11 @@ void WaterTracksRenderSystem::update()
+ 	Int timeDiff = timeGetTime()-iLastTime;
+ 	iLastTime += timeDiff;
+ 
++	// -captureFrames: the time of the frame from the frame pacer (fixed, one logic frame)
++	// instead of the wall clock, so the waves are equally far on every run.
++	if (TheFrameCapture.isActive())
++		timeDiff = (Int)(TheFramePacer->getUpdateTime() * 1000.0f);
++
+ 	//first update all the tracks
+ 	while( mod )
+ 	{
+diff --git a/GeneralsMD/Code/GameEngine/Source/Common/GameLOD.cpp b/GeneralsMD/Code/GameEngine/Source/Common/GameLOD.cpp
+index 457811a0d..560086864 100644
+--- a/GeneralsMD/Code/GameEngine/Source/Common/GameLOD.cpp
++++ b/GeneralsMD/Code/GameEngine/Source/Common/GameLOD.cpp
+@@ -34,6 +34,7 @@
+ #include "PreRTS.h"	// This must go first in EVERY cpp file in the GameEngine
+ 
+ #include "Common/GameLOD.h"
++#include "Common/FrameCapture.h"
+ #include "GameClient/TerrainVisual.h"
+ #include "GameClient/GameClient.h"
+ #include "Common/OptionPreferences.h"
+@@ -339,6 +340,11 @@ void GameLODManager::init()
+ 
+ 	StaticGameLODLevel userSetDetail=(StaticGameLODLevel)optionPref.getStaticGameDetail();
+ 
++	// -captureFrames: pictures for comparisons are taken with every effect on (shadows,
++	// heat haze, soft water ...), whatever this machine's options say.
++	if (TheFrameCapture.isActive())
++		userSetDetail = STATIC_GAME_LOD_VERY_HIGH;
++
+ 	m_idealDetailLevel=(StaticGameLODLevel)optionPref.getIdealStaticGameDetail();
+ 
+ 	//always get this data in case we need it later.
+diff --git a/GeneralsMD/Code/GameEngine/Source/GameLogic/System/GameLogic.cpp b/GeneralsMD/Code/GameEngine/Source/GameLogic/System/GameLogic.cpp
+index b1a838cc0..1f040ea18 100644
+--- a/GeneralsMD/Code/GameEngine/Source/GameLogic/System/GameLogic.cpp
++++ b/GeneralsMD/Code/GameEngine/Source/GameLogic/System/GameLogic.cpp
+@@ -33,6 +33,7 @@
+ #include "Common/AudioHandleSpecialValues.h"
+ #include "Common/BuildAssistant.h"
+ #include "Common/CRCDebug.h"
++#include "Common/FrameCapture.h"
+ #include "Common/FramePacer.h"
+ #include "Common/GameAudio.h"
+ #include "Common/GameEngine.h"
+@@ -1959,7 +1960,11 @@ void GameLogic::tryStartNewGame( Bool loadingSaveGame )
+ 
+ 			}
+ 
+-			if(timeGetTime() > timer + 500)
++			// -captureFrames: no load screen draw in the middle of creating the map objects. It
++			// follows the wall clock, creates the particle systems of the objects made so far and
++			// calls the client random number generator at another moment, so the same replay
++			// would give other pictures (the game logic stays the same).
++			if(!TheFrameCapture.isActive() && timeGetTime() > timer + 500)
+ 			{
+ 				if(progressCount < LOAD_PROGRESS_MAX_ALL_THE_FREAKN_OBJECTS)
+ 					progressCount ++;
+diff --git a/GeneralsMD/Code/GameEngineDevice/Source/W3DDevice/GameClient/W3DShroud.cpp b/GeneralsMD/Code/GameEngineDevice/Source/W3DDevice/GameClient/W3DShroud.cpp
+index cc83c6a14..ca70096ee 100644
+--- a/GeneralsMD/Code/GameEngineDevice/Source/W3DDevice/GameClient/W3DShroud.cpp
++++ b/GeneralsMD/Code/GameEngineDevice/Source/W3DDevice/GameClient/W3DShroud.cpp
+@@ -41,6 +41,8 @@
+ #include "WW3D2/assetmgr.h"
+ #include "W3DDevice/GameClient/W3DShroud.h"
+ #include "WW3D2/textureloader.h"
++#include "Common/FrameCapture.h"
++#include "Common/FramePacer.h"
+ #include "Common/GlobalData.h"
+ #include "GameLogic/PartitionManager.h"
+ 
+@@ -656,6 +658,11 @@ void W3DShroud::interpolateFogLevels(RECT *rect)
+ 
+ 	UnsignedInt timeDiff=timeGetTime()-prevTime;
+ 
++	// -captureFrames: the time of the frame from the frame pacer (fixed, one logic frame)
++	// instead of the wall clock, so a cell that fades in is equally far on every run.
++	if (TheFrameCapture.isActive())
++		timeDiff = (UnsignedInt)(TheFramePacer->getUpdateTime() * 1000.0f);
++
+ 	if (!timeDiff)
+ 		return;	//no time has elapsed
+ 

@@ -1,0 +1,44 @@
+diff --git a/Core/GameEngineDevice/Include/W3DDevice/GameClient/W3DWater.h b/Core/GameEngineDevice/Include/W3DDevice/GameClient/W3DWater.h
+index 02dd776..00e3493 100644
+--- a/Core/GameEngineDevice/Include/W3DDevice/GameClient/W3DWater.h
++++ b/Core/GameEngineDevice/Include/W3DDevice/GameClient/W3DWater.h
+@@ -140,7 +140,6 @@ protected:
+ 	Real		m_vOffset;			///<current texture offset on v axis
+ 	Real		m_uScrollPerMs;		///<texels per/ms scroll rate in u direction
+ 	Real		m_vScrollPerMs;		///<texels per/ms scroll rate in v direction
+-	Int			m_LastUpdateTime;	///<time of last cloud update
+ 	Bool		m_useCloudLayer;	///<flag if clouds are on/off
+ 	WaterType	m_waterType;		///<type of water being used
+ 	Int			m_sortLevel;		///<sort order after main scene is rendered
+diff --git a/Core/GameEngineDevice/Source/W3DDevice/GameClient/Water/W3DWater.cpp b/Core/GameEngineDevice/Source/W3DDevice/GameClient/Water/W3DWater.cpp
+index 64ffd91..3ae0366 100644
+--- a/Core/GameEngineDevice/Source/W3DDevice/GameClient/Water/W3DWater.cpp
++++ b/Core/GameEngineDevice/Source/W3DDevice/GameClient/Water/W3DWater.cpp
+@@ -1010,7 +1010,6 @@ Int WaterRenderObjClass::init(Real waterLevel, Real dx, Real dy, SceneClass *par
+ 	m_dy=dy;
+ 	m_level=waterLevel;
+ 
+-	m_LastUpdateTime=timeGetTime();
+ 	m_uScrollPerMs=0.001f;
+ 	m_vScrollPerMs=0.001f;
+ 	m_uOffset=0;
+@@ -2032,15 +2031,14 @@ void WaterRenderObjClass::renderWater()
+ //-------------------------------------------------------------------------------------------------
+ void WaterRenderObjClass::renderSky()
+ {
+-	Int timeNow,timeDiff;
++	Real timeDiff;
+ 	Real fu,fv;
+ 
+ 	Setting *setting=&m_settings[m_tod];
+ 
+-	timeNow=timeGetTime();
+-
+-	timeDiff=timeNow-m_LastUpdateTime;
+-	m_LastUpdateTime=timeNow;
++	// The time of the frame from the frame pacer instead of the wall clock: the same
++	// in a normal game, and fixed with -captureFrames, so captured pictures repeat.
++	timeDiff=TheFramePacer->getUpdateTime()*1000.0f;
+ 
+ 	m_uOffset += timeDiff * setting->uScrollPerMs * setting->skyTexelsPerUnit;
+ 	m_vOffset += timeDiff * setting->vScrollPerMs * setting->skyTexelsPerUnit;
