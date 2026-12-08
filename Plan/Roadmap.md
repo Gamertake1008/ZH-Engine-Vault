@@ -1,7 +1,7 @@
 # Roadmap (Stand 2026-12-08)
 
 Basis: Vanilla Zero Hour + eigene Engine (Fork TheSuperHackers). Siehe [[Entscheidungen]], [[Plan/Hauptziele]].
-**Reihenfolge laut Nutzer: erst Engine-Umbau (DirectX 11 + 64 Bit), danach Pathfinding.**
+**Reihenfolge laut Nutzer: erst DirectX 11, dann sichtbare Grafik-Verbesserungen (Etappe 3b, vorgezogen am 2026-12-08), dann 64 Bit, danach Pathfinding.**
 
 ## Wer arbeitet gerade woran
 - **Haupt-PC:** Etappe 3, Weg Schritt 5 ([[Plan/DirectX11]]). Zähler „Ziel“ heute von 201 auf 25 (`shader.cpp`, `texturefilter`, `formconv`, `dx8renderer`, `sortingrenderer`, kleine Reste, Farbmaske im Gelände), `DX8Wrapper`-Aufrufe von 75 auf 17 (toter Statistik-Code `EXTENDED_STATS` gelöscht). Als Nächstes: Drahtgitter in `HeightMap`, die übrigen 17 Aufrufe, unnötige `dx8wrapper.h`-Einbindungen, dann Textur-Schatten reparieren. Dazu Aufnahme-Regeln: im Aufnahme-Modus kein Maus-Tooltip mehr, und neuer Schalter `-mute` (alle Lautstärken 0, Ton bleibt an) für stumme Test-Spiele. `-noaudio` ist dafür ungeeignet, es verändert die Spiellogik ([[Technik-Fallen]]).
@@ -31,10 +31,11 @@ Plan und Stand: [[Plan/DirectX11]]. Bis zur Abnahme bleibt `main` (D3D8) spielba
 - [x] Grundbegriffe in `Renderer` angelegt und im DX8-Backend umgesetzt, soweit sie nicht an Effekten hängen (Sperr-Flags, Vertex-Material, Lichter, Mapper, Farben, D3DX-Mathe, Vertex-Formate; [[Plan/DirectX11]], Weg Schritt 2)
 - [x] Erster Effekt: Wasser (`Renderer::Draw_Water`, `DX8Effects.cpp`, pixelgleich; [[Plan/Effekte]])
 - [x] Shader-Manager (Gelände, Straßen, Bildschirmfilter), `TerrainTex`, `W3DScene`, Schatten. Teile 4a–4e in [[Plan/Effekte]]; ✅ 4a alte Grafikkarten-Fassungen gelöscht, ✅ 4b projizierte Schichten auf Materialien, ✅ 4c1 Gelände, ✅ 4c2 Straßen, ✅ 4c3 flaches Gelände, ✅ 4c4 `TerrainTex`, ✅ 4d Bildschirmfilter, ✅ 4e Kartenerkennung (Mindestanforderung Feature-Level 11_0); `W3DScene` und Schatten gelesen, Umbau 4f–4j in [[Plan/Szene-und-Schatten]], ✅ 4f Totes gelöscht, ✅ 4g Szenen-Durchgänge, ✅ 4h Umrisse hinter Gebäuden, ✅ 4i Volumen-Schatten, ✅ 4j Textur-Schatten (danach Absturz-Reparatur großer Textur-Schatten)
-- [ ] **Jetzt (Weg Schritt 5):** Spielcode Datei für Datei umstellen, jeweils Replay-pixelgleich. Zähler „Ziel“ 25 (Stand 2026-12-08).
+- [ ] **Jetzt (Weg Schritt 5):** Spielcode Datei für Datei umstellen, jeweils Replay-pixelgleich. Zähler „Ziel“ 22 (nur noch Bezier), `DX8Wrapper`-Zeilen 14 (Stand 2026-12-08).
   - ✅ `shader.cpp`, `texturefilter`, `formconv`, `dx8renderer`, `sortingrenderer`, kleine Reste (`camera`, `render2dsentence`, `W3DScreenshot`, `rddesc.h`), Farbmaske im Gelände
-  - [ ] Drahtgitter in `HeightMap` (3 Zeilen, nach der Zählung des Kollegen)
-  - [ ] Die 52 direkten `DX8Wrapper`-Aufrufe in `W3DDisplay` (nach der Tabelle des Kollegen)
+  - ✅ Drahtgitter in `HeightMap` (`Renderer::Begin/End_Wireframe_Terrain`, Engine `41d17a78f`)
+  - ✅ Die 52 `DX8Wrapper`-Aufrufe in `W3DDisplay` waren toter `EXTENDED_STATS`-Code, gelöscht (Engine `4a2c44471`)
+  - [ ] Die übrigen 14 `DX8Wrapper`-Zeilen (`texture`, `textureloader`, `statistics`, `BaseHeightMap`, Vertex-/Index-Puffer, `meshmatdesc`)
   - [ ] Unnötige Einbindungen von `dx8wrapper.h` entfernen (38 Dateien binden ihn ein)
   - Bezier (22 der 25 Zeilen) ist Spiellogik und bleibt bis Weg Schritt 9; Schritt 5 endet also bei 22, nicht bei 0.
 - [ ] Textur-Schatten reparieren (vor Schritt 6, [[Entscheidungen]])
@@ -43,6 +44,15 @@ Plan und Stand: [[Plan/DirectX11]]. Bis zur Abnahme bleibt `main` (D3D8) spielba
 - [ ] WorldBuilder (Zero Hour) auf DX11 (nach dem Spiel)
 - [ ] Checkpunkt: Prüflücken schließen (Referenzbilder mit DX8-exe), Retail-Schalter umlegen ([[Plan/DirectX11]], Weg Schritt 9)
 - [ ] D3D8/D3DX8 komplett löschen (auch Caps/Modi → DXGI)
+
+## Etappe 3b — Sichtbare Grafik-Verbesserungen (vorgezogen)
+Nutzer 2026-12-08: „Ja, vorziehen“ ([[Entscheidungen]]). Erst wenn Etappe 3 ganz fertig ist: Ab hier ändert sich das Bild absichtlich, gegen das Original wird nicht mehr verglichen. Jede Verbesserung bleibt abschaltbar, und mit allem aus muss das Bild weiter gleich DX11-Stand sein.
+- [ ] Erstes Ziel: Kantenglättung, die wirklich wirkt (heute bitgleich mit und ohne, Prüflücke in [[Plan/DirectX11]]), und anisotrope Filterung als Standard.
+- [ ] **Grafik-Optionsmenü wie in AAA-Spielen** (Nutzerwunsch 2026-12-04, nur das Menü). Umsetzung direkt nach DirectX 11.
+  - Eigenes `.wnd`-Layout mit Reitern (Anzeige / Grafik / Effekte) und Schiebereglern.
+  - Neue Einstellungen: Kantenglättung in Stufen, anisotrope Filterung, Schattenqualität, VSync, (freies FPS-Limit erst nach der Logik-Entkopplung in Etappe 5), Render-Skalierung, Wasserspiegelung, Sichtweite, Partikelqualität.
+  - Die bestehenden Einzelschalter (Schatten 2D/3D, Wolken, Lichtkarte, weiches Wasser, Hitze, Verdeckung, Bäume, Partikel, Texturen) werden übernommen.
+- [ ] Neue Effekte (inspiriert von Contra, selbst gebaut)
 
 ## Etappe 4 — 64 Bit
 Plan: [[Plan/64-Bit]]. Braucht Etappe 3 fertig + Ersatz für Miles (Audio) und Bink (Video).
@@ -66,9 +76,4 @@ Plan: [[Plan/64-Bit]]. Braucht Etappe 3 fertig + Ersatz für Miles (Audio) und B
   Kompatibilität mit dem Original ist egal: Alle spielen über unseren Launcher mit unseren Dateien. Wegen der Einheitenzahl erst nach 64 Bit und der Logik-Etappe.
 
 ## Etappe 7 — Inhalt
-- [ ] **Grafik-Optionsmenü wie in AAA-Spielen** (Nutzerwunsch 2026-12-04, nur das Menü). Umsetzung nach DirectX 11.
-  - Eigenes `.wnd`-Layout mit Reitern (Anzeige / Grafik / Effekte) und Schiebereglern.
-  - Neue Einstellungen: Kantenglättung in Stufen, anisotrope Filterung, Schattenqualität, VSync, freies FPS-Limit, Render-Skalierung, Wasserspiegelung, Sichtweite, Partikelqualität.
-  - Die bestehenden Einzelschalter (Schatten 2D/3D, Wolken, Lichtkarte, weiches Wasser, Hitze, Verdeckung, Bäume, Partikel, Texturen) werden übernommen.
-- [ ] Neue Effekte (inspiriert von Contra, selbst gebaut)
 - [ ] Balance / neue Inhalte nach Wunsch der Community

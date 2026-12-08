@@ -21,6 +21,7 @@
 ## Reihenfolge
 1. Messen: erledigt (Basis `messung1`, [[Ist-Stand/Messungen]]).
 2. Grafik auf DirectX 11 (läuft, braucht man für 64 Bit zwingend).
+   - Danach zuerst die sichtbaren Grafik-Verbesserungen (Etappe 3b in [[Plan/Roadmap]], vorgezogen vom Nutzer am 2026-12-08), dann erst 64 Bit.
 3. Audio + Video ersetzen.
 4. Code 64-Bit-fest machen, x64-Build.
 5. Prüfen, was GeneralsX schon gelöst hat, bevor wir es selbst bauen.
