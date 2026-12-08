@@ -105,7 +105,14 @@ Gelesen im Code von `dx11` `39d7c3abe` und in `INIZH.big`, gemessen auf dem zwei
   - Zoomen, Neigen und Drehen (`zoomCameraOneFrame`, `pitchCameraOneFrame`, `rotateCameraOneFrame`) gehen einen Schritt **je Bild**. `W3DView::update` läuft mit `GameClient::update` in jeder Runde der Hauptschleife, die Logik nur, wenn ihr Takt es erlaubt.
   - Nur die Fahrt entlang von Wegpunkten rechnet schon mit der Logik-Zeit (TheSuperHackers-Änderung in `updateCameraMovements`).
   - Läuft das Bild schneller als die Logik, ist eine geskriptete Zoom-, Neige- oder Drehfahrt in weniger Logik-Frames fertig, und Skripte, die darauf warten, laufen früher weiter.
-  - Das betrifft Kampagne und Herausforderungen, also Einzelspieler und deren Replays, nicht die Mehrspielerkarten. Nicht gemessen; ein Kandidat für die abweichenden Kampagnen-Replays.
+  - Das betrifft Kampagne und Herausforderungen, also Einzelspieler und deren Replays, nicht die Mehrspielerkarten.
+  - **Nachgezählt (neue Aufgabe 5, 2026-12-08 nachmittags):** Ein Leseskript (lokal, nutzt die Leser aus `screen-filter-scripts.py`) hat die Skripte aller 150 Karten und Skriptdateien in den Archiven gelesen.
+    - **Keine Mehrspieler- oder Gefechtskarte** enthält eine geskriptete Kamerabewegung oder die Bedingung „Kamerabewegung fertig“. Für Mehrspieler-Partien ist die Stelle also ohne Wirkung.
+    - Aktionen über alle Karten: `MOVE_CAMERA_TO` 322 (Logik-Takt), `ZOOM_CAMERA` 185, `PITCH_CAMERA` 129, `ROTATE_CAMERA` 63, `RESET_CAMERA` 30, `CAMERA_LOOK_TOWARD_WAYPOINT` 22, `CAMERA_LOOK_TOWARD_OBJECT` 6 (diese sechs gehen je Bild).
+    - Auf „Kamerabewegung fertig“ warten nur Einzelspielerkarten: `GC_LaserGeneral` (Sieg-/Niederlage-Kamera, zu Beginn aus), `MD_CHI03` (sechs aktive Skripte „Winning N“ / `Win_Camera_Rotate`), `MD_CHI05_END`, `MD_CHI05_Intro`, `MD_USA01`, `MD_USA01_CINE`, `MD_USA04_Intro`, `MD_USA05`.
+    - Das Muster ist immer die Sieg- oder Niederlage-Kamera: `MOVE_CAMERA_TO` (Logik-Takt), warten, dann `ROTATE_CAMERA` (je Bild, eine Viertel-Drehung über 10–25 s). Auf die Drehung je Bild wartet danach kein Skript mehr. Die Wirkung bleibt damit auf das Ende einer Mission und auf Einleitungen beschränkt.
+    - 78 Dateien haben zusätzlich ein paar Blöcke alter Version ohne Namensschlüssel (vermutlich falsche Treffer der Blocksuche). Sie wurden nicht ausgewertet.
+    - Die abweichenden Kampagnenbilder aus `all-maps.py --campaign` kommen nicht von hier: Dort lädt das Gefecht die Karte ohne Missionsskripte. Ursache war der Ladebildschirm, siehe [[Plan/DirectX11]], Werkzeuge.
 - **Harmlos (nur Zeitmessung, Ladebalken, Netzwerk):**
   - `timeGetTime` in `GameLogic` beim Laden: nur der Ladebalken, alle 500 ms.
   - `testTimeOut` und `lastHeardFrom`: Netzwerk-Wartezeit beim Laden.
