@@ -5,7 +5,7 @@ Basis: Vanilla Zero Hour + eigene Engine (Fork TheSuperHackers). Siehe [[Entsche
 
 ## Wer arbeitet gerade woran
 - **Haupt-PC:** Etappe 3, Weg Schritt 5 ([[Plan/DirectX11]]). Zähler „Ziel“ heute von 201 auf 22 (`shader.cpp`, `texturefilter`, `formconv`, `dx8renderer`, `sortingrenderer`, kleine Reste, Farbmaske im Gelände, Drahtgitter; übrig nur Bezier), `DX8Wrapper`-Aufrufe von 75 auf 0. Schritt 5 ist bis auf Bezier (Schritt 9) fertig, auch die `dx8wrapper.h`-Einbindungen (38 → 2). Als Nächstes: Textur-Schatten reparieren. Dazu Aufnahme-Regeln: im Aufnahme-Modus kein Maus-Tooltip mehr, und neuer Schalter `-mute` (alle Lautstärken 0, Ton bleibt an) für stumme Test-Spiele. `-noaudio` ist dafür ungeeignet, es verändert die Spiellogik ([[Technik-Fallen]]).
-- **Kollege** (zweiter PC, seit 2026-12-06): misst und sucht Prüfstellen, ändert keinen Engine-Code. Aktuelle Aufgaben und alles Erledigte: [[Anleitung-Kollege]] (jetzt: Gegenprobe NVIDIA für Tooltip und `-mute` samt Kampagne unter Last, Prüfstellen für die Textur-Schatten-Reparatur; danach **64-Bit-Vorarbeit auf `kollege/x64`**, erst Bestandsaufnahme und Vorschlag für die Tonbibliothek).
+- **Kollege** (zweiter PC, seit 2026-12-06): misst und sucht Prüfstellen, ändert keinen Engine-Code. Aktuelle Aufgaben und alles Erledigte: [[Anleitung-Kollege]] (2026-12-08 spät erledigt: Gegenprobe NVIDIA für Tooltip und `-mute` ohne Mismatch, 78/78, Kampagne 839/850 mit einem nicht wiederholbaren Ausreißer-Lauf, [[Plan/DirectX11]]; Prüfstellen für die Textur-Schatten-Reparatur, zwei Läufe gleich, [[Replays/Liste]]; **64-Bit-Vorarbeit auf `kollege/x64`:** Bestandsaufnahme und Vorschlag Tonbibliothek (OpenAL Soft) in [[Plan/64-Bit]], wartet auf die Entscheidung des Nutzers).
   - Auf dem zweiten PC: Engine in `C:\Users\leonh\ZH-Engine` (Zweig `dx11`, Build von `4c12252f`), Testordner `D:\ZH-Engine-Test` (Hardlinks/Junctions auf die Steam-Installation in `D:\SteamLibrary`, die liegt auf D:; `Data` ist seit 2026-12-07 ein echter Ordner mit Junctions auf die Unterordner und eigenem `INI`), Start über die Desktop-Verknüpfung „ZH-Engine starten“. Ältere exe daneben als `generalszh-bddba6f8.exe`, Basis als `generalszh-base-0e728c77d.exe` (ohne `capture.patch`).
 
 ## Etappe 1 — Fundament ✅
@@ -38,7 +38,7 @@ Plan und Stand: [[Plan/DirectX11]]. Bis zur Abnahme bleibt `main` (D3D8) spielba
   - ✅ Die übrigen 14 `DX8Wrapper`-Zeilen (neue `Renderer`-Funktionen, tote DX8-Bildstatistik gelöscht; Engine `aecb86c3a`)
   - ✅ Unnötige Einbindungen von `dx8wrapper.h`/D3D8 entfernt (38 → 2, übrig Bezier; Engine `aecb86c3a`)
   - Bezier (22 der 25 Zeilen) ist Spiellogik und bleibt bis Weg Schritt 9; Schritt 5 endet also bei 22, nicht bei 0.
-- [ ] Textur-Schatten reparieren (vor Schritt 6, [[Entscheidungen]])
+- [ ] Textur-Schatten reparieren (vor Schritt 6, [[Entscheidungen]]). Prüfstellen a–e (nah, Modelle, Kacheln, Nacht, Rand): [[Replays/Liste]], Textur-Schatten Punkt 8.
 - [ ] **Weg Schritt 6:** Natives `D3D11Backend.cpp`
 - [ ] DX8-exe gegen DX11-exe pixelgleich (alle Karten, Multiplayer)
 - [ ] WorldBuilder (Zero Hour) auf DX11 (nach dem Spiel)

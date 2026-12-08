@@ -27,3 +27,86 @@
    - **Der Ton ist logik-nah:** Kartenskript-Sounds ziehen beim Auswählen der Variante den Logik-Zufall (`AudioEventRTS::generateFilename`, [[Technik-Fallen]]), und mehrere Logik-Module fragen `isCurrentlyPlaying` ab (Geschützturm, Jet, Dauerfeuer, Zug, Raketenstellung; nur um ihren eigenen Sound neu zu starten). Der logik-nahe Teil steht in `GameAudio.cpp`/`AudioEventRTS.cpp` und bleibt unverändert; ersetzt wird nur das Gerät (`MilesAudioManager`).
 4. Code 64-Bit-fest machen, x64-Build (Vorbereitung auch beim Kollegen; bauen und starten erst nach DirectX 11).
 5. Prüfen, was GeneralsX schon gelöst hat, bevor wir es selbst bauen.
+
+## Bestandsaufnahme (Kollege, 2026-12-08, `dx11` `aecb86c3a`, Zweig `kollege/x64` angelegt)
+Nur gelesen, nichts geändert. Zeilen gelten für `aecb86c3a`. `MAM` = `Core/GameEngineDevice/Source/MilesAudioDevice/MilesAudioManager.cpp`, `GA` = `Core/GameEngine/Source/Common/Audio/GameAudio.cpp`.
+
+### Ton: was das neue Gerät können muss
+- **Ersetzt wird nur `MilesAudioManager`.** `AudioManager` (`GA`), `AudioEventRTS`, `GameSounds.cpp` und die Logik-Aufrufer bleiben, wie sie sind. Das neue Gerät muss alle Funktionen überschreiben, die `MilesAudioManager` heute überschreibt (Wiedergabe, Stopp, Pause, Lautstärke, Position, Abfragen wie `isCurrentlyPlaying`, Dateilänge, Anbieter-Liste, `notifyOfAudioCompletion`).
+- **Kanäle:** Die Zahl kommt aus `AudioSettings` (`SampleCount2D`, `SampleCount3D`, `StreamCount`). Ströme (Musik, Sprache) sind nicht begrenzt. Die GameLOD-Werte 6/24/2 werden nirgends gelesen.
+- **Wenn alle Kanäle belegt sind:** `canPlayNow` (`GameSounds.cpp:157-271`), `killLowestPrioritySoundImmediately` (`MAM:2108`), `doesViolateLimit`. Das neue Gerät muss **genau so viele Kanäle** melden und dieselbe Verdrängung haben. Sonst hört man andere Sounds. Die Logik ändert sich dadurch nicht, die Bilder schon (der Menü-Fall von `e66a8a4bd`).
+- **Bink hält dauerhaft einen 2D-Kanal** (`BinkVideoPlayer.cpp:314-323`), auch unter `-mute`. Ein Ersatz muss diesen Kanal genauso abziehen, solange das Gerät Bink spielt.
+- **Lautstärke-Kette:** `getEffectiveVolume` (`MAM:2660-2725`) = Ereignis × Skript-Lautstärke × System-Lautstärke. `-mute` setzt nur die System-Lautstärken auf 0 (`GA:244-252`). Sounds werden trotzdem ausgewählt und „gespielt“, damit der Logik-Zufall gleich gezogen wird.
+- **`-noaudio` ist kein Vorbild:** Es verlässt `addAudioEvent` vor `generateFilename` und bricht Replays.
+- **Aussortieren leiser Sounds:** `MinSampleVolume` in `GA:472-477` und `MAM:2343-2376`.
+  - Auffällig in `MAM:2354`: `volForConsideration /= (m_sound3DVolume > 0.0f ? m_soundVolume : 1.0f);` prüft die 3D-Lautstärke, teilt aber durch die 2D-Lautstärke.
+  - Das sieht nach einem Fehler aus dem Original aus. **Im Ersatz genau so übernehmen**, sonst werden andere Sounds aussortiert. Erst danach als eigenen Punkt prüfen.
+- **Formate:**
+  - Samples: WAV PCM und IMA-ADPCM. 3D-Samples müssen Mono sein.
+  - Ströme: WAV und MP3 über `AIL_open_stream`.
+  - Der Ersatz braucht also einen IMA-ADPCM- und einen MP3-Dekoder.
+- **Wo die Logik vom Ton abhängt (das ist das Gefährliche):**
+  1. `ScriptEngine.cpp:7301/7336` `getAudioLengthMS` → `getFileLengthMS`. Skripte warten so lange, wie eine Sprachdatei dauert. **Der Ersatz muss auf die Millisekunde dieselbe Länge liefern wie Miles**, auch gerundet wie Miles. Prüfbar: alle Werte aus der Miles-exe mitschreiben (Zähl-Patch) und mit dem Ersatz vergleichen.
+  2. `ScriptConditions.cpp:2704` `hasMusicTrackCompleted`: Ein Skript fragt, ob ein Musikstück zu Ende ist. Das hängt an der Abspielzeit, die mit Ton über die Wanduhr läuft.
+     - Unter `-mute` und in Replays ist es nur deterministisch, wenn das Gerät „fertig“ wie heute meldet.
+     - Nachsehen, ob eine der 11 Prüf-Karten das benutzt.
+  3. Logik-Sounds (`ScriptActions.cpp:349/366/2803/2817`) ziehen in `AudioEventRTS.cpp:343/391/409` `GameLogicRandomValueUnchanged`. Das liegt vor dem Gerät, bleibt also gleich, solange die frühen Ausstiege in `addAudioEvent` (`isOn`, `DisallowSpeech`) gleich bleiben.
+  4. `isCurrentlyPlaying` wird abgefragt von `TurretAI`, `FiringTracker`, `JetAIUpdate`, `RailroadGuideAIUpdate`, `MissileLauncherBuildingUpdate`, `SpectreGunshipUpdate` und `TensileFormationUpdate`. Diese Module starten damit nur ihren eigenen Sound neu, eine Logik-Entscheidung hängt nicht daran. Trotzdem gilt: Das Ergebnis muss dasselbe wie heute sein, sonst ziehen die neu gestarteten Sounds den Zufall anders.
+
+### Videos: was FFmpeg braucht
+- Der FFmpeg-Spieler (`Core/GameEngineDevice/Source/VideoDevice/FFmpeg`) braucht `OpenALAudioManager::getALFormat` und `OpenALAudioStream` (`reset`, `play`, `update`, `bufferData`). **Beides gibt es bei uns nicht.**
+- Die Schalter sind uneinheitlich: `RTS_HAS_OPENAL` und `RTS_USE_OPENAL`.
+- Der Spieler hat noch Lücken:
+  - `setVolume` ist leer.
+  - Es gibt keinen `-mute`-Weg.
+  - Die Zeit kommt von der Wanduhr.
+  - Den Miles-Kanal hält er trotzdem.
+- Gewählt wird er in `W3DGameClient.h:114-117` unter `RTS_HAS_FFMPEG`.
+- CMake: `RTS_BUILD_OPTION_FFMPEG` (vcpkg, aus). Miles und Bink werden immer gelinkt. Einen OpenAL-Schalter gibt es nicht.
+- **Wo Videos laufen:** Intro, Ladebildschirm Kampagne, Ladebildschirm Generals-Herausforderung, Skript-Vollbild- und Radarfilme, Einheiten-Bild (Cameo), Abschlussfilm nach dem Sieg. Kein Menü-Video.
+
+### Was 64 Bit sonst noch bricht (gezählt in `aecb86c3a`)
+- **Zeiger in 32 Bit:**
+  - Viele Zeiger-Umwandlungen hat `2bdb1bee4e` schon behoben.
+  - Übrig: `simpleplayer.cpp:472-473` (`(DWORD)WaveProc`, `(DWORD)this`); Miles-Griffe als `UnsignedInt` (`GameAudio.h:71` `AudioHandle`, `notifyOfAudioCompletion` `MAM:3034-3046`); `thread.h:94` (`unsigned long`-Griff); Adressen als `DWORD` in StackDump, Except und Debug.
+  - `debug_except.cpp:198`: `DLGPROC` gibt `BOOL` zurück.
+  - `GetWindowLong` sonst nur in Werkzeugen.
+- **Inline-Assembler** (MSVC x64 kann keinen): 86 Stellen mit `__asm`/`_asm`.
+  - Fürs Spiel wichtig: `debug_debug.cpp:311/439/716`, `debug_stack.cpp:368`, `Except.cpp:1029`, `StackDump.cpp:73/333`, die nackten Funktionen in profile.
+  - In `BaseFunctions.h` gibt es für jede asm-Variante schon eine C++-Variante (`std::bit_cast`).
+  - Dazu 175 Stellen mit x86-`CONTEXT`/DbgHelp (Eip/Esp/Ebp) in Absturzbericht und Stapel-Ausgabe.
+- **Gleitkomma:**
+  - `setFPMode` (`GameLogic.cpp:200-220`, 17 Aufrufstellen in Core/GeneralsMD) stellt x87 auf 24 Bit Genauigkeit und Runden zum Nächsten. **Unter x64 wirkt `_MCW_PC` nicht.** Die Rundung bleibt, die Genauigkeit fällt weg.
+  - Das trifft nur Rechnungen, die heute auf x87 laufen. MSVC rechnet auf x86 sonst schon mit SSE2.
+  - `fast_float_floor`/`fast_float_ceil` in `BaseFunctions.h:84-105` verlassen sich ausdrücklich auf Runden zum Nächsten. „Retail Zero Hour depends on these results.“
+  - sin, cos und Co. kommen aus **GameMath** (`cmake/gamemath.cmake`, `USE_DETERMINISTIC_MATH`), nicht aus der Laufzeitbibliothek. Das ist gut für 64 Bit.
+  - **Erst eine laufende x64-exe zeigt, ob die Prüf-Replays gleich bleiben.** Wenn nicht, gilt der Punkt „Messbasis neu aufnehmen“ oben.
+- **Spielstände:** `RadiusDecal` enthält Zeiger und wird per `xferUser` roh geschrieben, aber nur für alte Spielstände (`SpectreGunshipUpdate.cpp:889-893`, `version < 2`).
+  - Neue Spielstände betrifft das nicht. Alte 32-Bit-Spielstände dieser Version wären unter 64 Bit kaputt.
+- **Grafik-Dateikopf:** `LegacyDDSURFACEDESC2` (`Generals/…/WW3D2/ddsfile.h:141`, das GeneralsMD-`ddsfile.cpp:129` benutzt ihn auch) hat ein `void* Surface`. Er wird mit `sizeof` aus der DDS-Datei gelesen. Unter 64 Bit wird er 4 Byte größer, und jede DDS-Textur wird falsch gelesen. Vor dem ersten x64-Build durch ein 32-Bit-Feld ersetzen.
+- **Nur-32-Bit-Bibliotheken:**
+  - d3d8/d3dx8 (`cmake/dx8.cmake`, nur bei `SIZEOF_VOID_P == 4`, `CMakeLists.txt:54`). `d3dx8math` hängt noch über `BezierSegment.h` an der Spiellogik (Weg Schritt 9).
+  - Miles `mss32` und Bink `binkw32`: Ihre Lader sind unter `_WIN64` abgeschaltet.
+- **Build:**
+  - Es gibt kein x64-Preset.
+  - `cmake/mingw.cmake:7-11` bricht bei 64 Bit mit `FATAL_ERROR` ab.
+  - Warnung C4244 (Verlust bei Umwandlung) ist überall aus (`BasePragmas.h:79`). Für die Suche nach 64-Bit-Kürzungen einmal mit C4244 und C4267 bauen und zählen.
+
+## Vorschlag Tonbibliothek: OpenAL Soft oder miniaudio (Kollege, 2026-12-08). **Entscheidet der Nutzer.**
+| | OpenAL Soft | miniaudio |
+|---|---|---|
+| Was es ist | Ausgabe mit 3D-Ton (Position, Abstand, Doppler). Dekoder sind nicht dabei. | Eine Kopf-Datei: Ausgabe, Mischer, 3D-Ton (einfacher) und Dekoder (WAV mit IMA-ADPCM, MP3, FLAC) |
+| Passt zum Code | **Der FFmpeg-Videospieler ist schon gegen `OpenALAudioManager`/`OpenALAudioStream` geschrieben.** GeneralsX nutzt OpenAL, dort kann man abschauen. | Für die Videos müsste der Tonteil des FFmpeg-Spielers umgeschrieben werden. |
+| Dekoder | brauchen wir extra: `dr_wav`/`dr_mp3` (gleicher Autor wie miniaudio) oder FFmpeg (kommt für Videos ohnehin) | eingebaut |
+| Lizenz, Einbau | LGPL. Als DLL beilegen, über vcpkg. | Gemeinfrei/MIT-0. Eine Datei, kein DLL. |
+| 64 Bit | ja | ja |
+
+- **Empfehlung: OpenAL Soft, Dekoder `dr_wav` und `dr_mp3`.**
+  - Der Video-Weg ist schon dafür gebaut. Mit miniaudio bauen wir den FFmpeg-Tonteil um.
+  - GeneralsX hat denselben Weg genommen.
+  - Kanäle sind bei OpenAL einzelne Quellen. Die feste Kanalzahl von Miles (2D, 3D, Ströme) lässt sich damit genau nachbauen.
+  - miniaudio wäre die einfachere Bibliothek, aber der Umbau am Video wiegt das auf.
+- **Unabhängig von der Wahl, als erstes:**
+  1. Einen Zähl-Patch schreiben, der unter Miles alle `getFileLengthMS`-Werte der 11 Prüf-Replays mitschreibt. Der Ersatz muss dieselben Werte liefern.
+  2. Nachsehen, welche Prüf-Karten `hasMusicTrackCompleted` benutzen.
+  3. Danach den Ersatz hinter einem Build-Schalter bauen. Miles bleibt Standard, bis Stummtest (kein Mismatch) und Vergleich 78/78 mit dem neuen Gerät stimmen.

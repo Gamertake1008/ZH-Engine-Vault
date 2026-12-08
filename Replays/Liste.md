@@ -79,6 +79,37 @@ Versucht auf dem zweiten PC mit Build `4c12252f`:
    - Auf NVIDIA ist im Bild kein Textur-Schatten zu sehen (Punkt 7). Die Bilder nimmt der Haupt-PC auf seiner AMD-Karte auf.
    - Im Testordner des zweiten PCs liegt die Mod-INI danach nicht mehr.
 
+8. **Prüfstellen für die Reparatur (Kollege, Aufgabe 3, 2026-12-08 spät, RTX 3060).**
+   - **Gebaut:** `dx11` `aecb86c3a` + `projection-test.patch` (`ZH_TEST_PROJECTION=1`) + ein Zähler je Frame. Alles nur lokal, nicht eingecheckt.
+     - Der Zähler je Frame steht in `D:\ZH-Messung\werkzeuge\proj-frames-apply.py` auf dem zweiten PC. Er schreibt mit `ZH_TEST_PROJECTION_FRAMES=<datei>` je Frame mit Textur-Schatten im Bild eine Zeile `frame vis terrain objects toolarge mindist fogged shrouded edge`:
+       - `vis`: Textur-Schatten im Blickfeld.
+       - `terrain`, `objects`, `toolarge`: die bekannten Zähler, nur für dieses Bild.
+       - `mindist`: kleinster Abstand Kamera–Werfer.
+       - `fogged`, `shrouded`: Werfer-Mitte im Nebel bzw. im Schwarz des lokalen Spielers.
+       - `edge`: Schatten, deren Rechteck über eine Nebel- oder Schwarz-Grenze reicht.
+     - **`projection-test.patch` passt nicht mehr direkt** auf `dx11`, weil der Haupt-PC große Schatten jetzt in Kacheln zeichnet (`renderProjectedTerrainShadowPatch`, `TILE = 36`). Aufgelöst mit `git apply --3way`: Die Kacheln bleiben, `++TestProjectionTooLarge` steht vor `const Int TILE = 36;`.
+     - **`toolarge` zählt deshalb jetzt Schatten, die in Kacheln gezeichnet werden, nicht übersprungene.** `proj-kachelzwang.patch` braucht es nicht mehr: `toolarge > 0` kommt von selbst vor.
+   - **Gelaufen:** die 9 Prüf-Replays bis zum Ende, Bild alle 300 Frames (`wellen` alle 20), `-mute`, alle 9 gleichzeitig, zweimal (a und b, je 926 s).
+   - **Zwei Läufe sind gleich:**
+     - Die Zählerdateien sind in allen 9 Replays **Byte für Byte gleich**: 48.323 Zeilen.
+     - Alle **203 von 203 Bildern sind gleich, 0 Pixel anders.**
+     - Summe messung1 in beiden Läufen: `projshadows=94553 terrain=94553 objects=148661 toolarge=279`.
+   - Auf NVIDIA ist im Bild weiterhin kein Textur-Schatten zu sehen (Punkt 7). Die Bilder nimmt der Haupt-PC auf.
+
+| Stelle | Replay, Frame | Zähler (`vis terrain objects toolarge mindist`) | Was im Bild steht | Weitere Frames |
+|---|---|---|---|---|
+| a) Gelände nah an der Kamera | `winding-river` `600` | 7 7 6 0 **153** | Felsen im Fluss direkt vor der Kamera. Kleinster Abstand aller Bild-Frames. | `emp-patriot` `1800` (Abstand 268), `7200` (297, dazu 29 auf Modellen) |
+| b) Schatten auf Modellen | `messung-wasser` `2400` | 31 31 **131** 0 386 | Basis am Wasser: Fabriken, Zäune, Fahrzeuge dicht beieinander | `messung-wasser` `2100` (41 Schatten, 113 Modelle), `4200` (65) |
+| c) große Fläche (in Kacheln) | `blitze` `2100` | 16 16 17 **1** 380 | Basis mit Gerüstbau. Welcher Schatten gekachelt wird, sagt der Zähler nicht. | `emp-patriot` `1500`, `tournament-city` `3300` (26 Schatten, Nacht), `messung1` `900`/`1200`. Je Bild ist es höchstens 1 Schatten. Frames mit Kacheln: emp-patriot 2.832, tournament-city 2.730, blitze 830, messung1 279. |
+| d) Nacht | `lights-out` `300` | 4 4 3 0 408 | Nachtbasis mit Radarschüssel im Schnee | `tournament-city` (Nachtkarte) `3000`/`3300`: 26 Schatten, 45/51 auf Modellen, mit Kacheln |
+| e) Rand von Schwarz | `messung1` `6600` | 23 23 35 0 444, **edge 4** | Basis, links im Bild der schwarze Rand | `messung1` `5400` (edge 3), `4500` (edge 1) |
+
+   - **Nacht, lights-out:** Textur-Schatten gibt es nur in den Frames 1–427. Danach zeigt die Kamera Schneefelder ohne Gebäude (Bild 600), es liegt also nicht an der Nacht.
+   - **Nebel und Schwarz:** In keiner der 48.323 Zeilen liegt die Werfer-Mitte im Nebel oder im Schwarz (`fogged` = `shrouded` = 0). Am Rand liegen nur Schatten, deren Rechteck über die Grenze reicht:
+     - `messung1`: 1.263 Frames.
+     - `tournament-city`: 59 Frames, keiner davon ein Bild-Frame (Vielfaches von 300). Für ein zweites Rand-Bild eignet sich ein Frame daraus, die Liste liegt in `D:\ZH-Messung\proj\a\tournament-city\frames.txt`.
+   - Kein Textur-Schatten im Blickfeld haben: `bitter-winter` ab Frame 658, `winding-river` außer 735 Frames, `wellen` (nur 160 Frames lang).
+
 ## Prüfbilder für Weg Schritt 5 (neue Aufgabe 2, 2026-12-07)
 Werkzeuge:
 - [[Werkzeuge/effects-test.patch]] (nur lokal, nie einchecken): zählt je Datei die Zeichenaufrufe je Logik-Frame (`ZH_TEST_EFFECTS_LOG=<Datei>`). Mit `ZH_TEST_EFFECTS_OFF=name,name` lässt es einzelne Effekte weg. Ein Frame, der sich dann ändert, zeigt den Effekt wirklich im Bild.

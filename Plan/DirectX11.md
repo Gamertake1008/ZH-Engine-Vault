@@ -118,6 +118,20 @@ Die `Renderer`-Schnittstelle von TheSuperHackers ist schon neutral (`WW3DFormat`
     - Basis `generalszh-base` (`0e728c77d` + `capture.patch` + `sky.patch`) gegen `dx11` `df6f122ae`: **alle 11 MATCH, 0 Pixel anders**. 22 Spiele, höchstens 12 gleichzeitig, 623 s.
     - `dx11` `df6f122ae` gegen sich selbst (`-BaseExe` = `-PortExe`), 12 gleichzeitig: **alle 11 MATCH, 0 Pixel anders**, 621 s.
     - Kein einziger Hinweis „nicht wiederholbar“, keine Neuaufnahme nötig. Zwei Läufe unter Last sind jetzt auch auf NVIDIA immer gleich.
+  - **Gegenprobe NVIDIA für Tooltip und `-mute` (Kollege, 2026-12-08 spät, RTX 3060):**
+    - **Stille** mit `mute-test.ps1`, alle 9 Replays „lautester Wert 0“, kein Mismatch, keine Zeitüberschreitung (je rund 460 s). Geprüft mit:
+      - `dx11` `ab21da023` und `aecb86c3a`;
+      - der Basis mit altem und mit neuem `capture.patch` (`e66a8a4bd`, `generalszh-base-0812t`).
+    - **Falle im Skript:** `mute-test.ps1` nennt `messung1.rep` und `messung-wasser.rep` ohne `pruefluecken\`, dann hängt der Start. Ich habe eine lokale Kopie mit Pfad benutzt.
+    - **Die Kontrolle ohne `-mute` bleibt oft bei 0,** wenn 10 Spiele gleichzeitig laden: gemessen 0, 0,18 und 0,29. Allein gestartet: 0,29, erster Ton nach 4,3 s. Das liegt an der Last, das Spiel ist nicht stumm.
+    - **Streng**, 11 Replays, 78 Bilder: Basis mit neuem `capture.patch` gegen `aecb86c3a` **11/11 MATCH, 0 Pixel anders**, 623 s. Mit der älteren Basis gegen `ab21da023` ebenso.
+    - **Kampagne unter Last** (`dx11` `ab21da023`, 850 Bilder): Lauf a ohne Last gegen Lauf b mit Last (24 Rechenprozesse und zwei Builds nebenbei) **839 von 850 gleich. Kein Tooltip mehr in irgendeinem Bild.**
+      - Die 11 Reste:
+        - `md_usa04_cine` 80–150: In Lauf a ist dort schon der Endbildschirm.
+        - Hovercraft 120–140: rund 671.000 Pixel anders. Uhr 00:00:04.27 statt 04.00, Kamera und Rahmen der Minikarte leicht verschoben.
+      - Beide Karten zweimal ohne Last wiederholt (d, e): bitgleich zu Lauf b. **Ausreißer ist also Lauf a, nicht wiederholbar.**
+      - Lauf a lief direkt nachdem `D:` voll gelaufen war und 20 GB verschoben wurden. Die Ursache ist offen.
+      - Mit `aecb86c3a` ist die Kampagne nicht wiederholt.
 - Basis-exe `generalszh-base.exe` = Commit `0e728c77d` + [[Werkzeuge/capture.patch]] + [[Werkzeuge/sky.patch]] (Worktree `C:\Users\tanki\ZH-Base`). `capture.patch` enthält alles, was der Umbau beim Aufnehmen anders macht, damit beide gleich aufnehmen: feste Uhr, Detailstufe, kein Ladebildschirm-Zeichnen mitten im Laden, feste Zeit für Nebel und Uferwellen (Stand 2026-12-08). **Ändert sich im Umbau etwas am Aufnehmen, muss `capture.patch` mit.** Referenzbilder: `%LOCALAPPDATA%\ZH-Engine\port-check\base`.
 - `flacker-zaehlen.ps1` (Testordner): dieselbe Aufnahme N-mal (höchstens 12 gleichzeitig), um seltenes Flackern zu zählen.
 - Mess-Replays: `messung1.rep` (Gefecht, 7 Frames) und `messung-wasser.rep` (Wasser ab Frame 2400, Bäume, F-22, Hubschrauber): `port-check.ps1 -Replay messung-wasser.rep -Frames 600,1200,1800,2400,3000,3600,4200,4800 -CacheDir %LOCALAPPDATA%\ZH-Engine\port-check-wasser`.
