@@ -159,7 +159,7 @@ Nur gelesen, nichts geändert. Zeilen gelten für `aecb86c3a`. `MAM` = `Core/Gam
 - Gewählt wird das Gerät in `Win32GameEngine.h` unter `RTS_HAS_OPENAL`, auch die Dummy-Fassung für headless.
 - CMake: Die Datei `cmake/openal.cmake` lädt OpenAL Soft 1.24.3 und `dr_libs` mit festem Commit `dfbebc36`. Beide Downloads sind mit `URL_HASH SHA256` festgenagelt.
   - `OpenAL32.dll` (LGPL) entsteht neben der exe und muss mit ins Spielverzeichnis.
-- Bauen: eigener Ordner, `cmake --preset win32 -B build\win32-openal -DRTS_BUILD_OPTION_OPENAL=ON` (Skript `D:\ZH-Messung\werkzeugeuild-openal.cmd`).
+- Bauen: eigener Ordner, `cmake --preset win32 -B build\win32-openal -DRTS_BUILD_OPTION_OPENAL=ON` (Skript `D:\ZH-Messung\werkzeuge\build-openal.cmd`).
 
 **Miles-Eigenheiten, die bewusst nachgebaut sind:**
 - **Länge** (`AIL_stream_ms_position`):
