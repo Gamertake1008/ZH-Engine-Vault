@@ -204,7 +204,22 @@ Nur gelesen, nichts geändert. Zeilen gelten für `aecb86c3a`. `MAM` = `Core/Gam
 
 **Offen:**
 - **Probehören:** Der Nutzer hat am 2026-12-08 alles bestätigt (Menü, Einheiten, Ansagen, links/rechts, Entfernung, Musikwechsel, Lautstärkeregler), nur die Briefings waren stumm. Mit Commit `40b6ba8d20` hat der Nutzer sie nachgehört: **passt alles** (2026-12-08). Das Probehören ist damit abgeschlossen.
-- **FFmpeg-Videos:** Der Spieler will `OpenALAudioManager::getALFormat` und `OpenALAudioStream`. Das ist der nächste Schritt.
-  - FFmpeg kommt über das vorhandene Preset `win32-vcpkg` mit dem Merkmal `ffmpeg`, festgenagelt durch die `builtin-baseline`. Der Download wartet auf die Freigabe des Nutzers.
+- **FFmpeg-Videos:** erledigt, siehe unten.
 - **x64-Build.**
 
+
+## FFmpeg-Videos gebaut (Kollege, 2026-12-08 nachts, `kollege/x64` `f90bd5f856`)
+
+- **Schalter:** `RTS_BUILD_OPTION_FFMPEG` (zusammen mit `RTS_BUILD_OPTION_OPENAL`). Ohne den Schalter bleibt alles bei Bink.
+  - Gebaut mit dem Preset `win32-vcpkg` (Triplet `x86-windows`, das vcpkg aus Visual Studio). Bauordner `build/win32-vcpkg-openal`, Skript `D:/ZH-Messung/werkzeuge/build-ffmpeg.cmd`.
+- **Schlankes FFmpeg 8.1.2:** Overlay-Port `cmake/vcpkg-ports/ffmpeg`. Er baut nur den Bink-Demuxer, Bink-Video, Bink-Ton (`binkaudio_rdft`, `binkaudio_dct`), swscale und swresample.
+  - Ausgeschaltet: alle Encoder, Netzwerk und Hardware-Beschleunigung.
+  - Festgenagelt durch die `builtin-baseline`.
+  - DLLs neben der exe: `avcodec-62` (294 KB), `avformat-62`, `avutil-60`, `swscale-9`, `z.dll` und `OpenAL32.dll`.
+- **Ton:** Der Videoton läuft über `OpenALAudioStream`, eine Streaming-Quelle auf dem OpenAL-Gerät. Das Format ist 32-Bit-Float (`AL_EXT_float32`).
+  - Läuft die Quelle leer, startet sie neu. Ohne das war jedes Video nach etwa 0,8 s stumm.
+  - `getHandleForBink` belegt weiter das 2D-Sample. Die Sample-Zählung ist also gleich wie mit Bink.
+- **Geprüft:**
+  - `d3d8-readers.py` OK.
+  - Stummtest (`-mute`): 9 Replays ohne Mismatch und ohne Ton; die Kontrolle ohne `-mute` ist hörbar.
+  - Intro und Missions-Briefing mit Bild und Ton, vom Nutzer bestätigt (2026-12-08).
