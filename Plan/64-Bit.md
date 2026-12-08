@@ -208,7 +208,7 @@ Nur gelesen, nichts geändert. Zeilen gelten für `aecb86c3a`. `MAM` = `Core/Gam
 - **x64-Build.**
 
 
-## FFmpeg-Videos gebaut (Kollege, 2026-12-08 nachts, `kollege/x64` `f90bd5f856`)
+## FFmpeg-Videos gebaut (Kollege, 2026-12-08/09 nachts, `kollege/x64` `f90bd5f856` + Zeit `3af7fd3eb2`, auf `dx11` `ef7aeacaa`)
 
 - **Schalter:** `RTS_BUILD_OPTION_FFMPEG` (zusammen mit `RTS_BUILD_OPTION_OPENAL`). Ohne den Schalter bleibt alles bei Bink.
   - Gebaut mit dem Preset `win32-vcpkg` (Triplet `x86-windows`, das vcpkg aus Visual Studio). Bauordner `build/win32-vcpkg-openal`, Skript `D:/ZH-Messung/werkzeuge/build-ffmpeg.cmd`.
@@ -219,7 +219,28 @@ Nur gelesen, nichts geändert. Zeilen gelten für `aecb86c3a`. `MAM` = `Core/Gam
 - **Ton:** Der Videoton läuft über `OpenALAudioStream`, eine Streaming-Quelle auf dem OpenAL-Gerät. Das Format ist 32-Bit-Float (`AL_EXT_float32`).
   - Läuft die Quelle leer, startet sie neu. Ohne das war jedes Video nach etwa 0,8 s stumm.
   - `getHandleForBink` belegt weiter das 2D-Sample. Die Sample-Zählung ist also gleich wie mit Bink.
-- **Geprüft:**
-  - `d3d8-readers.py` OK.
-  - Stummtest (`-mute`): 9 Replays ohne Mismatch und ohne Ton; die Kontrolle ohne `-mute` ist hörbar.
-  - Intro und Missions-Briefing mit Bild und Ton, vom Nutzer bestätigt (2026-12-08).
+- **Zeit (Aufgabe A1, `3af7fd3eb2`):**
+  - Die Bildzeit war auf 33 ms abgerundet (1000/30). Im Ladebildschirm wartet die Schleife nur auf das Video, deshalb lief das Bild dort 1 % zu schnell. Nach der 64-s-Einleitung USA 1 war das Bild 0,7 s vor dem Ton, und die letzten Worte fehlten (vom Nutzer gehört).
+  - Im Intro (`Display::update`) bremst die Bildrate des Spiels. Dort war nur der Ton gleichbleibend 70 ms vor dem Bild.
+  - Jetzt ist jedes Bild auf die Mikrosekunde genau fällig, auf einer stetigen Uhr (`steady_clock`).
+  - `frameIndex()` zählt wie Bink ab 0. Ab 1 gezählt hörten die Aufrufer ein Bild zu früh auf, und das erste Bild wartete eine Bildzeit.
+  - Die Bildzahl kommt aus dem Container (Bink-Kopf), nicht mehr aus Dauer mal Bildrate.
+- **Gemessen** mit lokalem Zähl-Patch (`D:/ZH-Messung/werkzeuge/videozeit.patch`: Zeit je gezeigtem Bild, bei FFmpeg dazu die Ton-Uhr aus `AL_SEC_OFFSET`):
+
+  | Einleitung USA 1 (1919 Bilder) | gezeigt | Dauer | Ton gegen Bild |
+  |---|---|---|---|
+  | Bink | 1918 | 63,90 s | (Bink regelt selbst) |
+  | FFmpeg vorher | 1917 | 63,23 s | Bild 0,7 s voraus, Ende abgeschnitten |
+  | FFmpeg jetzt | 1918 | 63,90 s | −3 bis +7 ms |
+
+  Das Intro (Logo 96, Sizzle 2088 Bilder) zeigt jetzt alle Bilder, mit Ton gegen Bild unter 1 ms.
+- **Alle 41 Videos** (Messprogramm `D:/ZH-Messung/werkzeuge/bink-laenge`, dekodiert jede Datei mit demselben schlanken FFmpeg): Alle öffnen und dekodieren ohne Fehler, die Bildzahl ist überall gleich der im Bink-Kopf. Der Ton ist 0 bis 39 ms länger als das Bild (Rest im letzten Tonblock).
+  - Zero Hour hat 41 Videos: EA-Logo und Sizzle (je zwei Größen, 3,2 s und 69,6 s), 15 Missions-Einleitungen (36,6 bis 64,0 s), 20 Generäle-Bilder der Generals-Herausforderung (13 Bilder, ohne Ton), `GC_Background` (6 s, mit Ton) und `VS_small` (2,4 s, ohne Ton). Radar- und Skriptvideos gibt es in Zero Hour nicht (`Video.ini`).
+  - Ton: 44,1 kHz Stereo, nur das EA-Logo hat 48 kHz.
+- **Geprüft** (`3af7fd3eb2`):
+  - `d3d8-readers.py` OK (Miles, OpenAL, FFmpeg).
+  - Alle 11 Prüf-Replays stumm ohne Mismatch; die Kontrolle ohne `-mute` ist hörbar.
+  - Streng 78/78 gegen die Basis-exe.
+  - Intro mit `-mute` ganz stumm (lautester Wert 0, ohne `-mute` 0,37; Skript `D:/ZH-Messung/werkzeuge/video-stumm.ps1`).
+  - Nutzer: Intro und Einleitung USA 1 mit Bild und Ton bis zum letzten Wort (2026-12-09).
+  - Offen: Generals-Herausforderung im Spiel ansehen (mit Aufgabe A2).
