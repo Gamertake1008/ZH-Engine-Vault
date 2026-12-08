@@ -36,12 +36,16 @@ Wir haben **keine Spieldateien verändert** — alle Änderungen stecken im Code
 - Im Vault kurz in [[Plan/Roadmap]] eintragen, wer gerade woran arbeitet.
 - Keine Spieldateien, keine exe, keine Replays mit fremden Namen ins Code-Repo.
 
-## Was der Kollege NICHT machen soll (gilt seit 2026-12-07 nachmittags, bis es hier gelöscht wird)
-Szene und Schatten (Weg 4f–4j) sind fertig. Der Haupt-PC macht jetzt Weg Schritt 5 ([[Plan/DirectX11]]): die restlichen Dateien mit D3D8-Begriffen. Bis `sortingrenderer.cpp` ist alles fertig (`07b336ff3`); die kleinen Reste sind fertig (`ff3bb441a`); jetzt kommen `FlatHeightMap`/`HeightMap`/`BaseHeightMap` (Farbmaske und Rest) und die `DX8Wrapper`-Aufrufe in `W3DDisplay`. Damit nichts kollidiert:
-- **Nicht auf den Zweig `dx11` pushen** und nichts in `dx11` zusammenführen. Eigene Arbeit nur auf `kollege/<thema>`.
-- **Keinen Engine-Code ändern**, auch nicht auf dem eigenen Zweig: nichts unter `Core/`, `GeneralsMD/Code/` außer neuen Skripten in `scripts/`. Test-Patches zum Messen nur lokal anwenden (`git apply`, nach dem Bauen `git apply -R`), nie einchecken.
-- **Keine Aufgaben aus dem Umbau übernehmen:** Weg Schritt 5 und die 64-Bit-Vorarbeit für Ton und Videos (Miles/Bink) macht der Haupt-PC.
-- **Im Vault diese Notizen nicht bearbeiten:** [[Plan/Szene-und-Schatten]], [[Plan/Effekte]], [[Plan/64-Bit]], [[Entscheidungen]], [[Start]]. In [[Plan/DirectX11]] nur in den Abschnitten zu den eigenen Aufgaben schreiben (Werkzeuge, Prüflücken). Vor jedem Schreiben `git pull`, danach sofort pushen.
+## Was der Kollege NICHT machen soll (gilt seit 2026-12-08, bis es hier gelöscht wird)
+Der Haupt-PC macht DirectX 11 (Weg Schritt 5 in [[Plan/DirectX11]]: die übrigen 14 `DX8Wrapper`-Zeilen, die unnötigen `dx8wrapper.h`-Einbindungen, dann die Textur-Schatten-Reparatur). Der Kollege macht seit 2026-12-08 die **64-Bit-Vorarbeit** (Nutzer, [[Entscheidungen]]). Damit nichts kollidiert:
+- **Nicht auf den Zweig `dx11` pushen** und nichts in `dx11` zusammenführen. Eigene Arbeit nur auf `kollege/<thema>`, die 64-Bit-Vorarbeit auf `kollege/x64`. Ist ein Teil fertig und geprüft, im Vault in [[Plan/64-Bit]] eintragen; der Haupt-PC sieht den Diff durch und führt ihn in `dx11` zusammen.
+- **Engine-Code nur auf `kollege/x64` und nur für die 64-Bit-Vorarbeit.** Ohne Absprache nicht anfassen:
+  - alles Grafische: `Core/Libraries/Source/WWVegas/WW3D2/` (samt `Renderer.h`, `Backend/`, `dx8*`), `W3DDevice/`, `GeneralsMD/Code/Libraries/Source/WWVegas/WW3D2/`;
+  - die Spiellogik und den logik-nahen Ton: `GameLogic/`, `Core/GameEngine/Source/Common/Audio/GameAudio.cpp`, `AudioEventRTS.cpp` (dort wird der Logik-Zufall gezogen, [[Technik-Fallen]]).
+  - Braucht eine 64-Bit-Korrektur eine dieser Stellen: aufschreiben (Datei, Zeile, was und warum), der Haupt-PC macht sie.
+- Für Messaufgaben gilt weiter: Test-Patches nur lokal (`git apply`, nach dem Bauen `git apply -R`), nie einchecken.
+- **Nicht abschreiben:** Weder von TheSuperHackers (nach 2026-12-04) noch von GeneralsX oder anderen Forks Code übernehmen. Lesen, um zu verstehen, wie andere ein Problem gelöst haben, ist in Ordnung; gebaut wird selbst ([[CLAUDE]]).
+- **Im Vault diese Notizen nicht bearbeiten:** [[Plan/Szene-und-Schatten]], [[Plan/Effekte]], [[Entscheidungen]], [[Start]]. In [[Plan/DirectX11]] nur in den Abschnitten zu den eigenen Aufgaben schreiben (Werkzeuge, Prüflücken). [[Plan/64-Bit]] gehört jetzt dem Kollegen. Vor jedem Schreiben `git pull`, danach sofort pushen.
 
 ## Freie Aufgaben, die den DX11-Umbau nicht stören
 
@@ -76,10 +80,23 @@ Immer vorher `git pull` (Engine und Vault), neueste `dx11` bauen, Bilder nur str
 3. **Textur-Schatten: Prüfstellen für die Reparatur.** Vor Schritt 6 repariert der Haupt-PC die Textur-Schatten (Umriss in richtiger Größe, mit eigener Kopie projizieren, Farbe festlegen, [[Entscheidungen]]). Dafür braucht er Bilder, an denen man jeden Teil sieht. Mit `projection-test.patch` (`ZH_TEST_PROJECTION=1`, nur lokal) die 9 Prüf-Replays an vielen Frames aufnehmen und die Zähler (`projshadows`, `terrain`, `objects`, `toolarge`) je Frame mitschreiben. Gesucht, je mit Replay, Frame, Zählerwerten und was dort steht:
    - a) Schatten auf Gelände nah an der Kamera, b) Schatten auf Modellen (`objects` > 0, z. B. Einheit neben Gebäude), c) große Fläche (`toolarge` > 0, sonst mit `proj-kachelzwang.patch`), d) Nacht (`lights-out`), e) Schatten am Rand von Nebel oder Schwarz.
    - Je Stelle zwei Läufe: Sind die Zähler gleich? Auf NVIDIA sieht man den Schatten heute nicht (Punkt 7 im Abschnitt Textur-Schatten); die Bilder nimmt danach der Haupt-PC auf. Ergebnis in [[Replays/Liste]], Abschnitt Textur-Schatten.
-4. **Kantenglättung (offene Prüflücke in [[Plan/DirectX11]]).** messung1 Frame 300 und 1800 mit `AntiAliasing = 0, 2, 4, 8` (in allen Instanz-Dateien). Lokaler Log-Patch: Welche Stufe fordert das Spiel beim Start an, was antwortet `CheckDeviceMultiSampleType`, mit welchem `MultiSampleType` wird das Gerät wirklich angelegt, was gibt `Renderer::Get_Multisample_Count` danach zurück? Sind die Bilder verschieden? Wenn das Gerät glättet, die Aufnahme aber gleich bleibt: Wo liest die Aufnahme das Bild (`TheFrameCapture`), vor oder nach dem Auflösen der Abtastungen? Vorschlag, wie ein geglättetes Bild prüfbar wird. Ergebnis in [[Plan/DirectX11]] (Prüflücke Kantenglättung).
 
-Nur messen und beschreiben, kein Engine-Code (Sperrliste oben gilt). Ergebnisse kurz auch in [[Plan/Roadmap]].
+Aufgaben 1–3: nur messen und beschreiben, kein Engine-Code. Ergebnisse kurz auch in [[Plan/Roadmap]]. (Die Kantenglättung hattest du heute früh schon geklärt; die Wiederholung auf AMD mit `Options_Instance02.ini` macht der Haupt-PC.)
 
-Weg Schritt 5 sowie die Vorarbeit 64 Bit (Ton und Videos) übernimmt der Haupt-PC selbst (Nutzer, 2026-12-07). Den eigenen Launcher (Etappe 6) baut der Kollege erst, wenn der Engine-Umbau so weit ist (Nutzer, 2026-12-07).
+### 64-Bit-Vorarbeit (Zweig `kollege/x64`, nach den Aufgaben 1–3)
+Ziel: Alles, was 64 Bit außer der Grafik braucht, so vorbereiten, dass nach DirectX 11 nur noch zusammengesteckt werden muss. Plan und Hintergrund: [[Plan/64-Bit]]. Die 64-Bit-exe selbst kann erst laufen, wenn DirectX 11 fertig ist (Windows hat kein 64-Bit-D3D8). Bis dahin wird alles in der normalen 32-Bit-exe gebaut und geprüft.
+
+Zweig anlegen: `git fetch`, `git checkout -b kollege/x64 origin/dx11`, `git push -u origin kollege/x64`. Regelmäßig `git merge origin/dx11`, damit der Zweig nicht wegläuft.
+
+**Determinismus ist heilig, gerade beim Ton.** Kartenskript-Sounds ziehen den Logik-Zufall, und mehrere Logik-Module fragen ab, ob ihr Sound noch läuft ([[Technik-Fallen]], [[Plan/64-Bit]]). Jede Änderung: alle Prüf-Replays bis zum Ende ohne Mismatch (`Werkzeuge\mute-test.ps1` meldet Mismatch und Zeitüberschreitung), streng gegen die `dx11`-exe (`multi-check.ps1`, 78/78), `-mute` muss weiter ganz stumm sein.
+
+1. **Bestandsaufnahme** (nur lesen, Ergebnis in [[Plan/64-Bit]]):
+   - **Ton:** Welche Funktionen von `AudioManager` setzt `MilesAudioManager` um (Tabelle: Funktion, wofür)? Welche Miles-Eigenheiten bestimmen, was zu hören ist und was die Logik über `isCurrentlyPlaying` sieht: Zahl der 2D- und 3D-Kanäle (`AudioSettings`), wer bei vollen Kanälen verdrängt wird (Priorität), Streams für Musik und Sprache, der für Videos reservierte Kanal (`getHandleForBink`), die Lautstärke-Kette und `-mute`, das Abbrechen leiser 3D-Sounds. Welche Dateiformate liefert das Spiel (WAV, MP3, ADPCM …)?
+   - **Video:** Was braucht der FFmpeg-Spieler (`VideoDevice/FFmpeg`) vom fehlenden `OpenALAudioDevice`? Welche Videos spielt das Spiel wo (Intro, Menü, Kampagne, Radar)?
+   - **64-Bit-Hindernisse** mit Anzahl und Fundstellen: Zeiger in `int`/`long`/`DWORD`/`UnsignedInt`, `__asm`, x87 und FPU-Steuerwort (`_controlfp` …), `GetWindowLong`/`SetWindowLong`, Strukturen mit Zeigern in Dateiformaten (Spielstände, Replays, Karten, `.w3d`), Bibliotheken nur in 32 Bit (Miles, Bink, d3d8, d3dx8 und alle weiteren DLLs und `.lib`), was CMake für x64 fehlt (es gibt nur `win32`-Presets, `cmake/mingw.cmake` bricht bei 64 Bit ab). Fundstellen in Grafik-Dateien nur auflisten.
+2. **Vorschlag Tonbibliothek:** OpenAL Soft gegen miniaudio (oder eine dritte, wenn besser): 32 und 64 Bit, Lizenz, DLL nötig oder nicht, 3D-Ton, Streams, Lautstärke, die Formate aus Punkt 1, Aufwand. Mit Empfehlung in [[Plan/64-Bit]]. **Die Entscheidung trifft der Nutzer**, erst danach geht es weiter.
+3. Danach (Aufgaben kommen, wenn 1 und 2 fertig sind): neues Tongerät neben `MilesAudioManager` mit Build-Schalter, dann FFmpeg-Videos darüber, dann der x64-Build für alles außer der Grafik.
+
+Weg Schritt 5 und alles an DirectX 11 macht der Haupt-PC; die 64-Bit-Vorarbeit (Ton, Videos, Code, x64-Build) macht seit 2026-12-08 der Kollege (Nutzer, [[Entscheidungen]]). Den eigenen Launcher (Etappe 6) baut der Kollege erst, wenn der Engine-Umbau so weit ist (Nutzer, 2026-12-07).
 
 Das Spiel läuft dafür auf dem eigenen PC. Auf dem Haupt-PC stören eigene Spielstarts die laufenden Bildvergleiche.

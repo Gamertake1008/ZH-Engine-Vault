@@ -8,6 +8,7 @@ Nur was **heute gilt**. Verworfene Wege stehen unten, je eine Zeile, damit sie n
   - Der Build-Schalter `RETAIL_COMPATIBLE_GAME=OFF` (schnellere Wegfindung von TheSuperHackers) wird erst umgelegt, wenn der DirectX-11-Bildvergleich das Mess-Replay `messung1` nicht mehr braucht. Danach mit neuem Mess-Replay.
 - **Eigener Launcher** (Prüfsummen gegen Mismatches, Updates). **Online**, wenn kostenlos und mit guter Verbindung machbar, sonst LAN über Radmin/Hamachi. (2026-12-04)
 - **Reihenfolge: erst Engine-Umbau (DirectX 11 + 64 Bit), danach Pathfinding.** (2026-12-04, Nutzer ausdrücklich)
+- **Die 64-Bit-Vorarbeit macht der Kollege** auf dem eigenen Zweig `kollege/x64` (Ton, Videos, Code 64-Bit-fest, x64-Build vorbereiten), parallel zum DirectX-11-Umbau. Der Haupt-PC prüft jeden fertigen Teil und führt ihn in `dx11` zusammen. Ersetzt die Festlegung vom 2026-12-07 („Vorarbeit 64 Bit macht der Haupt-PC“). Die fertige 64-Bit-exe geht erst nach DirectX 11 (es gibt kein 64-Bit-D3D8). (2026-12-08, Nutzer: „Ja, übernehmen“)
 - **Sichtbare Grafik-Verbesserungen direkt nach DirectX 11, vor 64 Bit** (Etappe 3b in [[Plan/Roadmap]]). Voraussetzung: Etappe 3 ganz fertig (DX8 gegen DX11 pixelgleich, Prüflücken geschlossen, Referenzbilder mit der DX8-exe gezogen), weil jede Verbesserung das Bild ändert und danach nichts mehr gegen das Original verglichen werden kann. Was die Logik-Entkopplung braucht (freies FPS-Limit), bleibt in Etappe 5. (2026-12-08, Nutzer: „Ja, vorziehen“)
 
 ## Code und Repos

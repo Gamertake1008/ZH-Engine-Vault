@@ -22,6 +22,8 @@
 1. Messen: erledigt (Basis `messung1`, [[Ist-Stand/Messungen]]).
 2. Grafik auf DirectX 11 (läuft, braucht man für 64 Bit zwingend).
    - Danach zuerst die sichtbaren Grafik-Verbesserungen (Etappe 3b in [[Plan/Roadmap]], vorgezogen vom Nutzer am 2026-12-08), dann erst 64 Bit.
-3. Audio + Video ersetzen.
-4. Code 64-Bit-fest machen, x64-Build.
+3. Audio + Video ersetzen. **Macht der Kollege auf `kollege/x64`** (Nutzer 2026-12-08, [[Entscheidungen]]), parallel zu DirectX 11, Aufgaben in [[Anleitung-Kollege]].
+   - **Erst Ton, dann Videos:** Der FFmpeg-Videospieler im Code (`Core/GameEngineDevice/Source/VideoDevice/FFmpeg`, Build-Schalter `RTS_BUILD_OPTION_FFMPEG`, aus) gibt seinen Ton über ein `OpenALAudioDevice` aus, und das gibt es bei uns nicht. Ohne neues Tongerät also auch kein FFmpeg-Video.
+   - **Der Ton ist logik-nah:** Kartenskript-Sounds ziehen beim Auswählen der Variante den Logik-Zufall (`AudioEventRTS::generateFilename`, [[Technik-Fallen]]), und mehrere Logik-Module fragen `isCurrentlyPlaying` ab (Geschützturm, Jet, Dauerfeuer, Zug, Raketenstellung; nur um ihren eigenen Sound neu zu starten). Der logik-nahe Teil steht in `GameAudio.cpp`/`AudioEventRTS.cpp` und bleibt unverändert; ersetzt wird nur das Gerät (`MilesAudioManager`).
+4. Code 64-Bit-fest machen, x64-Build (Vorbereitung auch beim Kollegen; bauen und starten erst nach DirectX 11).
 5. Prüfen, was GeneralsX schon gelöst hat, bevor wir es selbst bauen.

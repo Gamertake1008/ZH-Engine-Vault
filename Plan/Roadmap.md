@@ -5,7 +5,7 @@ Basis: Vanilla Zero Hour + eigene Engine (Fork TheSuperHackers). Siehe [[Entsche
 
 ## Wer arbeitet gerade woran
 - **Haupt-PC:** Etappe 3, Weg Schritt 5 ([[Plan/DirectX11]]). Zähler „Ziel“ heute von 201 auf 25 (`shader.cpp`, `texturefilter`, `formconv`, `dx8renderer`, `sortingrenderer`, kleine Reste, Farbmaske im Gelände), `DX8Wrapper`-Aufrufe von 75 auf 17 (toter Statistik-Code `EXTENDED_STATS` gelöscht). Als Nächstes: Drahtgitter in `HeightMap`, die übrigen 17 Aufrufe, unnötige `dx8wrapper.h`-Einbindungen, dann Textur-Schatten reparieren. Dazu Aufnahme-Regeln: im Aufnahme-Modus kein Maus-Tooltip mehr, und neuer Schalter `-mute` (alle Lautstärken 0, Ton bleibt an) für stumme Test-Spiele. `-noaudio` ist dafür ungeeignet, es verändert die Spiellogik ([[Technik-Fallen]]).
-- **Kollege** (zweiter PC, seit 2026-12-06): misst und sucht Prüfstellen, ändert keinen Engine-Code. Aktuelle Aufgaben und alles Erledigte: [[Anleitung-Kollege]] (jetzt: Gegenprobe NVIDIA für Tooltip und `-mute` samt Kampagne unter Last, Tabelle der unnötigen `dx8wrapper.h`-Einbindungen, Prüfstellen für die Textur-Schatten-Reparatur, Prüflücke Kantenglättung; erledigt 2026-12-08 abends: Farbmaske gezählt, Drahtgitter nur Debug, `W3DDisplay`-Aufrufe toter `EXTENDED_STATS`-Code, Kampagnen nie als Replay).
+- **Kollege** (zweiter PC, seit 2026-12-06): misst und sucht Prüfstellen, ändert keinen Engine-Code. Aktuelle Aufgaben und alles Erledigte: [[Anleitung-Kollege]] (jetzt: Gegenprobe NVIDIA für Tooltip und `-mute` samt Kampagne unter Last, Tabelle der unnötigen `dx8wrapper.h`-Einbindungen, Prüfstellen für die Textur-Schatten-Reparatur; danach **64-Bit-Vorarbeit auf `kollege/x64`**, erst Bestandsaufnahme und Vorschlag für die Tonbibliothek).
   - Auf dem zweiten PC: Engine in `C:\Users\leonh\ZH-Engine` (Zweig `dx11`, Build von `4c12252f`), Testordner `D:\ZH-Engine-Test` (Hardlinks/Junctions auf die Steam-Installation in `D:\SteamLibrary`, die liegt auf D:; `Data` ist seit 2026-12-07 ein echter Ordner mit Junctions auf die Unterordner und eigenem `INI`), Start über die Desktop-Verknüpfung „ZH-Engine starten“. Ältere exe daneben als `generalszh-bddba6f8.exe`, Basis als `generalszh-base-0e728c77d.exe` (ohne `capture.patch`).
 
 ## Etappe 1 — Fundament ✅
@@ -47,7 +47,7 @@ Plan und Stand: [[Plan/DirectX11]]. Bis zur Abnahme bleibt `main` (D3D8) spielba
 
 ## Etappe 3b — Sichtbare Grafik-Verbesserungen (vorgezogen)
 Nutzer 2026-12-08: „Ja, vorziehen“ ([[Entscheidungen]]). Erst wenn Etappe 3 ganz fertig ist: Ab hier ändert sich das Bild absichtlich, gegen das Original wird nicht mehr verglichen. Jede Verbesserung bleibt abschaltbar, und mit allem aus muss das Bild weiter gleich DX11-Stand sein.
-- [ ] Erstes Ziel: Kantenglättung, die wirklich wirkt (heute bitgleich mit und ohne, Prüflücke in [[Plan/DirectX11]]), und anisotrope Filterung als Standard.
+- [ ] Erstes Ziel: Kantenglättung und anisotrope Filterung gut sichtbar und als Standard (beide gibt es schon in `Options.ini`; Kantenglättung wirkt, wenn sie in der Instanz-Datei steht, siehe Prüflücke in [[Plan/DirectX11]]).
 - [ ] **Grafik-Optionsmenü wie in AAA-Spielen** (Nutzerwunsch 2026-12-04, nur das Menü). Umsetzung direkt nach DirectX 11.
   - Eigenes `.wnd`-Layout mit Reitern (Anzeige / Grafik / Effekte) und Schiebereglern.
   - Neue Einstellungen: Kantenglättung in Stufen, anisotrope Filterung, Schattenqualität, VSync, (freies FPS-Limit erst nach der Logik-Entkopplung in Etappe 5), Render-Skalierung, Wasserspiegelung, Sichtweite, Partikelqualität.
@@ -55,6 +55,7 @@ Nutzer 2026-12-08: „Ja, vorziehen“ ([[Entscheidungen]]). Erst wenn Etappe 3 
 - [ ] Neue Effekte (inspiriert von Contra, selbst gebaut)
 
 ## Etappe 4 — 64 Bit
+**Vorarbeit macht der Kollege** auf `kollege/x64`, parallel zu DirectX 11 (Nutzer 2026-12-08): erst Ton (Ersatz für Miles), dann Videos (FFmpeg), Code 64-Bit-fest, x64-Build vorbereiten. Die 64-Bit-exe selbst erst nach Etappe 3.
 Plan: [[Plan/64-Bit]]. Braucht Etappe 3 fertig + Ersatz für Miles (Audio) und Bink (Video).
 
 ## Etappe 5 — Logik
