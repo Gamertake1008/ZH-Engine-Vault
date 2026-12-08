@@ -1,5 +1,5 @@
 diff --git a/Core/GameEngine/Source/Common/CommandLine.cpp b/Core/GameEngine/Source/Common/CommandLine.cpp
-index 20dec8886..fbb460ebf 100644
+index 20dec8886..3fe6e975e 100644
 --- a/Core/GameEngine/Source/Common/CommandLine.cpp
 +++ b/Core/GameEngine/Source/Common/CommandLine.cpp
 @@ -463,10 +463,11 @@ Int parseCaptureFrames(char *args[], int num)
@@ -18,6 +18,21 @@ index 20dec8886..fbb460ebf 100644
  		TheWritableGlobalData->m_renderFpsFontSize = 0;
  		TheWritableGlobalData->m_systemTimeFontSize = 0;
  		TheWritableGlobalData->m_networkLatencyFontSize = 0;
+@@ -1271,10 +1272,12 @@ static CommandLineParam paramsForEngineInit[] =
+ 	// TheSuperHackers @feature xezon 03/08/2025 Force full viewport for 'Control Bar Pro' Addons like GenTool did it.
+ 	{ "-forcefullviewport", parseFullViewport },
+ 
+-#if defined(RTS_DEBUG)
++	// Also in release builds: test runs start many games at once and must be silent.
+ 	{ "-noaudio", parseNoAudio },
+-	{ "-map", parseMapName },
+ 	{ "-nomusic", parseNoMusic },
++
++#if defined(RTS_DEBUG)
++	{ "-map", parseMapName },
+ 	{ "-novideo", parseNoVideo },
+ 	{ "-noLogOrCrash", parseNoLogOrCrash },
+ 	{ "-FPUPreserve", parseFPUPreserve },
 diff --git a/Core/GameEngine/Source/Common/FramePacer.cpp b/Core/GameEngine/Source/Common/FramePacer.cpp
 index 992cd45c7..89222ef45 100644
 --- a/Core/GameEngine/Source/Common/FramePacer.cpp
@@ -43,6 +58,22 @@ index 992cd45c7..89222ef45 100644
  	if (TheGameLogic != nullptr)
  	{
  		// Set or advance the logic frame phase by the render step that the next update will draw.
+diff --git a/Core/GameEngine/Source/GameClient/Input/Mouse.cpp b/Core/GameEngine/Source/GameClient/Input/Mouse.cpp
+index 26869385a..24f4901ed 100644
+--- a/Core/GameEngine/Source/GameClient/Input/Mouse.cpp
++++ b/Core/GameEngine/Source/GameClient/Input/Mouse.cpp
+@@ -722,7 +722,10 @@ void Mouse::createStreamMessages()
+ 		delay = 0;
+ 	}
+ 
+-	if( now - m_stillTime >= delay )
++	// -captureFrames: no tooltip. The mouse is ignored while capturing (see above), and the
++	// tooltip would appear after the delay in wall clock time, so in another picture
++	// depending on the load of the PC.
++	if( !TheFrameCapture.isActive() && now - m_stillTime >= delay )
+ 	{
+ 		if (!m_displayTooltip)
+ 		{
 diff --git a/Core/GameEngine/Source/GameLogic/System/GameLogicDispatch.cpp b/Core/GameEngine/Source/GameLogic/System/GameLogicDispatch.cpp
 index 345871931..59748aaf6 100644
 --- a/Core/GameEngine/Source/GameLogic/System/GameLogicDispatch.cpp
