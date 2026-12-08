@@ -203,7 +203,7 @@ Nur gelesen, nichts geändert. Zeilen gelten für `aecb86c3a`. `MAM` = `Core/Gam
 - **Nach dem Rebase auf `dx11` `f7ab5c44f`:** keine Konflikte. Beide Bauten gehen durch, `d3d8-readers.py` meldet für beide OK.
 
 **Offen:**
-- **Probehören:** Der Nutzer hat am 2026-12-08 alles bestätigt (Menü, Einheiten, Ansagen, links/rechts, Entfernung, Musikwechsel, Lautstärkeregler), nur die Briefings waren stumm. Mit Commit `40b6ba8d20` müssen sie noch einmal gehört werden.
+- **Probehören:** Der Nutzer hat am 2026-12-08 alles bestätigt (Menü, Einheiten, Ansagen, links/rechts, Entfernung, Musikwechsel, Lautstärkeregler), nur die Briefings waren stumm. Mit Commit `40b6ba8d20` hat der Nutzer sie nachgehört: **passt alles** (2026-12-08). Das Probehören ist damit abgeschlossen.
 - **FFmpeg-Videos:** Der Spieler will `OpenALAudioManager::getALFormat` und `OpenALAudioStream`. Das ist der nächste Schritt.
   - FFmpeg kommt über das vorhandene Preset `win32-vcpkg` mit dem Merkmal `ffmpeg`, festgenagelt durch die `builtin-baseline`. Der Download wartet auf die Freigabe des Nutzers.
 - **x64-Build.**
