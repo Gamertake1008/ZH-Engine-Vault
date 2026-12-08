@@ -4,7 +4,7 @@
 | Teil | Heute | 64-Bit-Ersatz |
 |---|---|---|
 | Grafik | **DirectX 8** — Windows hat **keine** 64-Bit-d3d8.dll | **DirectX 11** (entschieden, läuft: [[Plan/DirectX11]]) |
-| Audio | **Miles Sound System** (`mss32.dll`, fertige 32-Bit-DLL) | OpenAL / miniaudio |
+| Audio | **Miles Sound System** (`mss32.dll`, fertige 32-Bit-DLL) | **OpenAL Soft** (Nutzer 2026-12-08) |
 | Videos | **Bink** (`binkw32.dll`) | FFmpeg |
 | Code | Zeiger in `int` gespeichert, Inline-Assembler, x87-Gleitkomma | durchsuchen und korrigieren |
 | Build | CMake erlaubt nur 32 Bit (`cmake/mingw.cmake` bricht bei 64 Bit ab) | Presets für x64 |
@@ -92,7 +92,9 @@ Nur gelesen, nichts geändert. Zeilen gelten für `aecb86c3a`. `MAM` = `Core/Gam
   - `cmake/mingw.cmake:7-11` bricht bei 64 Bit mit `FATAL_ERROR` ab.
   - Warnung C4244 (Verlust bei Umwandlung) ist überall aus (`BasePragmas.h:79`). Für die Suche nach 64-Bit-Kürzungen einmal mit C4244 und C4267 bauen und zählen.
 
-## Vorschlag Tonbibliothek: OpenAL Soft oder miniaudio (Kollege, 2026-12-08). **Entscheidet der Nutzer.**
+## Tonbibliothek: **OpenAL Soft** (entschieden vom Nutzer, 2026-12-08 spät)
+- Gewählt: OpenAL Soft für die Ausgabe, `dr_wav` und `dr_mp3` zum Entpacken. miniaudio ist damit raus.
+- Vorschlag und Vergleich (Kollege, 2026-12-08):
 | | OpenAL Soft | miniaudio |
 |---|---|---|
 | Was es ist | Ausgabe mit 3D-Ton (Position, Abstand, Doppler). Dekoder sind nicht dabei. | Eine Kopf-Datei: Ausgabe, Mischer, 3D-Ton (einfacher) und Dekoder (WAV mit IMA-ADPCM, MP3, FLAC) |
@@ -110,3 +112,37 @@ Nur gelesen, nichts geändert. Zeilen gelten für `aecb86c3a`. `MAM` = `Core/Gam
   1. Einen Zähl-Patch schreiben, der unter Miles alle `getFileLengthMS`-Werte der 11 Prüf-Replays mitschreibt. Der Ersatz muss dieselben Werte liefern.
   2. Nachsehen, welche Prüf-Karten `hasMusicTrackCompleted` benutzen.
   3. Danach den Ersatz hinter einem Build-Schalter bauen. Miles bleibt Standard, bis Stummtest (kein Mismatch) und Vergleich 78/78 mit dem neuen Gerät stimmen.
+
+## Ton und Logik: gemessen (Kollege, 2026-12-08 spät, `dx11` `aecb86c3a`)
+**Wie gemessen:**
+- Zähl-Patch, nur lokal: `D:\ZH-Messung\werkzeuge\audiolen-apply.py` und `audiodump-apply.py`, Diff in `audiolen-dump-test.patch`.
+- Mit `ZH_TEST_AUDIOLEN` wird jeder Aufruf von `getFileLengthMS` mitgeschrieben, jede erste Abfrage „Sprache/Ton fertig?“ (Länge → Logik-Frames) und jede Auswertung von `MUSIC_TRACK_HAS_COMPLETED`.
+- Mit `ZH_TEST_AUDIODUMP` wird beim Laden für jede Datei jedes Ton-Ereignisses die Miles-Länge geschrieben.
+- Alle 11 Prüf-Replays liefen bis zum Ende mit `-mute`, zweimal.
+
+**1. Tonlängen (`getFileLengthMS`):**
+- **In keinem der 11 Prüf-Replays fragt die Logik eine Tonlänge ab** (0 Aufrufe).
+- Die Bedingungen, die das tun, stehen nur in Kampagnen- und Herausforderungskarten:
+  - `HAS_FINISHED_SPEECH`: 18 Karten, z. B. `MD_USA01`, `MD_USA04`, `MD_CHI03`, `GC_AirGeneral`.
+  - `HAS_FINISHED_AUDIO`: 3 Karten (`GC_Stealth`, `MD_USA01`, `MD_USA01_CINE`).
+  - Gesucht in den Symboltabellen aller 150 Karten- und Skriptdateien.
+- Die Kampagne zeichnet keine Replays auf. Ein falscher Wert bricht also kein Replay, er verschiebt aber den Missionsablauf: Ein Skript wartet einen Frame zu kurz oder zu lang.
+- **Referenzliste:** [[Messungen/miles-laengen-2026-12-08.txt]], alle 6.510 Dateien aus den Ton-Ereignissen mit der Miles-Länge in ms. Zwei Läufe sind gleich.
+  - Typen: 5.291 Effekt-, 2.569 Strom- (Sprache) und 69 Musik-Einträge. 6.450 WAV, 57 MP3, 4.760 Dateien in der deutschen Fassung.
+  - 118 Einträge haben die Länge 0, die Datei fehlt (z. B. `Silence`, `NoFilename`, einige Sprüche).
+  - Länge von 26 ms bis 256 s, Median 1,7 s.
+- **Wie genau der Ersatz sein muss:** Die Logik rechnet `Frames = (ganzzahlig) ms / 33,33`. **491 Dateien liegen weniger als 1 ms neben einer Frame-Grenze.** Dort ändert schon 1 ms Abweichung den Frame.
+  - Darum: Die OpenAL-Seite muss die Länge genau so rechnen wie Miles, nämlich als Gesamtlänge des Stroms in ganzen ms (`AIL_stream_ms_position`).
+  - **Abnahme:** Die neue exe schreibt dieselbe Liste, und sie muss Zeile für Zeile gleich sein.
+
+**2. Musik (`MUSIC_TRACK_HAS_COMPLETED`): fragt die Wanduhr ab, ist aber für Replays harmlos.**
+- **Jedes Gefecht fragt in jedem Logik-Frame 29 Musikstücke ab** (`Game_USA_01` …), über `MultiplayerScripts.scb` und `SkirmishScripts.scb` (`Data\Scripts`, lose Dateien). Im Anschluss kommt `MUSIC_SET_TRACK`, so läuft die Musik-Rotation im Gefecht.
+- Miles beantwortet das mit der Schleifenzahl des laufenden Musik-Stroms (`AIL_stream_loop_count`), also nach Abspielzeit.
+  - Gemessen: In `tournament-city` wird die Abfrage bei Frame 6172 und 12170 wahr, im zweiten Lauf bei **6179 und 12168**. In `acht-farben-2` bei 6194/12160 und **6194/12173**.
+  - **Das Ergebnis hängt also an der Wanduhr, auch unter `-mute`.** Trotzdem laufen beide Replays ohne Mismatch zu Ende.
+- Warum das nicht bricht:
+  - `doMusicTrackChange` erzeugt kein Logik-Ton-Ereignis (`setIsLogicalAudio` fehlt), zieht also nur den Ton-Zufall.
+  - `setCurrentTrackName` geht nicht in die Prüfsumme ein: `ScriptEngine::crc` ist leer, der Name steht nur im Spielstand.
+  - Fürs Gefecht heißt das: Jeder Rechner wechselt die Musik zu seiner eigenen Zeit, ohne Folgen für die Logik.
+- **Für OpenAL:** `hasMusicTrackCompleted` muss „Stück ist mindestens n-mal durchgelaufen“ liefern, sonst bleibt die Musik-Rotation stehen. Für die Logik ist es egal.
+  - Die 16 Kampagnenkarten (`MD_*`) und 6 Herausforderungen (`GC_*`) mit derselben Bedingung warten vermutlich darauf, dass ein Musikstück zu Ende ist. Ohne eine richtige Antwort käme die Mission dort nicht weiter.
