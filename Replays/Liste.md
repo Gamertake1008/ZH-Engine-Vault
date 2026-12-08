@@ -144,9 +144,9 @@ Werkzeug: [[Werkzeuge/grauknopf-test.patch]] (nur lokal, nie einchecken). `ZH_TE
 ## Texturfilter-Einstellungen (neue Aufgabe 3, 2026-12-07 nachts)
 Vorarbeit für `texturefilter.cpp` und `shader.cpp`. Gemessen auf dem zweiten PC (RTX 3060) mit `dx11` `017524e9`, `imagediff --tolerance 0 --max-bad-percent 0`.
 
-**Welche Einstellungen die Filterung ändern:** nur zwei Zeilen in der Options-Datei, `TextureFilter` und `AnisotropyLevel`. Gelesen werden sie in `GlobalData.cpp`, angewendet in `W3DDisplay.cpp` (`TextureFilterClass::_Init_Filters`). Erlaubt sind `None`, `Point`, `Bilinear` (Standard, wenn die Zeile fehlt), `Trilinear` und `Anisotropic`. `AnisotropyLevel` gilt nur bei `Anisotropic` und wird auf 2–16 begrenzt.
+**Welche Einstellungen die Filterung ändern:** nur zwei Zeilen in der Options-Datei, `TextureFilter` und `AnisotropyLevel`. Gelesen werden sie in `GlobalData.cpp`, angewendet in `W3DDisplay.cpp` (`WW3D::Set_Texture_Filter` → `Renderer::Set_Texture_Filter_Mode`). Erlaubt sind `None`, `Point`, `Bilinear` (Standard, wenn die Zeile fehlt), `Trilinear` und `Anisotropic`. `AnisotropyLevel` gilt nur bei `Anisotropic` und wird auf 2–16 begrenzt.
 - Nicht geprüft und für Prüfbilder ohne Wirkung: Detailstufe und `TextureReduction`. `-captureFrames` erzwingt die Detailstufe „Very High“ (`GameLOD.cpp`), und `TextureReduction` wirkt nur bei der Detailstufe „Custom“.
-- **Achtung, welche Datei:** Ein Replay-Lauf ist die zweite Instanz des Spiels und liest `Options_Instance02.ini`, nicht `Options.ini` (`OptionPreferences.cpp`). Die Zeilen müssen also dort stehen.
+- **Achtung, welche Datei:** Ein Replay-Lauf ist die zweite Instanz des Spiels und liest `Options_Instance02.ini`, nicht `Options.ini` (`OptionPreferences.cpp`). Die Zeilen müssen also dort stehen. Laufen mehrere Spiele gleichzeitig, liest jedes eine eigene Datei (`Options_Instance03.ini` usw.), siehe [[Technik-Fallen]].
 
 Was die Modi tun (`texturefilter.cpp`, Stufe 0, „beste“ Filterung):
 
