@@ -37,7 +37,7 @@ Wir haben **keine Spieldateien verändert** — alle Änderungen stecken im Code
 - Keine Spieldateien, keine exe, keine Replays mit fremden Namen ins Code-Repo.
 
 ## Was der Kollege NICHT machen soll (gilt seit 2026-12-08, bis es hier gelöscht wird)
-Der Haupt-PC macht DirectX 11 (Weg Schritt 5 in [[Plan/DirectX11]] ist bis auf Bezier fertig, als Nächstes die Textur-Schatten-Reparatur). Der Kollege macht seit 2026-12-08 die **64-Bit-Vorarbeit** (Nutzer, [[Entscheidungen]]). Damit nichts kollidiert:
+Der Haupt-PC macht DirectX 11 (Weg Schritt 5 in [[Plan/DirectX11]] ist bis auf Bezier fertig, die Textur-Schatten sind repariert, als Nächstes Weg Schritt 6). Der Kollege macht seit 2026-12-08 die **64-Bit-Vorarbeit** (Nutzer, [[Entscheidungen]]). Damit nichts kollidiert:
 - **Nicht auf den Zweig `dx11` pushen** und nichts in `dx11` zusammenführen. Eigene Arbeit nur auf `kollege/<thema>`, die 64-Bit-Vorarbeit auf `kollege/x64`. Ist ein Teil fertig und geprüft, im Vault in [[Plan/64-Bit]] eintragen; der Haupt-PC sieht den Diff durch und führt ihn in `dx11` zusammen.
 - **Engine-Code nur auf `kollege/x64` und nur für die 64-Bit-Vorarbeit.** Ohne Absprache nicht anfassen:
   - alles Grafische: `Core/Libraries/Source/WWVegas/WW3D2/` (samt `Renderer.h`, `Backend/`, `dx8*`), `W3DDevice/`, `GeneralsMD/Code/Libraries/Source/WWVegas/WW3D2/`;

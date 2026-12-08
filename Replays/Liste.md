@@ -54,7 +54,7 @@ Gezählt mit `Werkzeuge/occlusion-test.patch` auf `dx11` `4c12252f`, nur lokal g
   Zwei Läufe ergaben genau dieselben Zahlen. **Warum es so schwer ist:** Abgespielt wird mit der Kamera des Spielers, und gegnerische Einheiten im Nebel werden nicht gezeichnet, zählen also nicht. Es müssen also Einheiten aller 8 Spieler gleichzeitig sichtbar im Bild des Spielers stehen, auch eigene. Ein künstliches Replay wie in `all-maps.py` hilft nicht: Der Beobachter sieht zwar die ganze Karte, hat aber keine Einheiten, dann sind es höchstens 7 Farben. Das Replay liegt nur auf dem zweiten PC (`pruefluecken\acht-farben.rep`), noch nicht im Vault.
 - **Zweiter Versuch (2026-12-07):** Whiteout, der Nutzer gegen 7 KI, die alle in einem Team sind (alle greifen ihn an), 14.864 Frames (8:15), endet mit dem Fall seiner Basis. Gezählt bis 14.800: `frames=14.800 fills=19.064 clears=0`, Verteilung 1/2/3/4/5 Farben = 12.049 / 1.610 / 857 / 196 / 88 Bilder, **höchstens 5**. `-headless` Exitcode 0. Die Grenze von 512 verdeckbaren Einheiten (`m_maxVisibleOccludeeObjects`) spielt keine Rolle. Lokal als `pruefluecken\acht-farben-2.rep`.
 
-## Textur-Schatten als Mod (Aufgabe 2, 2026-12-07): noch nicht prüfbar
+## Textur-Schatten als Mod (Aufgabe 2, 2026-12-07; seit der Reparatur `47cd3c4fd` prüfbar)
 Versucht auf dem zweiten PC mit Build `4c12252f`:
 1. **Lädt das Spiel eine lose INI?** Ja. `Data` im Testordner war eine Junction direkt auf den Steam-Ordner. Deshalb ist es jetzt ein echter Ordner: `Cursors`, `German`, `Movies`, `Scripts`, `WaterPlane` als Junctions, dazu ein eigener Ordner `INI`. Eine `Data\INI\Object\AmericaVehicle.ini` mit einem unbekannten Block ganz oben lässt das Spiel beim Start abbrechen („Uncaught Exception during initialization“). Die Datei wird also gelesen, vor der Version aus `INIZH.big`. Achtung: **Unbekannte Felder innerhalb eines Blocks übergeht der Release-Build still** (`DEBUG_CRASH`), das taugt nicht als Ladetest.
 2. **Die Mod-INI:** vollständige Kopie der Datei aus `INIZH.big` (wie Mods es tun; als EA-Datei nicht im Vault), darin nur `Shadow = SHADOW_VOLUME` durch `Shadow = SHADOW_PROJECTION` ersetzt. Für ein selbst gespieltes Gefecht mit dem normalen USA-General: `AmericaVehicle.ini`, Humvee und Crusader. Für die vorhandenen Replays: `SuperWeaponGeneral.ini`, siehe oben.
@@ -76,7 +76,7 @@ Versucht auf dem zweiten PC mit Build `4c12252f`:
    - `Data\INI\Object\AmericaVehicle.ini` aus `INIZH.big` kopieren.
    - Zeile 267 (Humvee) und Zeile 1588 (Crusader) `Shadow = SHADOW_VOLUME` → `Shadow = SHADOW_PROJECTION`, sonst nichts ändern, Zeilenenden CRLF lassen.
    - Als `Data\INI\Object\AmericaVehicle.ini` in den Testordner legen (dazu muss `Data` ein echter Ordner sein, siehe Punkt 1) und danach wieder entfernen.
-   - Auf NVIDIA ist im Bild kein Textur-Schatten zu sehen (Punkt 7). Die Bilder nimmt der Haupt-PC auf seiner AMD-Karte auf.
+   - **Geprüft nach der Reparatur (Haupt-PC, AMD, 2026-12-08):** Mit der Mod-INI zeigen Humvee und Crusader ihre Textur-Schatten dort, wo sonst die Volumen-Schatten liegen. Seit der Reparatur sollten sie auch auf NVIDIA sichtbar sein (dort noch nicht nachgesehen).
    - Im Testordner des zweiten PCs liegt die Mod-INI danach nicht mehr.
 
 8. **Prüfstellen für die Reparatur (Kollege, Aufgabe 3, 2026-12-08 spät, RTX 3060).**
@@ -94,7 +94,7 @@ Versucht auf dem zweiten PC mit Build `4c12252f`:
      - Die Zählerdateien sind in allen 9 Replays **Byte für Byte gleich**: 48.323 Zeilen.
      - Alle **203 von 203 Bildern sind gleich, 0 Pixel anders.**
      - Summe messung1 in beiden Läufen: `projshadows=94553 terrain=94553 objects=148661 toolarge=279`.
-   - Auf NVIDIA ist im Bild weiterhin kein Textur-Schatten zu sehen (Punkt 7). Die Bilder nimmt der Haupt-PC auf.
+   - Auf NVIDIA war vor der Reparatur im Bild kein Textur-Schatten zu sehen (Punkt 7). Die Bilder hat der Haupt-PC aufgenommen, Ergebnis unten.
 
 | Stelle | Replay, Frame | Zähler (`vis terrain objects toolarge mindist`) | Was im Bild steht | Weitere Frames |
 |---|---|---|---|---|
@@ -109,6 +109,12 @@ Versucht auf dem zweiten PC mit Build `4c12252f`:
      - `messung1`: 1.263 Frames.
      - `tournament-city`: 59 Frames, keiner davon ein Bild-Frame (Vielfaches von 300). Für ein zweites Rand-Bild eignet sich ein Frame daraus, die Liste liegt in `D:\ZH-Messung\proj\a\tournament-city\frames.txt`.
    - Kein Textur-Schatten im Blickfeld haben: `bitter-winter` ab Frame 658, `winding-river` außer 735 Frames, `wellen` (nur 160 Frames lang).
+   - **Bilder nach der Reparatur (Haupt-PC, AMD, `47cd3c4fd` + `projection-test.patch`, je Textur- gegen Volumen-Schatten):**
+     - a) `winding-river` 600: Lage richtig. Ein Felsen unter der unteren Leiste wirft einen langen, streifigen Schatten auf flaches Wasser. Beide Schattenarten werden vor dem Wasser gezeichnet, der Volumen-Schatten reicht nur nicht so weit. Das Original zeigte dort nichts.
+     - b) `messung-wasser` 2400: Schatten von Fahrzeugen, Bäumen, Schild und Radarschüssel neben ihren Werfern. Der Gitterturm der Schüssel wirft keinen ([[Offene-Fragen]]).
+     - c) `blitze` 2100: dämmrig, kein Fehler zu sehen. Der gekachelte Schatten ist im Bild nicht zu erkennen.
+     - d) `lights-out` 300: Schüssel-Schatten an derselben Stelle wie der Volumen-Schatten, etwas kleiner.
+     - e) `messung1` 6600: Schatten am Rand von Schwarz normal, nichts ragt ins Schwarz.
 
 ## Prüfbilder für Weg Schritt 5 (neue Aufgabe 2, 2026-12-07)
 Werkzeuge:

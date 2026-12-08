@@ -28,5 +28,9 @@ Beantwortete Fragen stehen nicht mehr hier, sondern in [[Entscheidungen]] bzw. [
     - Teil b (Ursache über Schalter und Client-Zufall eingrenzen) geht hier deshalb nicht: Ohne seltene Variante gibt es nichts zu vergleichen. Die Mess-exe dafür liegt bereit (`D:\ZH-Engine-Test\generalszh-flacker0812.exe` = `df6f122ae` + Logik- und Client-Zufall-Protokoll, `ZH_TEST_LOGICLOG`, `ZH_TEST_CLIENTRANDLOG`, Patch wie [[Werkzeuge/ladezeit-zufall-test.patch]]).
     - Vorschlag für den Haupt-PC: dort mit derselben Patch-exe eine seltene gegen eine normale Variante laufen lassen. Ist das Client-Zufall-Protokoll bis Frame 300 Zeile für Zeile gleich, liegt es an der Grafikkarte. Dann bleibt das bewährte „beide Seiten neu aufnehmen“ die Abhilfe, ein Code-Fix im Spiel ist nicht nötig.
   - Bis dahin kein Hindernis: `multi-check.ps1` und `port-check.ps1` nehmen bei einer Abweichung beide Seiten noch einmal auf und zählen nur, was sich wiederholt.
+- **Textur-Schatten nach der Reparatur (`47cd3c4fd`, nur Mods betroffen), ohne Eile:**
+  - Gittertürme (z. B. der Turm der Radarschüssel) werfen keinen Textur-Schatten. Vermutung: Der Umriss wird halbdurchsichtig gezeichnet, sein Alpha liegt unter der Schwelle 0x60.
+  - Schattenbilder werden je Modellname geteilt (`W3DShadowTextureManager`) und nur bei einer Lichtänderung neu gezeichnet. Bei verschieden gedrehten oder sich drehenden Einheiten kann der Umriss falsch gedreht sein.
+  - Der Durchgang „Schatten auf andere Objekte“ wird vor den Objekten gezeichnet und von ihnen übermalt, wie im Original. Er hat also keine Wirkung.
 - Welche weiteren Mismatch-Ursachen sind in der Community bekannt (Foren, TheSuperHackers-Fehlerliste bis 2026-12-04)? Vor Etappe 5 recherchieren.
 - Welche Community-Lobbydienste für Online gibt es heute, was kostet ein eigener Lobbyserver (vor Etappe 6)?
