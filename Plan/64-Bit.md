@@ -26,6 +26,12 @@
    - **Erst Ton, dann Videos:** Der FFmpeg-Videospieler im Code (`Core/GameEngineDevice/Source/VideoDevice/FFmpeg`, Build-Schalter `RTS_BUILD_OPTION_FFMPEG`, aus) gibt seinen Ton über ein `OpenALAudioDevice` aus, und das gibt es bei uns nicht. Ohne neues Tongerät also auch kein FFmpeg-Video.
    - **Der Ton ist logik-nah:** Kartenskript-Sounds ziehen beim Auswählen der Variante den Logik-Zufall (`AudioEventRTS::generateFilename`, [[Technik-Fallen]]), und mehrere Logik-Module fragen `isCurrentlyPlaying` ab (Geschützturm, Jet, Dauerfeuer, Zug, Raketenstellung; nur um ihren eigenen Sound neu zu starten). Der logik-nahe Teil steht in `GameAudio.cpp`/`AudioEventRTS.cpp` und bleibt unverändert; ersetzt wird nur das Gerät (`MilesAudioManager`).
 4. Code 64-Bit-fest machen, x64-Build (Vorbereitung auch beim Kollegen; bauen und starten erst nach DirectX 11).
+   - **Harte Abhängigkeit (Haupt-PC, 2026-12-08, `dx11` `f7ab5c44f`):** `d3d8`/`d3dx8` gibt es nur in 32 Bit.
+     - Sie brauchen zum einen der DX8-Renderer, die eigene Bibliothek `z_ww3d2_dx8`.
+     - Zum anderen die Bezier-Flugbahn: `BezierSegment`, `BezFwdIterator` und `DumbProjectileBehavior` nutzen D3DX und sind Spiellogik.
+     - **Ein x64-Spiel geht darum nur als DX11-exe (`generalszh-dx11.exe`, ab Weg Schritt 6d) und erst nach Weg Schritt 9**, wenn die Bezier-Rechnung eigene Mathe hat ([[Plan/DirectX11]]).
+     - Nicht umgehen: kein Stub, nichts weglassen. Die Bezier-Rechnung ist Logik und muss bitgenau bleiben.
+     - Bis dahin bauen und prüfen wir Ton, Video und Code in der 32-Bit-exe.
 5. Prüfen, was GeneralsX schon gelöst hat, bevor wir es selbst bauen.
 
 ## Bestandsaufnahme (Kollege, 2026-12-08, `dx11` `aecb86c3a`, Zweig `kollege/x64` angelegt)
@@ -147,7 +153,7 @@ Nur gelesen, nichts geändert. Zeilen gelten für `aecb86c3a`. `MAM` = `Core/Gam
 - **Für OpenAL:** `hasMusicTrackCompleted` muss „Stück ist mindestens n-mal durchgelaufen“ liefern, sonst bleibt die Musik-Rotation stehen. Für die Logik ist es egal.
   - Die 16 Kampagnenkarten (`MD_*`) und 6 Herausforderungen (`GC_*`) mit derselben Bedingung warten vermutlich darauf, dass ein Musikstück zu Ende ist. Ohne eine richtige Antwort käme die Mission dort nicht weiter.
 
-## OpenAL-Tongerät gebaut (Kollege, 2026-12-08 spät, `kollege/x64` `d3c4160e45`)
+## OpenAL-Tongerät gebaut (Kollege, 2026-12-08 spät, `kollege/x64` `53743447b5` + Bink-Ton `40b6ba8d20`, auf `dx11` `f7ab5c44f`)
 **Stand: fertig und geprüft, hinter dem Schalter `RTS_BUILD_OPTION_OPENAL` (aus). Miles bleibt Standard.** Bitte Diff durchsehen und nach `dx11` übernehmen.
 
 **Aufbau:**
@@ -174,7 +180,11 @@ Nur gelesen, nichts geändert. Zeilen gelten für `aecb86c3a`. `MAM` = `Core/Gam
 - Lässt sich kein Tongerät öffnen, sind alle Längen 0, wie bei Miles.
 
 **Unterschiede zu Miles:**
-- **Bink-Videos laufen ohne Ton**, weil es kein DirectSound gibt. Der Kanal ist trotzdem belegt, wie bei Miles. Mit FFmpeg-Videos ist das erledigt, siehe unten.
+- **Bink-Videos bekommen ein eigenes DirectSound-Objekt** (`AIL_get_DirectSound_info`, Commit `40b6ba8d20`). Windows mischt es mit OpenAL. Der Videospieler bleibt unverändert.
+  - Wichtig, weil die Briefings in Zero Hour fast alle Bink-Filme sind (Ladebildschirm und Intro). Nur das USA-Training hat eine eigene Sprachdatei (`BriefingVoice`).
+  - Beim ersten Probehören waren die Briefings stumm, mit dem Fix gibt es wieder Ton.
+  - Fällt mit den FFmpeg-Videos weg.
+  - Nachgeprüft: Stummtest ohne Mismatch, 78/78.
 - Kein Dolby-Surround-Anbieter. OpenAL Soft nimmt die Lautsprecher-Einstellung von Windows selbst.
 - Der Mono-Delay-Filter fehlt. Das Spiel setzt seinen Anteil ohnehin auf 0, zu hören war er also nie.
 - Verdeckte Töne bekommen einen EFX-Tiefpass mit `GAINHF = 1 − Verdeckung`. Das ist eine Näherung, Miles' genaue Kurve ist unbekannt.
@@ -190,9 +200,11 @@ Nur gelesen, nichts geändert. Zeilen gelten für `aecb86c3a`. `MAM` = `Core/Gam
 - **Musik-Rotation** `tournament-city` bis Frame 13500: 2 Treffer, `Game_USA_01` bei 6219 und `Game_USA_02` bei 12207. Unter Miles waren es 6172/12170 bzw. 6179/12168.
   - Das hängt an der Wanduhr, siehe oben.
 - **Gegenprobe:** Der normale Miles-Bau (Schalter aus) baut und hängt nicht an OpenAL.
+- **Nach dem Rebase auf `dx11` `f7ab5c44f`:** keine Konflikte. Beide Bauten gehen durch, `d3d8-readers.py` meldet für beide OK.
 
 **Offen:**
-- **Probehören durch den Nutzer:** Kommt links von links? Gehen Musik, Sprache und Briefings?
+- **Probehören:** Der Nutzer hat am 2026-12-08 alles bestätigt (Menü, Einheiten, Ansagen, links/rechts, Entfernung, Musikwechsel, Lautstärkeregler), nur die Briefings waren stumm. Mit Commit `40b6ba8d20` müssen sie noch einmal gehört werden.
 - **FFmpeg-Videos:** Der Spieler will `OpenALAudioManager::getALFormat` und `OpenALAudioStream`. Das ist der nächste Schritt.
+  - FFmpeg kommt über das vorhandene Preset `win32-vcpkg` mit dem Merkmal `ffmpeg`, festgenagelt durch die `builtin-baseline`. Der Download wartet auf die Freigabe des Nutzers.
 - **x64-Build.**
 
