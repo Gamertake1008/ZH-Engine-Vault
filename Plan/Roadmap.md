@@ -8,7 +8,7 @@ Basis: Vanilla Zero Hour + eigene Engine (Fork TheSuperHackers). Siehe [[Entsche
   - **Erledigt (2026-12-07 abends):** Aufgaben 1–3 aus [[Anleitung-Kollege]]: `wellen.rep`, Gegenprobe Weg 5 auf NVIDIA (56/56 gleich, Bäume offen bis W3DTreeBuffer abgehakt), `all-maps.py --campaign` (Zweig `kollege/kampagnen`).
   - **Erledigt (2026-12-07 nachts):** neue Aufgaben 1–4 aus [[Anleitung-Kollege]]: Kampagnen-Abweichung kommt vom Ladebildschirm (Wanduhr, Client-Zufall), graue Knöpfe mit Prüf-Frames, Texturfilter-Prüfbilder (9 Einstellungen, Rezept in [[Replays/Liste]]), Gegenprobe NVIDIA Teil 2 (23/23 gleich).
   - **Erledigt (2026-12-08):** Aufgaben 1–4 aus [[Anleitung-Kollege]]: 35 Shader-Kombinationen (15 nicht in messung1, 11 mit Prüfstelle; messung-wasser fehlt hier), Abziehbilder kommen nicht vor, Kantenglättung wirkt nur über `Options_Instance02.ini` (auf NVIDIA nicht pixelgleich wiederholbar), 16 Bit nur per Test-Schalter, NVIDIA lädt DXT1 als DXT2.
-  - **Jetzt:** wartet auf neue Aufgaben.
+  - **Jetzt:** Aufgaben 1–4 aus [[Anleitung-Kollege]] (2026-12-08 tags): Shader-Kombinationen in messung-wasser, dynamische Detailstufe und Spiellogik (`SlowDeathScale`), Sortier-Renderer, Modelle (Ausblenden, Skalierung, Material-Ersatz).
   - Auf dem zweiten PC: Engine in `C:\Users\leonh\ZH-Engine` (Zweig `dx11`, Build von `4c12252f`), Testordner `D:\ZH-Engine-Test` (Hardlinks/Junctions auf die Steam-Installation in `D:\SteamLibrary`, die liegt auf D:; `Data` ist seit 2026-12-07 ein echter Ordner mit Junctions auf die Unterordner und eigenem `INI`), Start über die Desktop-Verknüpfung „ZH-Engine starten“. Ältere exe daneben als `generalszh-bddba6f8.exe`, Basis als `generalszh-base-0e728c77d.exe` (ohne `capture.patch`).
 
 ## Etappe 1 — Fundament ✅
