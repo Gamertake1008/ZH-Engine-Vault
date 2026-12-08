@@ -384,5 +384,64 @@ Vorarbeit für `dx8renderer.cpp`. Gleicher Patch und gleiche 160 Läufe wie beim
   - `Set_ObjectScale` setzen nur `W3DModelDraw`, `W3DDefaultDraw` und `W3DDebrisDraw` (Zufalls-Größe `getInstanceScale`), `W3DPropBuffer` und Granny-Modelle. Das geschieht auf dem ganzen Render-Objekt, die einzelnen Modellteile behalten 1.
   - Der Normalen-Weg in `dx8renderer.cpp` greift deshalb nur bei einem einzelnen Mesh als Render-Objekt mit eigener Skalierung, und das kam in 160 Läufen nicht vor.
 
+## Farbmaske im Gelände (Aufgabe 1, 2026-12-08 abends)
+Vorarbeit für den Umbau von `BaseHeightMap`, `HeightMap` und `FlatHeightMap`. Gezählt auf dem zweiten PC (RTX 3060) mit `dx11` `ff3bb441a` + lokalem Zählpatch `gelaende-zaehl-test.patch` (nur lokal, liegt in `D:\ZH-Messung\werkzeuge`, nie einchecken).
+- An jeder Stelle mit `D3DRS_COLORWRITEENABLE` steht eine Marke, dazu jede Zeichnung des Ufers.
+- `ZH_TEST_TERRAINCOUNT=<Datei>` schreibt je Logik-Frame die Marken, Back-Buffer-Format, weichen Wasserrand und die Geländeart.
+- `ZH_TEST_SKIPSHORE=1` lässt das Ufer-Alpha des Spiels weg. `ZH_TEST_TERRAINALPHA=1` lässt das Gelände alle Kanäle schreiben statt nur RGB.
+- Gezählt wurde in denselben **160 Läufen** wie beim Sortier-Renderer, 12 gleichzeitig, alle mit Exit 0 (17 Minuten).
+
+| Marke | Stelle | Aufrufe | Läufe | Frames mit | Prüfstelle | Pixel anders ohne sie | a = b |
+|---|---|---|---|---|---|---|---|
+| `ufer-start` / `ufer-ende` | `renderShoreLinesSorted` (Spiel): nur Alpha an, am Ende wieder RGB (Zeile ~2511 / ~2793) | je 82.521 | 127 | 82.521 | messung-wasser `2400,3600,4800` | 7.843 / 6.247 / 820 | ja |
+| `ufer-zeichnung` | Zeichnungen mit nur Alpha in `renderShoreLinesSorted` | 73.029 | 127 | 47.924 | wie oben | – | – |
+| `ufer-abbruch` | vorzeitiger Ausstieg bei `!ib` oder `!vb` (Zeile ~2529) | 0 | 0 | – | – | – | – |
+| `ufer-wb-start` / `-abbruch` / `-ende` / `-zeichnung` | `renderShoreLines`, Weg nur für den WorldBuilder (Zeile ~2325 / 2341 / 2450) | 0 | 0 | – | – | – | – |
+| `gelaende-ohnealpha-normal` | `HeightMap.cpp` (Zeile ~2013): Gelände schreibt kein Alpha, nur bei Back-Buffer `A8R8G8B8` | 148.446 | 160 | 148.446 | messung-wasser `2400,3600,4800` (mit allen Kanälen statt RGB) | 88.076 / 39.569 / 3.216 | ja |
+| `gelaende-ohnealpha-flach` | `FlatHeightMap.cpp` (Zeile ~542), dasselbe für das flache Gelände | 0 | 0 | – | – | – | – |
+
+- **Zustände:** In allen 160 Läufen war der Back-Buffer `A8R8G8B8`, der weiche Wasserrand an und das Gelände `HeightMap`, also das normale. Mit `-captureFrames` gilt die Detailstufe VeryHigh, mit weichem Wasserrand. Das flache Gelände zeichnet in keinem Lauf.
+- **Gegenprobe Haupt-PC:** Nur-Alpha-Zeichnungen in messung-wasser 4.947 (Haupt-PC rund 4.900), im Menü 9.148 (rund 9.100), in messung1 keine. Das passt. messung1 hat kein Ufer (`m_numShoreLineTiles` = 0), dort läuft `renderShoreLinesSorted` gar nicht bis zur Farbmaske.
+- `ufer-start` läuft auch ohne Zeichnung (82.521 Starts, 47.924 Frames mit Zeichnung): Das Ufer liegt außerhalb des Bildes, die Maske wird trotzdem gesetzt und zurückgesetzt.
+- **Ufer-Alpha wirkt nur auf stehendes Wasser.**
+  - Winding River zeichnet das Ufer-Alpha in jedem Frame (4.874 Zeichnungen). Ohne Ufer-Alpha ändert sich dort trotzdem kein Pixel (`600,900,1500,2400`), ebenso mit Gelände-Alpha.
+  - Den Ziel-Alpha liest nur die Wasserfläche (`W3DWater`), nicht der Fluss.
+  - messung1 (kein Wasser): ohne Ufer und mit Gelände-Alpha 0 Pixel anders.
+- **Nur RGB im Gelände ist in den Läufen doppelt gesetzt.** Den Aufruf einfach wegzulassen ändert kein Bild (erster Versuch, alle Prüf-Frames 0 Pixel): Die Maske steht vom Ende des Ufer-Durchgangs im Frame davor noch auf RGB.
+  - Sichtbar wird die Stelle erst, wenn man dort alle Kanäle erzwingt. Dann schreibt das Gelände seinen Alpha, und die Wasserfläche mischt anders (messung-wasser oben, 88.076 Pixel).
+  - Für den Umbau heißt das: Die Gelände-Maske muss gesetzt bleiben, auch wenn das Bild ohne sie heute gleich aussieht. Sonst hängt das Ergebnis an der Reihenfolge.
+- **Nie vorkommende Marken, und wodurch sie entstehen könnten:**
+  - `ufer-wb-*`: nur, wenn `TheGlobalData->m_isWorldBuilder` gesetzt ist, also im WorldBuilder.
+  - `ufer-abbruch`: nur, wenn ein dynamischer Puffer sich nicht sperren lässt (Gerät verloren oder Speicher voll).
+  - `gelaende-ohnealpha-flach`: nur mit dem flachen Gelände (Test-Schalter `ZH_TEST_FLAT=3` aus `terrain-test.patch`, siehe [[Plan/DirectX11]], Werkzeuge).
+  - Ein anderer Back-Buffer als `A8R8G8B8` (z. B. 16 Bit) schaltet Ufer-Alpha und Gelände-Maske ab. Das gibt es nur per Test-Schalter, siehe 16-Bit-Abschnitt.
+
+## Drahtgitter im Gelände (Aufgabe 2, 2026-12-08 abends)
+`HeightMap.cpp` Zeile ~1939–1975 (`doMultiPassWireFrame`). Gleicher Zählpatch und gleiche 160 Läufe. Marken: `draht-alphamaske` (`SCENE_PASS_ALPHA_MASK`), `draht-clearline` (`EXTRA_PASS_CLEAR_LINE`), `draht-textur`, `draht-textur-zusatzpass` (mit Zusatz-Durchgang, früher Ausstieg), `draht-ohnetextur` (Texturfaktor `0xff808080`, danach `0xff008000`).
+- **Alle Marken 0, in keinem der 160 Läufe.**
+- **Wodurch der Weg entstehen kann** (gelesen):
+  - `EXTRA_PASS_CLEAR_LINE` setzt nur `W3DView` bei `m_isWireFrameEnabled`. Das schaltet nur `set3DWireFrameMode(TRUE)` ein, aus `CommandXlat` bei `MSG_META_DEMO_TOGGLE_BW_VIEW` (erster Druck).
+    - Der zweite Druck schaltet den Überblend-Filter `FT_VIEW_CROSSFADE` (`FM_VIEW_CROSSFADE_FB_MASK`) ein. Dessen `preRender` setzt `SCENE_PASS_ALPHA_MASK`.
+    - Dieser `case` steht im Block `#if defined(RTS_DEBUG)`. **In der Release-exe gibt es also keinen Weg dorthin.** Kein Kartenskript setzt `FT_VIEW_CROSSFADE`.
+  - Im Drahtgitter-Durchgang (`W3DScene.cpp`, `EXTRA_PASS_CLEAR_LINE`) zeichnet die Szene erst die Maske, dann mit `WW3D::Enable_Texturing(false)` das Gitter.
+    - Der Weg „ohne Texturen“ (grau, danach grün) ist also der zweite Teil desselben Debug-Drahtgitters.
+    - Der Weg „mit Texturen“ gehört zur Maske, auch beim Überblend-Filter.
+  - Der WorldBuilder hat ein eigenes Drahtgitter (`wbview3d.cpp`, `m_showWireframe`): `doTextures(false)` und `SceneClass::LINE`. Er nimmt **nicht** diesen Weg.
+  - Prüfen ginge nur mit einem Debug-Build (Taste für `DEMO_TOGGLE_BW_VIEW`) oder einem Test-Schalter, der `set3DWireFrameMode(TRUE)` setzt.
+
+## W3DDisplay: die 52 Aufrufe von `DX8Wrapper::` (Aufgabe 3, 2026-12-08 abends)
+Gelesen in `dx11` `ff3bb441a`. **Alle 52 Aufrufe sind Zugriffe auf `DX8Wrapper::stats` und stehen in `#ifdef EXTENDED_STATS`.** Das wird nirgends definiert: `dx8wrapper.h:178` hat `#define no_EXTENDED_STATS`, und auch die Klasse `DX8_Stats` steht nur in diesem Block. Der Code wird in keinem Build übersetzt. Gezählt wurde deshalb nicht, in der exe gibt es nichts zu zählen.
+
+| Funktion | Zeilen | Aufrufe | Wofür |
+|---|---|---|---|
+| `W3DDisplay::gatherDebugStats` | 1253–1380 (Block `EXTENDED_STATS`) | 48 | Zustandsmaschine für „erweiterte Statistik“: schaltet nacheinander Gelände, Wasser, Objekte, Konsole und Mehraufwand ab (`m_disableTerrain`, `m_disableWater`, `m_disableObjects`, `m_disableConsole`, `m_disableOverhead`), misst die Bildzeit und setzt `m_debugLinesToShow`, `m_sleepTime`, `m_showingStats` |
+| `W3DDisplay::drawDebugStats` | 1706–1712 | 2 | liest `m_debugLinesToShow` (wie viele Zeilen der Statistik gezeigt werden) |
+| `W3DDisplay::draw` | 2000–2005, 2250–2254 | 2 | `m_showingStats = false`, wenn die Statistik aus ist; `goto AGAIN` bei `m_disableOverhead` (Bild ohne Mehraufwand wiederholen) |
+
+- Felder: `m_debugLinesToShow` 10, `m_disableConsole` 8, `m_disableOverhead` 8, `m_disableObjects` 7, `m_disableTerrain` 7, `m_disableWater` 7, `m_showingStats` 3, `m_sleepTime` 2.
+- **Passende `Renderer::`-Funktion: keine.** `Renderer.h` hat keine Statistik-Schalter. Die Leser sitzen ebenfalls nur in `EXTENDED_STATS`-Blöcken: `dx8wrapper.cpp` (`Sleep(m_sleepTime)`), `W3DScene.cpp` und `BaseHeightMap.cpp` (`m_disableObjects`), `W3DInGameUI.cpp` (`m_disableConsole`), `HeightMap.cpp` (`m_disableTerrain`).
+- Der Block würde mit `EXTENDED_STATS` vermutlich nicht einmal übersetzen, z. B. `static samples = 0;` ohne Typ in `W3DDisplay::draw`.
+- Vorschlag (Entscheidung Haupt-PC): Alle `EXTENDED_STATS`-Blöcke als toten Code löschen, statt sie auf `Renderer` umzustellen. Dann fallen alle 52 Zeilen weg, ohne dass ein Bild sich ändern kann.
+
 ## Noch offen
 - Wasser-Gitter: nur auf Generals-Kampagnenkarten (CHI03, GLA01, USA06), siehe [[Plan/DirectX11]].

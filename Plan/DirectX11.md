@@ -186,6 +186,14 @@ Bewusst erst kurz vor dem Löschen von D3D8 (Weg, Schritt 9), nicht jetzt. Die B
   - **Überblenden als Bildschirmfilter** (`FT_VIEW_CROSSFADE`) hat gar keine Skript-Aktion, nur die Debug-Taste nutzt es. Im echten Spiel kommt es nie vor.
   - **Nebenfund, Skript-Blenden** (`CAMERA_FADE_ADD`/`SUBTRACT`/`SATURATE`/`MULTIPLY`): Das sind keine Filter des Shader-Managers, sie zeichnet `W3DStatusCircle.cpp` als Vollbild-Rechteck, beim Abziehen, Sättigen und Multiplizieren noch mit `DX8Wrapper::Set_DX8_Render_State` (Mischart, Mischfaktoren). Benutzt: Multiplizieren 262-mal, Addieren 37-mal, Abziehen 5-mal (nur Generals-Kampagne), Sättigen nie. **In Gefechten nur auf „Eastern Everglades“ und „Rocky Rampage“**: Skript `Rain / Lightning`, Addieren als kurzer Blitz (Parameter 0,6 / 0 / 1 / 2 / 2, also 5 Logik-Frames lang). Ein Replay auf einer dieser Karten prüft also die Blenden in `W3DStatusCircle`: `blitze.rep` (Rocky Rampage), mit DX8 nach dem Umbau pixelgleich gegen die Basis-exe (Weg 5).
 - **Abziehbilder und doppeltes Multiplizieren** (`dx8renderer.cpp`, Weg 5): Abziehbilder (`DecalMeshClass`, Tiefenverschiebung 8) kommen in keinem Prüf-Replay vor, der Kollege fand sie in den Spieldaten nicht ([[Replays/Liste]]). Das doppelte Multiplizieren nutzt nur die Objekt-Vorschau im WorldBuilder. Für DX11 mit einem Test-Schalter erzwingen und gegen die DX8-exe vergleichen.
+- **Farbmaske im Gelände, Drahtgitter, `W3DDisplay`** (Kollege, 2026-12-08 abends, 160 Läufe, Tabellen in [[Replays/Liste]]):
+  - Ufer-Alpha (`renderShoreLinesSorted`) und „Gelände schreibt kein Alpha“ (`HeightMap`) laufen. Prüfstelle für beide: messung-wasser `2400,3600,4800`.
+    - Ohne Ufer-Alpha 7.843 / 6.247 / 820 Pixel anders, mit Gelände-Alpha 88.076 / 39.569 / 3.216. Zwei Läufe sind jeweils gleich.
+    - Winding River und messung1 zeigen keine Wirkung: Nur stehendes Wasser liest den Ziel-Alpha.
+  - Nie erreicht:
+    - WorldBuilder-Ufer, Ausstieg bei gesperrtem Puffer, `FlatHeightMap`-Maske (flaches Gelände kommt in keinem Lauf vor).
+    - Drahtgitter (nur über die Debug-Taste `DEMO_TOGGLE_BW_VIEW`).
+  - Die 52 `DX8Wrapper::`-Aufrufe in `W3DDisplay` sind alle `EXTENDED_STATS` (nie definiert, toter Code).
 - **Nebel** (Nachtkarten), **Bildschirmfilter mit Kantenglättung**, **Kampagne** (zuletzt). Zum Nebel: Laut Code schaltet das Spiel den D3D-Nebel nie ein (`SceneClass::FogEnabled` ist `false`, `Set_Fog_Enable` ruft nur W3DView). Nachtkarten unterscheiden sich durch Licht und Nacht-Modelle (`MODELCONDITION_NIGHT`). Mit einem Replay auf einer Nachtkarte (`lights-out.rep`, `tournament-city.rep`, [[Replays/Liste]]) und den Zeichenzuständen bestätigen. Nachtkarten: „Lights Out“, „Dark Night“, „Silent River“, „Wasteland Warlords“, „Tournament City“, „Rocky Rampage“.
 
 ## Wichtige Funde aus dem bisherigen Umbau
