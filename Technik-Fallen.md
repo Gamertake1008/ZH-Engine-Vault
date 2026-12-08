@@ -106,12 +106,13 @@ Gelesen im Code von `dx11` `39d7c3abe` und in `INIZH.big`, gemessen auf dem zwei
 
     | Einstellung | Logik-Frames verglichen | Ergebnis gegen Low |
     |---|---|---|
-    | `StaticGameLOD = Low` (wie bisher) | 27.993 | Referenz |
-    | `VeryHigh` | 27.993 | Zeile für Zeile gleich |
-    | `High` | 17.334 | gleich |
-    | `Custom`, `ShowTrees = no`, `UseShadowVolumes = yes` (ohne Bäume, Zierobjekte als Logik-Objekte) | 17.202 | gleich |
+    | `StaticGameLOD = Low` (wie bisher) | 17.687 | Referenz |
+    | `VeryHigh` | 17.687 | Zeile für Zeile gleich |
+    | `High` | 17.687 | gleich |
+    | `Custom`, `ShowTrees = no`, `UseShadowVolumes = yes` (ohne Bäume, Zierobjekte als Logik-Objekte) | 17.687 | gleich |
 
-    - Kein CRC-Mismatch, keine Pause. Die Läufe endeten am Zeitlimit (290 bzw. 600 s), `-headless` beendet sich am Replay-Ende nicht von selbst.
+    - Kein CRC-Mismatch, keine Pause. Die Läufe endeten am Zeitlimit (290 s), `-headless` beendet sich am Replay-Ende nicht von selbst.
+    - **Wiederholt, weil der erste Durchgang ungültig war:** Dabei hingen noch 12 Spiele aus einem Lauf mit falschem Replay-Pfad. Sie belegten die Instanzen 2–13, die Messläufe lasen deshalb Standardwerte statt `Options_Instance02.ini`. Der zweite Durchgang lief, ohne dass ein anderes Spiel lief; er ergab dasselbe Ergebnis.
     - Ein Nachweis, dass die Einstellung gelesen wurde, fehlt: Ohne Zeichnen schreibt das Detailstufen-Protokoll nichts. Der Code sagt aber, dass sie bei einem Gefecht ohnehin überschrieben wird. Eine einzelne Instanz von `-replay` liest `Options_Instance02.ini` (`CommandLine.cpp`: `-replay` setzt `skipPrimaryInstance`). Laufen mehrere gleichzeitig, bekommen sie `Options_Instance03.ini` usw., die es nicht gibt, also Standardwerte.
     - Die Optionsdateien wurden vorher gesichert und danach per Hash geprüft (unverändert).
   - **Offen bleibt die Kampagne:** Ein Kampagnen-Replay, abgespielt mit anderer Detailstufe oder ohne Bäume, legt andere Logik-Objekte an. Es gibt kein aufgenommenes Kampagnen-Replay zum Messen (die `all-maps.py --campaign`-Replays laden die Karte als Gefecht).
