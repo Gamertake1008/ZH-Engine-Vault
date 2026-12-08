@@ -37,7 +37,7 @@ Wir haben **keine Spieldateien verändert** — alle Änderungen stecken im Code
 - Keine Spieldateien, keine exe, keine Replays mit fremden Namen ins Code-Repo.
 
 ## Was der Kollege NICHT machen soll (gilt seit 2026-12-07 nachmittags, bis es hier gelöscht wird)
-Szene und Schatten (Weg 4f–4j) sind fertig. Der Haupt-PC macht jetzt Weg Schritt 5 ([[Plan/DirectX11]]): die restlichen Dateien mit D3D8-Begriffen. Bis `sortingrenderer.cpp` ist alles fertig (`07b336ff3`); jetzt kommen die kleinen Reste (`camera`, `render2dsentence`, `FlatHeightMap`, `W3DScreenshot`, `rddesc.h`), dann `HeightMap`/`BaseHeightMap` und die `DX8Wrapper`-Aufrufe in `W3DDisplay`. Damit nichts kollidiert:
+Szene und Schatten (Weg 4f–4j) sind fertig. Der Haupt-PC macht jetzt Weg Schritt 5 ([[Plan/DirectX11]]): die restlichen Dateien mit D3D8-Begriffen. Bis `sortingrenderer.cpp` ist alles fertig (`07b336ff3`); die kleinen Reste sind fertig (`ff3bb441a`); jetzt kommen `FlatHeightMap`/`HeightMap`/`BaseHeightMap` (Farbmaske und Rest) und die `DX8Wrapper`-Aufrufe in `W3DDisplay`. Damit nichts kollidiert:
 - **Nicht auf den Zweig `dx11` pushen** und nichts in `dx11` zusammenführen. Eigene Arbeit nur auf `kollege/<thema>`.
 - **Keinen Engine-Code ändern**, auch nicht auf dem eigenen Zweig: nichts unter `Core/`, `GeneralsMD/Code/` außer neuen Skripten in `scripts/`. Test-Patches zum Messen nur lokal anwenden (`git apply`, nach dem Bauen `git apply -R`), nie einchecken.
 - **Keine Aufgaben aus dem Umbau übernehmen:** Weg Schritt 5 und die 64-Bit-Vorarbeit für Ton und Videos (Miles/Bink) macht der Haupt-PC.
