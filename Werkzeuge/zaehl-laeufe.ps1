@@ -13,7 +13,7 @@ $procs = @()
 foreach ($k in $runs.Keys) {
     $rep, $last = $runs[$k].Split('|')
     $env:ZH_TEST_COUNT_FILE = Join-Path $OutDir "$k.txt"
-    $a = @('-win','-xres',1280,'-yres',720,'-noaudio','-nomusic','-noFPSLimit','-replay',$rep,
+    $a = @('-win','-xres',1280,'-yres',720,'-mute','-noFPSLimit','-replay',$rep,
            '-captureFrames',$last,'-captureDir',(Join-Path $OutDir "shots-$k"))
     $procs += Start-Process -FilePath (Join-Path $game $Exe) -ArgumentList $a -WorkingDirectory $game -PassThru
 }

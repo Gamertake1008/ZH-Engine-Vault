@@ -15,7 +15,7 @@ Arbeite die „Neuen Aufgaben (2026-12-08 nachmittags)“ aus Anleitung-Kollege.
 5. Mehrspielerkarten nach geskripteten Kamerafahrten mit „Kamerabewegung fertig“ durchsuchen.
 Ergebnisse dort eintragen, wo es bei den Aufgaben steht, Aufgabe in Anleitung-Kollege.md abhaken, kurz in Plan/Roadmap.md. Bilder streng vergleichen: imagediff --tolerance 0 --max-bad-percent 0.
 
-Regeln: keine Abkürzungen, Determinismus ist heilig, Original nie überschreiben, keine Spieldateien und keine exe ins Repo, nichts von TheSuperHackers übernehmen. Spiel immer stumm starten (-noaudio -nomusic). Bei Unklarheit deinen Nutzer fragen. Geht eine Aufgabe nicht: aufschreiben, was du versucht hast, weiter mit der nächsten.
+Regeln: keine Abkürzungen, Determinismus ist heilig, Original nie überschreiben, keine Spieldateien und keine exe ins Repo, nichts von TheSuperHackers übernehmen. Spiel immer stumm starten mit `-mute` (nie `-noaudio`, das verändert die Spiellogik, siehe Technik-Fallen). Bei Unklarheit deinen Nutzer fragen. Geht eine Aufgabe nicht: aufschreiben, was du versucht hast, weiter mit der nächsten.
 ```
 
 Diese Datei wird gelöscht, sobald die Sperrliste in [[Anleitung-Kollege]] wieder entfällt.

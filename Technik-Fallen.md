@@ -139,3 +139,11 @@ Gelesen im Code von `dx11` `39d7c3abe` und in `INIZH.big`, gemessen auf dem zwei
   - `RailroadGuideAIUpdate`: `QueryPerformanceCounter` nur unter `RAILROAD_DESYNC_TEST`, einem absichtlichen Desync-Test, der nicht gebaut wird.
   - `FrameMetrics` und `ConnectionManager`: Bildrate an die Mitspieler für den Vorlauf (run-ahead). Gehört zum Netzwerk, ist gewollt und für alle gleich.
   - `SelectionXlat`: Wanduhr für den Doppelklick. Das ist Eingabe; die entstehenden Befehle stehen im Replay.
+
+## Determinismus: `-noaudio` verändert die Spiellogik (2026-12-08)
+- **Ton aus heißt andere Logik.** `AudioEventRTS::generateFilename` und `generatePlayInfo` wählen bei Logik-Sounds (Kartenskripte, `m_isLogicalAudio`) die Variante mit `GameLogicRandomValueUnchanged`. Unter `RETAIL_COMPATIBLE_CRC` ist das der echte Logik-Zufall (`GetGameLogicRandomValue`), er wird also verbraucht.
+- `AudioManager::addAudioEvent` kehrt bei ausgeschalteter Tonart (`!isOn(...)`) **vor** dieser Auswahl zurück. Mit `-noaudio`/`-nomusic` fehlen deshalb Zufallszahlen, alles danach verschiebt sich.
+- Gesehen am 2026-12-08: Für kurze Zeit wirkten `-noaudio`/`-nomusic` auch in der Release-exe. Ein Replay meldete „CRC Mismatch“ bei Frame 600 (InGame 812528D6, Replay 8EE8C9D6) und hielt an. Die Basis-exe hatte dieselbe Änderung, der Vergleich Basis gegen Umbau merkte es deshalb nicht (beide gleich falsch).
+- **Lautstärke 0 ist sicher.** `addAudioEvent` prüft danach nur die Lautstärke des Sounds selbst (`MinSampleVolume`), nicht die eingestellte. Miles prüft die eingestellte erst beim Abspielen, dort ohne Logik-Zufall (`generatePlayInfo` setzt `m_isLogicalAudio` danach auf FALSE).
+- **Darum gibt es `-mute`** (alle Builds): Ton bleibt an, alle vier Lautstärken (Musik, Sound, 3D-Sound, Sprache) werden in `AudioManager::init` auf 0 gesetzt. `-noaudio`/`-nomusic` gibt es wie im Original nur in Debug-Builds. Gemessen: alle 9 Test-Replays mit `-mute` Lautstärke 0 (Windows-Pegel je Prozess, Kontrolle ohne `-mute` 0,36) und ohne Mismatch bis zum letzten Prüfbild.
+- Ältere exe-Dateien kennen `-mute` nicht, überspringen den Schalter und spielen dann mit Ton.

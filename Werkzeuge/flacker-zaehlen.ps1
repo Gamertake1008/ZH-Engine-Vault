@@ -9,6 +9,6 @@ $run = @()
 foreach ($i in 1..$N) {
     while (@($run | Where-Object { -not $_.HasExited }).Count -ge $MaxParallel) { Start-Sleep -Milliseconds 500 }
     $d = Join-Path $Out ('lauf{0:D2}' -f $i); New-Item -ItemType Directory -Force $d | Out-Null
-    $run += Start-Process (Join-Path $GameDir $Exe) -ArgumentList @('-win','-xres',1280,'-yres',720,'-noaudio','-nomusic','-noFPSLimit','-replay',$Replay,'-captureFrames',$Frames,'-captureDir',$d) -WorkingDirectory $GameDir -PassThru
+    $run += Start-Process (Join-Path $GameDir $Exe) -ArgumentList @('-win','-xres',1280,'-yres',720,'-mute','-noFPSLimit','-replay',$Replay,'-captureFrames',$Frames,'-captureDir',$d) -WorkingDirectory $GameDir -PassThru
 }
 $run | ForEach-Object { $_.WaitForExit() }

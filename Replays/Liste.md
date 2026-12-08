@@ -32,7 +32,7 @@ Ausgesucht 2026-12-07 aus Bildern alle 300 Frames. Jede Liste wurde zweimal mit 
 - **In allen fünf Replays spielt der Mensch den Superwaffen-General** (Fraktion 5 im Replay-Kopf `S=H…,TT,-1,5,…`). Seine Einheiten heißen `SupW_…` und stehen in `SuperWeaponGeneral.ini`, nicht in `AmericaVehicle.ini`.
 
 ## Umrisse hinter Gebäuden (Aufgabe 1, 2026-12-07)
-Gezählt mit `Werkzeuge/occlusion-test.patch` auf `dx11` `4c12252f`, nur lokal gebaut und danach mit `git apply -R` zurückgenommen. Mit `ZH_TEST_OCCLUSION_LOG`, **ohne** `ZH_TEST_OCCLUSION8`. Aufruf wie `frame-compare.ps1`: `-win -xres 1280 -yres 720 -noaudio -nomusic -noFPSLimit -replay … -captureFrames <Liste oben> -captureDir …`. Gezählt wird nur bis zum letzten Bild der Liste, weil sich die exe dort beendet.
+Gezählt mit `Werkzeuge/occlusion-test.patch` auf `dx11` `4c12252f`, nur lokal gebaut und danach mit `git apply -R` zurückgenommen. Mit `ZH_TEST_OCCLUSION_LOG`, **ohne** `ZH_TEST_OCCLUSION8`. Aufruf wie `frame-compare.ps1`: `-win -xres 1280 -yres 720 -mute -noFPSLimit -replay … -captureFrames <Liste oben> -captureDir …`. Gezählt wird nur bis zum letzten Bild der Liste, weil sich die exe dort beendet.
 
 | Datei | gezählt bis Frame | `frames` | `fills` | `clears` |
 |---|---|---|---|---|
@@ -182,7 +182,7 @@ Die Stufen untereinander sind ebenfalls verschieden, der Abstand wird aber klein
 **Rezept (zum Nachmachen):**
 1. `Options_Instance02.ini` aus `Dokumente\Command and Conquer Generals Zero Hour Data` sichern (beim zweiten PC stand darin nur `IdealStaticGameLOD = Low` und `StaticGameLOD = Low`).
 2. Für eine Einstellung die Zeilen anhängen, z. B. `TextureFilter = Anisotropic` und `AnisotropyLevel = 16`. Für `Bilinear` usw. nur die erste Zeile.
-3. Replay mit `-win -xres 1280 -yres 720 -noaudio -nomusic -noFPSLimit -replay pruefluecken\<name>.rep -captureFrames <liste> -captureDir <ordner>` aufnehmen, zweimal, dann vergleichen.
+3. Replay mit `-win -xres 1280 -yres 720 -mute -noFPSLimit -replay pruefluecken\<name>.rep -captureFrames <liste> -captureDir <ordner>` aufnehmen, zweimal, dann vergleichen.
 4. Danach die gesicherte Datei zurückkopieren und den Hash vergleichen. Auf dem zweiten PC sind `Options_Instance02.ini` und `Options.ini` danach wieder gleich der Sicherung (Hash geprüft).
 - `messung1.rep` liegt im Vault unter `Messungen/`. Für den Lauf muss es nach `Replays\pruefluecken\` kopiert werden.
 

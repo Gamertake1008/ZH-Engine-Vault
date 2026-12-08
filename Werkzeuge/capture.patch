@@ -1,8 +1,49 @@
+diff --git a/Core/GameEngine/Source/Common/Audio/GameAudio.cpp b/Core/GameEngine/Source/Common/Audio/GameAudio.cpp
+index d393b58fe..ec1430abc 100644
+--- a/Core/GameEngine/Source/Common/Audio/GameAudio.cpp
++++ b/Core/GameEngine/Source/Common/Audio/GameAudio.cpp
+@@ -241,6 +241,16 @@ void AudioManager::init()
+ 	m_systemSound3DVolume = m_audioSettings->m_preferred3DSoundVolume;
+ 	m_systemSpeechVolume = m_audioSettings->m_preferredSpeechVolume;
+ 
++	// -mute: volume 0 is not a fail condition in addAudioEvent, so the game logic runs
++	// exactly as with sound.
++	if (TheGlobalData->m_muteAudio)
++	{
++		m_systemMusicVolume = 0.0f;
++		m_systemSoundVolume = 0.0f;
++		m_systemSound3DVolume = 0.0f;
++		m_systemSpeechVolume = 0.0f;
++	}
++
+ 	m_scriptMusicVolume = 1.0f;
+ 	m_scriptSoundVolume = 1.0f;
+ 	m_scriptSound3DVolume = 1.0f;
 diff --git a/Core/GameEngine/Source/Common/CommandLine.cpp b/Core/GameEngine/Source/Common/CommandLine.cpp
-index 20dec8886..3fe6e975e 100644
+index 20dec8886..f976a7e4c 100644
 --- a/Core/GameEngine/Source/Common/CommandLine.cpp
 +++ b/Core/GameEngine/Source/Common/CommandLine.cpp
-@@ -463,10 +463,11 @@ Int parseCaptureFrames(char *args[], int num)
+@@ -376,6 +376,19 @@ Int parseNoAudio(char *args[], int)
+ 	return 1;
+ }
+ 
++//=============================================================================
++//=============================================================================
++// Silence through volume 0 only. Audio stays on, so every audio event takes the same
++// path as with sound, including the draws from the logic random generator that
++// AudioEventRTS::generateFilename makes for scripted sounds in retail compatible builds.
++// -noaudio returns before those draws and therefore breaks replays.
++Int parseMute(char *args[], int)
++{
++	TheWritableGlobalData->m_muteAudio = TRUE;
++
++	return 1;
++}
++
+ //=============================================================================
+ //=============================================================================
+ Int parseNoWin(char *args[], int)
+@@ -463,10 +476,11 @@ Int parseCaptureFrames(char *args[], int num)
  		}
  		std::sort(TheFrameCapture.frames.begin(), TheFrameCapture.frames.end());
  
@@ -18,21 +59,17 @@ index 20dec8886..3fe6e975e 100644
  		TheWritableGlobalData->m_renderFpsFontSize = 0;
  		TheWritableGlobalData->m_systemTimeFontSize = 0;
  		TheWritableGlobalData->m_networkLatencyFontSize = 0;
-@@ -1271,10 +1272,12 @@ static CommandLineParam paramsForEngineInit[] =
+@@ -1271,6 +1285,10 @@ static CommandLineParam paramsForEngineInit[] =
  	// TheSuperHackers @feature xezon 03/08/2025 Force full viewport for 'Control Bar Pro' Addons like GenTool did it.
  	{ "-forcefullviewport", parseFullViewport },
  
--#if defined(RTS_DEBUG)
 +	// Also in release builds: test runs start many games at once and must be silent.
- 	{ "-noaudio", parseNoAudio },
--	{ "-map", parseMapName },
- 	{ "-nomusic", parseNoMusic },
++	// Not -noaudio: that skips audio events that draw from the logic random generator.
++	{ "-mute", parseMute },
 +
-+#if defined(RTS_DEBUG)
-+	{ "-map", parseMapName },
- 	{ "-novideo", parseNoVideo },
- 	{ "-noLogOrCrash", parseNoLogOrCrash },
- 	{ "-FPUPreserve", parseFPUPreserve },
+ #if defined(RTS_DEBUG)
+ 	{ "-noaudio", parseNoAudio },
+ 	{ "-map", parseMapName },
 diff --git a/Core/GameEngine/Source/Common/FramePacer.cpp b/Core/GameEngine/Source/Common/FramePacer.cpp
 index 992cd45c7..89222ef45 100644
 --- a/Core/GameEngine/Source/Common/FramePacer.cpp
@@ -158,6 +195,42 @@ index 12dafcc60..189ef1034 100644
  	//first update all the tracks
  	while( mod )
  	{
+diff --git a/Generals/Code/GameEngine/Include/Common/GlobalData.h b/Generals/Code/GameEngine/Include/Common/GlobalData.h
+index 4c4081676..768ebe006 100644
+--- a/Generals/Code/GameEngine/Include/Common/GlobalData.h
++++ b/Generals/Code/GameEngine/Include/Common/GlobalData.h
+@@ -270,6 +270,7 @@ public:
+ 	Bool m_sounds3DOn;
+ 	Bool m_speechOn;
+ 	Bool m_videoOn;
++	Bool m_muteAudio;	///< -mute: all volumes 0, audio stays on
+ 	Bool m_disableCameraMovement;
+ 
+ 	Bool m_useFX;									///< If false, don't render effects
+diff --git a/Generals/Code/GameEngine/Source/Common/GlobalData.cpp b/Generals/Code/GameEngine/Source/Common/GlobalData.cpp
+index 4dfee315b..aa8597472 100644
+--- a/Generals/Code/GameEngine/Source/Common/GlobalData.cpp
++++ b/Generals/Code/GameEngine/Source/Common/GlobalData.cpp
+@@ -789,6 +789,7 @@ GlobalData::GlobalData()
+ 	m_sounds3DOn = TRUE;
+ 	m_speechOn = TRUE;
+ 	m_videoOn = TRUE;
++	m_muteAudio = FALSE;
+ 	m_disableCameraMovement = FALSE;
+ 	m_maxVisibleTranslucentObjects = 512;
+ 	m_maxVisibleOccluderObjects = 512;
+diff --git a/GeneralsMD/Code/GameEngine/Include/Common/GlobalData.h b/GeneralsMD/Code/GameEngine/Include/Common/GlobalData.h
+index bbdc79e61..2415373d6 100644
+--- a/GeneralsMD/Code/GameEngine/Include/Common/GlobalData.h
++++ b/GeneralsMD/Code/GameEngine/Include/Common/GlobalData.h
+@@ -271,6 +271,7 @@ public:
+ 	Bool m_sounds3DOn;
+ 	Bool m_speechOn;
+ 	Bool m_videoOn;
++	Bool m_muteAudio;	///< -mute: all volumes 0, audio stays on
+ 	Bool m_disableCameraMovement;
+ 
+ 	Bool m_useFX;									///< If false, don't render effects
 diff --git a/GeneralsMD/Code/GameEngine/Source/Common/GameLOD.cpp b/GeneralsMD/Code/GameEngine/Source/Common/GameLOD.cpp
 index 457811a0d..560086864 100644
 --- a/GeneralsMD/Code/GameEngine/Source/Common/GameLOD.cpp
@@ -182,6 +255,18 @@ index 457811a0d..560086864 100644
  	m_idealDetailLevel=(StaticGameLODLevel)optionPref.getIdealStaticGameDetail();
  
  	//always get this data in case we need it later.
+diff --git a/GeneralsMD/Code/GameEngine/Source/Common/GlobalData.cpp b/GeneralsMD/Code/GameEngine/Source/Common/GlobalData.cpp
+index 2ca685137..8a622150b 100644
+--- a/GeneralsMD/Code/GameEngine/Source/Common/GlobalData.cpp
++++ b/GeneralsMD/Code/GameEngine/Source/Common/GlobalData.cpp
+@@ -791,6 +791,7 @@ GlobalData::GlobalData()
+ 	m_sounds3DOn = TRUE;
+ 	m_speechOn = TRUE;
+ 	m_videoOn = TRUE;
++	m_muteAudio = FALSE;
+ 	m_disableCameraMovement = FALSE;
+ 	m_maxVisibleTranslucentObjects = 512;
+ 	m_maxVisibleOccluderObjects = 512;
 diff --git a/GeneralsMD/Code/GameEngine/Source/GameLogic/System/GameLogic.cpp b/GeneralsMD/Code/GameEngine/Source/GameLogic/System/GameLogic.cpp
 index b1a838cc0..1f040ea18 100644
 --- a/GeneralsMD/Code/GameEngine/Source/GameLogic/System/GameLogic.cpp
