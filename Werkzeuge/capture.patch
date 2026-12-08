@@ -138,18 +138,21 @@ index 345871931..59748aaf6 100644
  	{
  		if (TheTacticalView->isCameraMovementFinished())
 diff --git a/Core/GameEngineDevice/Source/VideoDevice/Bink/BinkVideoPlayer.cpp b/Core/GameEngineDevice/Source/VideoDevice/Bink/BinkVideoPlayer.cpp
-index 2bd51b64c..76f75c104 100644
+index 2bd51b64c..2f4fe4d52 100644
 --- a/Core/GameEngineDevice/Source/VideoDevice/Bink/BinkVideoPlayer.cpp
 +++ b/Core/GameEngineDevice/Source/VideoDevice/Bink/BinkVideoPlayer.cpp
-@@ -311,6 +311,15 @@ void BinkVideoPlayer::notifyVideoPlayerOfNewProvider( Bool nowHasValid )
+@@ -311,6 +311,18 @@ void BinkVideoPlayer::notifyVideoPlayerOfNewProvider( Bool nowHasValid )
  //============================================================================
  void BinkVideoPlayer::initializeBinkWithMiles()
  {
 +	// -mute: open videos without a sound track. A Bink volume never reaches 0 here
 +	// (calculateMovieAudioVolume), so this is the only way to silence them. Video
 +	// playback is client only; scripts start movies but never wait for their end.
++	// The Miles sample for Bink is still taken, so the other sounds have the same
++	// number of samples as with sound (one less sample changed the menu).
 +	if (TheGlobalData->m_muteAudio)
 +	{
++		TheAudio->getHandleForBink();
 +		BinkSetSoundTrack ( 0,nullptr );
 +		return;
 +	}
