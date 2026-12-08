@@ -269,3 +269,34 @@ Nur gelesen, nichts geändert. Zeilen gelten für `aecb86c3a`. `MAM` = `Core/Gam
   - **C4267 `size_t` wird kleiner: 519**, davon WW3D2 74, WorldBuilder 69, GameLogic 58, WWLib 42, Common/System 37.
   - C4244 ist im ganzen Code aus (`BasePragmas.h`). Die eigentlichen Korrekturen folgen in Aufgabe A8.
 - **Daraus für CMake:** Unter x64 werden `MilesAudioDevice` und `Bink` noch übersetzt (deshalb ihre Warnungen). Für x64 müssen sie ganz wegfallen, OpenAL und FFmpeg sind dort Pflicht. Das gehört zu Aufgabe A7.
+
+## Drittbibliotheken für x64 (Kollege, 2026-12-09, Aufgabe A7)
+Gezählt aus `cmake/*.cmake`, `Dependencies/`, `dumpbin /dependents` der exe und allen `LoadLibrary`-Aufrufen außerhalb von Grafik und Werkzeugen.
+
+| Bibliothek | heute (32 Bit) | x64-Quelle | Lizenz | DLL nötig? |
+|---|---|---|---|---|
+| Miles `mss32.dll` + `MSS/*.m3d/.asi` | Laufzeit-DLL, Lader `MilesLoader` | **entfällt**, ersetzt durch OpenAL Soft | – | – |
+| Bink `binkw32.dll` | Laufzeit-DLL, Lader `BinkLoader` | **entfällt**, ersetzt durch FFmpeg | – | – |
+| D3D8 / D3DX8 (`min-dx8-sdk`: `d3d8.lib`, `d3dx8.lib`) | statisch, nur 32 Bit | **entfällt**, ersetzt durch DirectX 11; D3DX-Mathe der Bezier-Bahn durch eigene Mathe (Weg Schritt 9) | – | – |
+| OpenAL Soft 1.24.3 | FetchContent (SHA256), eigener Bau | gleiche Quelle, baut für x64 mit (gerade gesehen) | LGPL-2.1 | ja, `OpenAL32.dll` (LGPL: als DLL ausliefern) |
+| dr_wav / dr_mp3 (dr_libs `dfbebc36`) | FetchContent, nur Kopfdateien | gleiche Quelle | Public Domain oder MIT-0 | nein |
+| FFmpeg 8.1.2 (nur Bink-Demuxer und -Decoder, swscale, swresample) | vcpkg, Overlay-Port | vcpkg `x64-windows`, gleicher Port (gebaut) | LGPL-2.1 (ohne `gpl`/`nonfree`) | ja, `avcodec-62`, `avformat-62`, `avutil-60`, `swscale-9`, `swresample-6`, `z.dll` |
+| zlib 1.1.4 (`TheSuperHackers/zlib-1.1.4`) | FetchContent, statisch | gleiche Quelle, C | zlib | nein |
+| LZH-Light 1.0 | FetchContent, statisch | gleiche Quelle, C++ | eigene freie Lizenz (Hinweis behalten, Änderungen kennzeichnen) | nein |
+| GameMath (`59f7ccd4`) | FetchContent, gemeinsame DLL laut CMake-Meldung | gleiche Quelle | FreeBSD msun / FDLIBM (BSD-artig) | baut als DLL („Gamemath will be built as a shared library“), klären ob statisch |
+| GameSpy SDK | FetchContent, statisch | gleiche Quelle, übersetzt für x64 ohne Fehler (nur Warnungen) | BSD-3 (IGN) | nein |
+| stb | FetchContent, nur Kopfdateien | gleiche Quelle | MIT oder Public Domain | nein |
+| ICU (`icu.dll`) | zur Laufzeit aus Windows geladen (`IcuLoader`), sonst Win32-Ersatz | Windows 10 bringt `icu.dll` auch in 64 Bit | Unicode-Lizenz (Windows) | Teil von Windows |
+| DbgHelp, Usp10, ICMP, SNMP | zur Laufzeit aus Windows | Windows (64 Bit vorhanden) | Windows | Teil von Windows |
+| DirectInput 8 (`deps_dinput`: `dinput8`, `dxguid`) | Windows-SDK | Windows-SDK x64 | Windows-SDK | Teil von Windows |
+| Tracy (nur `-profile`) | FetchContent | gleiche Quelle | BSD-3 | nein |
+| googletest / google-benchmark (nur Tests) | FetchContent | gleiche Quelle | BSD-3 / Apache-2.0 | nein |
+| STLport 4.5.3 (nur VC6-Bau) | FetchContent | entfällt (VC6 bleibt 32 Bit) | – | – |
+| Max-SDK (nur VC6-Werkzeug max2w3d) | Kopfdateien | entfällt | – | – |
+| `DebugWindow.dll`, `ParticleEditor.dll` | eigene Werkzeuge, nur in Debug-Bauten geladen | selbst für x64 bauen (MFC x64 ist installiert) | eigene | ja, wenn benutzt |
+
+- **Im Testordner, aber nicht von unserer exe benutzt:** `patchw32.dll`, `P2XDLL.DLL`, `steam_api.dll` (Steam-Installation; `patchw32` lädt nur der alte Launcher, `Core/Tools/Launcher/patch.cpp`).
+- **Was für x64 in CMake fehlt:**
+  - Unter x64 `MilesAudioDevice`, `Bink` und ihre Lader nicht übersetzen. `RTS_BUILD_OPTION_OPENAL` und `RTS_BUILD_OPTION_FFMPEG` dort erzwingen statt nur im Preset setzen.
+  - `cmake/mingw.cmake:7-11` bricht bei 64 Bit ab (nur MinGW).
+- **Kein Ersatz nötig:** Alles außer Miles, Bink und D3D8/D3DX8 liegt als Quelle vor oder kommt aus Windows. Neue Lizenzpflichten bringen nur die beiden LGPL-DLLs (OpenAL Soft, FFmpeg): Lizenztext beilegen, DLLs austauschbar lassen.
