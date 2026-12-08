@@ -137,6 +137,26 @@ index 345871931..59748aaf6 100644
  	if (TheRecorder->isPlaybackMode() && TheGlobalData->m_useCameraInReplay && TheControlBar->getObserverLookAtPlayer() == msgPlayer)
  	{
  		if (TheTacticalView->isCameraMovementFinished())
+diff --git a/Core/GameEngineDevice/Source/VideoDevice/Bink/BinkVideoPlayer.cpp b/Core/GameEngineDevice/Source/VideoDevice/Bink/BinkVideoPlayer.cpp
+index 2bd51b64c..76f75c104 100644
+--- a/Core/GameEngineDevice/Source/VideoDevice/Bink/BinkVideoPlayer.cpp
++++ b/Core/GameEngineDevice/Source/VideoDevice/Bink/BinkVideoPlayer.cpp
+@@ -311,6 +311,15 @@ void BinkVideoPlayer::notifyVideoPlayerOfNewProvider( Bool nowHasValid )
+ //============================================================================
+ void BinkVideoPlayer::initializeBinkWithMiles()
+ {
++	// -mute: open videos without a sound track. A Bink volume never reaches 0 here
++	// (calculateMovieAudioVolume), so this is the only way to silence them. Video
++	// playback is client only; scripts start movies but never wait for their end.
++	if (TheGlobalData->m_muteAudio)
++	{
++		BinkSetSoundTrack ( 0,nullptr );
++		return;
++	}
++
+ 	Int retVal = 0;
+ 	void *driver = TheAudio->getHandleForBink();
+ 
 diff --git a/Core/GameEngineDevice/Source/W3DDevice/GameClient/W3DDisplay.cpp b/Core/GameEngineDevice/Source/W3DDevice/GameClient/W3DDisplay.cpp
 index 24f7a07db..100f6b103 100644
 --- a/Core/GameEngineDevice/Source/W3DDevice/GameClient/W3DDisplay.cpp
