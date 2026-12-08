@@ -12,7 +12,11 @@ Basis: Vanilla Zero Hour + eigene Engine (Fork TheSuperHackers). Siehe [[Entsche
     - messung-wasser gezählt; in beiden Haupt-Replays fehlen noch 10 Shader-Kombinationen.
     - Dynamische Detailstufe: Eine Mod mit `SlowDeathScale` < 1 lässt Partien je nach Bildrate auseinanderlaufen. EAs Werte sind harmlos. Die Stufe schaltet auch in Aufnahme-Läufen. Siehe [[Technik-Fallen]].
     - Sortier-Renderer und Modelle mit Prüfstellen, siehe [[Replays/Liste]].
-  - **Jetzt:** neue Aufgaben 1–5 (2026-12-08 nachmittags) aus [[Anleitung-Kollege]]: Gegenprobe NVIDIA mit den neuen Aufnahme-Regeln, Kampagnenkarten unter Last, seltenes Flackern, statische Detailstufe in Gefechts-Replays, geskriptete Kamerafahrten.
+  - **Erledigt (2026-12-08 nachmittags):** Aufgaben 1–5 aus [[Anleitung-Kollege]]:
+    - NVIDIA mit neuen Aufnahme-Regeln: Basis gegen `dx11` und `dx11` gegen sich selbst, 12 gleichzeitig, alle 78 Bilder 0 Pixel.
+    - Kampagne unter Last 847/850 gleich; Rest ist der Maus-Tooltip nach 800 ms echter Zeit (Vorschlag in [[Plan/DirectX11]]).
+    - Flackern: auf NVIDIA 0 von 480 Läufen, hängt am Haupt-PC ([[Offene-Fragen]]).
+    - Statische Detailstufe: Gefechts-Replays sicher (werden als Mehrspieler behandelt), nur Kampagne offen. Kamerafahrten nur in Einzelspielerkarten ([[Technik-Fallen]]).
   - Auf dem zweiten PC: Engine in `C:\Users\leonh\ZH-Engine` (Zweig `dx11`, Build von `4c12252f`), Testordner `D:\ZH-Engine-Test` (Hardlinks/Junctions auf die Steam-Installation in `D:\SteamLibrary`, die liegt auf D:; `Data` ist seit 2026-12-07 ein echter Ordner mit Junctions auf die Unterordner und eigenem `INI`), Start über die Desktop-Verknüpfung „ZH-Engine starten“. Ältere exe daneben als `generalszh-bddba6f8.exe`, Basis als `generalszh-base-0e728c77d.exe` (ohne `capture.patch`).
 
 ## Etappe 1 — Fundament ✅

@@ -101,7 +101,20 @@ Gelesen im Code von `dx11` `39d7c3abe` und in `INIZH.big`, gemessen auf dem zwei
 **Weitere Stellen**, gesucht nach `getAverageFPS`, `m_averageFPS`, `timeGetTime`, `GetTickCount`, `QueryPerformanceCounter`, `TheFramePacer`, `TheGameLODManager` und `TheDisplay`/`TheTacticalView` in der Logik:
 - **Statische Detailstufe beim Laden der Karte** (`GameLogic::startNewGame`, `forceFluffToProp` und `useTrees`): Unter „High“ werden entfernbare Objekte (Zierobjekte) nur im Client angelegt, sonst als Logik-Objekte. Bäume ausgeschaltet heißt keine Baum-Objekte.
   - Im Mehrspieler fest überschrieben (`TheRecorder->isMultiplayer()`): immer Bäume, immer nur Client. Also sicher.
-  - **Bei Gefecht und Kampagne nicht.** Ein Replay davon, abgespielt mit anderer Detailstufe oder ohne Bäume, hat andere Logik-Objekte. Das ist nicht gemessen.
+  - ~~Bei Gefecht und Kampagne nicht.~~ **Korrektur (neue Aufgabe 4, 2026-12-08 nachmittags): Gefechte sind ebenfalls sicher, nur die Kampagne nicht.** `RecorderClass::isMultiplayer()` gibt beim Aufnehmen eines Gefechts `true` zurück (`TheSkirmishGameInfo` ist gesetzt). Beim Abspielen gibt es `true` zurück, sobald im Replay-Kopf irgendein Slot besetzt ist, und das ist bei jedem Gefecht so. Nur Kampagne und Herausforderung (Spielmodus `GAME_SINGLE_PLAYER`, Slots geschlossen) nehmen die eigenen Einstellungen.
+  - **Gemessen mit messung1 (Gefecht):** `-headless -replay` ohne `-captureFrames`, Mess-exe mit Logik-Protokoll (je Logik-Frame Zufallszustand, Objektzahl, Positionssumme), `Options_Instance02.ini` je Lauf anders.
+
+    | Einstellung | Logik-Frames verglichen | Ergebnis gegen Low |
+    |---|---|---|
+    | `StaticGameLOD = Low` (wie bisher) | 27.993 | Referenz |
+    | `VeryHigh` | 27.993 | Zeile für Zeile gleich |
+    | `High` | 17.334 | gleich |
+    | `Custom`, `ShowTrees = no`, `UseShadowVolumes = yes` (ohne Bäume, Zierobjekte als Logik-Objekte) | 17.202 | gleich |
+
+    - Kein CRC-Mismatch, keine Pause. Die Läufe endeten am Zeitlimit (290 bzw. 600 s), `-headless` beendet sich am Replay-Ende nicht von selbst.
+    - Ein Nachweis, dass die Einstellung gelesen wurde, fehlt: Ohne Zeichnen schreibt das Detailstufen-Protokoll nichts. Der Code sagt aber, dass sie bei einem Gefecht ohnehin überschrieben wird. Eine einzelne Instanz von `-replay` liest `Options_Instance02.ini` (`CommandLine.cpp`: `-replay` setzt `skipPrimaryInstance`). Laufen mehrere gleichzeitig, bekommen sie `Options_Instance03.ini` usw., die es nicht gibt, also Standardwerte.
+    - Die Optionsdateien wurden vorher gesichert und danach per Hash geprüft (unverändert).
+  - **Offen bleibt die Kampagne:** Ein Kampagnen-Replay, abgespielt mit anderer Detailstufe oder ohne Bäume, legt andere Logik-Objekte an. Es gibt kein aufgenommenes Kampagnen-Replay zum Messen (die `all-maps.py --campaign`-Replays laden die Karte als Gefecht).
 - **Kamerafahrten aus Skripten.** Die Skript-Bedingung „Kamerabewegung fertig“ (`ScriptConditions`, `TheTacticalView->isCameraMovementFinished()`) ist Logik.
   - Zoomen, Neigen und Drehen (`zoomCameraOneFrame`, `pitchCameraOneFrame`, `rotateCameraOneFrame`) gehen einen Schritt **je Bild**. `W3DView::update` läuft mit `GameClient::update` in jeder Runde der Hauptschleife, die Logik nur, wenn ihr Takt es erlaubt.
   - Nur die Fahrt entlang von Wegpunkten rechnet schon mit der Logik-Zeit (TheSuperHackers-Änderung in `updateCameraMovements`).

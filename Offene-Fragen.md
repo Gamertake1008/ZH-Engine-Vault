@@ -15,6 +15,18 @@ Beantwortete Fragen stehen nicht mehr hier, sondern in [[Entscheidungen]] bzw. [
   - Häufigkeit mit 12 Spielen gleichzeitig: lights-out 5 von 96, messung1 3 von 96 (vorher je 1 von 24). Basis-exe und Umbau-exe flackern gleich, mal die eine, mal die andere Seite. **Kein Fehler aus dem Umbau**, darum waren auch die alten 1-Pixel-Fälle aus 4d/4e/4g/4i keiner.
   - Ausgeschlossen: Ladebildschirm (seit dem Aufnahme-Umbau gleich), Wanduhr in Nebel und Uferwellen (seit dem Aufnahme-Umbau feste Zeit, Häufigkeit unverändert), Texturladen im Hintergrund (Vorschaubilder sind aus, `W3DDisplay.cpp`, `Set_Thumbnail_Enabled(false)`, also wird jede Textur sofort geladen).
   - Nächste Prüfungen: mit Schatten aus zählen (`flacker-zaehlen.ps1` im Testordner, 96 Läufe); Client-Zufall je Bild mitschreiben ([[Werkzeuge/ladezeit-zufall-test.patch]]) und eine seltene gegen eine normale Variante vergleichen.
+  - **Gegenprobe NVIDIA (Kollege, 2026-12-08 nachmittags, zweiter PC, RTX 3060): flackert dort nicht.** Je 96 Läufe mit [[Werkzeuge/flacker-zaehlen.ps1]] (12 gleichzeitig), Bilder nach Hash gruppiert:
+
+    | exe | lights-out 300 | messung1 1800 | lights-out 2100 |
+    |---|---|---|---|
+    | `dx11` `df6f122ae` | 96/96 ein Hash | 96/96 ein Hash | 96/96 ein Hash |
+    | Basis (`0e728c77d` + `capture.patch` + `sky.patch`) | 96/96, derselbe Hash wie `dx11` | 96/96, derselbe Hash | – |
+    | alt: `dx11` `39d7c3abe` (vor `cabbb7d60`, mit Zählpatch) | 96/96, derselbe Hash | 96/96, derselbe Hash | – |
+
+    - 480 Läufe, keine einzige zweite Variante, auch nicht mit der exe von vor den neuen Aufnahme-Regeln.
+    - Folgerung: Das Flackern hängt am Haupt-PC (Grafikkarte, Treiber oder Last), nicht an Spiellogik, Client-Zufall oder Ladezeit. Diese wären auf beiden PCs gleich und würden mit der alten exe hier ebenfalls flackern.
+    - Teil b (Ursache über Schalter und Client-Zufall eingrenzen) geht hier deshalb nicht: Ohne seltene Variante gibt es nichts zu vergleichen. Die Mess-exe dafür liegt bereit (`D:\ZH-Engine-Test\generalszh-flacker0812.exe` = `df6f122ae` + Logik- und Client-Zufall-Protokoll, `ZH_TEST_LOGICLOG`, `ZH_TEST_CLIENTRANDLOG`, Patch wie [[Werkzeuge/ladezeit-zufall-test.patch]]).
+    - Vorschlag für den Haupt-PC: dort mit derselben Patch-exe eine seltene gegen eine normale Variante laufen lassen. Ist das Client-Zufall-Protokoll bis Frame 300 Zeile für Zeile gleich, liegt es an der Grafikkarte. Dann bleibt das bewährte „beide Seiten neu aufnehmen“ die Abhilfe, ein Code-Fix im Spiel ist nicht nötig.
   - Bis dahin kein Hindernis: `multi-check.ps1` und `port-check.ps1` nehmen bei einer Abweichung beide Seiten noch einmal auf und zählen nur, was sich wiederholt.
 - Welche weiteren Mismatch-Ursachen sind in der Community bekannt (Foren, TheSuperHackers-Fehlerliste bis 2026-12-04)? Vor Etappe 5 recherchieren.
 - Welche Community-Lobbydienste für Online gibt es heute, was kostet ein eigener Lobbyserver (vor Etappe 6)?
