@@ -244,3 +244,28 @@ Nur gelesen, nichts geändert. Zeilen gelten für `aecb86c3a`. `MAM` = `Core/Gam
   - Intro mit `-mute` ganz stumm (lautester Wert 0, ohne `-mute` 0,37; Skript `D:/ZH-Messung/werkzeuge/video-stumm.ps1`).
   - Nutzer: Intro und Einleitung USA 1 mit Bild und Ton bis zum letzten Wort (2026-12-09).
   - Offen: Generals-Herausforderung im Spiel ansehen (mit Aufgabe A2).
+
+## x64-Preset und erster x64-Bau (Kollege, 2026-12-09, Aufgabe A6, `kollege/x64` `1c592227bc`)
+- **Presets** `win64`, `win64-profile`, `win64-debug` (Konfiguration, Bau, Ablauf) neben `win32`, an `win32` nichts geändert.
+  - Sie erben von `default-vcpkg` mit Triplet `x64-windows` und schalten OpenAL und FFmpeg ein: Miles, Bink und D3D8 gibt es nicht in 64 Bit.
+  - Bauordner `build/win64`, Skript `D:/ZH-Messung/werkzeuge/build-win64.cmd` (`konfig`, `alles`, `ziele …`, mit `-k 0`).
+- **Konfigurieren geht durch** (vcpkg baut FFmpeg 8.1.2 für x64 mit dem schlanken Overlay-Port, OpenAL Soft kommt wie bei 32 Bit über FetchContent).
+- **Bau mit `-k 0`:** 1607 von 1636 Schritten, 54 Objektdateien scheitern, kein Linkschritt wird erreicht. 208 Compiler-Fehler (ohne Doppelte), Auswertung mit `D:/ZH-Messung/werkzeuge/win64-fehler.py`:
+
+  | Ordner | Datei | Fehler | Was |
+  |---|---|---|---|
+  | GeneralsMD/…/Common/System | `StackDump.cpp` | 94 | `__asm` (Rücksprungadresse), x86-`CONTEXT` (`Eip`, `Esp`, `Ebp`), DbgHelp mit 32-Bit-Typen |
+  | Core/…/WWVegas/WWLib | `Except.cpp` | 51 | x86-`CONTEXT`, `SymGetSymFromAddr` (32 Bit), `__asm` |
+  | Core/…/debug | `debug_except.cpp` | 25 | x86-`CONTEXT` (`Eip`, `Eax` …) |
+  | Core/…/debug | `debug_debug.cpp`, `debug_stack.cpp` | 8 + 8 | `__asm`, x86-Register |
+  | Core/GameEngine/Include | `BezierSegment.h` | 1 | `d3dx8math.h` fehlt: **Logik, Weg Schritt 9** |
+  | Grafik (nur aufgeschrieben) | `dx8wrapper.h`, `dx8caps.h`, `formconv.h` | 4 | `d3d8.h` fehlt: DX8-Renderer |
+  | Werkzeuge (nur aufgeschrieben) | W3DView, WorldBuilder, GUIEdit, SurfaceOpsTest, MaterialTest, D3DXMathTest | 16 | `GWL_WNDPROC`, `DLGPROC`/`BOOL`, MFC `UINT_PTR`, `d3d8.h` |
+
+  Außerhalb von Grafik und Logik scheitert also **nur der Absturzbericht mit Stapel-Ausgabe** (5 Dateien). Alles andere übersetzt.
+- **Warnungen, die für 64 Bit zählen** (ohne Doppelte; Auswertung `D:/ZH-Messung/werkzeuge/win64-warnungen.py`, Liste je Stelle mit Code als zweitem Argument):
+  - **C4311/C4302 Zeiger gekürzt: 23.** WWAudio 6 (Miles-Griffe), `debug_debug.cpp` 4, WWLib 3 (`Except.cpp` 2, `registry.cpp:82` `HKEY` zu `int`), `MilesAudioManager.cpp:3034-3046` 3 (Miles-Griffe als `UnsignedInt`), `StackDump.cpp` 2, `BinkVideoPlayer.cpp:331` 1, W3DView 4.
+  - **C4312 Zahl wird Zeiger: 159.** WWAudio 72, GameClient 26, WWLib 21, `debug_stack.cpp` 11, GameLogic 6 (nur aufschreiben), GameSpy 6, GameNetwork 5, Miles 3, Werkzeuge 6, MapUtil 1, LANAPICallbacks 1.
+  - **C4267 `size_t` wird kleiner: 519**, davon WW3D2 74, WorldBuilder 69, GameLogic 58, WWLib 42, Common/System 37.
+  - C4244 ist im ganzen Code aus (`BasePragmas.h`). Die eigentlichen Korrekturen folgen in Aufgabe A8.
+- **Daraus für CMake:** Unter x64 werden `MilesAudioDevice` und `Bink` noch übersetzt (deshalb ihre Warnungen). Für x64 müssen sie ganz wegfallen, OpenAL und FFmpeg sind dort Pflicht. Das gehört zu Aufgabe A7.
