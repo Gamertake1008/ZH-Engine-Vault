@@ -146,3 +146,53 @@ Nur gelesen, nichts geändert. Zeilen gelten für `aecb86c3a`. `MAM` = `Core/Gam
   - Fürs Gefecht heißt das: Jeder Rechner wechselt die Musik zu seiner eigenen Zeit, ohne Folgen für die Logik.
 - **Für OpenAL:** `hasMusicTrackCompleted` muss „Stück ist mindestens n-mal durchgelaufen“ liefern, sonst bleibt die Musik-Rotation stehen. Für die Logik ist es egal.
   - Die 16 Kampagnenkarten (`MD_*`) und 6 Herausforderungen (`GC_*`) mit derselben Bedingung warten vermutlich darauf, dass ein Musikstück zu Ende ist. Ohne eine richtige Antwort käme die Mission dort nicht weiter.
+
+## OpenAL-Tongerät gebaut (Kollege, 2026-12-08 spät, `kollege/x64` `d3c4160e45`)
+**Stand: fertig und geprüft, hinter dem Schalter `RTS_BUILD_OPTION_OPENAL` (aus). Miles bleibt Standard.** Bitte Diff durchsehen und nach `dx11` übernehmen.
+
+**Aufbau:**
+- `OpenALAudioManager` ist eine Kopie von `MilesAudioManager`. Die Spielseite ist unverändert: Prioritäten, Grenzen, Schleifen, Lautstärken, Datei-Cache.
+  - So startet das Spiel dieselben Töne zur selben Zeit und zieht denselben Logik-Zufall.
+  - `GameAudio.cpp` und `AudioEventRTS.cpp` sind nicht angefasst.
+- Darunter liegt `OpenALMiles.h/.cpp`: die rund 70 Miles-Funktionen, die der Manager braucht, nachgebaut auf OpenAL Soft. Entpackt wird mit `dr_wav`/`dr_mp3`.
+- Alles liegt im Namensraum `OpenALDevice`, deshalb gibt es keinen Namenskonflikt mit Miles.
+- Gewählt wird das Gerät in `Win32GameEngine.h` unter `RTS_HAS_OPENAL`, auch die Dummy-Fassung für headless.
+- CMake: Die Datei `cmake/openal.cmake` lädt OpenAL Soft 1.24.3 und `dr_libs` mit festem Commit `dfbebc36`. Beide Downloads sind mit `URL_HASH SHA256` festgenagelt.
+  - `OpenAL32.dll` (LGPL) entsteht neben der exe und muss mit ins Spielverzeichnis.
+- Bauen: eigener Ordner, `cmake --preset win32 -B build\win32-openal -DRTS_BUILD_OPTION_OPENAL=ON` (Skript `D:\ZH-Messung\werkzeugeuild-openal.cmd`).
+
+**Miles-Eigenheiten, die bewusst nachgebaut sind:**
+- **Länge** (`AIL_stream_ms_position`):
+  - WAV: Bytes des data-Blocks (wie angegeben, höchstens bis Dateiende) × 1000 / `nAvgBytesPerSec`.
+  - MP3: Dateigröße (mit ID3) × 8000 / Bitrate des ersten gültigen Layer-III-Rahmens.
+  - Beides wird auf ganze ms gerundet, bei genau ,5 zur geraden Zahl.
+- **Schleifenzahl der Ströme** zählt je gehörtem Durchlauf eins herunter. Davon hängt `hasMusicTrackCompleted` ab.
+- `AIL_set_sample_file` setzt die Abspielrate auf die der Datei zurück. Dadurch geht die 2D-Tonhöhen-Verschiebung verloren, wie bei Miles.
+- **Kein Abstandsabfall:** Das Spiel übergibt min/max vertauscht und blendet selbst aus. In OpenAL ist das Abstandsmodell darum `AL_NONE`, wirksam ist nur die Richtung.
+  - Miles rechnet linkshändig, deshalb wird z umgedreht.
+- Stoppen bedeutet Pausieren, ohne Ende-Rückruf. Die Rückrufe kommen aus einem Arbeits-Thread, wie bei Miles.
+- Lässt sich kein Tongerät öffnen, sind alle Längen 0, wie bei Miles.
+
+**Unterschiede zu Miles:**
+- **Bink-Videos laufen ohne Ton**, weil es kein DirectSound gibt. Der Kanal ist trotzdem belegt, wie bei Miles. Mit FFmpeg-Videos ist das erledigt, siehe unten.
+- Kein Dolby-Surround-Anbieter. OpenAL Soft nimmt die Lautsprecher-Einstellung von Windows selbst.
+- Der Mono-Delay-Filter fehlt. Das Spiel setzt seinen Anteil ohnehin auf 0, zu hören war er also nie.
+- Verdeckte Töne bekommen einen EFX-Tiefpass mit `GAINHF = 1 − Verdeckung`. Das ist eine Näherung, Miles' genaue Kurve ist unbekannt.
+- WAV-Dateien, die mehr Daten angeben, als sie enthalten, werden im Speicher auf die Dateilänge gekürzt (`OAL_WAV_info_of_file`). Es wird also nie über das Ende gelesen.
+- 64 Bit: Die Rückrufe übergeben den Griff als Zeiger (`notifyOfCompletedHandle`), nicht mehr als `UnsignedInt`.
+
+**Geprüft (alles mit `-mute`, wo nicht anders gesagt):**
+- **Längen:** Die Zähl-exe (`audiolen-openal-apply.py`, `audiodump-openal-apply.py`, nur lokal) schreibt eine `dump.txt`, die **byte-gleich mit der von Miles** ist.
+  - Das sind alle 6.510 Dateien, 0 Abweichungen gegen [[Messungen/miles-laengen-2026-12-08.txt]].
+- **Stummtest** (`mute-test.ps1`, 9 Replays): kein Mismatch, alle stumm (0).
+  - Das Kontrollspiel ohne `-mute` war hörbar (0,53). OpenAL gibt also wirklich Ton aus.
+- **multi-check, 11 Replays:** base `0812t` gegen OpenAL-exe **78/78, 0 Pixel**.
+- **Musik-Rotation** `tournament-city` bis Frame 13500: 2 Treffer, `Game_USA_01` bei 6219 und `Game_USA_02` bei 12207. Unter Miles waren es 6172/12170 bzw. 6179/12168.
+  - Das hängt an der Wanduhr, siehe oben.
+- **Gegenprobe:** Der normale Miles-Bau (Schalter aus) baut und hängt nicht an OpenAL.
+
+**Offen:**
+- **Probehören durch den Nutzer:** Kommt links von links? Gehen Musik, Sprache und Briefings?
+- **FFmpeg-Videos:** Der Spieler will `OpenALAudioManager::getALFormat` und `OpenALAudioStream`. Das ist der nächste Schritt.
+- **x64-Build.**
+
