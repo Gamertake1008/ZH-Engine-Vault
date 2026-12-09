@@ -1,0 +1,17 @@
+diff --git a/Core/Libraries/Source/Render/Source/TextureFormat.cpp b/Core/Libraries/Source/Render/Source/TextureFormat.cpp
+index cc1e7dade0..b9168593ee 100644
+--- a/Core/Libraries/Source/Render/Source/TextureFormat.cpp
++++ b/Core/Libraries/Source/Render/Source/TextureFormat.cpp
+@@ -62,7 +62,11 @@ const TextureFormatInfo Formats[] = {
+ /// Bit replication: the exact 8-bit value of an n-bit unsigned normalized channel.
+ uint32_t expand(uint32_t value, uint32_t bits)
+ {
+-	return uint32_t(std::lround(double(value) * 255.0 / double((1u << bits) - 1)));
++	// ZH_TEST_BITREP
++	uint32_t out = 0;
++	for (int shift = 8 - int(bits); shift > -int(bits); shift -= int(bits))
++		out |= shift >= 0 ? value << shift : value >> -shift;
++	return out & 255;
+ }
+ 
+ uint32_t bgra(uint32_t r, uint32_t g, uint32_t b, uint32_t a)

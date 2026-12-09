@@ -480,5 +480,52 @@ Gelesen in `dx11` `ff3bb441a`. **Alle 52 Aufrufe sind Zugriffe auf `DX8Wrapper::
 - Der Block würde mit `EXTENDED_STATS` vermutlich nicht einmal übersetzen, z. B. `static samples = 0;` ohne Typ in `W3DDisplay::draw`.
 - Vorschlag (Entscheidung Haupt-PC): Alle `EXTENDED_STATS`-Blöcke als toten Code löschen, statt sie auf `Renderer` umzustellen. Dann fallen alle 52 Zeilen weg, ohne dass ein Bild sich ändern kann.
 
+## Effekte je Prüf-Replay (6g) (Aufgabe 18, Kollege, 2026-12-09 abends, RTX 3060)
+Lokaler Zähl-Einbau in der DX8-exe ([[Werkzeuge/effzaehl-apply.py]], nie einchecken; Patch [[Werkzeuge/effzaehl-test.patch]] nicht abgelegt, entsteht neu aus dem Skript). Jede Effekt-Funktion aus [[Werkzeuge/effekte_aus.py]] zählt ihre Aufrufe und die Zeichnungen bis zu ihrem Ende (Begin/Set bis End; `Begin_Scorches` und `Set_Shroud_Colour_Layer` haben kein Ende und zählen bis zum nächsten Effekt-Aufruf; `Draw_*` die Zeichnungen im Aufruf). Gezählte Zeichenstellen: `Draw_User_Primitives`, `Draw_Points`, das Bildschirm-Viereck in `DX8Effects.cpp`, die beiden `DrawIndexedPrimitive` in `dx8wrapper.cpp`. Wasser getrennt: Fluss (`RenderWater_River`) / Fläche und Gitter mit oder ohne Nebel (`water.shroud.texture`). Nebel-Durchgang getrennt nach Aufrufer: Gelände (`HeightMap.cpp`, zusätzliche Material-Durchgänge), Objekte (`W3DShroudMaterialPassClass` außerhalb des Geländes, auch Props), Brücken (`W3DBridgeBuffer.cpp`). `Set_Shroud_Layer` hat nur einen Aufrufer: die Uferwellen (`W3DWaterTracks.cpp:925`). Ablauf [[Werkzeuge/effzaehl-run.ps1]] (11 Replays gleichzeitig, Frames wie `multi-check-11.ps1`), Tabelle [[Werkzeuge/effekt-tabelle.py]].
+- **Zwei Läufe je Replay, alle 11 bytegleich**, auf `dx11` `ac32b06c86` und `d6dedd2a4`; beide Stände zählen gleich.
+- Zelle: Frames mit Zahl der Zeichnungen in Klammern; „alle (n)“ = in allen Prüf-Frames des Replays, „alle (a–b)“ mit wechselnder Zahl.
+
+| Effekt | messung1 | messung-wasser | bitter-winter | blitze | emp-patriot | lights-out | tournament-city | wellen | winding-river | textur-schatten | acht-farben-2 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `Draw_Water Fluss` | – | – | – | alle (9) | – | – | alle (12) | – | alle (2) | – | – |
+| `Draw_Water Flaeche mit Nebel` | – | alle (1) | alle (1) | alle (1) | alle (6) | alle (1) | alle (1) | alle (1) | alle (1) | alle (1) | alle (1) |
+| `Begin_Shroud_Pass Gelaende` | alle (16) | alle (16) | alle (16) | alle (16) | alle (16) | alle (16) | alle (16) | alle (16) | alle (16) | alle (16) | alle (16) |
+| `Begin_Shroud_Pass Objekte` | – | alle (2–66) | 1200 (4), 1800 (4), 2100 (32) | 8000 (66) | 5850 (10), 7050 (2) | 300 (22), 2100 (22), 2400 (22), 4200 (24), 5400 (14), 5700 (14) | 2100 (63) | – | 900 (4), 1500 (38), 2100 (8), 2400 (8) | – | – |
+| `Begin_Shroud_Pass Bruecken` | alle (2) | alle (6) | – | – | – | – | – | – | alle (4) | – | – |
+| `Set_Shroud_Layer (Uferwellen)` | – | alle (921) | – | – | alle (2) | – | – | alle (182) | – | – | – |
+| `Set_Shroud_Colour_Layer` | 900 (0), 1800 (0), 7200 (0), 9000 (0) | 600 (0), 1800 (0), 2400 (0), 3000 (0), 3600 (0), 4200 (0), 4800 (0) | alle (0) | 576 (0), 1358 (0), 2136 (0), 8000 (0) | alle (0) | alle (0) | 5100 (0), 5260 (0), 5400 (0) | 80 (0), 100 (0), 120 (0), 160 (0) | 900 (0) | 5400 (0), 6900 (0), 7100 (0), 7500 (0), 7800 (0), 8500 (0), 9000 (0), 9500 (0), 9900 (0) | – |
+| `Set_Cloud_Layer` | alle (2) | alle (6) | – | – | – | – | – | – | alle (4) | – | – |
+| `Begin_Terrain` | alle (16) | alle (16) | alle (16) | alle (16) | alle (16) | alle (16) | alle (16) | alle (16) | alle (16) | alle (16) | alle (16) |
+| `Begin_Road` | alle (1–2) | alle (4) | alle (2–3) | alle (3) | alle (5) | alle (2) | alle (6–10) | alle (2–4) | alle (1) | alle (2) | alle (1) |
+| `Begin_Scorches` | 5400 (1), 7200 (1), 9000 (1) | – | – | 6340 (1), 7000 (1), 8000 (1) | 6000 (1), 6750 (1), 7050 (1), 7800 (1) | – | 6900 (1), 9900 (1), 10200 (1), 11400 (1), 12600 (1), 13500 (1) | alle (1) | – | 6900 (1), 7100 (1), 7500 (1), 7800 (1), 8500 (1), 9000 (1), 9500 (1), 9900 (1) | 10195 (1), 12300 (1), 12509 (1), 12760 (1), 14023 (1) |
+| `Reset_Terrain_Stages` | alle (0) | alle (0) | alle (0) | alle (0) | alle (0) | alle (0) | alle (0) | alle (0) | alle (0) | alle (0) | alle (0) |
+| `Begin_Water_Edge_Alpha` | – | alle (1) | 900 (0), 2100 (1) | alle (0–1) | alle (0) | – | alle (0–1) | alle (0–21) | alle (2) | alle (0–1) | – |
+| `Write_Colour_Without_Alpha` | alle (0) | alle (0) | alle (0) | alle (0) | alle (0) | alle (0) | alle (0) | alle (0) | alle (0) | alle (0) | alle (0) |
+| `Draw_Screen_Fade` | – | – | – | 576 (1), 1358 (1), 2136 (1) | – | – | – | – | – | – | – |
+| `Begin_Point_Sprites` | – | – | alle (8) | alle (4) | – | alle (8) | – | – | alle (4) | – | – |
+| `Draw_Grayscale_2D` | 3600 (1), 5400 (1), 9000 (1) | 4200 (2) | – | 6340 (1), 7000 (1), 8000 (1) | – | – | 3300 (2) | – | – | 1550 (1), 6900 (2), 7500 (2), 7800 (2) | – |
+| `Begin_Smudges` | – | – | – | – | – | – | – | – | – | 7100 (1), 7500 (1), 7800 (1), 8500 (1), 9000 (1), 9500 (1), 9900 (1) | – |
+| `Begin_Trees` | 900 (1), 1800 (1), 7200 (1), 9000 (1) | 600 (1), 1800 (1), 2400 (1), 3000 (1), 3600 (1), 4200 (1), 4800 (1) | alle (1) | 576 (1), 1358 (1), 2136 (1), 8000 (1) | alle (1) | alle (1) | 5100 (1), 5260 (1), 5400 (1) | 80 (1), 100 (1), 120 (1), 160 (1) | 900 (1) | 5400 (1), 6900 (1), 7100 (1), 7500 (1), 7800 (1), 8500 (1), 9000 (1), 9500 (1), 9900 (1) | – |
+| `Draw_Trees` | 900 (1), 1800 (1), 7200 (1), 9000 (1) | 600 (1), 1800 (1), 2400 (1), 3000 (1), 3600 (1), 4200 (1), 4800 (1) | alle (1) | 576 (1), 1358 (1), 2136 (1), 8000 (1) | alle (1) | alle (1) | 5100 (1), 5260 (1), 5400 (1) | 80 (1), 100 (1), 120 (1), 160 (1) | 900 (1) | 5400 (1), 6900 (1), 7100 (1), 7500 (1), 7800 (1), 8500 (1), 9000 (1), 9500 (1), 9900 (1) | – |
+| `Set_Stencil` | 300 (101), 900 (135), 3600 (61), 5400 (171), 7200 (126), 9000 (174) | alle (184–249) | 300 (61) | alle (80–214) | alle (42–86) | 300 (61) | 2100 (130), 3300 (273), 5100 (68), 5260 (84), 5400 (68), 6900 (325), 9900 (141), 10200 (156), 11400 (45), 12600 (77) | 60 (47), 160 (47) | – | 1550 (133), 5400 (310), 6900 (215), 7100 (236), 7500 (40), 7800 (53), 8500 (239), 9000 (231), 9900 (45) | alle (161–212) |
+| `Draw_Occluded_Colour` | 300 (1), 900 (1), 3600 (1), 5400 (2), 7200 (1), 9000 (1) | alle (1) | 300 (1) | alle (1) | alle (1–2) | 300 (1) | 2100 (1), 3300 (1), 5100 (2), 5260 (2), 5400 (2), 6900 (1), 9900 (2), 10200 (2), 11400 (2), 12600 (2) | 60 (1), 160 (1) | – | 1550 (1), 5400 (1), 6900 (1), 7100 (1), 7500 (2), 7800 (2), 8500 (1), 9000 (2), 9900 (2) | alle (1–3) |
+| `Begin_Shadow_Volumes` | alle (0–278) | alle (238–406) | alle (0–54) | alle (94–332) | alle (80–142) | alle (0–58) | alle (72–420) | alle (4–68) | alle (0–22) | alle (46–464) | alle (200–264) |
+| `Set_Shadow_Volume_Back_Faces` | alle (0) | alle (0) | alle (0) | alle (0) | alle (0) | alle (0) | alle (0) | alle (0) | alle (0) | alle (0) | alle (0) |
+| `Draw_Shadow_Fill` | alle (1) | alle (1) | alle (1) | alle (1) | alle (1) | alle (1) | alle (1) | alle (1) | alle (1) | alle (1) | alle (1) |
+| `Draw_Points` | – | – | alle (8) | alle (4) | – | alle (8) | – | – | alle (4) | – | – |
+| `Draw_User_Primitives` | alle (1–3) | alle (2) | alle (1–2) | alle (2) | alle (2–3) | alle (1–2) | alle (1–3) | alle (1–2) | alle (1) | alle (1–3) | alle (2–4) |
+
+Frames je Replay: messung1 300,900,1800,3600,5400,7200,9000; messung-wasser 600,1200,1800,2400,3000,3600,4200,4800; bitter-winter 300,900,1200,1800,2100; blitze 576,1358,2136,6340,7000,8000; emp-patriot 3600,3750,5850,6000,6750,7050,7800; lights-out 300,2100,2400,4200,5400,5700,6000; tournament-city 2100,3300,5100,5260,5400,6900,9900,10200,11400,12600,13500; wellen 60,80,100,120,140,160; winding-river 600,900,1500,2100,2400; textur-schatten 1550,5400,6900,7100,7500,7800,8500,9000,9500,9900; acht-farben-2 5648,10195,12300,12509,12760,14023
+
+End-Funktionen genau in den Frames ihres Anfangs (ohne eigene Zeichnungen): `End_Shroud`, `End_Cloud_Layer`, `End_Terrain`, `End_Road`, `End_Water_Edge_Alpha`, `End_Point_Sprites`, `End_Smudges`, `End_Trees`, `Disable_Stencil`, `End_Shadow_Volumes`
+
+Nirgends: `Draw_Water Flaeche ohne Nebel`, `Draw_Water_Grid ohne Nebel`, `Draw_Water_Grid mit Nebel`, `Begin_Shroud_Pass (anderer Aufrufer)`, `Begin_Mask_Pass`, `End_Mask_Pass`, `Begin_Flat_Terrain`, `Draw_Monochrome`, `Draw_Cross_Fade`, `Draw_Motion_Blur`, `Fill_Screen_Alpha`, `Begin_Terrain_Particles`, `End_Terrain_Particles`, `Create_Tree_Shader`, `Begin_Scene_Pass`, `End_Scene_Pass`, `Begin_Wireframe_Terrain`, `End_Wireframe_Terrain`, `Begin_Projected_Shadow`, `End_Projected_Shadow`
+
+**Was das für 6g heißt:**
+- `Create_Tree_Shader` läuft nur beim Laden, nie in einem Prüf-Frame (Bäume selbst: `Begin_Trees` in 10 Replays).
+- Wasserfläche ohne Nebel und das Wasser-Gitter kommen nicht vor, Textur-Schatten (`Begin_Projected_Shadow`) auch nicht: textur-schatten zeichnet sie nur mit der Mod ([[#Textur-Schatten als Mod (Aufgabe 2, 2026-12-07; seit der Reparatur `47cd3c4fd` prüfbar)|oben]]), die Zählung lief ohne.
+- Wolkenschatten (`Set_Cloud_Layer`) nur auf Brücken in messung1, messung-wasser, winding-river; Uferwellen mit Nebel nur in messung-wasser, emp-patriot, wellen; Schnee (`Draw_Points`) in bitter-winter, blitze, lights-out, winding-river; Smudges nur textur-schatten ab 7100; `Draw_Screen_Fade` nur blitze 576/1358/2136.
+- Fehlende Prüfstellen nimmt Aufgabe 19 auf.
+
 ## Noch offen
 - Wasser-Gitter: nur auf Generals-Kampagnenkarten (CHI03, GLA01, USA06), siehe [[Plan/DirectX11]].
