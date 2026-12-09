@@ -343,3 +343,42 @@ Gezählt in allen Quellen außerhalb von `Dependencies/`:
 - **Tot** (nie übersetzt): nur VC6 (`_MSC_VER < 1300`): `crc.h`, `BaseFunctions.h`, `profile/internal.h`, `cpudetect.cpp`, `TARGA.cpp`, `Utility/*_x86asm.inl`, `intrin_compat.h`. Nur Intel-Compiler (`__ICL`): `vp.cpp`. `#if 0`: `matrix3d.cpp`, `quat.cpp`. Abgeschaltet: `wwmemlog.cpp` (`MEMLOG_USE_FASTCRITICALSECTION 0`), `mpu.cpp` (`ASM_RDTSC` definiert, nie benutzt). `profile_funclevel.cpp` (`_penter`, nur `HAS_PROFILE`, x86 nackte Funktion; unter x64 bräuchte es `/Gh` mit eigener Assembler-Datei).
 - **Lebendig:** nur der Absturzbericht (StackDump, `Except.cpp`, `debug_debug.cpp`, `debug_stack.cpp`), ersetzt wie oben, geprüft wie oben.
 - **Logik, nur aufgeschrieben:** `wwmath.h` (`fast_float_floor`/`fast_float_ceil`/`Float_To_Long`, unter MSVC x86 `__asm` mit FPU-Rundungsmodus). Unter x64 der C++-Zweig. Ob der bitgleich rechnet, ist Teil von A5 (x64math).
+
+## Dateiformate unter 32 und 64 Bit (Kollege, 2026-12-09, Aufgabe A11, `kollege/x64` `a2949f59ea`)
+Gesucht: alles, was roh (Speicherabbild einer Struktur) in Spielstände, Replays, Karten, `.w3d`, `.big`, `.csf`, `.tga` oder ins Netz geht. Gemessen, nicht geschätzt: `D:/ZH-Messung/werkzeuge/groessen/` erzeugt ein Programm mit `sizeof` aller Typen und übersetzt es mit genau den Schaltern von `z_gameengine` aus `build/win32` und `build/win64` (`groessen-gen.py`, `groessen-bau.py`, Ergebnis `groessen.txt`). Die `xferUser`-Aufrufe zählt `D:/ZH-Messung/werkzeuge/xferuser-typen.py`: 270 Stellen, 141 verschiedene Typen.
+
+**Ergebnis: 2 Stellen ändern sich unter 64 Bit, beide in der Logik (nur aufgeschrieben):**
+
+| Stelle | Was | 32 Bit | 64 Bit | Folge |
+|---|---|---|---|---|
+| `GeneralsMD/Code/GameEngine/Include/Common/BitFlagsIO.h:218` | `xfer->xferUser( this, sizeof( this ) )` im CRC-Zweig unter `RETAIL_COMPATIBLE_CRC` (Standard an) | 4 Byte | 8 Byte | Die CRC nimmt die ersten 4 bzw. 8 Byte der Bitmaske. Aufgerufen aus `Player::crc` (`Player.cpp:4024-4025`, `m_validKindOf`/`m_invalidKindOf` der Schlachtplan-Boni, `KindOfMaskType` = 16 Byte). **Sobald ein Spieler einen Schlachtplan hat, rechnet x64 eine andere CRC als x86**: gemischte Spiele und x86-Replays auf x64 melden Mismatch. Vorschlag: `sizeof( UnsignedInt )` statt `sizeof( this )` (x86 bleibt bitgleich, x64 rechnet dasselbe; Bitset-Speicher ist auf beiden `unsigned long long`, die ersten 4 Byte sind gleich). |
+| `GeneralsMD/…/Object/Update/SpectreGunshipUpdate.cpp:889-893` | `xferUser( &m_attackAreaDecal, sizeof( RadiusDecal ) )` nur beim Laden alter Spielstände (`version < 2`) | 12 Byte | 24 Byte | `RadiusDecal` enthält zwei Zeiger (`m_template`, `m_decal`). Schon unter 32 Bit werden alte Zeiger aus der Datei zurückgeschrieben (vorhandener Fehler); unter 64 Bit liest es außerdem 12 Byte zu viel, der Rest des Spielstands verrutscht. Betrifft nur Spielstände mit Gunship-Modul-Version 1. Vorschlag: unter 64 Bit 12 Byte (bzw. 2×12) überlesen statt hineinschreiben, die Decals danach leer lassen. |
+
+**Alles andere ist unter 32 und 64 Bit gleich groß** (Auszug, ganze Liste in `groessen.txt`):
+
+| Format | Typen | Größe | `static_assert` heute |
+|---|---|---|---|
+| Spielstand/CRC (`xferUser`) | `GameClientRandomVariable` 12, `Matrix3D` 48, `Vector3`/`Coord3D` 12, `IRegion2D` 16, alle IDs und Enums 4, `PlayerMaskType` 2, `Int64` 8, `ObjectStatusMaskType` 8, `ModelConditionFlags`/`KindOfMaskType` 16, `UpgradeMaskType` 64, `DisabledMaskType` 4, `DozerTaskInfo` 8, `DoorInfo` 16, `XferBlockSize` 4, `XferVersion` 1 | gleich | keine |
+| Replay (`Recorder.cpp`) | `replay_time_t` = `int32_t` 4, `SYSTEMTIME` 16, sonst `Int`/`UnsignedInt`/`Bool` einzeln | gleich | keine |
+| Karte (`DataChunk.cpp`) | nur `Int`, `Real`, `Byte`, `UnsignedShort`, `UnsignedInt` einzeln | gleich | – |
+| `.big` | `BIGFileHeader` 16, `BIGFileEntryHeader` 8 | gleich | **ja** (`BIGFileSystem.cpp:61-62`) |
+| `.csf` | `CSFHeader` 6×`Int` = 24 | gleich | keine |
+| `.w3d` (`w3d_file.h`, Grafik) | 89 Strukturen, z. B. `W3dMeshHeader3Struct` 116, `W3dEmitterInfoStruct` 332, `W3dTextureReplacerStruct` 1492 | alle gleich | keine |
+| WWLib `chunkio.h` | `ChunkHeader` 8, `MicroChunkHeader` 2 | gleich | keine |
+| `.tga` (`TARGA.h`) | `TGAHeader` 18, `TGA2Footer` 26, `TGA2Extension` 495 | gleich | keine |
+| Netz | `LANMessage` 471, `ManglerData` 20, `ManglerMessage` 30, `NetPacketStructs.h` (alle Felder 1–5 Byte) | gleich | keine |
+
+- `long` steht nur in `TARGA.h` (`TGA2Footer`, `TGA2Extension`): unter Windows (auch x64) 4 Byte, unter Linux 64 Bit wären es 8. `size_t`, `time_t` und Zeiger stehen in keiner rohen Dateistruktur außer `RadiusDecal`.
+- `xferInt( (Int*)&production->m_exitDoor )` (`ProductionUpdate.cpp:1316, 1405`): `ExitDoorType` ist `enum : Int`, also sicher.
+
+**Vorschläge für `static_assert`** (je an der Typdefinition, Größe wie oben; nichts davon eingebaut):
+- `CSFHeader == 24`, `ChunkHeader == 8`, `MicroChunkHeader == 2`, `TGAHeader == 18`, `TGA2Footer == 26`, `TGA2Extension == 495`, `ManglerData == 20`, `LANMessage == 471`, `replay_time_t == 4`.
+- Spielstand: `GameClientRandomVariable == 12`, `Matrix3D == 48`, `DozerTaskInfo == 8`, `DoorInfo == 16`, `XferBlockSize == 4`.
+- `.w3d`: je Struktur in `w3d_file.h` (Grafik, Haupt-PC), am einfachsten als Liste am Dateiende.
+- Allgemein: ein `template<class T> void xferUserT( T *data )` mit `static_assert( std::is_trivially_copyable<T>::value )` würde `RadiusDecal` (eigener Kopierkonstruktor, Zeiger) beim Übersetzen finden. Gehört in die Logik.
+
+**Spielstand-Test** (lokaler Test-Patch `D:/ZH-Messung/werkzeuge/spielstand-test-apply.py`: mit `ZH_TEST_SAVE_AT`/`_NAME`/`_LOG` speichert die exe bei Frame N über `TheGameState->saveGame` und beendet sich; Skripte `spielstand-test.ps1`, `spielstand-vergleich.py` vergleichen Byte für Byte und ordnen jede Abweichung einem Xfer-Block zu). Alt = Dateien von `1c592227bc` (vor A8–A10), neu = `a2949f59ea`, beide 32 Bit. Gespeichert aus den Replays `bitter-winter` (Frame 1500), `messung1` (3600), `tournament-city` (9000).
+- **Alt gegen neu gleich:** alle drei Spielstände gleich groß (1.517.797 / 3.745.349 / 5.747.604 Byte), 18 Blöcke. Anders sind nur 4 Byte Uhrzeit des Speicherns (`CHUNK_GameState`+16) und bei `tournament-city` 3.164 Byte in `CHUNK_ParticleSystem`, und die sind Zufall:
+  - **Vorhandener Fehler (Client, nur aufgeschrieben):** `ParticleSys.cpp:958-970` (`ParticleSystemInfo::xfer`): `GameClientRandomVariable tempRandom;` hat keinen Konstruktor und wird ungesetzt viermal je Partikelsystem geschrieben (Platzhalter für die alten X/Y-Winkel). Im Spielstand stehen also 48 Byte Stapelinhalt je System (im Test Werte wie Zeiger). Beim Laden werden sie verworfen, deshalb harmlos; aber kein Spielstand ist byte-gleich wiederholbar, und für einen Vorher/Nachher-Vergleich muss man diese Bytes ausnehmen. Korrektur: `tempRandom.setRange( 0.0f, 0.0f )` vor dem Schreiben. Größe unter x64 unverändert (12).
+- **Laden geht nicht mit Spielständen aus Replays (vorhandener Fehler, Logik, nur aufgeschrieben):** `-loadsave` beendet das Spiel nach 2 s ohne Meldung, mit alter, neuer und unveränderter exe (`generalszh-a10.exe`) gleich. Lokaler Protokoll-Patch `ladefehler-apply.py`: Es wirft `TeamFactory::xfer` (`Team.cpp:454`, „Prototype count mismatch“, `SC_INVALID_DATA`). Grund: `GameState::loadQueuedSaveGame` (`GameState.cpp:794`) bereitet immer ein Einzelspieler-Spiel vor (`prepareNewGame( GAME_SINGLE_PLAYER, … )`); ein Replay-Spiel hat aber die Teams aller Spieler aus der Spielbeschreibung des Replays. Auch ein Kampagnen-Replay (`all-maps-campaign/chi01.rep`) scheitert so. `loadGame` meldet den Fehler nur mit `DEBUG_LOG`, danach `setQuitting( TRUE )`, deshalb sieht man nichts.
+  - Folge für den Test: Der Rundweg speichern → laden → speichern ist auf dem zweiten PC nur mit einem echten Spielstand möglich (vom Nutzer gespielt). **Offen, zusammen mit A4.** Bis dahin prüft der Test „vor und nach jeder Änderung“ nur das Speichern.
