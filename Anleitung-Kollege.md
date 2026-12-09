@@ -136,7 +136,7 @@ Es gelten alle Regeln oben (nicht auf `dx11` pushen, Grafik und Logik nur aufsch
 
 **Teil A: 64-Bit (Zweig `kollege/x64`), weiter wo offen**
 22. ✅ (2026-12-09, [[Plan/64-Bit]], A3 „Ursache“: nicht OpenAL, sondern 11 gleichzeitige Spiele; einzeln Miles = OpenAL bis aufs Echtzeit-Rauschen) **A3 weiter:** Warum antwortet `isCurrentlyPlaying` bei OpenAL anders als bei Miles? Ursache finden und beschreiben (welche Klänge, wann, Zeitpunkt des Endes eines Klangs). Nur beschreiben, ob und wie man es angleicht; der Logik-nahe Teil (`GameAudio.cpp`, `AudioEventRTS.cpp`) bleibt beim Haupt-PC.
-23. **A4 Rest:** Alt+Tab während Ton läuft, Wechsel des Ausgabegeräts (Kopfhörer an/ab) während des Spiels, ein Gefecht von einer Stunde: hörbar, kein Absturz, kein Mismatch.
+23. ✅ (2026-12-09, [[Plan/64-Bit]],  Alt+Tab während Ton läuft, Wechsel des Ausgabegeräts (Kopfhörer an/ab) während des Spiels, ein Gefecht von einer Stunde: hörbar, kein Absturz, kein Mismatch.
 
 ## Übergabe DirectX 11 an den Kollegen (Nutzer, 2026-12-09 abends)
 **Gilt ab 2026-12-09, 19:30 Uhr** (Nutzer). Bis dahin arbeitet der Haupt-PC noch an DirectX 11 und schreibt beim Aufhören hier unter „Stand beim Übergeben“ den letzten Stand (Engine-Hash, was fertig ist, was halb). Vorher bitte nichts an der Grafik anfangen; bis 19:30 die Aufgaben 18–23. Danach pausiert der Haupt-PC (Nutzungslimit). **Ab 19:30, bis der Haupt-PC sich zurückmeldet, macht der Kollege DirectX 11 weiter: Weg Schritt 6g4–6g9 und Schritt 7** ([[Plan/DirectX11]], [[Plan/Roadmap]]). Dafür gilt ab jetzt anders als oben im Abschnitt „Was der Kollege NICHT machen soll“:

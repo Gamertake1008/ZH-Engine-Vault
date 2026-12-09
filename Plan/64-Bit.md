@@ -428,7 +428,8 @@ Gesucht: alles, was roh (Speicherabbild einer Struktur) in Spielstände, Replays
 - **Probehören** mit `generalszh-openal.exe` (OpenAL, Bink-Videos), Vollbild, ohne `-mute`, Optionsdateien vorher gesichert (`D:/ZH-Messung/optionen-sicherung-a4`):
   - Menü und Menümusik: sauber.
   - Gefecht 8 Spieler, **13 Minuten**, Replay gespeichert (`Replays/pruefluecken/acht-spieler-ton.rep`, Sicherung `D:/ZH-Messung/acht-spieler-ton.rep`, SHA256 beginnt `0A6EC21050800EAE`): laut Nutzer „alles okay“, Dauertöne „super“, Fähigkeiten gut, Atomrakete „perfekt“. Nichts klingt anders als mit Miles.
-  - **Noch nicht ausdrücklich geprüft:** Alt+Tab, Audiogerät wechseln (Kopfhörer ab/an), Spiel von 1 Stunde. Beim nächsten Spiel nachholen.
+  - **Nachgeholt (Aufgabe 23, 2026-12-09 abends)** mit frisch gebautem `generalszh-a4-a2949f.exe` (Stand `kollege/x64` a2949f59ea mit OpenAL und FFmpeg), Vollbild, mit Ton, Optionsdateien vorher gesichert (`D:/ZH-Messung/a4-rest/optionen-vorher`):
+    - Gefecht vom Nutzer gespielt, mehrmals **Alt+Tab** während Ton lief und **Ausgabegerät gewechselt** (Kopfhörer): laut Nutzer 
 - **Die Schlacht mit vollen Kanälen (Rest aus A3)** mit diesem Replay, Miles- und OpenAL-Zähl-exe nebeneinander, mit Ton, bis Frame 22.000 (Skript `D:/ZH-Messung/werkzeuge/a3-acht.ps1`):
   - beide **ohne Mismatch**;
   - 3.744.621 Aufrufe von `isCurrentlyPlaying`, in Frame und Reihenfolge **gleich**;

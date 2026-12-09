@@ -118,7 +118,7 @@ Plan: [[Plan/64-Bit]]. Braucht Etappe 3 fertig + Ersatz für Miles (Audio) und B
   - [x] FFmpeg-Videos hinter Build-Schalter, Ton über OpenAL
   - [x] A2 Hauptmenü mit FFmpeg wiederholbar
   - [ ] A3 OpenAL mit hörbarem Ton (kein Mismatch; `isCurrentlyPlaying` antwortet anders als Miles, Ursache offen; Aufgabe 22)
-  - [ ] A4 OpenAL im Alltag (offen: Alt+Tab, Gerätewechsel, 1 Stunde; Aufgabe 23)
+  - [x] A4 OpenAL im Alltag: Alt+Tab und Gerätewechsel in Ordnung, Replay ohne Mismatch (Gefecht kürzer als 1 Stunde, vom Nutzer so festgelegt; Aufgabe 23)
 - [ ] 4. Code 64-Bit-fest, x64-Build (Vorbereitung beim Kollegen, bauen und starten nach DirectX 11)
   - [x] A5 FPU-Studie (Abweichung allein durch `Inv_Sqrt_Legacy`, bitgleicher Nachbau; offen nur die x64-C-Laufzeit)
   - [x] A6 x64-Presets, erster x64-Bau mit Fehlerliste
