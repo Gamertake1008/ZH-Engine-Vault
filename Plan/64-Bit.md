@@ -375,7 +375,7 @@ Gesucht: alles, was roh (Speicherabbild einer Struktur) in Spielstände, Replays
 - `CSFHeader == 24`, `ChunkHeader == 8`, `MicroChunkHeader == 2`, `TGAHeader == 18`, `TGA2Footer == 26`, `TGA2Extension == 495`, `ManglerData == 20`, `LANMessage == 471`, `replay_time_t == 4`.
 - Spielstand: `GameClientRandomVariable == 12`, `Matrix3D == 48`, `DozerTaskInfo == 8`, `DoorInfo == 16`, `XferBlockSize == 4`.
 - `.w3d`: je Struktur in `w3d_file.h` (Grafik, Haupt-PC), am einfachsten als Liste am Dateiende.
-- Allgemein: ein `template<class T> void xferUserT( T *data )` mit `static_assert( std::is_trivially_copyable<T>::value )` würde `RadiusDecal` (eigener Kopierkonstruktor, Zeiger) beim Übersetzen finden. Gehört in die Logik.
+- Allgemein: Typprüfung für `xferUser` beim Übersetzen. Umgesetzt vom Haupt-PC, siehe „`xferUser` typsicher“ unten.
 
 **Spielstand-Test** (lokaler Test-Patch `D:/ZH-Messung/werkzeuge/spielstand-test-apply.py`: mit `ZH_TEST_SAVE_AT`/`_NAME`/`_LOG` speichert die exe bei Frame N über `TheGameState->saveGame` und beendet sich; Skripte `spielstand-test.ps1`, `spielstand-vergleich.py` vergleichen Byte für Byte und ordnen jede Abweichung einem Xfer-Block zu). Alt = Dateien von `1c592227bc` (vor A8–A10), neu = `a2949f59ea`, beide 32 Bit. Gespeichert aus den Replays `bitter-winter` (Frame 1500), `messung1` (3600), `tournament-city` (9000).
 - **Alt gegen neu gleich:** alle drei Spielstände gleich groß (1.517.797 / 3.745.349 / 5.747.604 Byte), 18 Blöcke. Anders sind nur 4 Byte Uhrzeit des Speicherns (`CHUNK_GameState`+16) und bei `tournament-city` 3.164 Byte in `CHUNK_ParticleSystem`, und die sind Zufall:
@@ -495,5 +495,16 @@ Die Vorschläge aus A5 und A11 in Logik und Mathe. Die Grafik ist nicht angefass
 - **Offen:**
   - `acht-farben-2` gegenprüfen (Kollege).
   - `.w3d`-Größen in `w3d_file.h` (Grafik, wenn DirectX 11 fertig ist).
-  - `xferUserT` mit `is_trivially_copyable` (270 Aufrufe, eigene Aufgabe).
   - Die x64-C-Laufzeit (Prüflücke aus A5, erst mit der echten x64-exe).
+
+## `xferUser` typsicher (Haupt-PC, 2026-12-10 nachts, Engine `8f502e53b` auf `dx11`)
+- **Was:** In `Xfer.h` gibt es neben `virtual void xferUser( void *, Int )` eine Schablone `xferUser( Type *, Int )`. Sie greift bei jedem typisierten Aufruf (alle 270), prüft beim Übersetzen und reicht an die alte Funktion weiter. Zur Laufzeit ändert sich nichts.
+- **Die Prüfung:** Der Typ muss trivial kopierbar sein oder ausdrücklich in `XferUserBytes` stehen, und er darf kein Zeiger sein. Felder werden nach ihrem Elementtyp geprüft.
+  - Zeiger in einer einfachen Struktur sieht die Prüfung nicht. Die fangen die Größen-`static_assert` an den Typen.
+- **Ergebnis:** Der ganze Bau (Zero Hour, Generals, DX11-exe, Werkzeuge) meldet nur zwei Typen. Beide kopieren in ihrem eigenen Kopierkonstruktor nur Floats und stehen jetzt mit Begründung in `XferUserBytes`:
+  - `Matrix3D` (48 Byte);
+  - `Vector3` (12 Byte, neuer `static_assert` in `vector3.h`).
+
+  `RadiusDecal` wäre gemeldet worden, ist aber seit `5237ce110` kein `xferUser`-Typ mehr.
+- **Geprüft:** 10 Prüf-Replays bis zum Ende: 0 Mismatch.
+- **Neue Stellen:** Wer einen neuen Typ roh speichern will, muss ihn trivial kopierbar machen oder mit Begründung und Größen-Assert in `XferUserBytes` eintragen.
