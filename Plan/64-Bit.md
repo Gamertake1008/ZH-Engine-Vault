@@ -409,6 +409,21 @@ Gesucht: alles, was roh (Speicherabbild einer Struktur) in Spielstände, Replays
 - **Code:** `isCurrentlyPlaying` ist in beiden Geräten gleich gebaut (`OpenALAudioManager.cpp:1479`, `MilesAudioManager.cpp:1486`), die Kanäle werden gleich vergeben (`OpenALAudioManager.cpp:2855-2880`, `MilesAudioManager.cpp:2893-2918`). Verdacht: wann ein Ton als fertig gilt (Miles: Rückruf am Ende, `AIL_register_EOS_callback`, `MilesAudioManager.cpp:2783/2810`; OpenAL: Zustand beim Update) oder Töne, die Miles gar nicht erst startet (Miles hat in `acht-farben-2` und `messung-wasser` höchstens **einen** Ton je Frame „spielend“). **Nächster Schritt:** Zähl-Patch um den Ereignisnamen je Handle erweitern, dann zeigt sich, welche Töne abweichen.
 - **8-Spieler-Schlacht:** `acht-farben-2` (1 gegen 7 KI) ist dabei, füllt die Kanäle aber nicht (Miles höchstens 1, OpenAL höchstens 7 „spielend“ je Frame; die Kamera bleibt im Replay an der Startbasis). Eine Schlacht mit vollen Kanälen und Verdrängung nach Priorität ist **noch nicht geprüft**: geht nur in einem echten Spiel mit Blick aufs Gefecht (zusammen mit A4).
 
+### Ursache der anderen Antworten (Aufgabe 22, Kollege, 2026-12-09 abends)
+**Nicht OpenAL, sondern die 11 gleichzeitigen Spiele.** In A3 liefen alle 11 Replays gleichzeitig, jedes mit eigenem Tongerät. Einzeln gestartet (nur ein Spiel, mit Ton, normale Geschwindigkeit, [[Werkzeuge/a3-einzeln.ps1]]) antworten Miles und OpenAL fast gleich:
+
+| Replay (einzeln) | Miles gegen OpenAL, Lauf 1 | Lauf 2 | Miles gegen Miles | OpenAL gegen OpenAL | „spielt“ je Frame, Miles / OpenAL |
+|---|---|---|---|---|---|
+| messung-wasser | **0** (vorher 20,99 %) | – | – | – | 6 / 6 (vorher 1 / 6) |
+| wellen | **0** (vorher 9,03 %) | – | – | – | 42 / 42 (vorher 31 / 42) |
+| bitter-winter | 106 (0,09 %, vorher 7,97 %) | **5** | 111 | 2 | 22 / 22 (vorher 14 / 22) |
+
+- Alle Läufe ohne Mismatch, Aufrufe gleich.
+- **Was die großen Unterschiede machte:** Miles spielte bei 11 gleichzeitigen Spielen weniger Klänge (in messung-wasser und acht-farben-2 nie mehr als 1 gleichzeitig, also wohl nur die Musik über den Stream). Miles legt seine Kanäle nur an, wenn beim Start Treiber und 3D-Anbieter aufgehen (`MilesAudioManager::selectProvider` → `initSamplePools`; schlägt `AIL_open_3D_provider` fehl, gibt es keine Kanäle, `isCurrentlyPlaying` sagt dann für jeden Klang „spielt nicht“). Unter der Last von 11 Spielen geschieht das offenbar in manchen Instanzen, und dann gleich in jedem Lauf (Miles gegen Miles war unter Last 0). OpenAL hat dieses Problem nicht. Welche Miles-Aufrufe genau scheitern, ist nicht gemessen (Release-exe ohne Protokoll); für die Ursache nicht nötig.
+- **Der kleine Rest (0–0,09 %) ist das Rauschen der echten Abspielzeit:** `isCurrentlyPlaying` hängt am Ende eines Klangs in Echtzeit (Miles meldet es per EOS-Rückruf, die OpenAL-Schicht fragt alle 5 ms im eigenen Thread, `OpenALMiles.cpp`, `workerMain`). Miles weicht von sich selbst genauso stark ab (111 Antworten) wie von OpenAL (106 bzw. 5). Das 5-ms-Abfragen ist kleiner als dieses Rauschen.
+- **Angleichen:** nicht nötig. OpenAL verhält sich wie Miles; die Echtzeit-Abhängigkeit hat das Original genauso (die Logik fragt `isCurrentlyPlaying` ab, z. B. `TurretAI.cpp`, `FiringTracker.cpp`; in allen Läufen ohne Mismatch). Ob die Logik davon überhaupt abhängen darf, ist eine Frage für den Haupt-PC (logik-naher Teil), nicht für das Tongerät.
+- **Für künftige Ton-Messungen:** nie mehrere Spiele mit Ton gleichzeitig, sonst misst man den Miles-Start unter Last.
+
 ## OpenAL im Alltag (Kollege mit Nutzer, 2026-12-09, Aufgabe A4)
 - **Probehören** mit `generalszh-openal.exe` (OpenAL, Bink-Videos), Vollbild, ohne `-mute`, Optionsdateien vorher gesichert (`D:/ZH-Messung/optionen-sicherung-a4`):
   - Menü und Menümusik: sauber.
@@ -420,7 +435,7 @@ Gesucht: alles, was roh (Speicherabbild einer Struktur) in Spielstände, Replays
   - Antworten zu **1,63 %** anders, diesmal in beide Richtungen etwa gleich oft (30.298 „nur Miles spielt“, 30.654 „nur OpenAL spielt“);
   - bis zu **27 (Miles) / 25 (OpenAL)** Töne je Frame „spielend“, die Kanäle sind also gut gefüllt.
 
-  Auch unter voller Last ändert OpenAL die Logik nicht. Die Ursache der anderen Antworten bleibt offen (siehe A3).
+  Auch unter voller Last ändert OpenAL die Logik nicht. Die anderen Antworten kamen von den gleichzeitig laufenden Spielen (siehe A3, Ursache).
 
 ## FPU-Studie (Kollege, 2026-12-09, Aufgabe A5)
 

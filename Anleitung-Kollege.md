@@ -135,7 +135,7 @@ Es gelten alle Regeln oben (nicht auf `dx11` pushen, Grafik und Logik nur aufsch
 21. **Menü mit Kulisse** (nach B13): sobald die DX11-exe auf `origin/dx11` Gelände, Straßen und Wasser zeichnet (nach 6g5), noch einmal ohne `-noShellMap` starten: Erscheinen Rahmen und Knöpfe? Wenn nicht, im Protokoll und im Code (`ShellMap`, Skripte der Kulisse) nachsehen, worauf das Menü wartet, nur aufschreiben.
 
 **Teil A: 64-Bit (Zweig `kollege/x64`), weiter wo offen**
-22. **A3 weiter:** Warum antwortet `isCurrentlyPlaying` bei OpenAL anders als bei Miles? Ursache finden und beschreiben (welche Klänge, wann, Zeitpunkt des Endes eines Klangs). Nur beschreiben, ob und wie man es angleicht; der Logik-nahe Teil (`GameAudio.cpp`, `AudioEventRTS.cpp`) bleibt beim Haupt-PC.
+22. ✅ (2026-12-09, [[Plan/64-Bit]], A3 „Ursache“: nicht OpenAL, sondern 11 gleichzeitige Spiele; einzeln Miles = OpenAL bis aufs Echtzeit-Rauschen) **A3 weiter:** Warum antwortet `isCurrentlyPlaying` bei OpenAL anders als bei Miles? Ursache finden und beschreiben (welche Klänge, wann, Zeitpunkt des Endes eines Klangs). Nur beschreiben, ob und wie man es angleicht; der Logik-nahe Teil (`GameAudio.cpp`, `AudioEventRTS.cpp`) bleibt beim Haupt-PC.
 23. **A4 Rest:** Alt+Tab während Ton läuft, Wechsel des Ausgabegeräts (Kopfhörer an/ab) während des Spiels, ein Gefecht von einer Stunde: hörbar, kein Absturz, kein Mismatch.
 
 ## Übergabe DirectX 11 an den Kollegen (Nutzer, 2026-12-09 abends)
