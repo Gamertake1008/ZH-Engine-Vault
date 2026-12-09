@@ -95,6 +95,7 @@ Plan und Stand: [[Plan/DirectX11]]. Bis zur Abnahme bleibt `main` (D3D8) spielba
   - [x] B19 Fehlende Prüfstellen für 6g: alle fehlenden Effekte im Gefecht nicht erreichbar, Begründung in [[Replays/Liste]]
   - [x] B20 Trilinear auf NVIDIA: D3D8 = D3D11-Hardware, 0 Pixel; der Shader-Ausgleich weicht dort um ±1 ab (1,75 %), Entscheidung beim Nutzer ([[Plan/DirectX11]], Prüflücken)
   - [ ] B21 Menü mit Kulisse wieder prüfen (nach 6g5)
+  - [ ] B25 Gegenprobe 6g1–6g3 auf NVIDIA, B26 Nebel-Rest eingrenzen, B28 Werkzeug für Schritt 7
 
 ## Etappe 3b — Sichtbare Grafik-Verbesserungen (vorgezogen)
 Noch nicht in Teilschritte zerlegt: Das passiert, wenn Etappe 3 fertig ist. Bis dahin sind die Punkte unten die Schritte.
