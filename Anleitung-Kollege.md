@@ -177,12 +177,12 @@ Es gelten alle Regeln oben (nicht auf `dx11` pushen, Grafik und Logik nur aufsch
   - Bewegungsunschärfe 2/12: höchstens 1 Stufe (0,2 % der Pixel). 2/14: messung1 höchstens 1 Stufe; im Wasser-Replay 69 Pixel über 8 Stufen (max 11). Die Ausreißer im Wasser-Replay bei 2/7 und 2/14 liegen vermutlich an den weichen Wasserrändern (Wasser kam erst mit 6g5): nach dem Rebase erneut prüfen.
 - **Offen in 6g8, in dieser Reihenfolge** (Skripte und exe in `C:\Users\tanki\ZH-Engine-Test`, auf dem Haupt-PC):
   1. **Bewegungsunschärfe:** den Filterzustand der Stufe 0 beim Zeichnen der Schichten in beiden Backends vergleichen. Vorbereitet sind:
-     - die exe `generalszh-d-dx8.exe`/`-d-dx11.exe` mit `run-6g8-diag.ps1` (Filter 2/6, messung1 900);
+     - das Lauf-Skript `run-6g8-diag.ps1` (Filter 2/6, messung1 900; erwartet die exe `generalszh-d-dx8.exe`/`-d-dx11.exe`, neu zu bauen: Test-exe werden nach Gebrauch gelöscht);
      - die Diagnose-Ausgabe selbst (Skript `mbdiag.py`, im Scratchpad des Haupt-PCs, leicht nachzubauen). Sie schreibt einmal Min/Mag/Mip-Filter, Adressen, Stufen-Operationen und die Schicht-UVs nach `mbstate-dx8.txt` / `mbstate-dx11.txt`.
 
      Liegen die Filter gleich, liegt es an der bilinearen Abtastung der Treiber. Dann wie bei Trilinear vorgehen: messen, nicht raten.
   2. **Schwarz-Weiß +1:** ein Quellbild ohne Filter aufnehmen (`run-6g8-rest.ps1` macht das als `mc-nofilter`). Dann offline gegen mögliche Rechenwege prüfen: Gewichte, `lrp` als `t0 + c2·(r1−t0)`, Rundung.
-  3. **`run-6g8-rest.ps1` laufen lassen:** Drahtgitter (`wireframe-test.patch`; im Vault erneuert, die alte Fassung passte nicht mehr) über alle 9 Prüf-Replays, dazu die normale 9-Replay-Prüfung (der Material-Shader hat sich geändert!). Die exe dafür (`-w-`, `-n-`) sind auf `d7fb67962` + 6g8 gebaut; nach dem Rebase auf 6g5 neu bauen.
+  3. **`run-6g8-rest.ps1` laufen lassen:** Drahtgitter (`wireframe-test.patch`; im Vault erneuert, die alte Fassung passte nicht mehr) über alle 9 Prüf-Replays, dazu die normale 9-Replay-Prüfung (der Material-Shader hat sich geändert!). Die exe dafür (`-t-`, `-w-`, `-n-`) sind gelöscht und nach dem Rebase auf 6g5 neu zu bauen (Muster wie bisher: Patch anwenden, DX11 bauen, `effekte_aus.py --keep`, DX8 bauen, zurücksetzen).
   4. **Profiler-Bilder:** Profil-Build (`win32-profile`, neu konfigurieren), DX8 gegen DX11 mit `profimg-test.patch`.
   5. **Abschluss:** `haupt/6g8` nach `dx11`, Eintrag 6g8 in [[Plan/DirectX11]], Roadmap abhaken. Danach 6g9 (flaches Gelände, Aufgabe 34) und Schritt 7.
 - Was sonst noch fehlt, meldet die DX11-exe im Protokoll (`ZH_D3D11_LOG=<Datei>`) als `missing: …`.
