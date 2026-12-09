@@ -347,7 +347,7 @@ Gezählt in allen Quellen außerhalb von `Dependencies/`:
 ## Dateiformate unter 32 und 64 Bit (Kollege, 2026-12-09, Aufgabe A11, `kollege/x64` `a2949f59ea`)
 Gesucht: alles, was roh (Speicherabbild einer Struktur) in Spielstände, Replays, Karten, `.w3d`, `.big`, `.csf`, `.tga` oder ins Netz geht. Gemessen, nicht geschätzt: `D:/ZH-Messung/werkzeuge/groessen/` erzeugt ein Programm mit `sizeof` aller Typen und übersetzt es mit genau den Schaltern von `z_gameengine` aus `build/win32` und `build/win64` (`groessen-gen.py`, `groessen-bau.py`, Ergebnis `groessen.txt`). Die `xferUser`-Aufrufe zählt `D:/ZH-Messung/werkzeuge/xferuser-typen.py`: 270 Stellen, 141 verschiedene Typen.
 
-**Ergebnis: 2 Stellen ändern sich unter 64 Bit, beide in der Logik (nur aufgeschrieben):**
+**Ergebnis: 2 Stellen ändern sich unter 64 Bit, beide in der Logik.** Beide hat der Haupt-PC umgesetzt (siehe „Umgesetzt vom Haupt-PC“ unten).
 
 | Stelle | Was | 32 Bit | 64 Bit | Folge |
 |---|---|---|---|---|
@@ -371,7 +371,7 @@ Gesucht: alles, was roh (Speicherabbild einer Struktur) in Spielstände, Replays
 - `long` steht nur in `TARGA.h` (`TGA2Footer`, `TGA2Extension`): unter Windows (auch x64) 4 Byte, unter Linux 64 Bit wären es 8. `size_t`, `time_t` und Zeiger stehen in keiner rohen Dateistruktur außer `RadiusDecal`.
 - `xferInt( (Int*)&production->m_exitDoor )` (`ProductionUpdate.cpp:1316, 1405`): `ExitDoorType` ist `enum : Int`, also sicher.
 
-**Vorschläge für `static_assert`** (je an der Typdefinition, Größe wie oben; nichts davon eingebaut):
+**`static_assert`** (je an der Typdefinition, Größe wie oben; eingebaut vom Haupt-PC bis auf `.w3d` und `xferUserT`, siehe unten):
 - `CSFHeader == 24`, `ChunkHeader == 8`, `MicroChunkHeader == 2`, `TGAHeader == 18`, `TGA2Footer == 26`, `TGA2Extension == 495`, `ManglerData == 20`, `LANMessage == 471`, `replay_time_t == 4`.
 - Spielstand: `GameClientRandomVariable == 12`, `Matrix3D == 48`, `DozerTaskInfo == 8`, `DoorInfo == 16`, `XferBlockSize == 4`.
 - `.w3d`: je Struktur in `w3d_file.h` (Grafik, Haupt-PC), am einfachsten als Liste am Dateiende.
@@ -473,5 +473,28 @@ Gesucht: alles, was roh (Speicherabbild einer Struktur) in Spielstände, Replays
   return x * k;
   ```
   Weil `setFPMode` die x87-Genauigkeit auf 24 Bit stellt (`GameLogic.cpp:200`, Runden zum Nächsten), rundet x87 jeden Schritt wie `float`. Geprüft gegen den Assembler über **alle 2,16 Mrd. positiven Bitmuster**: von 1e-30 bis 1e30 **0 anders**. Anders sind nur 6,2 Mio. Werte an den Rändern (unter 1e-30, über 1e30), wo Zwischenwerte den `float`-Bereich verlassen, x87 aber nicht. `Normalize` fängt 0 ab (`vector3.h:277`), Längenquadrate im Spiel liegen weit innerhalb.
-- **Vorschlag für den Haupt-PC (Logik, nicht vom Kollegen):** in `wwmath.h` den `#else`-Zweig von `Inv_Sqrt_Legacy` (`wwmath.h:316-317`, heute `1.0f / (float)sqrt((double)a)`) durch diesen Nachbau ersetzen; dann rechnen x86 und x64 gleich. Ob x86 danach auch den Nachbau statt des Assemblers nimmt, ist eine Geschwindigkeitsfrage, nicht der Logik. `Float_To_Long` im `#else`-Zweig (`wwmath.h:1003`, `1021`) auf `lrintf`/`lrint` stellen: `(long)f` schneidet ab, `fistp` rundet (49 % der Werte anders); das betrifft heute nur die Grafik (Animationsbild in `hrawanim.cpp`/`htree.cpp`, `visrasterizer.cpp`, `lookuptable.h`), Bilder unter x64 würden sonst abweichen.
+- **Umgesetzt vom Haupt-PC** (Engine `5237ce110`, siehe unten): `Inv_Sqrt_Legacy` im `#else`-Zweig als dieser Nachbau, `Float_To_Long` im `#else`-Zweig mit `lrintf`/`lrint`. x86 nimmt weiter den Assembler.
 - **Prüflücke, bleibt offen:** Diese Messung läuft in 32 Bit, also mit der x86-C-Laufzeit. Unter x64 rechnet die x64-C-Laufzeit; nach Teil 2 weichen dort `sinf`/`cosf` (0,13 %), `asinf` (6,4 %), `acosf` (1,9 %), `sin`/`cos`/`tan`/`asin`/`acos` (3–8 %, je 1 ULP) und einzelne `powf`-Werte ab. Ob die Logik das trifft, zeigt erst die echte x64-exe mit den 11 Replays. Falls ja: für die betroffenen Funktionen GameMath (`gm_*`) nehmen, das ist auf beiden Architekturen gleich, muss dann aber auch in 32 Bit genommen werden (bricht die CRC zu Retail, `BaseDefines.h:39-41`).
+
+## Umgesetzt vom Haupt-PC (2026-12-10, Zweig `haupt/x64-logik`, Engine `5237ce110`, Basis `dx11` `9f7009298`)
+Die Vorschläge aus A5 und A11 in Logik und Mathe. Die Grafik ist nicht angefasst (dort arbeitet der Kollege an DirectX 11).
+- **`wwmath.h`:** `Inv_Sqrt_Legacy` rechnet ohne Assembler die x87-Schritte in `float` (Nachbau aus A5). `Float_To_Long` (float und double) rundet ohne Assembler mit `lrintf`/`lrint` wie `fistp`. Unter x86 bleibt der Assembler.
+  - Eigene Gegenprobe: Testprogramm x86, FPU wie `setFPMode` (24 Bit, zum Nächsten). Bei `Inv_Sqrt_Legacy` alle 1,67 Mrd. Bitmuster von 1e-30 bis 1e30 mit dem Assembler aus `wwmath.h` verglichen: 0 anders. Bei `Float_To_Long` jedes 7. Bitmuster unter 2³¹ geprüft (379 Mio., float und double): 0 anders.
+  - Compiler-Schalter: `/fp:precise`. Unter VS 2022 fasst das keine Rechenschritte zu FMA zusammen, ohne `/arch:AVX2` gibt es ohnehin kein FMA. Der Nachbau bleibt also auch im x64-Bau bitgleich.
+- **`BitFlagsIO.h`** (Generals und Zero Hour): Der CRC-Zweig nimmt fest 4 Byte statt `sizeof( this )`. Unter x86 ist das bitgleich, unter x64 kommen dieselben 4 Byte in die CRC.
+- **`SpectreGunshipUpdate.cpp`:** Spielstände der Version 1 überlesen je Decal 12 Byte, statt alte Zeiger hineinzuschreiben; die Decals bleiben leer. Das behebt auch den Fehler unter 32 Bit.
+- **`ParticleSys.cpp`:** Der Platzhalter `tempRandom` ist wertinitialisiert (`{}`, alles 0). Kein Stapelinhalt mehr im Spielstand. Mit `setRange` ginge es nicht, das liest im Debug-Build die ungesetzten Werte (Assert).
+- **`static_assert`** auf die Größen von:
+  - Dateien: `CSFHeader` 24, `ChunkHeader` 8, `MicroChunkHeader` 2, `TGAHeader` 18, `TGA2Footer` 26, `TGA2Extension` 495;
+  - Netz: `ManglerData` 20, `LANMessage` 471;
+  - Replay: `replay_time_t` 4;
+  - Spielstand: `Matrix3D` 48, `GameClientRandomVariable` 12, `XferBlockSize` 4, `DozerTaskInfo` 8 (Dozer und Worker), `DoorInfo` 16.
+- **Geprüft:**
+  - 10 Prüf-Replays (alle aus A5 außer `acht-farben-2`, das nur auf dem zweiten PC liegt) mit `sync-pruef.ps1` bis zum Schluss-Frame: **0 Mismatch**.
+  - Dasselbe mit einer Test-exe, in der alle sechs `_M_IX86`-Zweige von `wwmath.h` aus sind (also die x64-Wege in 32 Bit): ebenfalls **0 Mismatch**.
+- **Offen:**
+  - `acht-farben-2` gegenprüfen (Kollege).
+  - `.w3d`-Größen in `w3d_file.h` (Grafik, wenn DirectX 11 fertig ist).
+  - `xferUserT` mit `is_trivially_copyable` (270 Aufrufe, eigene Aufgabe).
+  - Die x64-C-Laufzeit (Prüflücke aus A5, erst mit der echten x64-exe).
+  - Zusammenführen nach `dx11`: Die Dateien liegen außerhalb der Grafik, Konflikte mit 6g8 sind nicht zu erwarten.

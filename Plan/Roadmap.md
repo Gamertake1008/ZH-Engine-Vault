@@ -128,7 +128,8 @@ Plan: [[Plan/64-Bit]]. Braucht Etappe 3 fertig + Ersatz für Miles (Audio) und B
   - [x] A9 `GetWindowLong`/`SetWindowLong` auf `…Ptr`
   - [x] A10 `__asm` außerhalb von Grafik und Logik ersetzt
   - [x] A11 Dateiformate unter 32 und 64 Bit
-  - [ ] Zeiger, `__asm` und Dateiformate in Grafik und Logik (nach DirectX 11, Haupt-PC)
+  - [x] Logik und Mathe: `Inv_Sqrt_Legacy`/`Float_To_Long` ohne x87, CRC- und Spielstand-Stellen, `static_assert` (Haupt-PC 2026-12-10, Zweig `haupt/x64-logik` `5237ce110`, 10 Replays ohne Mismatch, auch mit den x64-Zweigen)
+  - [ ] Zeiger, `__asm` und Dateiformate in der Grafik (nach DirectX 11, Haupt-PC; `.w3d`-Größen)
   - [ ] x64-exe bauen und starten, alle Prüf-Replays ohne Mismatch
 - [ ] 5. Prüfen, was GeneralsX schon gelöst hat, bevor wir es selbst bauen
 
