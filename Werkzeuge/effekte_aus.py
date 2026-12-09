@@ -1,5 +1,5 @@
 # TEST ONLY: makes the DX8 backend skip what the DX11 backend does not do yet (the effects of
-# Weg Schritt 6g, point sprites, draws from memory) when ZH_TEST_NO_EFFECTS=1, so both exe
+# Weg Schritt 6g, point sprites, the smudges drawn from memory) when ZH_TEST_NO_EFFECTS=1, so both exe
 # draw the same and the normal draws (models, 2D) can be compared pixel for pixel.
 # Usage: effekte_aus.py <engine> [--keep Name,Name,...]
 #   --keep: the effects the DX11 backend already has; DX8 keeps drawing them, so they are
@@ -31,19 +31,24 @@ static bool Test_No_Effects()
     return off;
 }
 '''
+# names: a function name, or (name, condition) to skip only the calls the condition picks.
 def patch(path, names):
     s = open(path, encoding='utf-8', newline='').read()
     nl = '\r\n' if '\r\n' in s else '\n'
     for n in names:
+        n, cond = (n, '') if isinstance(n, str) else n
         m = list(re.finditer(r'^([A-Za-z_:]+[ \*]+)Renderer::' + n + r'\(', s, re.M))
         assert len(m) == 1, (n, len(m))
         brace = s.index('{', m[0].end())
         ret = ' 0' if 'void' not in m[0].group(1) else ''
-        s = s[:brace + 1] + nl + '    if (Test_No_Effects()) { return' + ret + '; }' + s[brace + 1:]
+        s = s[:brace + 1] + nl + '    if (Test_No_Effects()' + cond + ') { return' + ret + '; }' + s[brace + 1:]
     # helper after the last #include line
     last = list(re.finditer(r'^#include .*$', s, re.M))[-1]
     s = s[:last.end()] + helper.replace('\n', nl) + s[last.end():]
     open(path, 'w', encoding='utf-8', newline='').write(s)
 patch(root + 'DX8Effects.cpp', effects)
-patch(root + 'DX8Backend.cpp', ['Draw_Points', 'Draw_User_Primitives'])
+# Draws from memory: the game's own are the smudges (XYZRHW | DIFFUSE | UV1). The rectangles
+# of Draw_Occluded_Colour and Draw_Shadow_Fill (XYZRHW | DIFFUSE) go with their effect.
+patch(root + 'DX8Backend.cpp', ['Draw_Points',
+    ('Draw_User_Primitives', ' && format != (RenderVertex_XYZRHW | RenderVertex_Diffuse)')])
 print('ok, kept: ' + (', '.join(keep) if keep else 'none'))
