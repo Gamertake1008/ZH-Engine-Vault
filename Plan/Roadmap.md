@@ -69,7 +69,7 @@ Plan und Stand: [[Plan/DirectX11]]. Bis zur Abnahme bleibt `main` (D3D8) spielba
     - [x] 6g2 Straßen, Drei-Wege-Kacheln, Brandflecken (Engine `b857c92ca`)
     - [x] 6g3 Nebel-Durchgang und Schichten (Shroud, Uferwellen, Wolken, Überblend-Maske; Engine `d6dedd2a4`)
     - [ ] **Wenn das Limit des Nutzers aufgebraucht ist, macht der Kollege weiter** (Übergabe 2026-12-09, [[Anleitung-Kollege]])
-    - [ ] 6g4 Bäume
+    - [x] 6g4 Bäume (Kollege, Engine `8df245fa9`; Alpha-Test jetzt 8 Bit wie D3D8)
     - [ ] 6g5 Wasser (mit Rand-Alpha)
     - [x] 6g6 Stencil: Umrisse, Volumen-Schatten, Schatten-Füllung, Textur-Schatten, Bildschirm-Rechtecke (Engine `2fd582680`)
     - [ ] 6g7 Punkt-Sprites/Schnee, Smudges, Graustufen, Blenden, Gelände-Partikel
