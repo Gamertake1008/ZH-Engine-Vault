@@ -1,0 +1,135 @@
+diff --git a/Core/Libraries/Source/Lib/Include/Lib/Profile.h b/Core/Libraries/Source/Lib/Include/Lib/Profile.h
+index 4ab9ebefa1..e5c76597d7 100644
+--- a/Core/Libraries/Source/Lib/Include/Lib/Profile.h
++++ b/Core/Libraries/Source/Lib/Include/Lib/Profile.h
+@@ -54,13 +54,89 @@
+ 
+ #else
+ 
++// ---- ZH-Test (lokal, nie einchecken): eigene Zeitmessung fuer B17 ----
++#include <chrono>
++#include <cstdio>
++#include <cstdlib>
++#include <cstring>
++#include <unordered_map>
++#include <string>
++struct ZhProfStat { std::string name; long long total = 0, count = 0, max = 0, tick = 0; };
++enum ZhProfCat { ZHP_NONE, ZHP_PATH, ZHP_AIPLAYER, ZHP_PARTITION };
++struct ZhProf
++{
++	std::unordered_map<const char *, ZhProfStat> stats;
++	int depth[4] = {0, 0, 0, 0};
++	long long catTick[4] = {0, 0, 0, 0};
++	FILE *csv = nullptr;
++	bool checked = false;
++	static ZhProf &get() { static ZhProf p; return p; }
++	static long long now() { return std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
++	static ZhProfCat cat(const char *n)
++	{
++		if (strncmp(n, "Pathfinder::", 12) == 0) return ZHP_PATH;
++		if (strncmp(n, "AIPlayer::", 10) == 0 || strncmp(n, "AISkirmishPlayer::", 18) == 0) return ZHP_AIPLAYER;
++		if (strncmp(n, "PartitionManager::", 18) == 0 || strncmp(n, "PartitionCell::", 15) == 0) return ZHP_PARTITION;
++		return ZHP_NONE;
++	}
++	long long tickOf(const char *n) { for (auto &kv : stats) if (kv.second.name == n) return kv.second.tick; return 0; }
++	void endLogicFrame(unsigned frame)
++	{
++		if (!checked) { checked = true; const char *f = getenv("ZH_TEST_PROF"); if (f) { csv = fopen(f, "w"); if (csv) { fprintf(csv, "frame,logic,scripts,terrain,crc,commands,objects,ai,buildassistant,partitionupdate,destroy,pathfind,aiplayer,partition,client,particles,audio\n"); atexit(&ZhProf::writeSummary); } } }
++		if (csv)
++			fprintf(csv, "%u,%lld,%lld,%lld,%lld,%lld,%lld,%lld,%lld,%lld,%lld,%lld,%lld,%lld,%lld,%lld,%lld\n", frame,
++				tickOf("GameLogic::update"), tickOf("Logic: Scripts"), tickOf("Logic: Terrain"), tickOf("Logic: CRC"),
++				tickOf("Logic: Commands"), tickOf("Logic: Object updates"), tickOf("Logic: AI system"), tickOf("Logic: BuildAssistant"),
++				tickOf("Logic: Partition"), tickOf("Logic: Destroy"), catTick[ZHP_PATH], catTick[ZHP_AIPLAYER], catTick[ZHP_PARTITION],
++				tickOf("GameClient::update"), tickOf("Client: Particles"), tickOf("Client: Audio"));
++		for (auto &kv : stats) kv.second.tick = 0;
++		for (long long &c : catTick) c = 0;
++	}
++	static void writeSummary()
++	{
++		ZhProf &p = get();
++		if (!p.csv) return;
++		fclose(p.csv);
++		std::string fn = std::string(getenv("ZH_TEST_PROF")) + ".summe.txt";
++		FILE *f = fopen(fn.c_str(), "w");
++		if (!f) return;
++		fprintf(f, "name\tsumme_us\tanzahl\tmax_us\n");
++		for (auto &kv : p.stats) fprintf(f, "%s\t%lld\t%lld\t%lld\n", kv.second.name.c_str(), kv.second.total, kv.second.count, kv.second.max);
++		fclose(f);
++	}
++};
++unsigned ZhProfLogicFrame();
++struct ZhProfScope
++{
++	ZhProfStat *s; long long t0; ZhProfCat c; bool frameEnd;
++	explicit ZhProfScope(const char *n)
++	{
++		ZhProf &p = ZhProf::get();
++		ZhProfStat &st = p.stats[n];
++		if (st.name.empty()) st.name = n;
++		s = &st; c = ZhProf::cat(n); frameEnd = strcmp(n, "GameLogic::update") == 0;
++		++p.depth[c];
++		t0 = ZhProf::now();
++	}
++	~ZhProfScope()
++	{
++		long long d = ZhProf::now() - t0;
++		ZhProf &p = ZhProf::get();
++		s->total += d; s->tick += d; ++s->count; if (d > s->max) s->max = d;
++		if (--p.depth[c] == 0 && c != ZHP_NONE) p.catTick[c] += d;
++		if (frameEnd) p.endLogicFrame(ZhProfLogicFrame());
++	}
++};
++#define ZHP_CAT2(a, b) a##b
++#define ZHP_CAT(a, b) ZHP_CAT2(a, b)
+ #define PROFILER_FRAME_IMAGE_SIZE 0
+ #define PROFILER_FRAME_IMAGE_INTERVAL_MS 0
+-#define PROFILER_SECTION ((void)0)
+-#define PROFILER_SECTION_NAME(name) ((void)0)
+-#define PROFILER_SECTION_COLOR(color) ((void)0)
+-#define PROFILER_SECTION_NAMECOLOR(name, color) ((void)0)
+-#define PROFILER_SECTION_DYNAMIC(text) ((void)0)
++#define PROFILER_SECTION ZhProfScope ZHP_CAT(zhProfScope, __LINE__)(__FUNCTION__)
++#define PROFILER_SECTION_NAME(name) ZhProfScope ZHP_CAT(zhProfScope, __LINE__)(name)
++#define PROFILER_SECTION_COLOR(color) ZhProfScope ZHP_CAT(zhProfScope, __LINE__)(__FUNCTION__)
++#define PROFILER_SECTION_NAMECOLOR(name, color) ZhProfScope ZHP_CAT(zhProfScope, __LINE__)(name)
++#define PROFILER_SECTION_DYNAMIC(text) ZhProfScope ZHP_CAT(zhProfScope, __LINE__)(text)
++// ---- Ende ZH-Test ----
+ #define PROFILER_FRAME_MARK ((void)0)
+ #define PROFILER_FRAME_MARK_NAME(name) ((void)0)
+ #define PROFILER_FRAME_IMAGE(image, width, height, offset, flip) ((void)0)
+diff --git a/GeneralsMD/Code/GameEngine/Source/Common/GameEngine.cpp b/GeneralsMD/Code/GameEngine/Source/Common/GameEngine.cpp
+index 5f117bb164..246aafae1b 100644
+--- a/GeneralsMD/Code/GameEngine/Source/Common/GameEngine.cpp
++++ b/GeneralsMD/Code/GameEngine/Source/Common/GameEngine.cpp
+@@ -861,6 +861,9 @@ DECLARE_PERF_TIMER(GameEngine_update)
+ /** -----------------------------------------------------------------------------------------------
+  * Update the game engine by updating the GameClient and GameLogic singletons.
+  */
++// ZH-Test (lokal): Logik-Frame fuer die Zeitmessung
++unsigned ZhProfLogicFrame() { return TheGameLogic ? TheGameLogic->getFrame() : 0; }
++
+ void GameEngine::update()
+ {
+ 	USE_PERF_TIMER(GameEngine_update)
+@@ -873,7 +876,7 @@ void GameEngine::update()
+ 
+ 			/// @todo Move audio init, update, etc, into GameClient update
+ 
+-			TheAudio->UPDATE();
++			{ PROFILER_SECTION_NAME("Client: Audio"); TheAudio->UPDATE(); } // ZH-Test
+ 			TheGameClient->UPDATE();
+ 			TheMessageStream->propagateMessages();
+ 
+diff --git a/GeneralsMD/Code/GameEngine/Source/GameClient/GameClient.cpp b/GeneralsMD/Code/GameEngine/Source/GameClient/GameClient.cpp
+index 58e490385d..edff225854 100644
+--- a/GeneralsMD/Code/GameEngine/Source/GameClient/GameClient.cpp
++++ b/GeneralsMD/Code/GameEngine/Source/GameClient/GameClient.cpp
+@@ -708,7 +708,7 @@ void GameClient::update()
+ 	if( !freezeTime && TheGameLogic->hasUpdated() )
+ 	{
+ 		TheParticleSystemManager->setLocalPlayerIndex(localPlayerIndex);
+-		TheParticleSystemManager->UPDATE();
++		{ PROFILER_SECTION_NAME("Client: Particles"); TheParticleSystemManager->UPDATE(); } // ZH-Test
+ 	}
+ 
+ 	{

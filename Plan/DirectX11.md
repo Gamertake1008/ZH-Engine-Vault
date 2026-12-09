@@ -199,6 +199,20 @@ Die `Renderer`-Schnittstelle von TheSuperHackers ist schon neutral (`WW3DFormat`
 - `scripts/renderer/count-d3d-terms.py` (`--files`, `--group Ziel`, `--lines <datei>`): Zeilen mit D3D-Begriffen außerhalb des DX8-Backends. Includes zählen auch mit Ordner davor (`"WW3D2/dx8wrapper.h"`, seit 2026-12-07; vorher übersehen, darum sprang die Zahl der einbindenden Dateien von 37 auf 59). Kommentare, Texte und `#if 0` zählen nicht. `Generals/Code` wird nicht gezählt (wird nicht gebaut).
 - `ZH_DRAWSTATE_LOG` + `draw-states.ps1`: welche Zustände das Spiel wirklich benutzt, siehe [[Plan/Zeichenzustaende]].
 - `scripts/renderer/assemble-shaders.py`: Assembler für die alten Shader-Quellen; alle 14 ausgelieferten Shader-Dateien kommen tokengleich heraus (`--check <ordner mit .pso/.vso>`, die Dateien liegen in `ShadersZH.big`); dazu liest es die beiden Wasser-Shader aus `Backend/DX8Effects.cpp`. Alles landet in `GameShaders.h` für `materialtest`. `wave.nvv/.nvp` sind mit dem Meer gelöscht.
+- **Zeit je Logik-Tick in den großen 8-Spieler-Replays (Kollege, 2026-12-09, Aufgabe B17, für Etappe 5):** lokaler Test-Patch [[Werkzeuge/zeitmess-test.patch]] (Skript `D:/ZH-Messung/werkzeuge/zeitmess-apply.py`). Er füllt die vorhandenen `PROFILER_SECTION`-Marken (`Lib/Profile.h`, ohne Tracy sonst leer) mit einer eigenen Uhr (`steady_clock`) und schreibt mit `ZH_TEST_PROF=<csv>` je Logik-Tick eine Zeile; dazu zwei neue Marken um `TheAudio->UPDATE` und `TheParticleSystemManager->UPDATE`. Auswertung `zeitmess-run.ps1` und `zeitmess-auswertung.py`. 32-Bit-DX8-exe (`kollege/x64` `a2949f59ea` + Patch), Ryzen 7 3800X, RTX 3060, `-noFPSLimit -mute`, Fenster 1280×720, **ein Spiel allein**, je Replay zwei Läufe. Tick 1 (Karte laden, 2,0–2,6 s) ist herausgerechnet.
+
+  | Replay | Ticks | Logik je Tick: Mittel / Median / 95 % / 99 % | Lauf 2 |
+  |---|---|---|---|
+  | `acht-farben` (Fortress Avalanche, 1 gegen 7 KI schwer) | 21.502 | 4,47 / 4,11 / 9,2 / 17,9 ms | 4,38 / 4,05 / 8,8 / 18,0 ms |
+  | `acht-farben-2` (Whiteout, 1 gegen 7 KI) | 14.802 | 6,54 / 5,48 / 17,9 / 25,0 ms | 6,49 / 5,22 / 17,7 / 24,9 ms |
+
+  - **Anteile an der Logik-Zeit** (beide Replays ähnlich, beide Läufe fast gleich): Objekt-Updates 58–61 %, KI-System (`TheAI->UPDATE`, darin die Wegfind-Warteschlange) 23–24 %, Partition-Update 7 %, Skripte 4,5–6,4 %, Befehle 0,2–1,1 %, Zerstören 1 %, CRC 0,1 %, Rest ohne Marke 3 %.
+  - **Quer gemessen** (äußerste Funktion mit Marke, nicht doppelt gezählt, steckt in den Zeilen oben): **Wegfindung 18–20 %**, Partition-Funktionen 22–25 %, `AIPlayer`/`AISkirmishPlayer` 3,5–4,5 %.
+  - **Teuerste Update-Module:** `AIUpdateInterface` 26–31 %, `PhysicsBehavior` 5–6 %, dann Stealth, Produktion, Transport, Jet, Dozer, Sammler je 1–3 %.
+  - **Spitzen:** bis 124 ms in einem Tick, fast ganz Wegfindung (`acht-farben` Frame 6.319: 127 ms, davon 124 ms Pathfinder). Bei 30 Logik-Ticks/s (33 ms) also einzelne Ruckler.
+  - **Verlauf:** Die Logik-Zeit steigt mit der Spieldauer (mehr Einheiten): `acht-farben` von 0,9 auf 7,4 ms je Tick (Mittel je 1.000 Ticks), `acht-farben-2` von 0,9 auf 14 ms.
+  - **Partikel und Ton (Client, je Tick):** Partikel 0,16–0,24 ms, Ton 0,14–0,25 ms. `GameClient::update` gesamt (mit Zeichnen) 3,5–3,6 ms.
+  - Grenzen: Messung der Marken selbst kostet etwas (rund 150.000 Marken je Lauf in den Update-Modulen, `PROFILER_SECTION_DYNAMIC`); die Prozente sind Anteile, die Millisekunden mit dieser Last. Kein Tracy benutzt (wäre ein Download).
 
 ## Bekannte Prüflücken (vor der Abnahme schließen)
 Bewusst erst kurz vor dem Löschen von D3D8 (Weg, Schritt 9), nicht jetzt. Die Basis-exe lässt sich jederzeit neu bauen (Commit `0e728c77d` + Patches), Referenzbilder sind also bis dahin erzeugbar.
