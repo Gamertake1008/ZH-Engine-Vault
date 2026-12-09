@@ -65,6 +65,8 @@ Gemessen auf AMD Ryzen 5 9600X mit `d3dx8.lib` aus dem Engine-Build (Disassembly
 - `D3DSURFACE_DESC::Size` rechnet mit auf 4 Bytes aufgefüllten Zeilen (1×1 R5G6B5 = 4). Back- und Auto-Tiefenpuffer melden **Size 0**.
 - Das D3D8 von Windows 10 läuft intern über D3D9. Unbekannte Zustandsnummern beantwortet es mit `0xBAADCAFE` statt mit einem Fehler.
 - `SetRenderTarget` setzt den Viewport auf das ganze neue Ziel.
+- **Render-Ziel ohne eigene Tiefe** (das Spiel gibt den Standard-Tiefenpuffer mit): D3D8 nimmt den Tiefenpuffer auch, wenn er **größer** ist, und benutzt dessen obere linke Ecke. Ein Ziel, das größer ist als der Tiefenpuffer, lehnt es ab (`D3DERR_INVALIDCALL`). D3D11 verlangt gleich große Ziele. Einziger Nutzer: das 512×512-Ziel der Textur-Schatten (nur über Mods), gezeichnet vor dem Löschen der Tiefe im Frame. Nachbau im DX11-Backend: [[Plan/DirectX11]], 6e.
+- **Back-Buffer** lässt sich nicht sperren (`LockRect` schlägt fehl). Die Bildaufnahme kopiert ihn mit `CopyRects` in ein Bild im Speicher.
 - `Reset` setzt alle Render-, Stufen- und Transformzustände auf die Grundwerte zurück.
 - `GetDepthStencilSurface` ohne Tiefenpuffer liefert `D3DERR_NOTFOUND`.
 - Im 32-Bit-Prozess meldet DXGI nur 3072 MB Grafikspeicher (ein Grund mehr für [[Plan/64-Bit]]).
