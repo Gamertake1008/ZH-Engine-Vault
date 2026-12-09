@@ -37,7 +37,7 @@ Wir haben **keine Spieldateien verändert** — alle Änderungen stecken im Code
 - Keine Spieldateien, keine exe, keine Replays mit fremden Namen ins Code-Repo.
 
 ## Was der Kollege NICHT machen soll (gilt seit 2026-12-08, bis es hier gelöscht wird)
-> **Wird teilweise aufgehoben, sobald das Nutzungslimit des Nutzers aufgebraucht ist** (der Haupt-PC trägt das unten unter „Stand beim Übergeben“ ein, der Nutzer sagt Bescheid). Dann macht der Kollege DirectX 11 weiter, siehe „Übergabe DirectX 11 an den Kollegen“ weiter unten. **Bis dahin arbeitet der Haupt-PC an DirectX 11**, und dieser Abschnitt gilt unverändert.
+> **Seit 2026-12-09 spät teilweise aufgehoben: Übergabe gilt jetzt** (Nutzungslimit aufgebraucht, siehe „Stand beim Übergeben“). Früher hieß es: wird aufgehoben, sobald das Nutzungslimit des Nutzers aufgebraucht ist (der Haupt-PC trägt das unten unter „Stand beim Übergeben“ ein, der Nutzer sagt Bescheid). Dann macht der Kollege DirectX 11 weiter, siehe „Übergabe DirectX 11 an den Kollegen“ weiter unten. **Bis dahin arbeitet der Haupt-PC an DirectX 11**, und dieser Abschnitt gilt unverändert.
 Der Haupt-PC macht DirectX 11 (Weg Schritt 5 in [[Plan/DirectX11]] ist bis auf Bezier fertig, die Textur-Schatten sind repariert, Weg Schritt 6 läuft). **Achtung beim Zusammenführen von `kollege/x64` (seit 2026-12-08, `dx11` `f7ab5c44f`):** Der DX8-Teil ist die eigene Bibliothek `z_ww3d2_dx8`. `d3d8lib` hängt nicht mehr an `core_wwcommon` und `corei_gameengine_public`, Tastatur und Maus nehmen `deps_dinput`. Wer eine neue exe oder ein Werkzeug baut, muss `z_ww3d2_dx8` dazu verlinken. Seit `ef7aeacaa` gibt es die zweite exe `generalszh-dx11.exe` (Ziel `z_generals_dx11`, Renderer `z_ww3d2_d3d11`); beide Spiel-exe entstehen aus der Funktion `add_game_executable` in `GeneralsMD/Code/Main/CMakeLists.txt`. Die Schalter heißen jetzt `Render_Is_Windowed`/`Render_Preserve_FPU` (`ww3d.h`). Prüfung danach: `python scripts/renderer/d3d8-readers.py`. Der Kollege macht seit 2026-12-08 die **64-Bit-Vorarbeit** (Nutzer, [[Entscheidungen]]). Damit nichts kollidiert:
 - **Nicht auf den Zweig `dx11` pushen** und nichts in `dx11` zusammenführen. Eigene Arbeit nur auf `kollege/<thema>`, die 64-Bit-Vorarbeit auf `kollege/x64`. Ist ein Teil fertig und geprüft, im Vault in [[Plan/64-Bit]] eintragen; der Haupt-PC sieht den Diff durch und führt ihn in `dx11` zusammen.
 - **Engine-Code nur auf `kollege/x64` und nur für die 64-Bit-Vorarbeit.** Ohne Absprache nicht anfassen:
@@ -139,7 +139,7 @@ Es gelten alle Regeln oben (nicht auf `dx11` pushen, Grafik und Logik nur aufsch
 23. ✅ (2026-12-09, [[Plan/64-Bit]],  Alt+Tab während Ton läuft, Wechsel des Ausgabegeräts (Kopfhörer an/ab) während des Spiels, ein Gefecht von einer Stunde: hörbar, kein Absturz, kein Mismatch.
 
 ## Übergabe DirectX 11 an den Kollegen (Nutzer, 2026-12-09 abends)
-**Gilt erst, wenn das Nutzungslimit des Nutzers aufgebraucht ist** (Nutzer 2026-12-09; noch nicht). Bis dahin arbeitet der Haupt-PC an DirectX 11 und schreibt vor dem Aufhören hier unter „Stand beim Übergeben“ den letzten Stand (Engine-Hash, was fertig ist, was halb) und „Übergabe gilt jetzt“. Vorher bitte nichts an der Grafik anfangen; bis dahin die Aufgaben 18–23. **Erst danach, bis der Haupt-PC sich zurückmeldet, macht der Kollege DirectX 11 weiter: Weg Schritt 6g4–6g9 und Schritt 7** ([[Plan/DirectX11]], [[Plan/Roadmap]]). Dafür gilt ab jetzt anders als oben im Abschnitt „Was der Kollege NICHT machen soll“:
+**Übergabe gilt jetzt** (2026-12-09 spät, Nutzungslimit des Nutzers aufgebraucht; der Haupt-PC pausiert, bis er sich zurückmeldet). Bis dahin arbeitet der Haupt-PC an DirectX 11 und schreibt vor dem Aufhören hier unter „Stand beim Übergeben“ den letzten Stand (Engine-Hash, was fertig ist, was halb) und „Übergabe gilt jetzt“. Vorher bitte nichts an der Grafik anfangen; bis dahin die Aufgaben 18–23. **Erst danach, bis der Haupt-PC sich zurückmeldet, macht der Kollege DirectX 11 weiter: Weg Schritt 6g4–6g9 und Schritt 7** ([[Plan/DirectX11]], [[Plan/Roadmap]]). Dafür gilt ab jetzt anders als oben im Abschnitt „Was der Kollege NICHT machen soll“:
 - Der Kollege **darf Grafik-Code ändern** (`WW3D2/Backend/D3D11Backend.cpp`, `Core/Libraries/Source/Render/` mit `Shaders/`, `W3DEffects`, CMake) **und auf `dx11` pushen**. Nur er, solange der Haupt-PC pausiert. Kommt der Haupt-PC zurück, liest er zuerst diesen Abschnitt und die Einträge in [[Plan/DirectX11]], dann wird abgesprochen, wer weitermacht.
 - Weiter **nicht** anfassen: das DX8-Backend (`Backend/DX8*.cpp`, außer lokalen Test-Patches), den Spielcode außerhalb des Renderers, die Logik. Braucht ein Effekt dort eine Änderung: aufschreiben, nicht machen. Ausnahme: toter Code, auf den die Regel unten zeigt.
 - Die 64-Bit-Arbeit bleibt auf `kollege/x64`, nicht mit `dx11` vermischen.
@@ -147,8 +147,45 @@ Es gelten alle Regeln oben (nicht auf `dx11` pushen, Grafik und Logik nur aufsch
 - Kein Übersetzer, nirgends: Jeder Effekt bekommt eigene HLSL-Shader, kein Nachbau von D3D8-Aufrufen ([[Entscheidungen]]). Keine Abkürzungen, Determinismus ist heilig, nie `-noaudio`.
 
 ### Stand beim Übergeben
-- `dx11` = Engine `d6dedd2a4` (nach 6g3, gepusht). Fertig: 6a–6f, 6g1 Gelände, 6g2 Straßen/Brandflecken, 6g3 Nebel-Durchgang und Schichten (Shroud, Uferwellen, Wolken auf Modellen, Maske).
-- Was noch fehlt, meldet die DX11-exe im Protokoll (`ZH_D3D11_LOG=<Datei>`) einmal als `missing: effect` mit Funktionsname. Bei 6g3 waren das noch: `Set_Shroud_Colour_Layer`, `Create_Tree_Shader`, `Begin_Trees`/`Draw_Trees`/`End_Trees`, `Draw_Water`, `Draw_Water_Grid`, `Begin/End_Water_Edge_Alpha`, die Stencil- und Schatten-Funktionen, Punkt-Sprites, Smudges, Graustufen, Blenden, Bildschirmfilter, Szenen-Durchgänge, Drahtgitter, flaches Gelände, Gelände-Partikel.
+**Übergabe gilt jetzt.** Stand 2026-12-09 spät:
+- `dx11` = Engine `9f7009298` (6g5 Wasser vom Kollegen). Fertig: 6a–6f, 6g1–6g7 und der Alpha-Test je Grafikkarte (`d7fb67962`).
+- **6g8 halb fertig auf dem Zweig `haupt/6g8`** (Engine `cd6b3a3f0`, gepusht). Basis ist `d7fb67962`, also **vor** 6g5: zuerst auf `dx11` rebasen. Konflikte sind in `D3D11Backend.cpp`, `W3DEffects.h/.cpp` und `Render/CMakeLists.txt` zu erwarten; jeweils die Vereinigung beider Seiten nehmen. Gebaut:
+  - **Bildschirmfilter:**
+    - `Draw_Monochrome` mit eigenem `Shaders/Monochrome.hlsl` (monochrome.nvp Zeile für Zeile).
+    - `Draw_Cross_Fade`: Maske auf Stufe 1, Detail SCALE.
+    - `Draw_Motion_Blur`: Stufe 0 nimmt das Alpha aus der Vertexfarbe (`Smudge.hlsl` mit `SCREEN`).
+    - `Fill_Screen_Alpha` über den gemeinsamen Bildschirm-Quad.
+    - `Draw_From_Memory` wählt den Pixel-Shader nach `ActiveEffect`: `Material` 0x800, `VertexAlpha` 0x900, `Monochrome` 0xA00. `DrawEffect::Smudges` heißt jetzt `VertexAlpha`.
+  - **Profiler-Bilder:** `Copy_Back_Buffer_Scaled` über das neue `Render/ScaledCopy` (+ `Shaders/ScaledCopy.hlsl`). Es zeichnet bilinear in ein R8G8B8A8-Ziel. Dadurch liegen die Bytes als R,G,B,A im Speicher, wie es in DX8 der Rot-Blau-Tausch-Shader erreicht hat.
+  - **Szenen-Durchgänge und Drahtgitter:**
+    - `Begin/End_Scene_Pass`: nur Alpha + Z-Bias 0, Drahtgitter-Füllung.
+    - `Begin/End_Wireframe_Terrain`: Texturfaktor 0xff808080, danach 0xff008000.
+    - **Einfärben** (`WW3D::Enable_Coloring`), neu im Material-Shader: `DrawDevice.coloring` wird wie in `DX8Wrapper::Apply_Shader` nur übernommen, wenn die Stufe 0 gesetzt wird. Dann ist Stufe 0 = Texturfaktor für Farbe und Alpha.
+    - `DrawDevice.textureFactor` ist Gerätezustand: 0 bei neuem Gerät, die Graustufen setzen 0x80A5CA8E. `W3DPixelConstants` hat dafür `coloring` und `textureFactor` am Ende.
+- **Geprüft.** Aufbau:
+  - AntiAliasing 0.
+  - DX8 mit `effekte_aus.py --keep`: die 6g7-Liste plus `Draw_Monochrome,Draw_Cross_Fade,Draw_Motion_Blur,Fill_Screen_Alpha,Begin_Scene_Pass,End_Scene_Pass,Begin_Wireframe_Terrain,End_Wireframe_Terrain`.
+  - Filter per `filter-test.patch`.
+  - Replays: messung1 900/3600 + messung-wasser 3000.
+
+  Ergebnisse:
+  - Material-Test 6/6.
+  - Überblenden 3/4 und 3/5: **pixelgleich**.
+  - Schwarz-Weiß 1/1 und 1/2: In 0,08 % der Pixel ist der Grauwert genau **+1** (DX11 heller). Ursache offen.
+  - Bewegungsunschärfe 2/6: 65 % der Pixel ±1–2, Ausreißer bis 37 Stufen, zur Bildmitte hin stärker (aufsummiert über bis zu 30 Schichten).
+  - Bewegungsunschärfe 2/7: messung1 gleich; im Wasser-Replay 78 Pixel über 8 Stufen.
+  - Bewegungsunschärfe 2/12: höchstens 1 Stufe (0,2 % der Pixel). 2/14: messung1 höchstens 1 Stufe; im Wasser-Replay 69 Pixel über 8 Stufen (max 11). Die Ausreißer im Wasser-Replay bei 2/7 und 2/14 liegen vermutlich an den weichen Wasserrändern (Wasser kam erst mit 6g5): nach dem Rebase erneut prüfen.
+- **Offen in 6g8, in dieser Reihenfolge** (Skripte und exe in `C:\Users\tanki\ZH-Engine-Test`, auf dem Haupt-PC):
+  1. **Bewegungsunschärfe:** den Filterzustand der Stufe 0 beim Zeichnen der Schichten in beiden Backends vergleichen. Vorbereitet sind:
+     - die exe `generalszh-d-dx8.exe`/`-d-dx11.exe` mit `run-6g8-diag.ps1` (Filter 2/6, messung1 900);
+     - die Diagnose-Ausgabe selbst (Skript `mbdiag.py`, im Scratchpad des Haupt-PCs, leicht nachzubauen). Sie schreibt einmal Min/Mag/Mip-Filter, Adressen, Stufen-Operationen und die Schicht-UVs nach `mbstate-dx8.txt` / `mbstate-dx11.txt`.
+
+     Liegen die Filter gleich, liegt es an der bilinearen Abtastung der Treiber. Dann wie bei Trilinear vorgehen: messen, nicht raten.
+  2. **Schwarz-Weiß +1:** ein Quellbild ohne Filter aufnehmen (`run-6g8-rest.ps1` macht das als `mc-nofilter`). Dann offline gegen mögliche Rechenwege prüfen: Gewichte, `lrp` als `t0 + c2·(r1−t0)`, Rundung.
+  3. **`run-6g8-rest.ps1` laufen lassen:** Drahtgitter (`wireframe-test.patch`; im Vault erneuert, die alte Fassung passte nicht mehr) über alle 9 Prüf-Replays, dazu die normale 9-Replay-Prüfung (der Material-Shader hat sich geändert!). Die exe dafür (`-w-`, `-n-`) sind auf `d7fb67962` + 6g8 gebaut; nach dem Rebase auf 6g5 neu bauen.
+  4. **Profiler-Bilder:** Profil-Build (`win32-profile`, neu konfigurieren), DX8 gegen DX11 mit `profimg-test.patch`.
+  5. **Abschluss:** `haupt/6g8` nach `dx11`, Eintrag 6g8 in [[Plan/DirectX11]], Roadmap abhaken. Danach 6g9 (flaches Gelände, Aufgabe 34) und Schritt 7.
+- Was sonst noch fehlt, meldet die DX11-exe im Protokoll (`ZH_D3D11_LOG=<Datei>`) als `missing: …`.
 
 ### Zuerst lesen
 1. [[Plan/DirectX11]], Weg Schritt 6: **6f** (Gerätezustand `DrawDevice`), **6g** (Aufbau der Effekte, projizierte Schichten), **6g1–6g3** (Funde).

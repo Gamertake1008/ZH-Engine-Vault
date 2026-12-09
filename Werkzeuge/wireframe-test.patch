@@ -1,5 +1,5 @@
 diff --git a/Core/GameEngineDevice/Source/W3DDevice/GameClient/W3DView.cpp b/Core/GameEngineDevice/Source/W3DDevice/GameClient/W3DView.cpp
-index 9e2e88075..74595bab5 100644
+index bdaee776e..00a652976 100644
 --- a/Core/GameEngineDevice/Source/W3DDevice/GameClient/W3DView.cpp
 +++ b/Core/GameEngineDevice/Source/W3DDevice/GameClient/W3DView.cpp
 @@ -85,6 +85,7 @@
@@ -7,10 +7,10 @@ index 9e2e88075..74595bab5 100644
  #include "W3DDevice/GameClient/W3DScene.h"
  #include "W3DDevice/GameClient/W3DView.h"
 +#include "Common/FrameCapture.h"	// TEST ONLY (wireframe-test.patch)
- #include "d3dx8math.h"
  #include "W3DDevice/GameClient/W3DShaderManager.h"
  #include "W3DDevice/GameClient/Module/W3DModelDraw.h"
-@@ -1863,7 +1864,8 @@ void W3DView::draw()
+ #include "W3DDevice/GameClient/W3DCustomScene.h"
+@@ -1862,7 +1863,8 @@ void W3DView::draw()
  	{
  		// Render 3D scene from our camera
  		W3DDisplay::m_3DScene->setCustomPassMode(customScenePassMode);
