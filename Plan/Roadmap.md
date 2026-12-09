@@ -85,11 +85,15 @@ Plan und Stand: [[Plan/DirectX11]]. Bis zur Abnahme bleibt `main` (D3D8) spielba
 - [ ] **Weg Schritt 10:** D3D8/D3DX8 komplett löschen (auch Caps/Modi → DXGI)
 - **Messungen des Kollegen für DirectX 11** ([[Anleitung-Kollege]], Teil B):
   - [x] B12 D3D8-Antworten auf NVIDIA (NVIDIA lädt DXT1 als DXT2)
-  - [ ] B13 Erster Start der DX11-exe auf NVIDIA (Protokoll, `missing:`-Zeilen)
+  - [x] B13 Erster Start der DX11-exe auf NVIDIA (kein Absturz, Menü ohne Kulisse gleich DX8; **mit Kulisse fehlt das Menü in DX11**, nach 6g wieder prüfen)
   - [x] B14 Vergleichs-Werkzeug `dx8-dx11-compare.ps1`
   - [x] B15 Test-Patches für Prüflücken (BumpEnv offen)
   - [x] B16 Kampagnen-Ausreißer (Wanduhr beim Laden)
   - [x] B17 Zeit je Logik-Tick der 8-Spieler-Replays
+  - [ ] B18 Welche Effekte zeigen die Prüf-Replays (Zählung je Frame)
+  - [ ] B19 Fehlende Prüfstellen für 6g aufnehmen
+  - [ ] B20 Trilinear auf NVIDIA (`materialtest --scene mipfilter`, nach Push von 6g1)
+  - [ ] B21 Menü mit Kulisse wieder prüfen (nach 6g5)
 
 ## Etappe 3b — Sichtbare Grafik-Verbesserungen (vorgezogen)
 Noch nicht in Teilschritte zerlegt: Das passiert, wenn Etappe 3 fertig ist. Bis dahin sind die Punkte unten die Schritte.
@@ -112,8 +116,8 @@ Plan: [[Plan/64-Bit]]. Braucht Etappe 3 fertig + Ersatz für Miles (Audio) und B
   - [x] OpenAL-Tongerät hinter Build-Schalter, geprüft
   - [x] FFmpeg-Videos hinter Build-Schalter, Ton über OpenAL
   - [x] A2 Hauptmenü mit FFmpeg wiederholbar
-  - [ ] A3 OpenAL mit hörbarem Ton (kein Mismatch; `isCurrentlyPlaying` antwortet anders als Miles, Ursache offen)
-  - [ ] A4 OpenAL im Alltag (offen: Alt+Tab, Gerätewechsel, 1 Stunde)
+  - [ ] A3 OpenAL mit hörbarem Ton (kein Mismatch; `isCurrentlyPlaying` antwortet anders als Miles, Ursache offen; Aufgabe 22)
+  - [ ] A4 OpenAL im Alltag (offen: Alt+Tab, Gerätewechsel, 1 Stunde; Aufgabe 23)
 - [ ] 4. Code 64-Bit-fest, x64-Build (Vorbereitung beim Kollegen, bauen und starten nach DirectX 11)
   - [x] A5 FPU-Studie (Abweichung allein durch `Inv_Sqrt_Legacy`, bitgleicher Nachbau; offen nur die x64-C-Laufzeit)
   - [x] A6 x64-Presets, erster x64-Bau mit Fehlerliste
