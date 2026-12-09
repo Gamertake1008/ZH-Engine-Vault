@@ -45,6 +45,16 @@ Plan und Stand: [[Plan/DirectX11]]. Bis zur Abnahme bleibt `main` (D3D8) spielba
   - Bezier (22 der 25 Zeilen) ist Spiellogik und bleibt bis Weg Schritt 9; Schritt 5 endet also bei 22, nicht bei 0.
 - [x] Textur-Schatten reparieren (Engine `47cd3c4fd`, [[Plan/Szene-und-Schatten]]). Prüfstellen a–e geprüft, Lage überall richtig. Offene Kleinigkeiten in [[Offene-Fragen]].
 - [ ] **Jetzt (Weg Schritt 6):** Natives `D3D11Backend.cpp` (✅ 6a Einbindungen, ✅ 6b vorkompilierte Kopfdatei, ✅ 6c Bau aufteilen, ✅ 6d Gerüst, ✅ 6e Ressourcen, ✅ 6f Materialien (Menü pixelgleich, Modelle bis auf Rundung gleich, Glättung, Mauszeiger, Gamma); **jetzt 6g Effekte**: ✅ 6g1 Gelände, ✅ 6g2 Straßen/Brandflecken, als Nächstes 6g3 Nebel/Schichten)
+  - Die 9 Teilschritte von 6g (Einzelheiten in [[Plan/DirectX11]]):
+    - ✅ 6g1 Gelände
+    - ✅ 6g2 Straßen, Drei-Wege-Kacheln, Brandflecken
+    - 6g3 Nebel-Durchgang und Schichten (Shroud, Uferwellen, Wolken auf Brücken, Überblend-Maske) – läuft
+    - 6g4 Bäume
+    - 6g5 Wasser (mit Rand-Alpha)
+    - 6g6 Stencil: Umrisse, Volumen-Schatten, Schatten-Füllung, Textur-Schatten, Bildschirm-Eckpunkte
+    - 6g7 Punkt-Sprites/Schnee, Smudges, Graustufen, Blenden, Gelände-Partikel
+    - 6g8 Bildschirmfilter, Szenen-Durchgänge, Drahtgitter
+    - 6g9 flaches Gelände
 - [ ] DX8-exe gegen DX11-exe pixelgleich (alle Karten, Multiplayer)
 - [ ] WorldBuilder (Zero Hour) auf DX11 (nach dem Spiel)
 - [ ] Checkpunkt: Prüflücken schließen (Referenzbilder mit DX8-exe), Retail-Schalter umlegen ([[Plan/DirectX11]], Weg Schritt 9)
