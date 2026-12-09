@@ -244,6 +244,16 @@ Nur gelesen, nichts geändert. Zeilen gelten für `aecb86c3a`. `MAM` = `Core/Gam
   - Intro mit `-mute` ganz stumm (lautester Wert 0, ohne `-mute` 0,37; Skript `D:/ZH-Messung/werkzeuge/video-stumm.ps1`).
   - Nutzer: Intro und Einleitung USA 1 mit Bild und Ton bis zum letzten Wort (2026-12-09).
   - Offen: Generals-Herausforderung im Spiel ansehen (mit Aufgabe A2).
+- **Hauptmenü wiederholbar (Aufgabe A2, 2026-12-09):** `generalszh-ffmpeg.exe` (`3af7fd3eb2`) gegen `generalszh-ef7aeaca.exe` (Bink, `dx11` `ef7aeacaa`). Je exe 10 Starts nacheinander, nie zwei Spiele gleichzeitig, `-mute -win 1280×720`. Streng verglichen (0 Pixel) gegen den ersten FFmpeg-Lauf. Skript `D:/ZH-Messung/werkzeuge/menue-10.ps1`.
+
+  | Fall | FFmpeg | Bink |
+  |---|---|---|
+  | `-nologo`, Bild 900 | 10/10 gleich | 10/10 gleich, **und gleich wie FFmpeg** |
+  | mit Intro, Bild 3000 | 13 Starts (10 + 3 Nachläufe), 12 Bilder: Bild A 10×, Bild B 2× | Bild A 4×, Bild B 6× |
+
+  - **Mit Intro gibt es bei beiden exes dieselben zwei Bilder** A und B (98.471 Pixel anders, nur im Menü-Hintergrund: Rauch und Partikel um den Hubschrauber, Ausschnitt x 0–806, y 0–548). Das Video selbst ist bei Bild 3000 vorbei. FFmpeg zeichnet also nichts anders als Bink, und der Bink-Kanal bleibt belegt wie vorher (Fall von `e66a8a4bd` kommt nicht vor).
+  - Vermutete Ursache für A/B (nicht weiter gemessen): Das Intro läuft nach echter Zeit, `-captureFrames` zählt gezeichnete Bilder. Je nach Lauf läuft der Menü-Hintergrund bis Bild 3000 deshalb leicht verschoben. Für strenge Bildvergleiche im Menü also immer `-nologo`.
+  - Ein FFmpeg-Lauf mit Intro (Lauf 9) hat kein Bild geschrieben, ohne Zeitüberschreitung und ohne Absturzbericht. Die drei Nachläufe waren wieder in Ordnung (Exitcode 0, 181 s). Ursache unbekannt; nicht wiederholt aufgetreten.
 
 ## x64-Preset und erster x64-Bau (Kollege, 2026-12-09, Aufgabe A6, `kollege/x64` `1c592227bc`)
 - **Presets** `win64`, `win64-profile`, `win64-debug` (Konfiguration, Bau, Ablauf) neben `win32`, an `win32` nichts geändert.
