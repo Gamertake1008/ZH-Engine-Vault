@@ -409,6 +409,19 @@ Gesucht: alles, was roh (Speicherabbild einer Struktur) in Spielstände, Replays
 - **Code:** `isCurrentlyPlaying` ist in beiden Geräten gleich gebaut (`OpenALAudioManager.cpp:1479`, `MilesAudioManager.cpp:1486`), die Kanäle werden gleich vergeben (`OpenALAudioManager.cpp:2855-2880`, `MilesAudioManager.cpp:2893-2918`). Verdacht: wann ein Ton als fertig gilt (Miles: Rückruf am Ende, `AIL_register_EOS_callback`, `MilesAudioManager.cpp:2783/2810`; OpenAL: Zustand beim Update) oder Töne, die Miles gar nicht erst startet (Miles hat in `acht-farben-2` und `messung-wasser` höchstens **einen** Ton je Frame „spielend“). **Nächster Schritt:** Zähl-Patch um den Ereignisnamen je Handle erweitern, dann zeigt sich, welche Töne abweichen.
 - **8-Spieler-Schlacht:** `acht-farben-2` (1 gegen 7 KI) ist dabei, füllt die Kanäle aber nicht (Miles höchstens 1, OpenAL höchstens 7 „spielend“ je Frame; die Kamera bleibt im Replay an der Startbasis). Eine Schlacht mit vollen Kanälen und Verdrängung nach Priorität ist **noch nicht geprüft**: geht nur in einem echten Spiel mit Blick aufs Gefecht (zusammen mit A4).
 
+## OpenAL im Alltag (Kollege mit Nutzer, 2026-12-09, Aufgabe A4)
+- **Probehören** mit `generalszh-openal.exe` (OpenAL, Bink-Videos), Vollbild, ohne `-mute`, Optionsdateien vorher gesichert (`D:/ZH-Messung/optionen-sicherung-a4`):
+  - Menü und Menümusik: sauber.
+  - Gefecht 8 Spieler, **13 Minuten**, Replay gespeichert (`Replays/pruefluecken/acht-spieler-ton.rep`, Sicherung `D:/ZH-Messung/acht-spieler-ton.rep`, SHA256 beginnt `0A6EC21050800EAE`): laut Nutzer „alles okay“, Dauertöne „super“, Fähigkeiten gut, Atomrakete „perfekt“. Nichts klingt anders als mit Miles.
+  - **Noch nicht ausdrücklich geprüft:** Alt+Tab, Audiogerät wechseln (Kopfhörer ab/an), Spiel von 1 Stunde. Beim nächsten Spiel nachholen.
+- **Die Schlacht mit vollen Kanälen (Rest aus A3)** mit diesem Replay, Miles- und OpenAL-Zähl-exe nebeneinander, mit Ton, bis Frame 22.000 (Skript `D:/ZH-Messung/werkzeuge/a3-acht.ps1`):
+  - beide **ohne Mismatch**;
+  - 3.744.621 Aufrufe von `isCurrentlyPlaying`, in Frame und Reihenfolge **gleich**;
+  - Antworten zu **1,63 %** anders, diesmal in beide Richtungen etwa gleich oft (30.298 „nur Miles spielt“, 30.654 „nur OpenAL spielt“);
+  - bis zu **27 (Miles) / 25 (OpenAL)** Töne je Frame „spielend“, die Kanäle sind also gut gefüllt.
+
+  Auch unter voller Last ändert OpenAL die Logik nicht. Die Ursache der anderen Antworten bleibt offen (siehe A3).
+
 ## FPU-Studie (Kollege, 2026-12-09, Aufgabe A5)
 
 **Ergebnis:** Unter x64 weicht die Logik ab, und zwar **allein wegen `WWMath::Inv_Sqrt_Legacy`**. Mit einem `float`-Nachbau der x87-Schritte (bitgleich) und `lrintf` in `Float_To_Long` laufen alle 11 Prüf-Replays in 32 Bit mit den x64-Zweigen ohne Mismatch. **Die Logik braucht für x64 also eigene Mathe, aber nur an dieser einen Stelle** (plus `Float_To_Long` für die Grafik). Noch nicht abgedeckt: die C-Laufzeit von x64 (siehe Teil 2 und Prüflücke unten).
