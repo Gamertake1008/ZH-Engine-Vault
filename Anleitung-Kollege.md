@@ -148,7 +148,7 @@ Es gelten alle Regeln oben (nicht auf `dx11` pushen, Grafik und Logik nur aufsch
 
 ### Stand beim Übergeben
 **Übergabe gilt jetzt.** Stand 2026-12-09 spät:
-- `dx11` = Engine `9f7009298` (6g5 Wasser vom Kollegen). Fertig: 6a–6f, 6g1–6g7 und der Alpha-Test je Grafikkarte (`d7fb67962`).
+- `dx11` = Engine `5237ce110` (2026-12-10): 6g5 Wasser vom Kollegen, darauf vom Haupt-PC die 64-Bit-Vorbereitung in Logik und Mathe ([[Plan/64-Bit]], „Umgesetzt vom Haupt-PC“; keine Grafik-Datei geändert). **Vor dem nächsten Push auf `dx11` erst `git pull`.** Bitte `acht-farben-2` mit `sync-pruef.ps1` gegenprüfen (die anderen 10 Replays: 0 Mismatch). Fertig: 6a–6f, 6g1–6g7 und der Alpha-Test je Grafikkarte (`d7fb67962`).
 - **6g8 halb fertig auf dem Zweig `haupt/6g8`** (Engine `cd6b3a3f0`, gepusht). Basis ist `d7fb67962`, also **vor** 6g5: zuerst auf `dx11` rebasen. Konflikte sind in `D3D11Backend.cpp`, `W3DEffects.h/.cpp` und `Render/CMakeLists.txt` zu erwarten; jeweils die Vereinigung beider Seiten nehmen. Gebaut:
   - **Bildschirmfilter:**
     - `Draw_Monochrome` mit eigenem `Shaders/Monochrome.hlsl` (monochrome.nvp Zeile für Zeile).

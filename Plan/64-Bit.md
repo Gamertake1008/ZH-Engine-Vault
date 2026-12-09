@@ -476,7 +476,7 @@ Gesucht: alles, was roh (Speicherabbild einer Struktur) in Spielstände, Replays
 - **Umgesetzt vom Haupt-PC** (Engine `5237ce110`, siehe unten): `Inv_Sqrt_Legacy` im `#else`-Zweig als dieser Nachbau, `Float_To_Long` im `#else`-Zweig mit `lrintf`/`lrint`. x86 nimmt weiter den Assembler.
 - **Prüflücke, bleibt offen:** Diese Messung läuft in 32 Bit, also mit der x86-C-Laufzeit. Unter x64 rechnet die x64-C-Laufzeit; nach Teil 2 weichen dort `sinf`/`cosf` (0,13 %), `asinf` (6,4 %), `acosf` (1,9 %), `sin`/`cos`/`tan`/`asin`/`acos` (3–8 %, je 1 ULP) und einzelne `powf`-Werte ab. Ob die Logik das trifft, zeigt erst die echte x64-exe mit den 11 Replays. Falls ja: für die betroffenen Funktionen GameMath (`gm_*`) nehmen, das ist auf beiden Architekturen gleich, muss dann aber auch in 32 Bit genommen werden (bricht die CRC zu Retail, `BaseDefines.h:39-41`).
 
-## Umgesetzt vom Haupt-PC (2026-12-10, Zweig `haupt/x64-logik`, Engine `5237ce110`, Basis `dx11` `9f7009298`)
+## Umgesetzt vom Haupt-PC (2026-12-10, Engine `5237ce110`, in `dx11` zusammengeführt)
 Die Vorschläge aus A5 und A11 in Logik und Mathe. Die Grafik ist nicht angefasst (dort arbeitet der Kollege an DirectX 11).
 - **`wwmath.h`:** `Inv_Sqrt_Legacy` rechnet ohne Assembler die x87-Schritte in `float` (Nachbau aus A5). `Float_To_Long` (float und double) rundet ohne Assembler mit `lrintf`/`lrint` wie `fistp`. Unter x86 bleibt der Assembler.
   - Eigene Gegenprobe: Testprogramm x86, FPU wie `setFPMode` (24 Bit, zum Nächsten). Bei `Inv_Sqrt_Legacy` alle 1,67 Mrd. Bitmuster von 1e-30 bis 1e30 mit dem Assembler aus `wwmath.h` verglichen: 0 anders. Bei `Float_To_Long` jedes 7. Bitmuster unter 2³¹ geprüft (379 Mio., float und double): 0 anders.
@@ -497,4 +497,3 @@ Die Vorschläge aus A5 und A11 in Logik und Mathe. Die Grafik ist nicht angefass
   - `.w3d`-Größen in `w3d_file.h` (Grafik, wenn DirectX 11 fertig ist).
   - `xferUserT` mit `is_trivially_copyable` (270 Aufrufe, eigene Aufgabe).
   - Die x64-C-Laufzeit (Prüflücke aus A5, erst mit der echten x64-exe).
-  - Zusammenführen nach `dx11`: Die Dateien liegen außerhalb der Grafik, Konflikte mit 6g8 sind nicht zu erwarten.
