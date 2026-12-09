@@ -212,7 +212,7 @@ Die `Renderer`-Schnittstelle von TheSuperHackers ist schon neutral (`WW3DFormat`
   - **Spitzen:** bis 124 ms in einem Tick, fast ganz Wegfindung (`acht-farben` Frame 6.319: 127 ms, davon 124 ms Pathfinder). Bei 30 Logik-Ticks/s (33 ms) also einzelne Ruckler.
   - **Verlauf:** Die Logik-Zeit steigt mit der Spieldauer (mehr Einheiten): `acht-farben` von 0,9 auf 7,4 ms je Tick (Mittel je 1.000 Ticks), `acht-farben-2` von 0,9 auf 14 ms.
   - **Partikel und Ton (Client, je Tick):** Partikel 0,16–0,24 ms, Ton 0,14–0,25 ms. `GameClient::update` gesamt (mit Zeichnen) 3,5–3,6 ms.
-  - Grenzen: Messung der Marken selbst kostet etwas (rund 150.000 Marken je Lauf in den Update-Modulen, `PROFILER_SECTION_DYNAMIC`); die Prozente sind Anteile, die Millisekunden mit dieser Last. Kein Tracy benutzt (wäre ein Download).
+  - Grenzen: Die Messung kostet selbst Zeit: 35,7 Mio. Marken im Lauf `acht-farben` (rund 1.660 je Tick, vor allem je Update-Modul über `PROFILER_SECTION_DYNAMIC`), je Marke zwei Uhr-Abfragen; die Prozente sind Anteile, die Millisekunden mit dieser Last. Kein Tracy benutzt (wäre ein Download).
 
 ## Bekannte Prüflücken (vor der Abnahme schließen)
 Bewusst erst kurz vor dem Löschen von D3D8 (Weg, Schritt 9), nicht jetzt. Die Basis-exe lässt sich jederzeit neu bauen (Commit `0e728c77d` + Patches), Referenzbilder sind also bis dahin erzeugbar.
