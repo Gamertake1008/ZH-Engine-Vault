@@ -383,6 +383,32 @@ Gesucht: alles, was roh (Speicherabbild einer Struktur) in Spielstände, Replays
 - **Laden geht nicht mit Spielständen aus Replays (vorhandener Fehler, Logik, nur aufgeschrieben):** `-loadsave` beendet das Spiel nach 2 s ohne Meldung, mit alter, neuer und unveränderter exe (`generalszh-a10.exe`) gleich. Lokaler Protokoll-Patch `ladefehler-apply.py`: Es wirft `TeamFactory::xfer` (`Team.cpp:454`, „Prototype count mismatch“, `SC_INVALID_DATA`). Grund: `GameState::loadQueuedSaveGame` (`GameState.cpp:794`) bereitet immer ein Einzelspieler-Spiel vor (`prepareNewGame( GAME_SINGLE_PLAYER, … )`); ein Replay-Spiel hat aber die Teams aller Spieler aus der Spielbeschreibung des Replays. Auch ein Kampagnen-Replay (`all-maps-campaign/chi01.rep`) scheitert so. `loadGame` meldet den Fehler nur mit `DEBUG_LOG`, danach `setQuitting( TRUE )`, deshalb sieht man nichts.
   - Folge für den Test: Der Rundweg speichern → laden → speichern ist auf dem zweiten PC nur mit einem echten Spielstand möglich (vom Nutzer gespielt). **Offen, zusammen mit A4.** Bis dahin prüft der Test „vor und nach jeder Änderung“ nur das Speichern.
 
+## OpenAL mit hörbarem Ton (Kollege, 2026-12-09, Aufgabe A3)
+**Ergebnis:** Die Logik bleibt gleich, aber **OpenAL antwortet bei `isCurrentlyPlaying` anders als Miles**, systematisch und schon ab Frame 2. Die Antworten ändern in den 11 Prüf-Replays nichts an der Logik (kein Mismatch, gleiche Aufrufe). Die Ursache ist noch nicht eingegrenzt.
+
+- **Aufbau:** Zähl-Patch `playlog-apply.py` (Miles und OpenAL, nur lokal; exes `generalszh-miles-playlog.exe`, `generalszh-openal-playlog.exe`) schreibt jeden Aufruf von `isCurrentlyPlaying` im Tongerät als `Frame Handle 0|1`. Alle 11 Replays **mit Ton**, normale Geschwindigkeit (ohne `-noFPSLimit`, die Antwort hängt an der echten Abspielzeit), 11 Spiele gleichzeitig. Drei Durchgänge: Miles, OpenAL, Miles noch einmal. Skripte `playlog-run.ps1`, `a3-laeufe.ps1`, Vergleich Aufruf für Aufruf `playlog-reihe.py` (alle in `D:/ZH-Messung/werkzeuge/`; die Handle-Nummern unterscheiden sich zwischen den Geräten, darum nach Reihenfolge).
+- **Logik:** alle drei Durchgänge 11 von 11 **ohne Mismatch**. Die Aufrufe sind in Zahl, Frame und Reihenfolge **in allen Läufen gleich** (z. B. `messung1` 1.472.589, `tournament-city` 2.863.623).
+- **Antworten:**
+
+  | Replay | Miles gegen Miles | Miles gegen OpenAL | davon „OpenAL spielt, Miles nicht“ | gleichzeitig „spielt“ je Frame, Miles / OpenAL |
+  |---|---|---|---|---|
+  | acht-farben-2 (8 Spieler) | 0 | 1,39 % | 25.299 von 25.392 | 1 / 7 |
+  | bitter-winter | 0 | 7,97 % | 8.514 von 9.436 | 14 / 22 |
+  | blitze | 0,60 % | 6,35 % | 55.837 von 59.790 | 21 / 28 |
+  | emp-patriot | 2 Aufrufe | 14,36 % | 66.257 von 86.918 | 20 / 30 |
+  | lights-out | 0 | 6,75 % | 35.049 von 37.137 | 18 / 24 |
+  | messung-wasser | 0 | 20,99 % | 14.875 von 14.969 | 1 / 6 |
+  | messung1 | 0 | 2,91 % | 29.202 von 42.879 | 28 / 32 |
+  | textur-schatten | 1 Aufruf | 7,43 % | 33.774 von 37.836 | 18 / 25 |
+  | tournament-city | 5 Aufrufe | 3,59 % | 97.467 von 102.728 | 14 / 23 |
+  | wellen | 0 | 9,03 % | 1.723 von 1.863 | 31 / 42 |
+  | winding-river | 0,33 % | 9,36 % | 20.257 von 21.449 | 22 / 31 |
+
+  Miles ist mit sich selbst fast gleich; OpenAL meldet viel öfter „spielt noch“.
+- **Wer die Antwort benutzt:** Client (`Eva.cpp:551`, `W3DView.cpp:1199`, `Drawable.cpp:1299/1326`) und Logik (`TurretAI.cpp:778/791`, `FiringTracker.cpp:161`, `JetAIUpdate.cpp:2693/2702`, `RailroadGuideAIUpdate.cpp:319/757`, `MissileLauncherBuildingUpdate.cpp:59-179`, `SpectreGunshipUpdate.cpp:719/728`, `TensileFormationUpdate.cpp:241`). Überall wird damit nur ein Ton gestartet oder gestoppt; dass die Prüfsumme in allen Läufen gleich bleibt, passt dazu. Hörbar kann es sein: Ein Ton, der länger als „spielt“ gilt, wird später neu gestartet (Geschütztürme, Nachbrenner, Umgebungsgeräusche, EVA-Sprache). Das gehört zu A4.
+- **Code:** `isCurrentlyPlaying` ist in beiden Geräten gleich gebaut (`OpenALAudioManager.cpp:1479`, `MilesAudioManager.cpp:1486`), die Kanäle werden gleich vergeben (`OpenALAudioManager.cpp:2855-2880`, `MilesAudioManager.cpp:2893-2918`). Verdacht: wann ein Ton als fertig gilt (Miles: Rückruf am Ende, `AIL_register_EOS_callback`, `MilesAudioManager.cpp:2783/2810`; OpenAL: Zustand beim Update) oder Töne, die Miles gar nicht erst startet (Miles hat in `acht-farben-2` und `messung-wasser` höchstens **einen** Ton je Frame „spielend“). **Nächster Schritt:** Zähl-Patch um den Ereignisnamen je Handle erweitern, dann zeigt sich, welche Töne abweichen.
+- **8-Spieler-Schlacht:** `acht-farben-2` (1 gegen 7 KI) ist dabei, füllt die Kanäle aber nicht (Miles höchstens 1, OpenAL höchstens 7 „spielend“ je Frame; die Kamera bleibt im Replay an der Startbasis). Eine Schlacht mit vollen Kanälen und Verdrängung nach Priorität ist **noch nicht geprüft**: geht nur in einem echten Spiel mit Blick aufs Gefecht (zusammen mit A4).
+
 ## FPU-Studie (Kollege, 2026-12-09, Aufgabe A5)
 
 **Ergebnis:** Unter x64 weicht die Logik ab, und zwar **allein wegen `WWMath::Inv_Sqrt_Legacy`**. Mit einem `float`-Nachbau der x87-Schritte (bitgleich) und `lrintf` in `Float_To_Long` laufen alle 11 Prüf-Replays in 32 Bit mit den x64-Zweigen ohne Mismatch. **Die Logik braucht für x64 also eigene Mathe, aber nur an dieser einen Stelle** (plus `Float_To_Long` für die Grafik). Noch nicht abgedeckt: die C-Laufzeit von x64 (siehe Teil 2 und Prüflücke unten).
