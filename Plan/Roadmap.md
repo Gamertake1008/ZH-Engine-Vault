@@ -92,7 +92,7 @@ Plan und Stand: [[Plan/DirectX11]]. Bis zur Abnahme bleibt `main` (D3D8) spielba
   - [x] B16 Kampagnen-Ausreißer (Wanduhr beim Laden)
   - [x] B17 Zeit je Logik-Tick der 8-Spieler-Replays
   - [x] B18 Welche Effekte zeigen die Prüf-Replays (Zählung je Frame; [[Replays/Liste]], 6g)
-  - [ ] B19 Fehlende Prüfstellen für 6g aufnehmen
+  - [x] B19 Fehlende Prüfstellen für 6g: alle fehlenden Effekte im Gefecht nicht erreichbar, Begründung in [[Replays/Liste]]
   - [x] B20 Trilinear auf NVIDIA: D3D8 = D3D11-Hardware, 0 Pixel; der Shader-Ausgleich weicht dort um ±1 ab (1,75 %), Entscheidung beim Nutzer ([[Plan/DirectX11]], Prüflücken)
   - [ ] B21 Menü mit Kulisse wieder prüfen (nach 6g5)
 

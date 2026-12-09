@@ -527,5 +527,24 @@ Nirgends: `Draw_Water Flaeche ohne Nebel`, `Draw_Water_Grid ohne Nebel`, `Draw_W
 - Wolkenschatten (`Set_Cloud_Layer`) nur auf Brücken in messung1, messung-wasser, winding-river; Uferwellen mit Nebel nur in messung-wasser, emp-patriot, wellen; Schnee (`Draw_Points`) in bitter-winter, blitze, lights-out, winding-river; Smudges nur textur-schatten ab 7100; `Draw_Screen_Fade` nur blitze 576/1358/2136.
 - Fehlende Prüfstellen nimmt Aufgabe 19 auf.
 
+### Fehlende Prüfstellen (Aufgabe 19, Kollege, 2026-12-09 abends): im Gefecht nicht erreichbar
+**Die in Aufgabe 19 besonders genannten Fälle sind schon in Prüf-Frames** (Tabelle oben): Brücke mit Wolkenschatten (`Set_Cloud_Layer`, messung1, messung-wasser, winding-river), Uferwellen mit Nebel (`Set_Shroud_Layer`, messung-wasser, emp-patriot, wellen), Bäume mit Nebel (`Set_Shroud_Colour_Layer`, 10 Replays), Volumen-Schatten bei Tag (`Begin_Shadow_Volumes` mit Zeichnungen in allen 11). **Neue Replays sind darum nicht aufgenommen.** Alle Effekte, die in keinem Prüf-Frame vorkommen, sind mit Original-Karten und Original-INI im Gefecht oder Mehrspieler **nicht erreichbar** (geprüft im Code, in `INIZH.big`, `PatchINI.big`, den 116 Karten aus `MapsZH.big` und `SkirmishScripts.scb`/`MultiplayerScripts.scb`):
+
+| Effekt | Bedingung (Code) | Warum nicht im Gefecht |
+|---|---|---|
+| `Draw_Water_Grid` | `TerrainLogic.cpp:1098` Wegpunkt `WaveGuide1`, ab `:1129` Kartenname in `VertexWaterAvailableMaps1–4` | Liste: nVidiaDemo, CHI03, GLA01, USA06 (Generals-Kampagne); keine ZH-Karte hat `WaveGuide1` |
+| `Draw_Water` Fläche ohne Nebel | `W3DWater.cpp:144-151`, Nebel-Textur fehlt nur ohne Shroud (`ShroudOn=No`, `BaseHeightMap.cpp:300`) | Original `ShroudOn = Yes`; `-noshroud` nur im Debug-Build |
+| `Begin_Mask_Pass`, `Begin_Scene_Pass`, `Draw_Cross_Fade` | nur `ScreenCrossFadeFilter` (`W3DShaderManager.cpp:393`) | nur Debug-Taste (`CommandXlat.cpp:4414`, `RTS_DEBUG`) |
+| `Begin_Wireframe_Terrain`, Drahtgitter-Szenendurchgang | `m_isWireFrameEnabled` (`W3DView.cpp:1865`) | nur Debug-Taste |
+| `Begin_Flat_Terrain` | `TerrainLOD = AUTOMATIC` (`W3DDisplay.cpp:1815`) | Original `TerrainLOD = DISABLE`; Debug-Build erzwingt flach |
+| `Draw_Monochrome` | Skript `CAMERA_BW_MODE_BEGIN` | nur Kampagne (MD_USA01, MD_USA05) |
+| `Draw_Motion_Blur`, `Fill_Screen_Alpha` | Skripte `CAMERA_MOTION_BLUR*`; `Fill_Screen_Alpha` dazu mit weichem Wasserrand | nur Kampagne und Generals-Herausforderung (keine Replays) |
+| `Begin_Terrain_Particles` | `IsGroundAligned = Conforming` | neuer Wert, nur mit Test-INI (siehe tournament-city) |
+| `Begin_Projected_Shadow` | `Shadow = SHADOW_PROJECTION` | Original-INI hat nur `SHADOW_VOLUME` und `SHADOW_DECAL`; nur mit Mod (textur-schatten mit Mod-INI) |
+| `Create_Tree_Shader` | beim Laden | nie in einem Bild, kein Effekt auf einem Bild |
+
+- **Prüfen ohne Replay** geht wie bisher über Test-Patches (`grayscale-test.patch`, `fade-test.patch`, `wireframe-test.patch`, `terrain-test.patch` mit `ZH_TEST_FLAT`/`ZH_TEST_NOSHROUD`) und die Mod-INIs (Textur-Schatten, Conforming).
+- **Möglich, aber nur mit dem Nutzer:** eine eigene Gefechtskarte im WorldBuilder mit Skripten (Schwarz-Weiß, Zoom-Unschärfe) oder als `GLA01.map` mit `WaveGuide1` (Wasser-Gitter). Kartenskripte laufen in der Logik und wären im Replay.
+
 ## Noch offen
 - Wasser-Gitter: nur auf Generals-Kampagnenkarten (CHI03, GLA01, USA06), siehe [[Plan/DirectX11]].
