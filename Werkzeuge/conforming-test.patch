@@ -1,0 +1,15 @@
+diff --git a/Core/GameEngine/Source/GameClient/System/ParticleSys.cpp b/Core/GameEngine/Source/GameClient/System/ParticleSys.cpp
+index 3c059ed2f..34c61cf61 100644
+--- a/Core/GameEngine/Source/GameClient/System/ParticleSys.cpp
++++ b/Core/GameEngine/Source/GameClient/System/ParticleSys.cpp
+@@ -1216,6 +1216,10 @@ void ParticleSystemInfo::validate()
+ 	if (m_particleAlignment == PARTICLE_ALIGNMENT_CONFORMING)
+ 		m_particleAlignment = PARTICLE_ALIGNMENT_XYPLANAR;
+ #endif
++	// TEST ONLY (conforming-test.patch): ZH_TEST_CONFORMING=1 lays every particle system on the
++	// terrain (W3DTerrainParticles), to check it in any replay; flat ones (XY planar) are too rare.
++	if (getenv("ZH_TEST_CONFORMING"))
++		m_particleAlignment = PARTICLE_ALIGNMENT_CONFORMING;
+ }
+ 
+ ///////////////////////////////////////////////////////////////////////////////////////////////////

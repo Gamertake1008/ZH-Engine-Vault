@@ -19,8 +19,10 @@ End_Terrain_Particles Create_Tree_Shader Begin_Trees Draw_Trees End_Trees Begin_
 Begin_Wireframe_Terrain End_Wireframe_Terrain Set_Stencil Disable_Stencil Draw_Occluded_Colour
 Begin_Shadow_Volumes Set_Shadow_Volume_Back_Faces End_Shadow_Volumes Draw_Shadow_Fill Begin_Projected_Shadow
 End_Projected_Shadow'''.split()
+# Draws in DX8Backend.cpp: point sprites (snow) and draws from memory (smudges' hardware test).
+draws = ['Draw_Points', 'Draw_User_Primitives']
 for n in keep:
-    assert n in effects, ('not an effect of the list', n)
+    assert n in effects or n in draws, ('not an effect of the list', n)
 effects = [n for n in effects if n not in keep]
 helper = '''
 // TEST ONLY (effekte-aus-test.patch)
@@ -47,8 +49,11 @@ def patch(path, names):
     s = s[:last.end()] + helper.replace('\n', nl) + s[last.end():]
     open(path, 'w', encoding='utf-8', newline='').write(s)
 patch(root + 'DX8Effects.cpp', effects)
-# Draws from memory: the game's own are the smudges (XYZRHW | DIFFUSE | UV1). The rectangles
-# of Draw_Occluded_Colour and Draw_Shadow_Fill (XYZRHW | DIFFUSE) go with their effect.
-patch(root + 'DX8Backend.cpp', ['Draw_Points',
-    ('Draw_User_Primitives', ' && format != (RenderVertex_XYZRHW | RenderVertex_Diffuse)')])
+# Draws from memory: the game's own is the smudges' hardware test (XYZRHW | DIFFUSE | UV1). The
+# rectangles of Draw_Occluded_Colour and Draw_Shadow_Fill (XYZRHW | DIFFUSE) go with their effect.
+backend = [] if 'Draw_Points' in keep else ['Draw_Points']
+if 'Draw_User_Primitives' not in keep:
+    backend.append(('Draw_User_Primitives', ' && format != (RenderVertex_XYZRHW | RenderVertex_Diffuse)'))
+if backend:
+    patch(root + 'DX8Backend.cpp', backend)
 print('ok, kept: ' + (', '.join(keep) if keep else 'none'))
