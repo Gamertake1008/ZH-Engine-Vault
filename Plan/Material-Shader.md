@@ -131,12 +131,12 @@ Rechnung: UV = (Zeile 0 · Eingabe, Zeile 1 · Eingabe). **Projiziert** (Screen,
 | Szene | W3D gegen echtes D3D8 (ohne Toleranz) |
 |---|---|
 | `material` | 1 Pixel, höchstens 1 Stufe |
-| `lighting` | 3 Pixel, höchstens 1 Stufe |
+| `lighting` | 2 Pixel, höchstens 1 Stufe |
 | `texcoord` | 0,3 %, höchstens 1 Stufe |
 | `w3d` | 0,049 %, höchstens 2 Stufen |
 
 Die Reste sind Rundung der Grafikkarte (Festfunktion gegen Shader), keine Regel. Die drei Ausblend-Kacheln sehen deutlich verschieden aus (bei 0x60 verschwindet die Kachel ganz), ein fester Wert fiele also sofort auf.
-Danach das Spiel: Replay-Vergleich DX8-exe gegen DX11-exe, sobald das Backend Material zeichnen kann.
+Die Position rechnet der Shader mit einer Matrix `worldViewProjection`, die die CPU als `(Welt·Ansicht)·Projektion` bildet (wie D3D8, [[Wissen/D3D8-Verhalten]]); `worldView` bleibt für Licht, Mapper und Nebel. Im Spiel (Weg 6f): 9 Prüf-Replays DX8 gegen DX11 mit derselben Rundung wie hier, Einzelheiten in [[Plan/DirectX11]].
 
 ## Offen
 - Einfärben und Texturierung-aus gehören zu `W3DScene`-Durchgängen: beim Lesen von `W3DScene` festlegen.
