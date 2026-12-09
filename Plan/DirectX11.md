@@ -234,6 +234,29 @@ Bewusst erst kurz vor dem Löschen von D3D8 (Weg, Schritt 9), nicht jetzt. Die B
     - Drahtgitter (nur über die Debug-Taste `DEMO_TOGGLE_BW_VIEW`).
   - Die 52 `DX8Wrapper::`-Aufrufe in `W3DDisplay` sind alle `EXTENDED_STATS` (nie definiert, toter Code).
 - **Nebel** (Nachtkarten), **Bildschirmfilter mit Kantenglättung**, **Kampagne** (zuletzt). Zum Nebel: Laut Code schaltet das Spiel den D3D-Nebel nie ein (`SceneClass::FogEnabled` ist `false`, `Set_Fog_Enable` ruft nur W3DView). Nachtkarten unterscheiden sich durch Licht und Nacht-Modelle (`MODELCONDITION_NIGHT`). Mit einem Replay auf einer Nachtkarte (`lights-out.rep`, `tournament-city.rep`, [[Replays/Liste]]) und den Zeichenzuständen bestätigen. Nachtkarten: „Lights Out“, „Dark Night“, „Silent River“, „Wasteland Warlords“, „Tournament City“, „Rocky Rampage“.
+- **D3D8-Antworten auf NVIDIA (Kollege, 2026-12-09, Aufgabe B12):** eigenes Messprogramm `D:/ZH-Messung/werkzeuge/d3d8-caps/` (32 Bit, gegen `d3d8.lib` des Engine-Baus; fragt genau das, was `dx8caps.cpp` fragt, Fähigkeiten auch vom erzeugten Gerät wie `Init_Caps`). RTX 3060, Treiber 32.0.15.9174, Windows 10, zwei Bildschirme. Rohdaten `D:/ZH-Messung/d3d8-caps-nvidia.txt` (705 Zeilen).
+
+  | Frage | AMD RX 9060 XT (6d, Haupt-PC) | NVIDIA RTX 3060 | Wirkt im Spiel? |
+  |---|---|---|---|
+  | Größte Textur | 16384 | 16384 | – |
+  | Volumen | 8192 | **2048** | nein (Spiel nutzt keine Volumentexturen; nur `Get_Texture_Limits`) |
+  | Seitenverhältnis | 8192 | **16384** | nein (keine Spieltextur kommt in die Nähe) |
+  | Texturen je Durchgang | 8 | 8 | – |
+  | Pixel-/Vertex-Shader | 1.4 / – | 1.4 / 1.1 | – |
+  | Punktgröße | 256 | **8192** | nein (nur `> 1` zählt: Punkt-Sprites ja) |
+  | N-Patches, Z-Bias, Bump-Env (+ Luminanz), Gamma, Dot3, Würfeltexturen, ModAlphaAddClr | nein, ja, ja | nein, ja, ja, ja, ja, ja, ja | – |
+  | Anisotrop (`SupportAnisotropicFiltering`) | ? | nein (nur Verkleinern anisotrop, `TextureFilterCaps` 0x03030700) | nein (der Wert wird nirgends gelesen) |
+  | Texturformate abgelehnt (Anzeige X8R8G8B8) | R8G8B8, R3G3B2, A8R3G3B2, X4R4G4B4, A8P8, P8, L6V5U5 | dieselben **und A4L4**, dazu W11V11U10, A2W10V10U10, UYVY, YUY2 (kennt die Engine nicht) | A4L4: nein (keine Spieldatei hat A4L4) |
+  | Render-Target-Formate | ? | A8R8G8B8, X8R8G8B8, R5G6B5, X1R5G5B5, A8, A2B10G10R10, G16R16, L8 | – |
+  | Tiefe | D24S8 | D24S8, D24X8, D16 (nicht D32, D15S1, D24X4S4, D16_LOCKABLE) | – |
+  | MSAA | 2/4/8 | 2/4/8 (Fenster und Vollbild, auch mit D24S8; 3, 5–7, 9–16 nein) | – |
+  | Geräteliste | je Ausgang ein Gerät | 2 Geräte (2 Bildschirme), 76 bzw. 74 Modi, erst alle 32 Bit, dann dieselben als 16 Bit; Gerät 0 beginnt mit 1920×1080, Gerät 1 aufsteigend | wie DXGI, siehe 6d |
+  | **Hersteller-Sonderregel** (`dx8caps.cpp:1016`, `Vendor_Specific_Hacks`) | keine | **DXT1 abgeschaltet**, N-Patches aus | **ja, im Bild sichtbar** (siehe unten) |
+
+  **Wichtig für DX8 gegen DX11 auf NVIDIA:** `Vendor_Specific_Hacks` schaltet auf NVIDIA DXT1 ab (`dx8caps.cpp:1028`, „DXT1 is broken on NVidia hardware“). `Get_Valid_Texture_Format` (`ww3dformat.cpp:321-326`) lädt DXT1 dann als **DXT2**: `ddsfile.cpp:507` kopiert die Farbblöcke unverändert und setzt Alpha voll. In DXT2/3 wird der Farbblock aber immer mit **vier** Farben gelesen. Ein DXT1-Block im Drei-Farben-Modus (`c0 <= c1`) sieht dann anders aus: Index 2 ist 2/3·c0 + 1/3·c1 statt der Mitte, Index 3 wäre undurchsichtig statt durchsichtig schwarz.
+  - Gezählt mit `D:/ZH-Messung/werkzeuge/dxt1-dreifarben.py` (alle `.dds` in allen Spiel-Archiven, auch `ZH_Generals`): 3.965 DXT1-Dateien, 18,6 Mio. Blöcke, **736.647 Blöcke in 3.713 Dateien** benutzen Index 2 bei `c0 < c1`; Index 3 (durchsichtig) benutzt **kein** Block. Viele Himmel- und Gebäudetexturen bestehen fast nur daraus (z. B. `tsblizzard_t.dds`: alle 16.384 Blöcke der obersten Stufe, jedes Pixel Index 2: der Packer hat die Mitte zweier 565-Farben als Zwischenfarbe benutzt).
+  - **Im Bild** (lokaler Test-Patch `nvhack-test-apply.py`: mit `ZH_TEST_NO_NV_DXT1=1` fällt die Sonderregel weg; Skript `nvhack-pruef.ps1`, je Variante zwei Läufe, streng): `messung1` 300/1800/3600, `bitter-winter` 300/1200/2100, `lights-out` 300/2400/5400. Normal gegen normal und ohne Regel gegen ohne Regel: **alle 0 Pixel**. Normal gegen ohne Regel: **1.376 bis 4.982 Pixel je Bild** (0,15–0,54 %), in allen 9 Bildern. Die Sonderregel wirkt also sichtbar im Bild.
+  - Folge: Das DX11-Backend antwortet wie AMD (`D3D8_Took_Texture_Format`: DXT1 ja). Auf NVIDIA weicht deshalb schon die DX8-exe von AMD ab, und DX8 gegen DX11 kann auf NVIDIA nicht pixelgleich werden, solange eine Seite die Sonderregel hat und die andere nicht. **Entscheidung für den Haupt-PC:** entweder das DX11-Backend macht die Sonderregel nach (Hersteller 0x10DE: DXT1 nein, dann lädt der Lader DXT2 wie D3D8), oder die Sonderregel fällt in beiden Backends weg (auch DX8 lädt DXT1 dann auf NVIDIA als DXT1, wie auf AMD). Das Zweite ändert die DX8-Bilder auf NVIDIA, also vorher entscheiden, welches Bild das richtige ist. Für den Vergleich auf dem zweiten PC brauchen wir eins von beiden.
 
 ## Wichtige Funde aus dem bisherigen Umbau
 - **Bildschirmfilter und Kantenglättung:** Mit MSAA legt das Spiel keine Bildschirmkopie an, Schwarz-Weiß/Unschärfe/Überblenden sind dann aus. In DX11 kann man das MSAA-Bild per `ResolveSubresource` in die Kopie auflösen: dann gehen Filter auch mit Kantenglättung.
