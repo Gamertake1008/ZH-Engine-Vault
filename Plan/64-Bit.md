@@ -310,3 +310,36 @@ Gezählt aus `cmake/*.cmake`, `Dependencies/`, `dumpbin /dependents` der exe und
   - Unter x64 `MilesAudioDevice`, `Bink` und ihre Lader nicht übersetzen. `RTS_BUILD_OPTION_OPENAL` und `RTS_BUILD_OPTION_FFMPEG` dort erzwingen statt nur im Preset setzen.
   - `cmake/mingw.cmake:7-11` bricht bei 64 Bit ab (nur MinGW).
 - **Kein Ersatz nötig:** Alles außer Miles, Bink und D3D8/D3DX8 liegt als Quelle vor oder kommt aus Windows. Neue Lizenzpflichten bringen nur die beiden LGPL-DLLs (OpenAL Soft, FFmpeg): Lizenztext beilegen, DLLs austauschbar lassen.
+
+## Zeiger-Korrekturen außerhalb von Grafik und Logik (Kollege, 2026-12-09, Aufgaben A8–A10, `kollege/x64` `ab4fe73a9b`…`a2949f59ea`)
+Sechs Commits auf `kollege/x64`, keiner in Grafik oder Logik. Unter 32 Bit ändert sich am Verhalten nichts (bei MSVC x86 ist `uintptr_t` = `unsigned int`); das Spiel nutzt im Normalbetrieb keinen der geänderten Wege außer Registry und Thread-Griff.
+
+| Commit | Was |
+|---|---|
+| `ab4fe73a9b` WWLib | `registry.h/.cpp`: der Schlüssel ist `HKEY` statt `int` (vorher `C4311` bei `registry.cpp:82`). `thread.h/.cpp`: der Griff aus `_beginthread` ist `uintptr_t`, das Protokoll gibt ihn mit `%p` aus. |
+| `0937e09e95` debug | `debug_except.cpp:198`: Dialog-Funktion gibt `INT_PTR` zurück (`DLGPROC`). |
+| `447ee3ddd1` StackDump | Stapel-Ausgabe auch unter x64: `RtlCaptureContext` statt `__asm`, `STACKFRAME` mit AMD64-Registern (`Rip`/`Rsp`/`Rbp`), Kopie des Kontexts für `StackWalk64` (der Abwickler schreibt hinein), DbgHelp-Adressen als `DWORD64` (`DbgHelpLoader`: Typ `DbgHelpAddress`, Exportnamen nach Makro-Auflösung). Registerausgabe für x64 (Rip … R15), Adressen mit `%llX`. |
+| `bbbf3cee06` WWLib Except | dasselbe für `Except.cpp` (Typ `ImagehlpAddress`, Namenstabelle mit `…64`-Exporten unter `_IMAGEHLP64`, x64-Register und `FltSave`), `Stack_Walk(uintptr_t*…)`. |
+| `7dcb4dbc83` debug | `debug_stack`, `debug_except`, `debug_debug`: `uintptr_t`-Adressen, `_ReturnAddress()` statt `mov eax,[ebp+4]`, `__debugbreak()` statt `int 3`, `#undef StackWalk` (das SDK benennt sonst die Methode `DebugStackwalk::StackWalk` in `StackWalk64` um). |
+| `a2949f59ea` Except, debug | x87-Register (80 Bit) unter x64 exakt in `double` umrechnen (eine Rundung, gerade bei Gleichstand, NaN für Pseudo-Formate). |
+
+**Geprüft:**
+- **x87-Umrechnung:** eigenes Testprogramm (`D:/ZH-Messung/werkzeuge/x87-test/`), Funktion wörtlich aus `Except.cpp`, gegen `fld`/`fstp` der FPU. 10.001.820 Werte (Zufall, alle Grenzfälle: Denormale, Überlauf, Gleichstände, Pseudo-Formate), **0 anders**, 626.800 NaN gegen NaN.
+- **Absturzbericht alt gegen neu (32 Bit):** lokaler Test-Patch `absturz-test-apply.py` (WinMain, mit `ZH_TEST_CRASHREPORT`): StackDump, `FillStackAddresses` + `StackDumpFromAddresses`, `Stack_Walk` + `Lookup_Symbol`, `DebugStackwalk`, dann eine echte Zugriffsverletzung mit `DumpExceptionInfo` und `Exception_Handler`. Je exe zwei Läufe (Skripte `absturz-pruef.ps1`, `absturz-vergleich.py`). **Alt und neu geben dasselbe aus:** gleicher Aufbau, gleiche Zeilenzahl (18 bzw. 2.090 in `_except.txt`), Absturzort in beiden `exe+0x1dffa`, gleiche Bytes an EIP, gleiche Abschnitte. Anders sind nur Adressen (ASLR), Registerinhalte, Stapelinhalt und die gemessene CPU-Frequenz, und die sind schon zwischen zwei Läufen derselben exe anders. **Lücke:** Die Test-exes haben keine passende `.pdb`, deshalb lösen beide keine Namen auf (`<Unknown>`), und StackDump und `Stack_Walk` finden im Release-Bau ohne Rahmenzeiger nur das erste Glied. Die Namensauflösung ist damit nicht verglichen. Unter x64 kann der Bericht erst geprüft werden, wenn eine x64-exe läuft.
+- **x64-Bau danach** (`build-win64.cmd alles`, Auswertung `win64-fehler.py`): **208 → 22 Compiler-Fehler**, 0 Linker-Fehler. Außerhalb von Grafik und Werkzeugen bleibt nur `BezierSegment.h` (`d3dx8math.h`, Logik, Weg Schritt 9). Rest: `d3d8.h` im DX8-Kern (4) und die Werkzeuge (W3DView `GWL_WNDPROC`, `LPOFNHOOKPROC`, `DoModal`; WorldBuilder MFC `UINT_PTR`; GUIEdit `DLGPROC`; SurfaceOpsTest, MaterialTest, D3DXMathTest `d3d8.h`/`d3dx8math.h`).
+- **Replays und Bilder (32 Bit, `generalszh-a10.exe`):** alle 11 Prüf-Replays stumm **ohne Mismatch** (Kontrolle ohne `-mute` hörbar, 0,27), **streng 78/78** gegen `generalszh-ef7aeaca.exe` (gleicher Grafik-Stand). Danach gepusht.
+
+**Nur aufgeschrieben (Grafik, Logik, Werkzeuge):**
+- **Logik, sicher:** `PartitionManager.cpp:4064ff` und `SabotageInternetCenterCrateCollide.cpp:182/191` stecken Zahlen in `void*`-Nutzerdaten und lesen sie mit `(Int)(intptr_t)` bzw. `(UnsignedInt)(uintptr_t)` zurück. Unter x64 nur Warnung `C4312`, kein Fehler. Ebenso GUI- und GameSpy-Nutzerdaten.
+- **Logik:** 58 `C4267` (`size_t` → `Int`) in GameLogic, zum Beispiel Längen von Listen und Zeichenketten. Keine davon geht in eine Datei (siehe A11).
+- **Grafik:** `renderwindow.cpp:67` (`GWL_STYLE`, passt), `C4267` in WW3D2 (74).
+- **Werkzeuge:** `SetWindowLongPtr`/`GWLP_WNDPROC` (W3DView `ColorBar.cpp:216/239`, `ColorPicker.cpp:181/217`), `DLGPROC` mit `INT_PTR` (GUIEdit `WinMain.cpp:357/363`, `ColorDialog.cpp:277`), `UINT_PTR` für MFC-Zeitgeber (WorldBuilder `EditAction.cpp:53`, `EditCondition.cpp:65`).
+- **Vorhandene Fehler unter 32 Bit (nicht behoben, nur gemeldet):**
+  - `Except.cpp:142`: der Exportname heißt `"SymGetModuleBaseType"`, richtig wäre `"SymGetModuleBase"`. `_SymGetModuleBase` ist deshalb immer leer, `StackWalk` bekommt keine Modulbasis-Funktion.
+  - x86-Ausgabe der FPU-Register (`Except.cpp`, `debug_except.cpp`): `(double)(*(long double*)…)` liest nur 8 der 10 Byte, weil `long double` unter MSVC `double` ist. Die ausgegebenen Werte sind falsch. Unter x64 rechnet jetzt die exakte Umrechnung; für x86 dieselbe Funktion einsetzen wäre die Korrektur.
+
+### `__asm` (Aufgabe A10)
+Gezählt in allen Quellen außerhalb von `Dependencies/`:
+- **Tot** (nie übersetzt): nur VC6 (`_MSC_VER < 1300`): `crc.h`, `BaseFunctions.h`, `profile/internal.h`, `cpudetect.cpp`, `TARGA.cpp`, `Utility/*_x86asm.inl`, `intrin_compat.h`. Nur Intel-Compiler (`__ICL`): `vp.cpp`. `#if 0`: `matrix3d.cpp`, `quat.cpp`. Abgeschaltet: `wwmemlog.cpp` (`MEMLOG_USE_FASTCRITICALSECTION 0`), `mpu.cpp` (`ASM_RDTSC` definiert, nie benutzt). `profile_funclevel.cpp` (`_penter`, nur `HAS_PROFILE`, x86 nackte Funktion; unter x64 bräuchte es `/Gh` mit eigener Assembler-Datei).
+- **Lebendig:** nur der Absturzbericht (StackDump, `Except.cpp`, `debug_debug.cpp`, `debug_stack.cpp`), ersetzt wie oben, geprüft wie oben.
+- **Logik, nur aufgeschrieben:** `wwmath.h` (`fast_float_floor`/`fast_float_ceil`/`Float_To_Long`, unter MSVC x86 `__asm` mit FPU-Rundungsmodus). Unter x64 der C++-Zweig. Ob der bitgleich rechnet, ist Teil von A5 (x64math).
