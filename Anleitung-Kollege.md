@@ -37,6 +37,7 @@ Wir haben **keine Spieldateien verändert** — alle Änderungen stecken im Code
 - Keine Spieldateien, keine exe, keine Replays mit fremden Namen ins Code-Repo.
 
 ## Was der Kollege NICHT machen soll (gilt seit 2026-12-08, bis es hier gelöscht wird)
+> **Seit 2026-12-09 abends teilweise aufgehoben:** Der Kollege macht DirectX 11 weiter, siehe „Übergabe DirectX 11 an den Kollegen“ weiter unten. Was dort steht, gilt vor diesem Abschnitt.
 Der Haupt-PC macht DirectX 11 (Weg Schritt 5 in [[Plan/DirectX11]] ist bis auf Bezier fertig, die Textur-Schatten sind repariert, Weg Schritt 6 läuft). **Achtung beim Zusammenführen von `kollege/x64` (seit 2026-12-08, `dx11` `f7ab5c44f`):** Der DX8-Teil ist die eigene Bibliothek `z_ww3d2_dx8`. `d3d8lib` hängt nicht mehr an `core_wwcommon` und `corei_gameengine_public`, Tastatur und Maus nehmen `deps_dinput`. Wer eine neue exe oder ein Werkzeug baut, muss `z_ww3d2_dx8` dazu verlinken. Seit `ef7aeacaa` gibt es die zweite exe `generalszh-dx11.exe` (Ziel `z_generals_dx11`, Renderer `z_ww3d2_d3d11`); beide Spiel-exe entstehen aus der Funktion `add_game_executable` in `GeneralsMD/Code/Main/CMakeLists.txt`. Die Schalter heißen jetzt `Render_Is_Windowed`/`Render_Preserve_FPU` (`ww3d.h`). Prüfung danach: `python scripts/renderer/d3d8-readers.py`. Der Kollege macht seit 2026-12-08 die **64-Bit-Vorarbeit** (Nutzer, [[Entscheidungen]]). Damit nichts kollidiert:
 - **Nicht auf den Zweig `dx11` pushen** und nichts in `dx11` zusammenführen. Eigene Arbeit nur auf `kollege/<thema>`, die 64-Bit-Vorarbeit auf `kollege/x64`. Ist ein Teil fertig und geprüft, im Vault in [[Plan/64-Bit]] eintragen; der Haupt-PC sieht den Diff durch und führt ihn in `dx11` zusammen.
 - **Engine-Code nur auf `kollege/x64` und nur für die 64-Bit-Vorarbeit.** Ohne Absprache nicht anfassen:
@@ -136,6 +137,71 @@ Es gelten alle Regeln oben (nicht auf `dx11` pushen, Grafik und Logik nur aufsch
 **Teil A: 64-Bit (Zweig `kollege/x64`), weiter wo offen**
 22. **A3 weiter:** Warum antwortet `isCurrentlyPlaying` bei OpenAL anders als bei Miles? Ursache finden und beschreiben (welche Klänge, wann, Zeitpunkt des Endes eines Klangs). Nur beschreiben, ob und wie man es angleicht; der Logik-nahe Teil (`GameAudio.cpp`, `AudioEventRTS.cpp`) bleibt beim Haupt-PC.
 23. **A4 Rest:** Alt+Tab während Ton läuft, Wechsel des Ausgabegeräts (Kopfhörer an/ab) während des Spiels, ein Gefecht von einer Stunde: hörbar, kein Absturz, kein Mismatch.
+
+## Übergabe DirectX 11 an den Kollegen (Nutzer, 2026-12-09 abends)
+Der Haupt-PC pausiert (Nutzungslimit). **Bis der Haupt-PC sich zurückmeldet, macht der Kollege DirectX 11 weiter: Weg Schritt 6g4–6g9 und Schritt 7** ([[Plan/DirectX11]], [[Plan/Roadmap]]). Dafür gilt ab jetzt anders als oben im Abschnitt „Was der Kollege NICHT machen soll“:
+- Der Kollege **darf Grafik-Code ändern** (`WW3D2/Backend/D3D11Backend.cpp`, `Core/Libraries/Source/Render/` mit `Shaders/`, `W3DEffects`, CMake) **und auf `dx11` pushen**. Nur er, solange der Haupt-PC pausiert. Kommt der Haupt-PC zurück, liest er zuerst diesen Abschnitt und die Einträge in [[Plan/DirectX11]], dann wird abgesprochen, wer weitermacht.
+- Weiter **nicht** anfassen: das DX8-Backend (`Backend/DX8*.cpp`, außer lokalen Test-Patches), den Spielcode außerhalb des Renderers, die Logik. Braucht ein Effekt dort eine Änderung: aufschreiben, nicht machen. Ausnahme: toter Code, auf den die Regel unten zeigt.
+- Die 64-Bit-Arbeit bleibt auf `kollege/x64`, nicht mit `dx11` vermischen.
+- Nicht ohne den Nutzer: Weg Schritt 8 (WorldBuilder), 9 (Retail-Schalter), 10 (D3D8 löschen), Etappe 3b.
+- Kein Übersetzer, nirgends: Jeder Effekt bekommt eigene HLSL-Shader, kein Nachbau von D3D8-Aufrufen ([[Entscheidungen]]). Keine Abkürzungen, Determinismus ist heilig, nie `-noaudio`.
+
+### Stand beim Übergeben
+- `dx11` = Engine `d6dedd2a4` (nach 6g3, gepusht). Fertig: 6a–6f, 6g1 Gelände, 6g2 Straßen/Brandflecken, 6g3 Nebel-Durchgang und Schichten (Shroud, Uferwellen, Wolken auf Modellen, Maske).
+- Was noch fehlt, meldet die DX11-exe im Protokoll (`ZH_D3D11_LOG=<Datei>`) einmal als `missing: effect` mit Funktionsname. Bei 6g3 waren das noch: `Set_Shroud_Colour_Layer`, `Create_Tree_Shader`, `Begin_Trees`/`Draw_Trees`/`End_Trees`, `Draw_Water`, `Draw_Water_Grid`, `Begin/End_Water_Edge_Alpha`, die Stencil- und Schatten-Funktionen, Punkt-Sprites, Smudges, Graustufen, Blenden, Bildschirmfilter, Szenen-Durchgänge, Drahtgitter, flaches Gelände, Gelände-Partikel.
+
+### Zuerst lesen
+1. [[Plan/DirectX11]], Weg Schritt 6: **6f** (Gerätezustand `DrawDevice`), **6g** (Aufbau der Effekte, projizierte Schichten), **6g1–6g3** (Funde).
+2. [[Wissen/D3D8-Verhalten]] (Texturfilter, Festfunktion, Shader ps.1.x), [[Plan/Effekte]] (was jeder Effekt in D3D8 tut), [[Plan/Szene-und-Schatten]] (Stencil, Schatten), [[Technik-Fallen]].
+3. Im Code: `Backend/DX8Effects.cpp` (die Vorlage, Funktion für Funktion) und `Backend/D3D11Backend.cpp` ab „Terrain (Shaders/Terrain.hlsl)“ und „Layers on W3D materials“ (so sehen fertige Effekte aus).
+
+### So geht ein Teilschritt (so lief 6g1–6g3)
+1. **Lesen:** die Funktionen des Teilschritts in `DX8Effects.cpp` ganz, dazu jeden Gerätezustand, den sie setzen (`SetRenderState`, `SetTextureStageState`, Texturen, Shader). Aufschreiben, was danach **stehen bleibt** (D3D8 setzt oft nichts zurück, z. B. die Brandflecken).
+2. **Bauen in `D3D11Backend.cpp`:** `DrawDevice` genau dort ändern, wo D3D8 das Gerät ändert (gleiche Reihenfolge, gleiche Bedingungen). Ein Effekt merkt sich in `ActiveEffect`, welche Shader die Zeichnungen nehmen; `Draw_Shaders` wählt sie. Neue Shader nach `Core/Libraries/Source/Render/Shaders/<Effekt>.hlsl`, Varianten (Alpha-Test …) über Defines in `Render/CMakeLists.txt`, Bytecode-Arrays in `Render/Include/Render/W3DEffects.h` / `Render/Source/W3DEffects.cpp`. Eigene Konstanten in b2, Vertex-Teil wenn möglich aus `W3DVertex.hlsli` oder `Layers.hlsli`. Neuer Zustand, der die Pipeline ändert (Stencil …), gehört in den Pipeline-Schlüssel.
+   - Oft reicht der Material-Shader (6g3 brauchte keinen neuen Shader): erst prüfen, ob die Kombination schon geht.
+   - Rechnet D3D8 etwas auf der CPU (Matrizen), dieselben Schritte in derselben Reihenfolge, damit die Bits gleich sind (`Projected_Layer_Matrix`).
+   - Toter Code (nie erreicht) wird nicht nachgebaut und beim Umbau der Datei gelöscht, z. B. `W3DShaderManager::setShroudTex` (keine Aufrufer) in 6g4.
+3. **Bauen:** beide Ziele, `z_generals` (DX8) und `z_generals_dx11`, Preset `win32`, Release.
+4. **Prüfen:** 
+   - Test-DX8-exe: `python Werkzeuge/effekte_aus.py <engine> --keep <alle Effekte, die DX11 schon kann>,<die neuen>`, DX8 bauen, exe als `generalszh-6g-dx8.exe` in den Testordner, dann `git checkout` von `Backend/DX8Effects.cpp` und `Backend/DX8Backend.cpp`. Die `--keep`-Liste von 6g3 steht in [[Plan/DirectX11]], 6g3.
+   - DX11-exe als `generalszh-6g-dx11.exe` daneben.
+   - `ZH_TEST_NO_EFFECTS=1`, dann `multi-check.ps1 -BaseExe generalszh-6g-dx8.exe -PortExe generalszh-6g-dx11.exe` mit den 9 Prüf-Replays und Frames wie in 6g1 (70 Bilder; dazu die neuen Prüfstellen aus Aufgabe 19).
+   - **Erwartet:** gleich bis auf den bekannten Rest der trilinearen Mischung (auf AMD 0,1–0,3 % der Pixel um 1 Stufe, verstreut übers Gelände, messung-wasser 4200 zwei Einzelpixel). Alles andere ist ein Fehler: Unterschied ausschneiden, eingrenzen (Testeinbauten wie [[Werkzeuge/gelaende_teil_test.py]]), Ursache finden. Nicht als „Rundung“ abtun, ohne es gemessen zu haben.
+   - Vor dem Urteil im Bild ansehen, ob der Effekt in den Prüf-Frames überhaupt vorkommt (Zählung aus Aufgabe 18).
+5. **DX8 unverändert:** DX8-exe sauber neu bauen (ohne Test-Patch), `python scripts/renderer/d3d8-readers.py` OK, `count-d3d-terms.py` Ziel 22, DX8-exe gegen die vorige DX8-exe messung1 gleich.
+6. **Festhalten:** Commit je Teilschritt (`[DX11] Step 6gN: …`, Englisch wie die bisherigen), `git pull --rebase`, push auf `dx11`. Im Vault: Abschnitt 6gN in [[Plan/DirectX11]] (was gebaut, Funde, wie geprüft, Ergebnis mit Zahlen), Haken in [[Plan/Roadmap]]. Vault ist CRLF.
+7. Test-exe und Bilder danach löschen.
+
+### NVIDIA: drei Dinge, die auf AMD gemessen sind
+- **Trilinear (Aufgabe 20 zuerst!):** Die Mischung der Mip-Stufen im Shader (`sampleStage`) ist nach D3D8 auf AMD gebaut. Mischt D3D8 auf NVIDIA anders, weicht dort das ganze Gelände ab, und kein 6g-Vergleich auf NVIDIA ist aussagekräftig. Darum Aufgabe 20 vor 6g4. Weicht NVIDIA ab: aufschreiben, mit Messwerten, **nicht** den Shader auf NVIDIA umbauen (dann hätten wir zwei Regeln); Entscheidung mit dem Nutzer.
+- **DXT1 als DXT2 (B12):** Die DX8-exe lädt auf NVIDIA DXT1-Texturen als DXT2, DX11 nicht. Für die Vergleiche die Test-DX8-exe zusätzlich mit dem lokalen Test-Patch `nvhack-test-apply.py` bauen und mit `ZH_TEST_NO_NV_DXT1=1` laufen lassen ([[Plan/DirectX11]], Prüflücken), sonst sind die Unterschiede nicht zu trennen.
+- **Kantenglättung:** Die gammakorrekte Auflösung ist der AMD-Treiber unter D3D8. Vergleiche ohne Kantenglättung; mit Kantenglättung nur messen und aufschreiben.
+
+### Zuerst: Aufgabe 24, der 16-Bit-Rest (vor 6g4)
+24. **Warum weichen 16-Bit-Texturen um 1 Stufe ab?** Fund beim Prüfen von 6g3 ([[Plan/DirectX11]], 6g3, „Neuer Fund“): Seit der Nebel-Durchgang (Textur R5G6B5) gezeichnet wird, haben auch bitter-winter, wellen, lights-out 0,1–0,27 % Pixel um 1. Vermutung: D3D8 macht aus einem 16-Bit-Texel erst 8 Bit je Kanal (`(v<<3)|(v>>2)`, 6 Bit: `(v<<2)|(v>>4)`) und filtert/mischt dann, D3D11 rechnet mit `v/31` genau.
+   - **Prüfen mit `materialtest`** (AMD-Ergebnis bisher: Szene `mipfilter` 202 Pixel Rest, nur R5G6B5/A1R5G5B5): eine Szene, die eine 16-Bit-Textur **mit etwas multipliziert** (Vertexfarbe 0,5 oder Mischung mit dem Bild) und bilinear zwischen zwei Texeln liest, alle 32 bzw. 64 Stufen. D3D8 gegen D3D11 nativ und gegen D3D11 mit Textur als B8G8R8A8 (Texel per Bit-Wiederholung umgewandelt).
+   - **Wenn die Vermutung stimmt:** In `Render/Source/TextureFormat.cpp` gibt es schon `TextureConversion` (für fehlende Formate wird umgewandelt). R5G6B5, A1R5G5B5, X1R5G5B5 und A4R4G4B4 dann immer als B8G8R8A8 mit Bit-Wiederholung speichern (Sperren/Schreiben der Textur muss weiter im 16-Bit-Format für das Spiel gehen, das macht die Umwandlung schon für den Ersatzfall; nachsehen). Danach `materialtest` alle Szenen, die 9 Prüf-Replays: Erwartet **0 Pixel** bei bitter-winter, wellen, lights-out und deutlich weniger bei den anderen. Messen auf NVIDIA allein reicht nicht für die Entscheidung (DX8 auf NVIDIA kann anders umwandeln): Ergebnis aufschreiben, der Haupt-PC prüft auf AMD nach. Wenn auf beiden gleich: committen.
+   - Stimmt die Vermutung nicht: Messwerte aufschreiben, weiter mit 6g4; der Rest bleibt offen.
+
+### Hinweise zu den einzelnen Teilschritten
+- **6g4 Bäume:** `Create_Tree_Shader`, `Begin_Trees`/`Draw_Trees`/`End_Trees`, dazu `Set_Shroud_Colour_Layer` (nur im Baum-Weg, `DX8Effects.cpp` bei den Bäumen). Der Baum-Vertex-Shader ist in D3D8 vs.1.1-Bytecode (`treesShader` in `DX8Effects.cpp`): seine Befehle Zeile für Zeile als HLSL nachbauen, Konstanten (ab c4 die Matrix) genau wie `Begin_Trees` sie setzt. `setShroudTex` löschen.
+- **6g5 Wasser:** `Draw_Water`, `Draw_Water_Grid`, `Begin/End_Water_Edge_Alpha`. Fluss mit dem alten Pixel-Shader (ps.1.x, Befehle in [[Plan/Effekte]] und [[Wissen/D3D8-Verhalten]]), Fläche, Gitter. ps.1.x rechnet mit eigener Genauigkeit (Sättigung je Befehl): genau nachbauen. Prüfstellen messung-wasser, winding-river, wellen, Gitter aus Aufgabe 19.
+- **6g6 Stencil und Schatten:** Stencil in den Pipeline-Schlüssel, Referenzwert als Gerätezustand. Umrisse hinter Gebäuden (`Set_Stencil`, `Draw_Occluded_Colour`), Volumen-Schatten (`Begin_Shadow_Volumes` …, `Draw_Shadow_Fill`), Textur-Schatten (`Begin/End_Projected_Shadow`, Render-Ziel aus 6e). Was dazu in [[Plan/Szene-und-Schatten]] steht, gilt.
+- **6g7:** Punkt-Sprites (Schnee: DX11 hat keine, also ein Viereck je Punkt im Vertex- oder Geometrie-Teil; Größe genau wie D3D8 `POINTSIZE`/`POINTSCALE`), Smudges (`Begin_Smudges` bekommt die Bildschirmkopie, Alpha nur aus den Vertices), Graustufen, Blenden, Gelände-Partikel.
+- **6g8:** Bildschirmfilter (Schwarz-Weiß, Zoom-Unschärfe, Überblenden; nur Zwischensequenzen und Debug, Prüfung über Test-Patches `grayscale-test.patch`, `fade-test.patch`), Szenen-Durchgänge, Drahtgitter (`wireframe-test.patch`), dazu `Copy_Back_Buffer_Scaled` (offen seit 6e).
+- **6g9 flaches Gelände** (`Begin_Flat_Terrain`).
+- Nach 6g: Menü mit Kulisse (Aufgabe 21), das Protokoll darf kein `missing:` mehr haben (außer Teil-Löschen, kommt nicht vor).
+
+### Weg Schritt 7: DX8 gegen DX11, alle Karten
+- Werkzeuge: `scripts/renderer/all-maps.py` (62 Mehrspielerkarten, `--campaign` 85 Kampagnenkarten) und das Vergleichs-Werkzeug aus B14 (`kollege/werkzeuge`), dazu alle Replays aus `Replays/`.
+- Auf NVIDIA mit dem DXT1-Test-Patch (oben). Jede Abweichung über dem Trilinear-Rest: Karte, Frame, Ausschnitt, Ursache in [[Plan/DirectX11]], Schritt 7.
+- **Fertig erst, wenn** auch auf AMD gelaufen; das macht der Haupt-PC, wenn er zurück ist. Den Haken in der Roadmap setzt erst er.
+
+### Offen vom Haupt-PC (nicht vergessen, nicht nötig für 6g)
+- Ursache des 16-Bit-Rests (Aufgabe 24, [[Wissen/D3D8-Verhalten]], Texturfilter).
+- `Set_Texture_LOD` ist in den Prüf-Replays immer 0, also ungeprüft.
+- Menü mit Kulisse fehlt in DX11 (B13).
+
 
 Weg Schritt 5 und alles an DirectX 11 macht der Haupt-PC; die 64-Bit-Vorarbeit (Ton, Videos, Code, x64-Build) macht seit 2026-12-08 der Kollege (Nutzer, [[Entscheidungen]]). Den eigenen Launcher (Etappe 6) baut der Kollege erst, wenn der Engine-Umbau so weit ist (Nutzer, 2026-12-07).
 
