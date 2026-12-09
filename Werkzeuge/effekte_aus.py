@@ -1,8 +1,15 @@
 # TEST ONLY: makes the DX8 backend skip what the DX11 backend does not do yet (the effects of
 # Weg Schritt 6g, point sprites, draws from memory) when ZH_TEST_NO_EFFECTS=1, so both exe
 # draw the same and the normal draws (models, 2D) can be compared pixel for pixel.
+# Usage: effekte_aus.py <engine> [--keep Name,Name,...]
+#   --keep: the effects the DX11 backend already has; DX8 keeps drawing them, so they are
+#   compared too (e.g. --keep Begin_Terrain,End_Terrain,Reset_Terrain_Stages,Write_Colour_Without_Alpha).
 import re, sys
 root = sys.argv[1] + '/Core/Libraries/Source/WWVegas/WW3D2/Backend/'
+keep = []
+if len(sys.argv) > 2:
+    assert len(sys.argv) == 4 and sys.argv[2] == '--keep', sys.argv
+    keep = sys.argv[3].split(',')
 effects = '''Draw_Water Draw_Water_Grid Begin_Shroud_Pass Set_Shroud_Layer End_Shroud Set_Shroud_Colour_Layer
 Set_Cloud_Layer End_Cloud_Layer Begin_Mask_Pass End_Mask_Pass Begin_Terrain End_Terrain Begin_Flat_Terrain
 Begin_Road End_Road Begin_Scorches Reset_Terrain_Stages Draw_Monochrome Draw_Cross_Fade Draw_Motion_Blur
@@ -12,6 +19,9 @@ End_Terrain_Particles Create_Tree_Shader Begin_Trees Draw_Trees End_Trees Begin_
 Begin_Wireframe_Terrain End_Wireframe_Terrain Set_Stencil Disable_Stencil Draw_Occluded_Colour
 Begin_Shadow_Volumes Set_Shadow_Volume_Back_Faces End_Shadow_Volumes Draw_Shadow_Fill Begin_Projected_Shadow
 End_Projected_Shadow'''.split()
+for n in keep:
+    assert n in effects, ('not an effect of the list', n)
+effects = [n for n in effects if n not in keep]
 helper = '''
 // TEST ONLY (effekte-aus-test.patch)
 #include <cstdlib>
@@ -36,4 +46,4 @@ def patch(path, names):
     open(path, 'w', encoding='utf-8', newline='').write(s)
 patch(root + 'DX8Effects.cpp', effects)
 patch(root + 'DX8Backend.cpp', ['Draw_Points', 'Draw_User_Primitives'])
-print('ok')
+print('ok, kept: ' + (', '.join(keep) if keep else 'none'))

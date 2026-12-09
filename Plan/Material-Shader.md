@@ -134,8 +134,9 @@ Rechnung: UV = (Zeile 0 · Eingabe, Zeile 1 · Eingabe). **Projiziert** (Screen,
 | `lighting` | 2 Pixel, höchstens 1 Stufe |
 | `texcoord` | 0,3 %, höchstens 1 Stufe |
 | `w3d` | 0,049 %, höchstens 2 Stufen |
+| `mipfilter` | 202 Pixel, höchstens 1 Stufe (nur 16-Bit-Formate) |
 
-Die Reste sind Rundung der Grafikkarte (Festfunktion gegen Shader), keine Regel. Die drei Ausblend-Kacheln sehen deutlich verschieden aus (bei 0x60 verschwindet die Kachel ganz), ein fester Wert fiele also sofort auf.
+Die Reste sind Rundung der Grafikkarte (Festfunktion gegen Shader), keine Regel. **Trilinear** (Mip-Filter LINEAR auf einer Stufe, `W3DMaterialDraw::trilinear`) mischt der Shader die zwei Mip-Stufen selbst (`sampleStage` in `W3DPixel.hlsli`), weil der D3D11-Treiber anders mischt als D3D8 ([[Wissen/D3D8-Verhalten]], Texturfilter). Die drei Ausblend-Kacheln sehen deutlich verschieden aus (bei 0x60 verschwindet die Kachel ganz), ein fester Wert fiele also sofort auf.
 Die Position rechnet der Shader mit einer Matrix `worldViewProjection`, die die CPU als `(Welt·Ansicht)·Projektion` bildet (wie D3D8, [[Wissen/D3D8-Verhalten]]); `worldView` bleibt für Licht, Mapper und Nebel. Im Spiel (Weg 6f): 9 Prüf-Replays DX8 gegen DX11 mit derselben Rundung wie hier, Einzelheiten in [[Plan/DirectX11]].
 
 ## Offen

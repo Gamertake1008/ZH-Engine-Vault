@@ -9,6 +9,11 @@ Die Eigenheiten der W3D-Klassen selbst (`ShaderClass`, Mapper, Licht) stehen in 
 - **ZBIAS:** je Stufe **2 Einheiten des D24-Tiefenpuffers + 0,15 × Tiefensteigung**. In DX11: `DepthBias = -2·ZBIAS`, `SlopeScaledDepthBias = -0,15·ZBIAS`. Das Spiel benutzt ZBIAS 8 (Wasserspuren) und 7 (Drahtgitter in `W3DScene`). Achtung: hängt in D3D8 vom Treiber ab. Ziel ist „gleich wie das Original auf diesem Rechner“.
 - **MIN/MAG-Filter ohne Mip** und **Punktfilter auf exakter Texelgrenze:** siehe [[Technik-Fallen]].
 
+## Texturfilter
+- **Trilinear (MIPFILTER LINEAR) mischt D3D8 linear:** Anteil der zweiten Stufe = Bruchteil des LOD (`materialtest --scene mipfilter`, Mess-Kacheln mit einfarbigen Stufen schwarz/weiß: LOD 0,245 → 63, 0,508 → 129, 0,752 → 191). **D3D11 auf demselben AMD-Treiber kürzt die Mischung:** bis LOD ≈ 0,09 nur Stufe 0, ab ≈ 0,91 nur Stufe 1, dazwischen steiler (LOD 0,245 → 46, 0,752 → 207). Mit anisotropem Sampler (Faktor 1, 2 oder 16) nicht besser. Gelöst im Shader ([[Entscheidungen]]): beide Stufen bilinear lesen und mit `CalculateLevelOfDetailUnclamped` mischen → alle 48 Mess-Kacheln exakt gleich.
+- **Rest bei 16-Bit-Texturen:** In der Szene `mipfilter` bleiben 202 Pixel um 1 Stufe, nur bei R5G6B5 und A1R5G5B5, fast immer eine Stufe zu hell. Kein Gleichstand beim Runden (ein Abzug von 1e-4 ändert nichts), kein gröberer Anteil (auf 1/256 gerundet ändert nichts). Woher genau, ist offen. Im Spiel: das Gelände (A1R5G5B5), 0,1–0,3 % der Pixel um 1.
+- **Bilinear vergrößert** ist bei allen nativen Formaten gleich (Szene `textureformat`), **Mip-Filter POINT** auch (Szene `resources`).
+
 ## Feste Grafik-Pipeline (Festfunktion)
 - **Stufe ohne Textur:** Liest die **Farb**-Rechnung die Textur, ist die ganze Stufe aus. Auf Stufe 0 heißt das: nur Vertexfarbe, alles danach entfällt. Liest nur die **Alpha**-Rechnung die Textur, liest sie 0. Argumente, die die Rechnung nicht benutzt, zählen nicht. Das Spiel hat beide Fälle.
   - **Ausnahme Bump (BUMPENVMAP…) ohne Textur:** Die Stufe bleibt an, die fehlende du/dv-Textur liest 0 (keine Verschiebung), die nächste Stufe läuft normal.
