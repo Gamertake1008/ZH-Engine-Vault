@@ -26,41 +26,73 @@ Basis: Vanilla Zero Hour + eigene Engine (Fork TheSuperHackers). Siehe [[Entsche
 ## Etappe 3 — Grafik: echtes DirectX 11 (läuft, Zweig `dx11`)
 Plan und Stand: [[Plan/DirectX11]]. Bis zur Abnahme bleibt `main` (D3D8) spielbar.
 > **PRIO 1:** keine Abkürzungen, Zeit lassen ([[CLAUDE]]). Kein Übersetzer, nirgends ([[Entscheidungen]]).
-- [x] RHI + D3D11-Gerät, Bildvergleichs-Werkzeuge (Replay-Vergleich, `materialtest`, `surfaceopstest`, `imagediff`)
-- [x] Render-Bibliothek: Vertex- und Texturformate, Textur-/Puffer-Klassen, DeviceResources, SurfaceOps (alles gegen D3D8 geprüft)
-- [x] Spielcode greift nicht mehr am Wrapper vorbei aufs D3D8-Gerät zu; Puffer/Surfaces/Texturen sind neutrale `Renderer`-Handles (Replay-geprüft)
-- [x] Prüf-Bibliothek `core_render_check`: alles, was D3D8 nachbaut, ist vom Laufzeit-Code getrennt
-- [x] Zähler `count-d3d-terms.py` (Zeilen mit D3D-Begriffen im Spielcode; am Anfang 997, jetzt 25; aktuelle Zahl in [[Plan/DirectX11]])
-- [x] Gelesen und beschrieben: Wasser, Shader-Manager, `TerrainTex` ([[Plan/Effekte]]); Entwurf Material-Shader ([[Plan/Material-Shader]])
-- [x] Material-Shader `W3DMaterial.hlsl` in `core_render` gebaut, mit `materialtest` gegen echtes D3D8 geprüft
-- [x] Grundbegriffe in `Renderer` angelegt und im DX8-Backend umgesetzt, soweit sie nicht an Effekten hängen (Sperr-Flags, Vertex-Material, Lichter, Mapper, Farben, D3DX-Mathe, Vertex-Formate; [[Plan/DirectX11]], Weg Schritt 2)
-- [x] Erster Effekt: Wasser (`Renderer::Draw_Water`, `DX8Effects.cpp`, pixelgleich; [[Plan/Effekte]])
-- [x] Shader-Manager (Gelände, Straßen, Bildschirmfilter), `TerrainTex`, `W3DScene`, Schatten. Teile 4a–4e in [[Plan/Effekte]]; ✅ 4a alte Grafikkarten-Fassungen gelöscht, ✅ 4b projizierte Schichten auf Materialien, ✅ 4c1 Gelände, ✅ 4c2 Straßen, ✅ 4c3 flaches Gelände, ✅ 4c4 `TerrainTex`, ✅ 4d Bildschirmfilter, ✅ 4e Kartenerkennung (Mindestanforderung Feature-Level 11_0); `W3DScene` und Schatten gelesen, Umbau 4f–4j in [[Plan/Szene-und-Schatten]], ✅ 4f Totes gelöscht, ✅ 4g Szenen-Durchgänge, ✅ 4h Umrisse hinter Gebäuden, ✅ 4i Volumen-Schatten, ✅ 4j Textur-Schatten (danach Absturz-Reparatur großer Textur-Schatten)
-- [x] Weg Schritt 5: Spielcode Datei für Datei umstellen, jeweils Replay-pixelgleich. Zähler „Ziel“ 22 (nur noch Bezier), `DX8Wrapper`-Zeilen 0 (fertig 2026-12-08).
-  - ✅ `shader.cpp`, `texturefilter`, `formconv`, `dx8renderer`, `sortingrenderer`, kleine Reste (`camera`, `render2dsentence`, `W3DScreenshot`, `rddesc.h`), Farbmaske im Gelände
-  - ✅ Drahtgitter in `HeightMap` (`Renderer::Begin/End_Wireframe_Terrain`, Engine `41d17a78f`)
-  - ✅ Die 52 `DX8Wrapper`-Aufrufe in `W3DDisplay` waren toter `EXTENDED_STATS`-Code, gelöscht (Engine `4a2c44471`)
-  - ✅ Die übrigen 14 `DX8Wrapper`-Zeilen (neue `Renderer`-Funktionen, tote DX8-Bildstatistik gelöscht; Engine `aecb86c3a`)
-  - ✅ Unnötige Einbindungen von `dx8wrapper.h`/D3D8 entfernt (38 → 2, übrig Bezier; Engine `aecb86c3a`)
+- [x] **Vorarbeiten**
+  - [x] RHI + D3D11-Gerät, Bildvergleichs-Werkzeuge (Replay-Vergleich, `materialtest`, `surfaceopstest`, `imagediff`)
+  - [x] Render-Bibliothek: Vertex- und Texturformate, Textur-/Puffer-Klassen, DeviceResources, SurfaceOps (alles gegen D3D8 geprüft)
+  - [x] Spielcode greift nicht mehr am Wrapper vorbei aufs D3D8-Gerät zu; Puffer/Surfaces/Texturen sind neutrale `Renderer`-Handles (Replay-geprüft)
+  - [x] Prüf-Bibliothek `core_render_check`: alles, was D3D8 nachbaut, ist vom Laufzeit-Code getrennt
+  - [x] Zähler `count-d3d-terms.py` (Zeilen mit D3D-Begriffen im Spielcode; am Anfang 997, jetzt 22; aktuelle Zahl in [[Plan/DirectX11]])
+  - [x] Gelesen und beschrieben: Wasser, Shader-Manager, `TerrainTex` ([[Plan/Effekte]]); Entwurf Material-Shader ([[Plan/Material-Shader]])
+- [x] **Weg Schritt 1:** Material-Shader `W3DMaterial.hlsl` in `core_render` gebaut, mit `materialtest` gegen echtes D3D8 geprüft
+- [x] **Weg Schritt 2:** Grundbegriffe in `Renderer` angelegt und im DX8-Backend umgesetzt, soweit sie nicht an Effekten hängen ([[Plan/DirectX11]])
+  - [x] Sperr-Flags, Vertex-Material, Lichter, Texture-Mapper, Farben, eigene D3DX-Mathe, Vertex-Formate
+- [x] **Weg Schritt 3:** Erster Effekt Wasser (`Renderer::Draw_Water`, `DX8Effects.cpp`, pixelgleich; [[Plan/Effekte]])
+- [x] **Weg Schritt 4:** Shader-Manager, `TerrainTex`, `W3DScene`, Schatten ([[Plan/Effekte]], [[Plan/Szene-und-Schatten]])
+  - [x] 4a alte Grafikkarten-Fassungen gelöscht
+  - [x] 4b projizierte Schichten auf Materialien
+  - [x] 4c1 Gelände, 4c2 Straßen, 4c3 flaches Gelände, 4c4 `TerrainTex`
+  - [x] 4d Bildschirmfilter
+  - [x] 4e Kartenerkennung (Mindestanforderung Feature-Level 11_0)
+  - [x] 4f Totes gelöscht
+  - [x] 4g Szenen-Durchgänge
+  - [x] 4h Umrisse hinter Gebäuden
+  - [x] 4i Volumen-Schatten
+  - [x] 4j Textur-Schatten (danach Absturz-Reparatur großer Textur-Schatten)
+- [x] **Weg Schritt 5:** Spielcode Datei für Datei umstellen, jeweils Replay-pixelgleich. Zähler „Ziel“ 22 (nur noch Bezier), `DX8Wrapper`-Zeilen 0 (fertig 2026-12-08).
+  - [x] Kleine Dateien: `W3DStatusCircle`, `W3DSnow`, `W3DSmudge`, `W3DTreeBuffer`, `W3DTerrainParticles`
+  - [x] `shader.cpp`, `texturefilter`, `formconv`, `dx8renderer`, `sortingrenderer`, kleine Reste (`camera`, `render2dsentence`, `W3DScreenshot`, `rddesc.h`), Farbmaske im Gelände
+  - [x] Drahtgitter in `HeightMap` (`Renderer::Begin/End_Wireframe_Terrain`, Engine `41d17a78f`)
+  - [x] Die 52 `DX8Wrapper`-Aufrufe in `W3DDisplay` waren toter `EXTENDED_STATS`-Code, gelöscht (Engine `4a2c44471`)
+  - [x] Die übrigen 14 `DX8Wrapper`-Zeilen (neue `Renderer`-Funktionen, tote DX8-Bildstatistik gelöscht; Engine `aecb86c3a`)
+  - [x] Unnötige Einbindungen von `dx8wrapper.h`/D3D8 entfernt (38 → 2, übrig Bezier; Engine `aecb86c3a`)
   - Bezier (22 der 25 Zeilen) ist Spiellogik und bleibt bis Weg Schritt 9; Schritt 5 endet also bei 22, nicht bei 0.
-- [x] Textur-Schatten reparieren (Engine `47cd3c4fd`, [[Plan/Szene-und-Schatten]]). Prüfstellen a–e geprüft, Lage überall richtig. Offene Kleinigkeiten in [[Offene-Fragen]].
-- [ ] **Jetzt (Weg Schritt 6):** Natives `D3D11Backend.cpp` (✅ 6a Einbindungen, ✅ 6b vorkompilierte Kopfdatei, ✅ 6c Bau aufteilen, ✅ 6d Gerüst, ✅ 6e Ressourcen, ✅ 6f Materialien (Menü pixelgleich, Modelle bis auf Rundung gleich, Glättung, Mauszeiger, Gamma); **jetzt 6g Effekte**: ✅ 6g1 Gelände, ✅ 6g2 Straßen/Brandflecken, als Nächstes 6g3 Nebel/Schichten)
-  - Die 9 Teilschritte von 6g (Einzelheiten in [[Plan/DirectX11]]):
-    - ✅ 6g1 Gelände
-    - ✅ 6g2 Straßen, Drei-Wege-Kacheln, Brandflecken
-    - 6g3 Nebel-Durchgang und Schichten (Shroud, Uferwellen, Wolken auf Brücken, Überblend-Maske) – läuft
-    - 6g4 Bäume
-    - 6g5 Wasser (mit Rand-Alpha)
-    - 6g6 Stencil: Umrisse, Volumen-Schatten, Schatten-Füllung, Textur-Schatten, Bildschirm-Eckpunkte
-    - 6g7 Punkt-Sprites/Schnee, Smudges, Graustufen, Blenden, Gelände-Partikel
-    - 6g8 Bildschirmfilter, Szenen-Durchgänge, Drahtgitter
-    - 6g9 flaches Gelände
-- [ ] DX8-exe gegen DX11-exe pixelgleich (alle Karten, Multiplayer)
-- [ ] WorldBuilder (Zero Hour) auf DX11 (nach dem Spiel)
-- [ ] Checkpunkt: Prüflücken schließen (Referenzbilder mit DX8-exe), Retail-Schalter umlegen ([[Plan/DirectX11]], Weg Schritt 9)
-- [ ] D3D8/D3DX8 komplett löschen (auch Caps/Modi → DXGI)
+- [x] **Zwischenschritt:** Textur-Schatten reparieren (Engine `47cd3c4fd`, [[Plan/Szene-und-Schatten]]). Prüfstellen a–e geprüft, Lage überall richtig. Offene Kleinigkeiten in [[Offene-Fragen]].
+- [ ] **Weg Schritt 6 (jetzt):** Natives `D3D11Backend.cpp` ([[Plan/DirectX11]])
+  - [x] 6a Einbindungen
+  - [x] 6b vorkompilierte Kopfdatei
+  - [x] 6c Bau aufteilen (`z_ww3d2_dx8`)
+  - [x] 6d Gerüst, zweite exe `generalszh-dx11.exe`
+  - [x] 6e Ressourcen
+  - [x] 6f Materialien (Menü pixelgleich, Modelle bis auf Rundung gleich, Glättung, Mauszeiger, Gamma)
+  - [ ] 6g Effekte mit eigenen Shadern, 9 Teilschritte:
+    - [x] 6g1 Gelände (Engine `ca9d5cb3b`)
+    - [x] 6g2 Straßen, Drei-Wege-Kacheln, Brandflecken (Engine `b857c92ca`)
+    - [ ] 6g3 Nebel-Durchgang und Schichten (Shroud, Uferwellen, Wolken auf Brücken, Überblend-Maske) – läuft
+    - [ ] 6g4 Bäume
+    - [ ] 6g5 Wasser (mit Rand-Alpha)
+    - [ ] 6g6 Stencil: Umrisse, Volumen-Schatten, Schatten-Füllung, Textur-Schatten, Bildschirm-Eckpunkte
+    - [ ] 6g7 Punkt-Sprites/Schnee, Smudges, Graustufen, Blenden, Gelände-Partikel
+    - [ ] 6g8 Bildschirmfilter, Szenen-Durchgänge, Drahtgitter
+    - [ ] 6g9 flaches Gelände
+- [ ] **Weg Schritt 7:** DX8-exe gegen DX11-exe pixelgleich, automatisch per Skript (`all-maps.py`, `dx8-dx11-compare.ps1`)
+  - [ ] alle Mehrspieler-Karten an festen Stellen
+  - [ ] die Replays aus `Replays/` (Einheiten, Effekte in Bewegung)
+  - [ ] Kampagnenkarten (`all-maps.py --campaign`)
+- [ ] **Weg Schritt 8:** WorldBuilder (Zero Hour) auf DX11 (nach dem Spiel)
+- [ ] **Weg Schritt 9:** Checkpunkt vor dem Löschen ([[Plan/DirectX11]])
+  - [ ] Prüflücken schließen: Replays aufnehmen, Referenzbilder mit der DX8-exe, gegen DX11 vergleichen
+  - [ ] Retail-Schalter umlegen (dann rechnet Bezier ohne D3DX)
+- [ ] **Weg Schritt 10:** D3D8/D3DX8 komplett löschen (auch Caps/Modi → DXGI)
+- **Messungen des Kollegen für DirectX 11** ([[Anleitung-Kollege]], Teil B):
+  - [x] B12 D3D8-Antworten auf NVIDIA (NVIDIA lädt DXT1 als DXT2)
+  - [ ] B13 Erster Start der DX11-exe auf NVIDIA (Protokoll, `missing:`-Zeilen)
+  - [x] B14 Vergleichs-Werkzeug `dx8-dx11-compare.ps1`
+  - [x] B15 Test-Patches für Prüflücken (BumpEnv offen)
+  - [x] B16 Kampagnen-Ausreißer (Wanduhr beim Laden)
+  - [x] B17 Zeit je Logik-Tick der 8-Spieler-Replays
 
 ## Etappe 3b — Sichtbare Grafik-Verbesserungen (vorgezogen)
+Noch nicht in Teilschritte zerlegt: Das passiert, wenn Etappe 3 fertig ist. Bis dahin sind die Punkte unten die Schritte.
 Nutzer 2026-12-08: „Ja, vorziehen“ ([[Entscheidungen]]). Erst wenn Etappe 3 ganz fertig ist: Ab hier ändert sich das Bild absichtlich, gegen das Original wird nicht mehr verglichen. Jede Verbesserung bleibt abschaltbar, und mit allem aus muss das Bild weiter gleich DX11-Stand sein.
 - [ ] Erstes Ziel: Kantenglättung und anisotrope Filterung gut sichtbar und als Standard (beide gibt es schon in `Options.ini`; Kantenglättung wirkt, wenn sie in der Instanz-Datei steht, siehe Prüflücke in [[Plan/DirectX11]]). Die DX11-exe kann Kantenglättung schon (6f); mit DX11 können später auch die Bildschirmfilter mit Kantenglättung laufen.
 - [ ] **Grafik-Optionsmenü wie in AAA-Spielen** (Nutzerwunsch 2026-12-04, nur das Menü). Umsetzung direkt nach DirectX 11.
@@ -72,14 +104,37 @@ Nutzer 2026-12-08: „Ja, vorziehen“ ([[Entscheidungen]]). Erst wenn Etappe 3 
 ## Etappe 4 — 64 Bit
 **Vorarbeit macht der Kollege** auf `kollege/x64`, parallel zu DirectX 11 (Nutzer 2026-12-08): erst Ton (Ersatz für Miles), dann Videos (FFmpeg), Code 64-Bit-fest, x64-Build vorbereiten. Die 64-Bit-exe selbst erst nach Etappe 3.
 Plan: [[Plan/64-Bit]]. Braucht Etappe 3 fertig + Ersatz für Miles (Audio) und Bink (Video).
+- [x] 1. Messen (Basis `messung1`)
+- [ ] 2. Grafik auf DirectX 11 (Etappe 3, zwingend: kein 64-Bit-D3D8)
+- [ ] 3. Ton und Video ersetzen (Kollege, `kollege/x64`)
+  - [x] A1 Bestandsaufnahme (Ton, Video, 64-Bit-Hindernisse)
+  - [x] Tonbibliothek gewählt: OpenAL Soft (Nutzer)
+  - [x] OpenAL-Tongerät hinter Build-Schalter, geprüft
+  - [x] FFmpeg-Videos hinter Build-Schalter, Ton über OpenAL
+  - [x] A2 Hauptmenü mit FFmpeg wiederholbar
+  - [ ] A3 OpenAL mit hörbarem Ton (kein Mismatch; `isCurrentlyPlaying` antwortet anders als Miles, Ursache offen)
+  - [ ] A4 OpenAL im Alltag (offen: Alt+Tab, Gerätewechsel, 1 Stunde)
+- [ ] 4. Code 64-Bit-fest, x64-Build (Vorbereitung beim Kollegen, bauen und starten nach DirectX 11)
+  - [x] A5 FPU-Studie (Abweichung allein durch `Inv_Sqrt_Legacy`, bitgleicher Nachbau; offen nur die x64-C-Laufzeit)
+  - [x] A6 x64-Presets, erster x64-Bau mit Fehlerliste
+  - [x] A7 Drittbibliotheken für x64
+  - [x] A8 Zeiger in `int`/`long`/`DWORD` außerhalb von Grafik und Logik
+  - [x] A9 `GetWindowLong`/`SetWindowLong` auf `…Ptr`
+  - [x] A10 `__asm` außerhalb von Grafik und Logik ersetzt
+  - [x] A11 Dateiformate unter 32 und 64 Bit
+  - [ ] Zeiger, `__asm` und Dateiformate in Grafik und Logik (nach DirectX 11, Haupt-PC)
+  - [ ] x64-exe bauen und starten, alle Prüf-Replays ohne Mismatch
+- [ ] 5. Prüfen, was GeneralsX schon gelöst hat, bevor wir es selbst bauen
 
 ## Etappe 5 — Logik
+Noch nicht in Teilschritte zerlegt: Das passiert, wenn die Etappe dran ist (vorher messen). Bis dahin sind die Punkte unten die Schritte.
 - [ ] Pathfinding beschleunigen (zuerst die schnellere Wegfindung, die schon im Code steckt, per Retail-Kompatibilität AUS, dann eigene Algorithmen)
 - [ ] Mehrkern (deterministisch)
 - [ ] Logik/Render-Entkopplung → FPS-Limit weg
 - [ ] Mismatch-Ursachen fixen
 
 ## Etappe 6 — Launcher & Netzwerk
+Noch nicht in Teilschritte zerlegt: Das passiert, wenn die Etappe dran ist (vorher messen). Bis dahin sind die Punkte unten die Schritte.
 - [ ] Eigener Launcher: Installation, Updates, Prüfsummen, Spielstart
 - [ ] Netzcode für Radmin/Hamachi optimieren
 - [ ] Online-Lobby, wenn kostenlos machbar
@@ -92,4 +147,5 @@ Plan: [[Plan/64-Bit]]. Braucht Etappe 3 fertig + Ersatz für Miles (Audio) und B
   Kompatibilität mit dem Original ist egal: Alle spielen über unseren Launcher mit unseren Dateien. Wegen der Einheitenzahl erst nach 64 Bit und der Logik-Etappe.
 
 ## Etappe 7 — Inhalt
+Noch nicht in Teilschritte zerlegt: Das passiert, wenn die Etappe dran ist (vorher messen). Bis dahin sind die Punkte unten die Schritte.
 - [ ] Balance / neue Inhalte nach Wunsch der Community
