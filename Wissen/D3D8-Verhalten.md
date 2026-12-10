@@ -20,6 +20,7 @@ Die Eigenheiten der W3D-Klassen selbst (`ShaderClass`, Mapper, Licht) stehen in 
   - **Bump-Stufe und danach Stufe ohne Textur:** Der AMD-Treiber liefert Werte ohne Muster (undefiniert, auf anderen Karten vermutlich anders). In den gemessenen Replays kommt kein Bump-Zeichenaufruf vor ([[Plan/Zeichenzustaende]]); `W3DMaterial` lässt das Detail weg wie bei jeder fehlenden Detailtextur.
 - **Alpha aus, Farbe an:** Stufe 0 ergibt Alpha 1, spätere Stufen reichen das bisherige Alpha weiter.
 - **Texturkoordinaten auffüllen:** nach der letzten vorhandenen Komponente eine 1, dann Nullen: (u,1,0,0), (u,v,1,0), (u,v,w,1). Darum steht der Versatz der W3D-Mapper in der dritten Spalte.
+- **NaN in Texturkoordinaten** (gemessen AMD, materialtest Szene `nanuv`): Ohne Texturtransformation bleibt ein NaN in seiner Koordinate, sie liest wie 0, die andere Koordinate bleibt richtig; ±unendlich liest ebenso wie 0. Eine Multiplikation mit der Einheitsmatrix wäre nicht dasselbe (NaN × 0 = NaN steckt die andere an). Kommt im Spiel vor: `ZBValvStat.W3D` (Geländer, thefrontline).
 - **Fehlende Vertexfarbe:** Diffus weiß, Glanz schwarz. Soll das Licht eine fehlende Vertexfarbe als Quelle nehmen, nimmt D3D die **Materialfarbe**.
 - **Bildschirm-Eckpunkte (XYZRHW):** keine Texturmatrix, Projektion nur bei 3 oder 4 Komponenten, Nebel aus dem Alpha der Glanzfarbe.
 - **Entfernungs-Nebel:** Das Spiel schaltet ihn ein, wenn die Karte es kann. Die AMD-Karte kann es, also Abstand zur Kamera statt Tiefe.
