@@ -189,15 +189,15 @@ Es gelten alle Regeln oben (nicht auf `dx11` pushen, Grafik und Logik nur aufsch
 - Was sonst noch fehlt, meldet die DX11-exe im Protokoll (`ZH_D3D11_LOG=<Datei>`) als `missing: …`.
 
 ### Zusammenfassung für den, der weitermacht (Kollege, 2026-12-10)
-**Stand:** `dx11` = Engine `f103398c0`. Darin sind 6a–6f und 6g1–6g8 fertig und geprüft. Offen in Schritt 6 ist nur noch 6g9. Der Zweig `kollege/6g8` ist ganz in `dx11` aufgegangen; `haupt/6g8` wird nicht mehr gebraucht.
+**Stand:** `dx11` = Engine `ccb733dfe`. Darin sind 6a–6f und 6g1–6g9 fertig und geprüft, **Schritt 6 ist damit fertig**. (Nachtrag 2026-12-10: 6g9 flaches Gelände mit eigenem `FlatTerrain.hlsl`, Shader-Kennung 0xC00, geprüft über den Test-Patch [[Werkzeuge/flat-test.py]]; Einzelheiten in [[Plan/DirectX11]] beim 6g9-Eintrag.) Der Zweig `kollege/6g8` ist ganz in `dx11` aufgegangen; `haupt/6g8` wird nicht mehr gebraucht.
 
 **Seit der Übergabe erledigt** (Einzelheiten in [[Plan/DirectX11]]):
-- **6g8** (Eintrag 6g8): Bewegungsunschärfe und Schwarz-Weiß hatten eine gemeinsame Ursache. Nach der Bildschirmkopie fehlte der Zustand der Stufe 0 (Clamp, linear, ohne Mip). Profiler-Bilder: drei Fehler behoben, jetzt byte-gleich, wo die Eingänge gleich sind. Drahtgitter: 51 von 62 Bildern gleich, im Rest Linienpixel um eins verschoben (Prüflücke). **Shader-Kennungen:** 0x900 Wasser, 0xA00 `VertexAlpha`, 0xB00 `Monochrome`.
+- **6g8** (Eintrag 6g8): Bewegungsunschärfe und Schwarz-Weiß hatten eine gemeinsame Ursache. Nach der Bildschirmkopie fehlte der Zustand der Stufe 0 (Clamp, linear, ohne Mip). Profiler-Bilder: drei Fehler behoben, jetzt byte-gleich, wo die Eingänge gleich sind. Drahtgitter: 51 von 62 Bildern gleich, im Rest Linienpixel um eins verschoben (Prüflücke). **Shader-Kennungen:** 0x900 Wasser, 0xA00 `VertexAlpha`, 0xB00 `Monochrome`, 0xC00 flaches Gelände (6g9).
 - **Aufgabe 32** (Prüflücke „6g4 Bäume nicht immer wiederholbar“): Nur DX11 wackelt, die Eingaben je Bild sind gleich, die Ursache ist offen. `-MaxParallel 12` bleibt.
 - **`acht-farben-2`:** 0 Mismatch bis Frame 14023 (DX8 und DX11).
 
 **Als Nächstes, in dieser Reihenfolge:**
-1. **6g9 flaches Gelände** (Aufgabe 34, Zweig `kollege/6g9`). Kommt in keinem Prüf-Replay vor. Zuerst ein Test-Patch, der `Begin_Flat_Terrain` erzwingt, und mit der DX8-exe zeigen, dass es im Bild ist. Dann eigener HLSL-Shader und Prüfung wie 6g4. Das Muster ist [[Werkzeuge/baue-test-paar.sh]] (DX8-Keep-Liste um die Flat-Terrain-Funktionen erweitern), dann `6g-pruef.ps1` und [[Werkzeuge/lauf-gleich.py]] gegen den Lauf davor. **Der Pipeline-Schlüssel ist voll**: neuen Zustand nur aufschreiben, nicht selbst erweitern.
+1. ✅ **6g9 flaches Gelände** (Aufgabe 34, erledigt, `ccb733dfe`). Der Rest dieses Punkts gilt nicht mehr. Kommt in keinem Prüf-Replay vor. Zuerst ein Test-Patch, der `Begin_Flat_Terrain` erzwingt, und mit der DX8-exe zeigen, dass es im Bild ist. Dann eigener HLSL-Shader und Prüfung wie 6g4. Das Muster ist [[Werkzeuge/baue-test-paar.sh]] (DX8-Keep-Liste um die Flat-Terrain-Funktionen erweitern), dann `6g-pruef.ps1` und [[Werkzeuge/lauf-gleich.py]] gegen den Lauf davor. **Der Pipeline-Schlüssel ist voll**: neuen Zustand nur aufschreiben, nicht selbst erweitern.
 2. **Aufgabe 33:** Rest von 28 (x64-C-Laufzeit: `powf`-Ausreißer ansehen, die `(float)f(double)`-Wege) und von 29 (`dx8-dx11-compare.ps1` von `kollege/werkzeuge` erstmals mit der DX11-exe laufen lassen und nach `dx11` bringen). Das ist das Werkzeug für Schritt 7.
 3. **Weg Schritt 7:** alle Karten DX8 gegen DX11 auf NVIDIA (`all-maps.py`, `--campaign`, Replays aus `Replays/`). Den Haken setzt erst der Haupt-PC nach dem AMD-Lauf.
 4. **Aufgabe 21:** Menü mit Kulisse (DX11 ohne `-noShellMap`); im Protokoll darf kein `missing:` mehr stehen.
