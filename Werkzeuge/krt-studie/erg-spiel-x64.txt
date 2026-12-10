@@ -1,0 +1,75 @@
+10000000 Werte je Funktion (x86-spiel.bin gegen x64.bin)
+  sinf           anders:    827680 ( 8.2768 %), max 2130706035 ULP  [1 ULP: 26758, 2 ULP: 7492, 3 ULP: 4762, 4 ULP: 3570, ... groesser 3: 788668]
+       ang=array(-1.375866e+21, dtype=float32) -> np.float32(0.99999946) / np.float32(-0.9999345) (2130705324 ULP)
+       ang=array(-4.3184563e+23, dtype=float32) -> np.float32(-0.9999335) / np.float32(0.9999992) (2130705303 ULP)
+  cosf           anders:    827766 ( 8.2777 %), max 2130706423 ULP  [1 ULP: 26679, 2 ULP: 7345, 3 ULP: 4668, 4 ULP: 3446, ... groesser 3: 789074]
+       ang=array(-1.2235297e+24, dtype=float32) -> np.float32(-0.99999636) / np.float32(0.9999715) (2130705893 ULP)
+       ang=array(-3.688462e+32, dtype=float32) -> np.float32(-0.99998313) / np.float32(0.9999443) (2130705215 ULP)
+  tanf           anders:    839991 ( 8.3999 %), max 2362312424 ULP  [1 ULP: 20942, 2 ULP: 7405, 3 ULP: 4845, 4 ULP: 3422, ... groesser 3: 806799]
+       ang=array(1.78425e+36, dtype=float32) -> np.float32(154352.83) / np.float32(-5.6277027) (2294993497 ULP)
+       ang=array(-9.2043005e+18, dtype=float32) -> np.float32(7152.66) / np.float32(-85.39361) (2290765519 ULP)
+  acosf          anders:    111942 ( 1.1194 %), max 1 ULP  [1 ULP: 111942]
+       one=array(-0.66897905, dtype=float32) -> np.float32(2.3036306) / np.float32(2.3036308) (1 ULP)
+       one=array(-0.7067386, dtype=float32) -> np.float32(2.355674) / np.float32(2.3556738) (1 ULP)
+  asinf          anders:    953719 ( 9.5372 %), max 1 ULP  [1 ULP: 953719]
+       one=array(0.95575655, dtype=float32) -> np.float32(1.272221) / np.float32(1.2722211) (1 ULP)
+       one=array(-0.9935323, dtype=float32) -> np.float32(-1.4570011) / np.float32(-1.457001) (1 ULP)
+  atanf          anders:         2 ( 0.0000 %), max 1 ULP  [1 ULP: 2]
+       y=array(-0.343541, dtype=float32) -> np.float32(-0.33090916) / np.float32(-0.33090913) (1 ULP)
+       y=array(0.2482146, dtype=float32) -> np.float32(0.24329758) / np.float32(0.24329759) (1 ULP)
+  atan2f         anders:       148 ( 0.0015 %), max 1 ULP  [1 ULP: 148]
+       y=array(1.1689964e-27, dtype=float32) x=array(1.1859641e-23, dtype=float32) -> np.float32(9.856929e-05) / np.float32(9.85693e-05) (1 ULP)
+       y=array(-1.6034634e+18, dtype=float32) x=array(1.6651112e+22, dtype=float32) -> np.float32(-9.629768e-05) / np.float32(-9.6297685e-05) (1 ULP)
+  powf           anders:       660 ( 0.0066 %), max 1 ULP  [1 ULP: 660]
+       pb=array(7056.9873, dtype=float32) pe=array(0.8596108, dtype=float32) -> np.float32(2033.8304) / np.float32(2033.8303) (1 ULP)
+       pb=array(1.2956628, dtype=float32) pe=array(0.22790575, dtype=float32) -> np.float32(1.06081) / np.float32(1.0608099) (1 ULP)
+  expf           anders:       656 ( 0.0066 %), max 1 ULP  [1 ULP: 656]
+       e=array(19.531132, dtype=float32) -> np.float32(3.0357274e+08) / np.float32(3.035727e+08) (1 ULP)
+       e=array(-18.158142, dtype=float32) -> np.float32(1.3002268e-08) / np.float32(1.3002267e-08) (1 ULP)
+  logf           anders:       966 ( 0.0097 %), max 1 ULP  [1 ULP: 966]
+       lp=array(365600.72, dtype=float32) -> np.float32(12.809297) / np.float32(12.809298) (1 ULP)
+       lp=array(0.98715764, dtype=float32) -> np.float32(-0.012925533) / np.float32(-0.012925534) (1 ULP)
+  (f)sin(d)      anders:    820641 ( 8.2064 %), max 2130706035 ULP  [1 ULP: 19716, 2 ULP: 7494, 3 ULP: 4764, 4 ULP: 3571, ... groesser 3: 788667]
+       ang=array(-1.375866e+21, dtype=float32) -> np.float32(0.99999946) / np.float32(-0.9999345) (2130705324 ULP)
+       ang=array(-4.3184563e+23, dtype=float32) -> np.float32(-0.9999335) / np.float32(0.9999992) (2130705303 ULP)
+  (f)cos(d)      anders:    820513 ( 8.2051 %), max 2130706423 ULP  [1 ULP: 19424, 2 ULP: 7346, 3 ULP: 4666, 4 ULP: 3449, ... groesser 3: 789077]
+       ang=array(-1.2235297e+24, dtype=float32) -> np.float32(-0.99999636) / np.float32(0.9999715) (2130705893 ULP)
+       ang=array(-3.688462e+32, dtype=float32) -> np.float32(-0.99998313) / np.float32(0.9999443) (2130705215 ULP)
+  (f)tan(d)      anders:    838772 ( 8.3877 %), max 2362312424 ULP  [1 ULP: 19724, 2 ULP: 7406, 3 ULP: 4842, 4 ULP: 3425, ... groesser 3: 806800]
+       ang=array(1.78425e+36, dtype=float32) -> np.float32(154352.83) / np.float32(-5.6277027) (2294993497 ULP)
+       ang=array(-9.2043005e+18, dtype=float32) -> np.float32(7152.66) / np.float32(-85.39361) (2290765519 ULP)
+  (f)acos(d)     anders:         0 ( 0.0000 %), max 0 ULP  []
+  (f)asin(d)     anders:         0 ( 0.0000 %), max 0 ULP  []
+  (f)atan(d)     anders:         0 ( 0.0000 %), max 0 ULP  []
+  (f)atan2(d,d)  anders:         0 ( 0.0000 %), max 0 ULP  []
+  sin            anders:    235813 ( 2.3581 %), max 1 ULP  [1 ULP: 235813]
+       dang=array(0.83583212) -> np.float64(0.7418547547121425) / np.float64(0.7418547547121426) (1 ULP)
+       dang=array(466.05456543) -> np.float64(0.8906863620703882) / np.float64(0.8906863620703881) (1 ULP)
+  cos            anders:    236713 ( 2.3671 %), max 1 ULP  [1 ULP: 236713]
+       dang=array(-4.2645883) -> np.float64(-0.4329841161060444) / np.float64(-0.43298411610604437) (1 ULP)
+       dang=array(811.29748535) -> np.float64(0.7202867458150508) / np.float64(0.7202867458150507) (1 ULP)
+  tan            anders:    336009 ( 3.3601 %), max 1 ULP  [1 ULP: 336009]
+       dang=array(-4.2492857) -> np.float64(-2.00272459917809) / np.float64(-2.0027245991780904) (1 ULP)
+       dang=array(-0.71593572) -> np.float64(-0.8699026795241304) / np.float64(-0.8699026795241305) (1 ULP)
+  acos           anders:    591850 ( 5.9185 %), max 1 ULP  [1 ULP: 591850]
+       done=array(-0.16834903) -> np.float64(1.7399508766829543) / np.float64(1.7399508766829546) (1 ULP)
+       done=array(-0.09602046) -> np.float64(1.6669649527864248) / np.float64(1.666964952786425) (1 ULP)
+  asin           anders:   1108632 (11.0863 %), max 1 ULP  [1 ULP: 1108632]
+       done=array(0.99637437) -> np.float64(1.485616231465421) / np.float64(1.4856162314654209) (1 ULP)
+       done=array(-0.76005256) -> np.float64(-0.8633939926576838) / np.float64(-0.8633939926576839) (1 ULP)
+  atan           anders:      4018 ( 0.0402 %), max 1 ULP  [1 ULP: 4018]
+       y=array(0.40327197, dtype=float32) -> np.float64(0.38332385727397944) / np.float64(0.3833238572739794) (1 ULP)
+       y=array(2.6192405, dtype=float32) -> np.float64(1.2060860552031378) / np.float64(1.206086055203138) (1 ULP)
+  atan2          anders:      8297 ( 0.0830 %), max 1 ULP  [1 ULP: 8297]
+       y=array(-831.4878, dtype=float32) x=array(248.96973, dtype=float32) -> np.float64(-1.2798654895906048) / np.float64(-1.2798654895906045) (1 ULP)
+       y=array(-3.5388922e-10, dtype=float32) x=array(-6.0030457e-12, dtype=float32) -> np.float64(-1.5877577645404906) / np.float64(-1.5877577645404903) (1 ULP)
+  pow            anders:     13560 ( 0.1356 %), max 1 ULP  [1 ULP: 13560]
+       pb=array(73019.43, dtype=float32) pe=array(0.54853797, dtype=float32) -> np.float64(465.3509932762982) / np.float64(465.35099327629825) (1 ULP)
+       pb=array(2.7673361e-06, dtype=float32) pe=array(55.37044, dtype=float32) -> np.float64(1.7968616257711333e-308) / np.float64(1.796861625771134e-308) (1 ULP)
+  exp            anders:     67422 ( 0.6742 %), max 1 ULP  [1 ULP: 67422]
+       e=array(4.9673805, dtype=float32) -> np.float64(143.6501060505627) / np.float64(143.65010605056267) (1 ULP)
+       e=array(1.8582874e-09, dtype=float32) -> np.float64(1.0000000018582875) / np.float64(1.0000000018582873) (1 ULP)
+  log            anders:       431 ( 0.0043 %), max 1 ULP  [1 ULP: 431]
+       lp=array(1.3141199, dtype=float32) -> np.float64(0.2731671906579422) / np.float64(0.27316719065794215) (1 ULP)
+       lp=array(0.9880221, dtype=float32) -> np.float64(-0.012050224192168913) / np.float64(-0.012050224192168914) (1 ULP)
+  (f)pow(f,f)    anders:         0 ( 0.0000 %), max 0 ULP  []

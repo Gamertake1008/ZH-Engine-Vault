@@ -87,7 +87,7 @@ Plan und Stand: [[Plan/DirectX11]]. Bis zur Abnahme bleibt `main` (D3D8) spielba
 - **Messungen des Kollegen für DirectX 11** ([[Anleitung-Kollege]], Teil B):
   - [x] B12 D3D8-Antworten auf NVIDIA (NVIDIA lädt DXT1 als DXT2)
   - [x] B13 Erster Start der DX11-exe auf NVIDIA (kein Absturz, Menü ohne Kulisse gleich DX8; **mit Kulisse fehlt das Menü in DX11**, nach 6g wieder prüfen)
-  - [x] B14 Vergleichs-Werkzeug `dx8-dx11-compare.ps1`
+  - [x] B14 Vergleichs-Werkzeug `dx8-dx11-compare.ps1` (seit 2026-12-10 auf `dx11` `3776434f1`, erstmals mit DX11-exe gelaufen)
   - [x] B15 Test-Patches für Prüflücken (BumpEnv offen)
   - [x] B16 Kampagnen-Ausreißer (Wanduhr beim Laden)
   - [x] B17 Zeit je Logik-Tick der 8-Spieler-Replays
@@ -122,6 +122,7 @@ Plan: [[Plan/64-Bit]]. Braucht Etappe 3 fertig + Ersatz für Miles (Audio) und B
   - [x] A4 OpenAL im Alltag: Alt+Tab und Gerätewechsel in Ordnung, Replay ohne Mismatch (Gefecht kürzer als 1 Stunde, vom Nutzer so festgelegt; Aufgabe 23)
 - [ ] 4. Code 64-Bit-fest, x64-Build (Vorbereitung beim Kollegen, bauen und starten nach DirectX 11)
   - [x] A5 FPU-Studie (Abweichung allein durch `Inv_Sqrt_Legacy`, bitgleicher Nachbau; offen nur die x64-C-Laufzeit)
+  - [x] x64-C-Laufzeit (Aufgabe 33, Kollege, `kollege/x64` `827ae72d3`): `float`-Mathe in der x86-Form, bitgleich bis auf `atan2` (1 in ~1 Mrd., Entscheidung Nutzer offen, [[Plan/64-Bit]])
   - [x] A6 x64-Presets, erster x64-Bau mit Fehlerliste
   - [x] A7 Drittbibliotheken für x64
   - [x] A8 Zeiger in `int`/`long`/`DWORD` außerhalb von Grafik und Logik

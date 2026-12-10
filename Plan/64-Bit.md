@@ -476,6 +476,30 @@ Gesucht: alles, was roh (Speicherabbild einer Struktur) in Spielstände, Replays
 - **Umgesetzt vom Haupt-PC** (Engine `5237ce110`, siehe unten): `Inv_Sqrt_Legacy` im `#else`-Zweig als dieser Nachbau, `Float_To_Long` im `#else`-Zweig mit `lrintf`/`lrint`. x86 nimmt weiter den Assembler.
 - **Prüflücke, bleibt offen:** Diese Messung läuft in 32 Bit, also mit der x86-C-Laufzeit. Unter x64 rechnet die x64-C-Laufzeit; nach Teil 2 weichen dort `sinf`/`cosf` (0,13 %), `asinf` (6,4 %), `acosf` (1,9 %), `sin`/`cos`/`tan`/`asin`/`acos` (3–8 %, je 1 ULP) und einzelne `powf`-Werte ab. Ob die Logik das trifft, zeigt erst die echte x64-exe mit den 11 Replays. Falls ja: für die betroffenen Funktionen GameMath (`gm_*`) nehmen, das ist auf beiden Architekturen gleich, muss dann aber auch in 32 Bit genommen werden (bricht die CRC zu Retail, `BaseDefines.h:39-41`).
 
+## x64-C-Laufzeit (Kollege, 2026-12-10, Aufgabe 33 = Rest von 28, `kollege/x64` `827ae72d3`)
+**Ergebnis:** Unter x64 rechnet die Logik mit anderen `float`-Winkelfunktionen als unter x86. Fast alles lässt sich bitgleich machen, nur `atan2` nicht ganz.
+- **Ursache:** Unter x86 definiert der Header der C-Laufzeit (`corecrt_math.h`, `#if !_M_X64…`) `acosf`, `asinf`, `atan2f`, `atanf`, `cosf`, `expf`, `log10f`, `logf`, `powf`, `sinf`, `tanf` (und `ceilf`, `floorf`, `fmodf`, `sqrtf` …) als Hülle: `return (float)sin(_X);`. Unter x64 sind es eigene `float`-Funktionen, die anders runden.
+- **Wo die Logik sie ruft** (Stand `dx11` `ccb733dfe`, Logik = `GameLogic`, `Common`, Lib, WWMath):
+  - `Lib/Trig.cpp` `Sin`/`Cos`/`Tan`/`ACos`/`ASin` = `sinf`… (56 `Sin`, 53 `Cos`, 5 `ACos`, 3 `ASin` in der Logik).
+  - `WWMath::Sinf`/`Cosf` in den Drehungen von `Matrix3D`, `Matrix3`, `Vector3` (`Rotate_X/Y/Z`, `Make_*_Rotation`, `Set`), damit in jeder Objekt-Ausrichtung; dazu `DynamicShroudClearingRangeUpdate`, `NeutronMissileSlowDeathUpdate`.
+  - Die Tabellen von `WWMath::Init` (`_FastAcosTable`, `_FastAsinTable`, `_FastSinTable`, `_FastInvSinTable`): `acos(cv)` mit `float cv` nimmt die `float`-Fassung. Unter x64 sind 19, 74 und 4 von je 1024 Einträgen anders.
+  - Nicht betroffen: `WWMath::Sin/Cos/Atan2/Acos/Asin(float)` (schon `(float)f((double)x)`), `Sqrt` (exakt), `Ceil`/`Floor`, `WWMath::Pow(Real, 2)` (`PartitionManager`, `BuildAssistant`, `POWTruckAIUpdate`: über alle 2³² `float` gleich und exakt `x*x`). Direkte Aufrufe der C-Laufzeit gibt es in der Logik keine.
+- **Gemessen** (Werkzeuge in [[Werkzeuge/krt-studie/krt-studie.cpp]] und daneben; gleiche Compiler-Schalter wie das Spiel `/O2 /Ob2 -MD -std:c++20`; x86 mit `setFPMode`, das ändert hier nichts):
+  - 10 Mio. Werte je Funktion, ¾ im Spielbereich: `sinf`/`cosf` 0,13 % anders (1 ULP), `asinf` 6,5 %, `acosf` 2 %, `powf`/`expf`/`logf`/`atan2f` unter 0,01 %. Für riesige Winkel (beliebige Bits) bis zum Vorzeichen anders. Die `double`-Fassungen weichen um 1 ULP ab (`sin` 2,4 %, `asin` 11 %). [[Werkzeuge/krt-studie/erg-spiel-x64.txt]]
+  - Unter x86 ist `sinf(x)` in allen 10 Mio. Werten bitgleich `(float)sin((double)x)`, ebenso `cosf`, `tanf`, `acosf`, `asinf`, `atanf`, `atan2f`, `powf` (passt zum Header).
+  - **`(float)f((double)x)` über alle 2³² `float`-Bitmuster, x86 gegen x64:** `acos`, `asin`, `atan`, `exp`, `log` überall gleich. `sin` gleich bis Betrag 872.448, `cos` bis 1.019.904, `tan` bis 247.808. `pow` mit 4,3 Mrd. Zufallspaaren gleich.
+  - **`atan2` nicht ganz:** 4 von 4,3 Mrd. Zufallspaaren im Spielbereich runden in `float` anders (z. B. `atan2(-1588.3928, -1121.971)` = -2.1857755 gegen -2.1857753). Dort liegt das `double`-Ergebnis (1 ULP anders) genau an einer Rundungsgrenze von `float`. Nachbauen ginge nur mit dem x86-Algorithmus.
+  - x87-Wege `Sinf_Legacy`/`Cosf_Legacy` (x86) gegen `(float)sin/cos((double)x)` (x64): gleich bis Betrag 9.792 bzw. 1.019.904.
+  - Die Winkel der Logik bleiben weit darunter: Ausrichtungen in ±π; der größte Fall ist `FloatUpdate` (Bildnummer × 0,0515, nur Darstellung), nach 1 Mio. Bildern 51.500.
+  - Die alten `powf`-„Ausreißer“ aus A5 waren ein Messfehler: `float`-Ergebnisse als `double` verglichen, an 1,4e-45 gegen 0 wird daraus ein riesiger ULP-Abstand. In `float` höchstens 1 ULP.
+- **Umgesetzt auf `kollege/x64` `827ae72d3`** (Mathe-Bibliotheken, keine Logik-Datei): überall, wo ohne `USE_DETERMINISTIC_MATH` eine `float`-Funktion der C-Laufzeit gerufen wird, steht jetzt die x86-Form `(float)f((double)x)`:
+  - `wwmath.h`: `Powf`, `Acosf`, `Asinf`, `Atanf`, `Atan2f`, `Cosf`, `Sinf`, `Tanf`, `Expf`, `Log10f`, `Logf` und die `#else`-Zweige von `Cosf_Legacy`/`Sinf_Legacy`.
+  - `Trig.cpp`: `Sin`, `Cos`, `Tan`, `ACos`, `ASin`.
+  - `wwmath.cpp` (`WWMath::Init`): die drei Tabellen.
+  - Unter x86 ist das derselbe Code (so steht es im Header). **Geprüft:** 11 Prüf-Replays bis zum Schluss-Frame mit DX8- und DX11-exe: 22/22 ohne Mismatch. x64: `core_libraries` und `core_wwmath` übersetzen, `Trig.cpp.obj` ruft `sin`/`cos`/`tan`/`acos`/`asin`, kein `sinf`.
+- **Für den Haupt-PC:** `827ae72d3` lässt sich so übernehmen (drei Dateien, nur Mathe-Bibliotheken).
+- **Offen, Entscheidung Nutzer:** `atan2` (29 Aufrufe in der Logik, u. a. `Locomotor` je Bild und Einheit) bleibt unter x64 in etwa 1 von 1 Mrd. Aufrufen 1 ULP anders. Wege: (a) so lassen (32- und 64-Bit-Replays laufen dann selten auseinander), (b) `gm_atan2f` aus GameMath auf beiden Architekturen (bricht die CRC zu Retail, `BaseDefines.h:39-41`), (c) nur unter x64 `gm_atan2f` (gleich häufig anders wie (a), aber plattformfest). Prüfbar wird es erst mit der echten x64-exe nach Weg Schritt 9.
+
 ## Umgesetzt vom Haupt-PC (2026-12-10, Engine `5237ce110`, in `dx11` zusammengeführt)
 Die Vorschläge aus A5 und A11 in Logik und Mathe. Die Grafik ist nicht angefasst (dort arbeitet der Kollege an DirectX 11).
 - **`wwmath.h`:** `Inv_Sqrt_Legacy` rechnet ohne Assembler die x87-Schritte in `float` (Nachbau aus A5). `Float_To_Long` (float und double) rundet ohne Assembler mit `lrintf`/`lrint` wie `fistp`. Unter x86 bleibt der Assembler.
@@ -495,7 +519,7 @@ Die Vorschläge aus A5 und A11 in Logik und Mathe. Die Grafik ist nicht angefass
   - ✅ `acht-farben-2` (Kollege, 2026-12-10 nachts, RTX 3060): `dx11` `8f502e53b` (also mit `5237ce110` und `xferUser` typsicher), `sync-pruef.ps1` bis Frame 14023, DX8-exe und DX11-exe: beide **0 Mismatch**, Schlussbild aufgenommen (je 497 s).
 - **Offen:**
   - `.w3d`-Größen in `w3d_file.h` (Grafik, wenn DirectX 11 fertig ist).
-  - Die x64-C-Laufzeit (Prüflücke aus A5, erst mit der echten x64-exe).
+  - Die x64-C-Laufzeit (Prüflücke aus A5): ✅ gemessen und bis auf `atan2` bitgleich gemacht, siehe „x64-C-Laufzeit“ (Aufgabe 33).
 
 ## `xferUser` typsicher (Haupt-PC, 2026-12-10 nachts, Engine `8f502e53b` auf `dx11`)
 - **Was:** In `Xfer.h` gibt es neben `virtual void xferUser( void *, Int )` eine Schablone `xferUser( Type *, Int )`. Sie greift bei jedem typisierten Aufruf (alle 270), prüft beim Übersetzen und reicht an die alte Funktion weiter. Zur Laufzeit ändert sich nichts.
