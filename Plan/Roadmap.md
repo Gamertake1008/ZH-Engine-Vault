@@ -122,7 +122,7 @@ Plan: [[Plan/64-Bit]]. Braucht Etappe 3 fertig + Ersatz für Miles (Audio) und B
   - [x] A4 OpenAL im Alltag: Alt+Tab und Gerätewechsel in Ordnung, Replay ohne Mismatch (Gefecht kürzer als 1 Stunde, vom Nutzer so festgelegt; Aufgabe 23)
 - [ ] 4. Code 64-Bit-fest, x64-Build (Vorbereitung beim Kollegen, bauen und starten nach DirectX 11)
   - [x] A5 FPU-Studie (Abweichung allein durch `Inv_Sqrt_Legacy`, bitgleicher Nachbau; offen nur die x64-C-Laufzeit)
-  - [x] x64-C-Laufzeit (Aufgabe 33, Kollege, in `dx11` `ddf189767`): `float`-Mathe in der x86-Form, bitgleich bis auf `atan2` (1 in ~1 Mrd., Entscheidung Nutzer offen, [[Plan/64-Bit]])
+  - [x] x64-C-Laufzeit (Aufgabe 33, Kollege, in `dx11` `ddf189767`): `float`-Mathe in der x86-Form, bitgleich bis auf `atan2` (1 in ~1 Mrd.). Entschieden 2026-12-10: jetzt so lassen, mit `RETAIL_COMPATIBLE_GAME=OFF` GameMath für die ganze Logik-Mathe; GameMath-`float`-Funktionen x86/x64 über alle Eingaben bitgleich geprüft ([[Plan/64-Bit]])
   - [x] A6 x64-Presets, erster x64-Bau mit Fehlerliste
   - [x] A7 Drittbibliotheken für x64
   - [x] A8 Zeiger in `int`/`long`/`DWORD` außerhalb von Grafik und Logik
