@@ -508,3 +508,12 @@ Die Vorschläge aus A5 und A11 in Logik und Mathe. Die Grafik ist nicht angefass
   `RadiusDecal` wäre gemeldet worden, ist aber seit `5237ce110` kein `xferUser`-Typ mehr.
 - **Geprüft:** 10 Prüf-Replays bis zum Ende: 0 Mismatch.
 - **Neue Stellen:** Wer einen neuen Typ roh speichern will, muss ihn trivial kopierbar machen oder mit Begründung und Größen-Assert in `XferUserBytes` eintragen.
+
+## Laden aus Replay-Spielständen: Ursache genauer (Haupt-PC, 2026-12-10 nachts, nur aufgeschrieben)
+- Wer bei einem Spielstand mitspielt, steht nur bei Gefechten (`GAME_SKIRMISH`) im Spielstand: `GameStateMap.cpp` (um Zeile 445) schreibt dann `TheSkirmishGameInfo` mit, sonst nichts.
+- Ein Replay läuft als `GAME_REPLAY`, die Spieler kommen aus `TheRecorder->getGameInfo()` (`GameLogic.cpp` um Zeile 1249). Ein Spielstand aus einem Replay enthält deshalb keine Spieler.
+- Beim Laden baut `loadQueuedSaveGame` ein Einzelspieler-Spiel auf. Dessen Teams passen nicht zu den gespeicherten, deshalb meldet `TeamFactory::xfer` den Fehler.
+- Im Originalspiel kann man in einem Replay nicht speichern, das Menü bietet es nicht an. Es ist also kein Fehler für Spieler, nur eine Lücke für unsere Spielstand-Prüfung.
+- **Möglicher Weg (offen, braucht Entscheidung):** Unter `GAME_REPLAY` die Spieler aus `TheRecorder->getGameInfo()` als `SkirmishGameInfo` mitschreiben und so laden, als wäre es ein Gefecht.
+  - Alte Spielstände sind nicht betroffen: Spielstände aus Replays lassen sich heute ohnehin nicht laden.
+  - Vorher zu klären: Woher kennt der Ladevorgang den Spielmodus, bevor er diesen Block liest? Und läuft die Logik nach dem Laden als Gefecht gleich weiter wie im Replay?
