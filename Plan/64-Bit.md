@@ -492,8 +492,8 @@ Die Vorschläge aus A5 und A11 in Logik und Mathe. Die Grafik ist nicht angefass
 - **Geprüft:**
   - 10 Prüf-Replays (alle aus A5 außer `acht-farben-2`, das nur auf dem zweiten PC liegt) mit `sync-pruef.ps1` bis zum Schluss-Frame: **0 Mismatch**.
   - Dasselbe mit einer Test-exe, in der alle sechs `_M_IX86`-Zweige von `wwmath.h` aus sind (also die x64-Wege in 32 Bit): ebenfalls **0 Mismatch**.
+  - ✅ `acht-farben-2` (Kollege, 2026-12-10 nachts, RTX 3060): `dx11` `8f502e53b` (also mit `5237ce110` und `xferUser` typsicher), `sync-pruef.ps1` bis Frame 14023, DX8-exe und DX11-exe: beide **0 Mismatch**, Schlussbild aufgenommen (je 497 s).
 - **Offen:**
-  - `acht-farben-2` gegenprüfen (Kollege).
   - `.w3d`-Größen in `w3d_file.h` (Grafik, wenn DirectX 11 fertig ist).
   - Die x64-C-Laufzeit (Prüflücke aus A5, erst mit der echten x64-exe).
 
