@@ -130,6 +130,8 @@ Plan: [[Plan/64-Bit]]. Braucht Etappe 3 fertig + Ersatz für Miles (Audio) und B
   - [x] A10 `__asm` außerhalb von Grafik und Logik ersetzt
   - [x] A11 Dateiformate unter 32 und 64 Bit
   - [x] Logik und Mathe: `Inv_Sqrt_Legacy`/`Float_To_Long` ohne x87, CRC- und Spielstand-Stellen, `static_assert` (Haupt-PC 2026-12-10, in `dx11` `5237ce110`, 10 Replays ohne Mismatch, auch mit den x64-Zweigen)
+  - [x] Spielstände: Laden wendet nichts doppelt an, Laden + Speichern ist im Logik-Teil byte-gleich (Haupt-PC 2026-12-10, `dx11` `041e00c16`, [[Plan/64-Bit]])
+  - [ ] Spielstand aus dem Replay gegen den ersten geladenen: weitere Lade-Fehler (Untersuchung läuft, [[Plan/64-Bit]])
   - [ ] Zeiger, `__asm` und Dateiformate in der Grafik (nach DirectX 11, Haupt-PC; `.w3d`-Größen)
   - [ ] x64-exe bauen und starten, alle Prüf-Replays ohne Mismatch
 - [ ] 5. Prüfen, was GeneralsX schon gelöst hat, bevor wir es selbst bauen

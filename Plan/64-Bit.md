@@ -542,7 +542,7 @@ Die Vorschläge aus A5 und A11 in Logik und Mathe. Die Grafik ist nicht angefass
   - Schalter: `ZH_TEST_SAVE_AT` und `ZH_TEST_SAVE_NAME` speichern bei Frame N und beenden das Spiel. `ZH_TEST_SAVE_AFTER_LOAD` speichert direkt nach `-loadsave`.
   - **Falle:** Den `-loadsave`-Pfad mit Leerzeichen in Anführungszeichen setzen. Sonst hängt das Spiel an einer unsichtbaren Fehlermeldung.
 
-## Laden war nicht wiederholbar: Reparaturen (Haupt-PC, 2026-12-10 nachts, Zweig `haupt/lade-doppelt` `6a602ad8a`, NICHT in `dx11`)
+## Laden war nicht wiederholbar: Reparaturen (Haupt-PC, 2026-12-10, Engine `041e00c16` auf `dx11`)
 - **Prüfweg:** Spielstand laden, sofort speichern (B), noch einmal laden und speichern (C), dann B mit C vergleichen. Vorher wuchsen dabei Spieler-Block und Partition bei jedem Laden.
 - **Gefunden und behoben** (je Generals und Zero Hour). Muster: Beim Laden baut der Konstruktor die Objekte neu auf, und dabei wird etwas noch einmal angewendet, was der Spielstand schon enthält.
   - `RadarUpgrade`: `addRadar` hat doppelt gezählt (Radar blieb nach Zerstörung aller Radargebäude). Beim Laden wird nicht mehr gezählt.
@@ -553,11 +553,24 @@ Die Vorschläge aus A5 und A11 in Logik und Mathe. Die Grafik ist nicht angefass
   - `Player::xfer`: Die Upgrade-Liste drehte sich bei jedem Laden um. Nach dem Laden wird sie wieder zurückgedreht.
   - `TeamPrototype::xfer`: Die beim Laden erzeugten Teams standen umgekehrt. Sie stehen jetzt in der gespeicherten Reihenfolge.
   - `AIUpdate::loadPostProcess`: Die Zielzelle bewegter Einheiten mit gerader Grundfläche wanderte je Laden eine Zelle weiter. Behoben mit einem Viertel statt der Hälfte der Zelle.
-- **Geprüft:**
-  - `messung1` (Frame 600) und `tournament-city` (Frame 3000): B → C in allen Logik-Blöcken byte-gleich.
-  - 10 Replays ohne Mismatch. Ein Lauf mit Stand bis Shroud (7 fertig, 0 Mismatch). Der Lauf mit dem Endstand wurde beim Herunterfahren abgebrochen.
-- **Offen:**
-  - Den Lauf mit dem Endstand wiederholen, dann aus den „wip“-Commits einen sauberen Commit machen und nach `dx11` zusammenführen.
-  - A → B (Spielstand aus dem Replay gegen den ersten geladenen) unterscheidet sich noch stark: TeamFactory ab Byte 1 (Zähler 0x1a → 0x1b), Spieler, GameLogic (Größe −946 Byte bei `tournament-city`). Noch nicht untersucht, ob das am Wechsel von Replay zu Gefecht liegt oder ein weiterer Fehler ist.
-  - Nur Darstellung: Der Zähler der Zeichenobjekt-IDs steigt je Laden (+576 bei `messung1`), GhostObject weicht stark ab.
-- **Werkzeuge** (`Werkzeuge/spielstand/`): `savetest.py apply|revert` (Speicher-Test-Patch), `savediff.py` (vergleicht Blöcke), `blkdump.py` (zeigt Bytes eines Blocks).
+- **Geprüft** (Endstand, 2026-12-10):
+  - Ganzer Bau (`build-all.cmd`) ohne Fehler.
+  - 10 Prüf-Replays mit `sync-pruef.ps1` bis zum Schluss-Frame: **0 Mismatch**. (Der Lauf aus der Nacht war beim Herunterfahren nach 140 s abgebrochen worden, sein „kein Mismatch“ galt nicht.)
+  - Spielstand-Rundweg mit `rundweg.ps1`: `messung1` (Frame 600) und `tournament-city` (Frame 3000), B → C in allen Logik-Blöcken byte-gleich. Anders bleiben nur der Zeitstempel (GameState), 2 Byte in GameStateMap und GhostObject (Darstellung).
+  - Im Debug-Bau prüft `Player::xfer`, dass die Upgrade-Liste vor dem Laden leer ist (die Spieler laden vor den Objekten, das Umdrehen setzt das voraus).
+- **Offen:** A → B, siehe nächster Abschnitt.
+- **Werkzeuge** (`Werkzeuge/spielstand/`):
+  - `savetest.py apply|revert`: Speicher-Test-Patch (nur lokal, nie committen).
+  - `rundweg.ps1`: A im Replay speichern, zweimal laden und speichern, Blöcke vergleichen. **Falle:** Kein anderes Spiel darf daneben laufen. Jedes Spiel löscht beim Beenden alle `.map` im Speicherordner, auch die gerade geladene; das Speichern bricht dann mit Code 7 ab.
+  - `savediff.py` (vergleicht Blöcke), `blkdump.py` (zeigt Bytes eines Blocks), `teamdump.py` (Teams lesbar), `objdiff.py` (GameLogic Objekt für Objekt und Modul für Modul).
+
+## Spielstand aus dem Replay (A) gegen den ersten geladenen (B) (Haupt-PC, 2026-12-10, Untersuchung läuft)
+Frage: Liegt der Unterschied am Wechsel von Replay zu Gefecht oder an weiteren Lade-Fehlern? Bisher sind alle Funde **Lade-Fehler** (sie hängen nicht am Replay). B → C ist nur gleich, weil sie nach dem ersten Laden gleich bleiben.
+- **TeamFactory** (`teamdump.py`):
+  - Team-Zähler: Im Spiel ist `m_uniqueTeamID` die zuletzt vergebene Nummer (`++m_uniqueTeamID`). `TeamFactory::loadPostProcess` setzt ihn auf „höchste Nummer + 1“. Nach dem Laden bekommt jedes neue Team eine Nummer mehr.
+  - Mitglieder-Reihenfolge: Im Spiel steht das neueste Mitglied vorne. Beim Laden entstehen die Objekte im neutralen Team und wechseln dann ins gespeicherte Team, die Liste steht danach umgekehrt.
+  - `m_enteredOrExited`: Beim Laden setzt `setTransformMatrix` die Position, bevor die gespeicherten Auslöser-Zonen-Daten geladen sind. `setTriggerAreaFlagsForChangeInPosition` meldet dabei ein Betreten an das Team. Die Objektdaten überschreibt der Spielstand danach, das Team-Merkmal bleibt. Dieselbe Stelle setzt `m_frameObjectsChangedTriggerAreas` (nicht im Spielstand, steuert die Wach-Suche in `AIGuard`).
+- **GameLogic** (`objdiff.py`), nur Arbeiter und Bulldozer:
+  - Im KI-Modul steht im Spiel die Angriffs-Rangliste (z. B. „GLA Tank Priority“), nach dem Laden ist sie leer.
+  - Waffensatz: Im Spiel ist Platz 1 leer (Bulldozer: `Conditions = None` ohne Waffe). Nach dem Laden steckt dort `DozerMineDisarmingWeapon` (der Satz `MINE_CLEARING_DETAIL`). `WeaponSet::xfer` löscht beim Laden keine Waffe, die der Spielstand als leer führt.
+- Noch nicht angesehen: Players, ScriptEngine (6 Byte), Partition, InGameUI, GameClient, TerrainVisual.
