@@ -518,13 +518,22 @@ Die Vorschläge aus A5 und A11 in Logik und Mathe. Die Grafik ist nicht angefass
   - Schalter: `ZH_TEST_SAVE_AT` und `ZH_TEST_SAVE_NAME` speichern bei Frame N und beenden das Spiel. `ZH_TEST_SAVE_AFTER_LOAD` speichert direkt nach `-loadsave`.
   - **Falle:** Den `-loadsave`-Pfad mit Leerzeichen in Anführungszeichen setzen. Sonst hängt das Spiel an einer unsichtbaren Fehlermeldung.
 
-## Vorhandener Fehler: Laden zählt Upgrade-Wirkungen beim Spieler doppelt (Haupt-PC, 2026-12-10 nachts, in Arbeit)
-- **Befund:** Laden, sofort wieder speichern und vergleichen. `Player::m_radarCount` springt bei jedem Laden von 2 auf 4. Dazu wachsen `CHUNK_Players` (+480 Byte je Laden) und `CHUNK_Partition`.
-- **Ursache (Radar, gemessen):**
-  - Beim Laden wird jedes Objekt neu gebaut, und der Konstruktor ruft `updateUpgradeModules()` auf (`Object.cpp` um Zeile 534).
-  - Die Spieler-Upgrades sind dann schon geladen (`CHUNK_Players` kommt vor `CHUNK_GameLogic`), `m_upgradeExecuted` des Objekts aber noch nicht. Deshalb läuft `RadarUpgrade::upgradeImplementation` noch einmal und ruft `addRadar` auf.
-  - Der Zähler stand aber schon richtig im Spielstand.
-  - Gemessen mit Protokoll-Patch: zwei Aufrufe bei Frame 600, einer je Radargebäude.
-- **Folge für Spieler:** Nach dem Laden bleibt das Radar, auch wenn alle Radargebäude zerstört sind (Zähler 4, abgezogen werden nur 2).
-- **Vermutlich derselbe Fehler bei anderen Upgrades,** die beim Spieler zählen oder etwas erzeugen: `PowerPlantUpgrade` (`addPowerBonus`), `CostModifierUpgrade`, `ObjectCreationUpgrade`, `GrantScienceUpgrade`. Noch nicht geprüft.
-- **Offen:** eine saubere Lösung, die jede betroffene Wirkung abdeckt, statt das Radar einzeln zu flicken. Replays sind nicht betroffen, das Ganze passiert nur beim Laden.
+## Laden war nicht wiederholbar: Reparaturen (Haupt-PC, 2026-12-10 nachts, Zweig `haupt/lade-doppelt` `6a602ad8a`, NICHT in `dx11`)
+- **Prüfweg:** Spielstand laden, sofort speichern (B), noch einmal laden und speichern (C), dann B mit C vergleichen. Vorher wuchsen dabei Spieler-Block und Partition bei jedem Laden.
+- **Gefunden und behoben** (je Generals und Zero Hour). Muster: Beim Laden baut der Konstruktor die Objekte neu auf, und dabei wird etwas noch einmal angewendet, was der Spielstand schon enthält.
+  - `RadarUpgrade`: `addRadar` hat doppelt gezählt (Radar blieb nach Zerstörung aller Radargebäude). Beim Laden wird nicht mehr gezählt.
+  - `CostModifierUpgrade`: `m_ref` hat doppelt gezählt, der Kostenbonus blieb. Behoben wie beim Radar.
+  - `ObjectCreationUpgrade`: hat beim Laden noch einmal Objekte erzeugt. Erzeugt beim Laden nichts mehr.
+  - `ResourceGatheringManager`: Lager standen doppelt in der Liste. Beim Laden wird nichts mehr eingetragen.
+  - `Object::handleShroud`: Ein Blick beim Bauen wurde nie zurückgenommen, die Sicht-Zähler sanken je Laden um 1. Beim Laden wird die Sicht nicht neu berechnet.
+  - `Player::xfer`: Die Upgrade-Liste drehte sich bei jedem Laden um. Nach dem Laden wird sie wieder zurückgedreht.
+  - `TeamPrototype::xfer`: Die beim Laden erzeugten Teams standen umgekehrt. Sie stehen jetzt in der gespeicherten Reihenfolge.
+  - `AIUpdate::loadPostProcess`: Die Zielzelle bewegter Einheiten mit gerader Grundfläche wanderte je Laden eine Zelle weiter. Behoben mit einem Viertel statt der Hälfte der Zelle.
+- **Geprüft:**
+  - `messung1` (Frame 600) und `tournament-city` (Frame 3000): B → C in allen Logik-Blöcken byte-gleich.
+  - 10 Replays ohne Mismatch. Ein Lauf mit Stand bis Shroud (7 fertig, 0 Mismatch). Der Lauf mit dem Endstand wurde beim Herunterfahren abgebrochen.
+- **Offen:**
+  - Den Lauf mit dem Endstand wiederholen, dann aus den „wip“-Commits einen sauberen Commit machen und nach `dx11` zusammenführen.
+  - A → B (Spielstand aus dem Replay gegen den ersten geladenen) unterscheidet sich noch stark: TeamFactory ab Byte 1 (Zähler 0x1a → 0x1b), Spieler, GameLogic (Größe −946 Byte bei `tournament-city`). Noch nicht untersucht, ob das am Wechsel von Replay zu Gefecht liegt oder ein weiterer Fehler ist.
+  - Nur Darstellung: Der Zähler der Zeichenobjekt-IDs steigt je Laden (+576 bei `messung1`), GhostObject weicht stark ab.
+- **Werkzeuge** (`Werkzeuge/spielstand/`): `savetest.py apply|revert` (Speicher-Test-Patch), `savediff.py` (vergleicht Blöcke), `blkdump.py` (zeigt Bytes eines Blocks).
