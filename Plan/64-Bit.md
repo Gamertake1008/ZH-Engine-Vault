@@ -499,6 +499,7 @@ Gesucht: alles, was roh (Speicherabbild einer Struktur) in Spielstände, Replays
   - Unter x86 ist das derselbe Code (so steht es im Header). **Geprüft:** 11 Prüf-Replays bis zum Schluss-Frame mit DX8- und DX11-exe: 22/22 ohne Mismatch. x64: `core_libraries` und `core_wwmath` übersetzen, `Trig.cpp.obj` ruft `sin`/`cos`/`tan`/`acos`/`asin`, kein `sinf`.
 - **Für den Haupt-PC:** `827ae72d3` lässt sich so übernehmen (drei Dateien, nur Mathe-Bibliotheken).
 - **Offen, Entscheidung Nutzer:** `atan2` (29 Aufrufe in der Logik, u. a. `Locomotor` je Bild und Einheit) bleibt unter x64 in etwa 1 von 1 Mrd. Aufrufen 1 ULP anders. Wege: (a) so lassen (32- und 64-Bit-Replays laufen dann selten auseinander), (b) `gm_atan2f` aus GameMath auf beiden Architekturen (bricht die CRC zu Retail, `BaseDefines.h:39-41`), (c) nur unter x64 `gm_atan2f` (gleich häufig anders wie (a), aber plattformfest). Prüfbar wird es erst mit der echten x64-exe nach Weg Schritt 9.
+  - **Empfehlung Haupt-PC** (2026-12-10, noch keine Entscheidung): jetzt (a). Wenn `RETAIL_COMPATIBLE_GAME`/`RETAIL_COMPATIBLE_CRC` fallen (neue Mess-Replays), `USE_DETERMINISTIC_MATH` für die ganze Logik-Mathe auf x86 und x64, nicht nur `atan2`. Gründe: Original-Kompatibilität ist kein Ziel ([[Entscheidungen]]); bei rund 10 Mio. `atan2`-Aufrufen je Partie (Locomotor) liefe grob jede 100. Partie zwischen 32 und 64 Bit auseinander; (c) ist nicht seltener als (a); die C-Laufzeit kommt mit `-MD` aus `ucrtbase.dll`, die zu Windows gehört. Vorher mit dem Vergleichswerkzeug prüfen, dass die `gm_`-Funktionen x86 (mit `setFPMode`) gegen x64 über alle Eingaben gleich sind (laut `wwmath.h` weicht `gm_pow` unter x87 ab).
 
 ## Umgesetzt vom Haupt-PC (2026-12-10, Engine `5237ce110`, in `dx11` zusammengeführt)
 Die Vorschläge aus A5 und A11 in Logik und Mathe. Die Grafik ist nicht angefasst (dort arbeitet der Kollege an DirectX 11).
@@ -552,25 +553,36 @@ Die Vorschläge aus A5 und A11 in Logik und Mathe. Die Grafik ist nicht angefass
   - `Object::handleShroud`: Ein Blick beim Bauen wurde nie zurückgenommen, die Sicht-Zähler sanken je Laden um 1. Beim Laden wird die Sicht nicht neu berechnet.
   - `Player::xfer`: Die Upgrade-Liste drehte sich bei jedem Laden um. Nach dem Laden wird sie wieder zurückgedreht.
   - `TeamPrototype::xfer`: Die beim Laden erzeugten Teams standen umgekehrt. Sie stehen jetzt in der gespeicherten Reihenfolge.
-  - `AIUpdate::loadPostProcess`: Die Zielzelle bewegter Einheiten mit gerader Grundfläche wanderte je Laden eine Zelle weiter. Behoben mit einem Viertel statt der Hälfte der Zelle.
+  - `AIUpdate::loadPostProcess`: Die Zielzelle bewegter Einheiten mit gerader Grundfläche wanderte je Laden eine Zelle weiter. Heute markiert `Pathfinder::restoreGoal` genau die gespeicherte Zelle (nächster Abschnitt).
 - **Geprüft** (Endstand, 2026-12-10):
   - Ganzer Bau (`build-all.cmd`) ohne Fehler.
   - 10 Prüf-Replays mit `sync-pruef.ps1` bis zum Schluss-Frame: **0 Mismatch**. (Der Lauf aus der Nacht war beim Herunterfahren nach 140 s abgebrochen worden, sein „kein Mismatch“ galt nicht.)
   - Spielstand-Rundweg mit `rundweg.ps1`: `messung1` (Frame 600) und `tournament-city` (Frame 3000), B → C in allen Logik-Blöcken byte-gleich. Anders bleiben nur der Zeitstempel (GameState), 2 Byte in GameStateMap und GhostObject (Darstellung).
   - Im Debug-Bau prüft `Player::xfer`, dass die Upgrade-Liste vor dem Laden leer ist (die Spieler laden vor den Objekten, das Umdrehen setzt das voraus).
-- **Offen:** A → B, siehe nächster Abschnitt.
+- **A → B:** siehe nächster Abschnitt.
 - **Werkzeuge** (`Werkzeuge/spielstand/`):
   - `savetest.py apply|revert`: Speicher-Test-Patch (nur lokal, nie committen).
   - `rundweg.ps1`: A im Replay speichern, zweimal laden und speichern, Blöcke vergleichen. **Falle:** Kein anderes Spiel darf daneben laufen. Jedes Spiel löscht beim Beenden alle `.map` im Speicherordner, auch die gerade geladene; das Speichern bricht dann mit Code 7 ab.
   - `savediff.py` (vergleicht Blöcke), `blkdump.py` (zeigt Bytes eines Blocks), `teamdump.py` (Teams lesbar), `objdiff.py` (GameLogic Objekt für Objekt und Modul für Modul).
 
-## Spielstand aus dem Replay (A) gegen den ersten geladenen (B) (Haupt-PC, 2026-12-10, Untersuchung läuft)
-Frage: Liegt der Unterschied am Wechsel von Replay zu Gefecht oder an weiteren Lade-Fehlern? Bisher sind alle Funde **Lade-Fehler** (sie hängen nicht am Replay). B → C ist nur gleich, weil sie nach dem ersten Laden gleich bleiben.
-- **TeamFactory** (`teamdump.py`):
-  - Team-Zähler: Im Spiel ist `m_uniqueTeamID` die zuletzt vergebene Nummer (`++m_uniqueTeamID`). `TeamFactory::loadPostProcess` setzt ihn auf „höchste Nummer + 1“. Nach dem Laden bekommt jedes neue Team eine Nummer mehr.
-  - Mitglieder-Reihenfolge: Im Spiel steht das neueste Mitglied vorne. Beim Laden entstehen die Objekte im neutralen Team und wechseln dann ins gespeicherte Team, die Liste steht danach umgekehrt.
-  - `m_enteredOrExited`: Beim Laden setzt `setTransformMatrix` die Position, bevor die gespeicherten Auslöser-Zonen-Daten geladen sind. `setTriggerAreaFlagsForChangeInPosition` meldet dabei ein Betreten an das Team. Die Objektdaten überschreibt der Spielstand danach, das Team-Merkmal bleibt. Dieselbe Stelle setzt `m_frameObjectsChangedTriggerAreas` (nicht im Spielstand, steuert die Wach-Suche in `AIGuard`).
-- **GameLogic** (`objdiff.py`), nur Arbeiter und Bulldozer:
-  - Im KI-Modul steht im Spiel die Angriffs-Rangliste (z. B. „GLA Tank Priority“), nach dem Laden ist sie leer.
-  - Waffensatz: Im Spiel ist Platz 1 leer (Bulldozer: `Conditions = None` ohne Waffe). Nach dem Laden steckt dort `DozerMineDisarmingWeapon` (der Satz `MINE_CLEARING_DETAIL`). `WeaponSet::xfer` löscht beim Laden keine Waffe, die der Spielstand als leer führt.
-- Noch nicht angesehen: Players, ScriptEngine (6 Byte), Partition, InGameUI, GameClient, TerrainVisual.
+## Spielstand aus dem Replay (A) gegen den ersten geladenen (B) (Haupt-PC, 2026-12-10, Engine `ef6478b99` auf `dx11`)
+**Antwort:** Der Unterschied kam von weiteren Lade-Fehlern, nicht vom Wechsel Replay → Gefecht. Nach den Reparaturen sind A und B in allen Logik-Blöcken byte-gleich (TeamFactory, Players, GameLogic, SidesList, Partition). Einzige Ausnahme: 6 Byte im ScriptEngine-Block. Das ist gewollt: Nach dem Laden blendet das Spiel aus Schwarz ein (`FADE_MULTIPLY`, nur Darstellung).
+- **Gefunden und behoben** (je Generals und Zero Hour). Muster wie beim letzten Mal: Der Konstruktor baut die Objekte beim Laden neu auf und wendet dabei etwas an, was im Spielstand schon steht.
+  - **Team-Zähler** (`TeamFactory`): Im Spiel ist `m_uniqueTeamID` die zuletzt vergebene Nummer. Das Laden setzte ihn auf „höchste Nummer + 1“, danach bekam jedes neue Team eine Nummer mehr als im gespeicherten Spiel. Jetzt gilt der gespeicherte Wert; er wird nur angehoben, falls eine benutzte Nummer darüber liegt.
+  - **Mitglieder-Reihenfolge** (`Team::loadPostProcess`): Die Objekte treten beim Laden einzeln ins Team ein, die Liste stand danach anders. Sie wird jetzt in die gespeicherte Reihenfolge gebracht (neuestes Mitglied vorne).
+  - **Auslöser-Zonen und Wegfindungs-Position** (`Object::setTriggerAreaFlagsForChangeInPosition`): Beim Laden wird die Position gesetzt, bevor die gespeicherten Zonen-Daten da sind. Die Prüfung meldete ein „Betreten“ ans Team, das blieb stehen. Beim Laden prüft die Stelle jetzt nichts mehr; die Daten kommen aus dem Spielstand.
+  - **Angriffs-Rangliste** (`AIUpdate`): Die Skript-Engine lädt ihre Ranglisten erst nach den Objekten. Das Nachschlagen beim Laden fand nur die Standardliste, die Einheit vergaß ihre Liste. Nachgeschlagen wird jetzt in `loadPostProcess`.
+  - **Waffensatz** (`WeaponSet::xfer`): Der Bulldozer baute beim Laden eine `DozerMineDisarmingWeapon` in einen Platz, der im Spielstand leer ist. Leere Plätze werden beim Laden jetzt geleert.
+  - **`GrantUpgradeCreate`**: Beim Laden steht das Objekt noch im neutralen Team; der neutrale Spieler bekam so z. B. `Upgrade_Nationalism`. Beim Laden gibt das Modul nichts mehr.
+  - **Energie** (`Object::setOrRestoreTeam`): Ein Objekt trat beim Laden erst mit leerem Status dem neutralen Spieler bei und verließ ihn mit geladenem Status (im Bau, abgeschaltet). Die Energie des neutralen Spielers stimmte dann nicht, er hatte Stromausfall, `m_radarDisabled` wurde wahr. Jetzt wird ein Objekt beim Laden erst Mitglied seines Spielers, wenn sein gespeichertes Team gesetzt wird (spätestens in `Object::loadPostProcess`).
+  - **Ziel- und Positionszelle der Wegfindung** (`Pathfinder::restoreGoal`/`restorePos`, neu): Die Wegfindungskarte steht nicht im Spielstand. Statt die Zellen aus der Position neu auszurechnen, wird genau die gespeicherte Zelle wieder markiert. Vorher bekamen stehende Einheiten die Zelle unter sich statt ihres Ziels, und Einheiten in Gebäuden verloren Ziel und Position. Ersetzt die Viertel-Zelle aus `041e00c16`.
+  - **Sicht** (`PartitionManager::update`): Direkt nach dem Laden läuft ein Partition-Update, noch mit der gespeicherten Frame-Nummer. Es nahm die Sicht, die erst im nächsten Logik-Frame zurückgehen sollte, schon vorher zurück (der Nebel kam 1 Frame zu früh). Beim Laden bleibt diese Warteschlange jetzt liegen.
+- **Geprüft:**
+  - Ganzer Bau (`build-all.cmd`) ohne Fehler. Dazu die Generals-Engine in einem eigenen Build-Ordner übersetzt (Generals ist im normalen Bau aus).
+  - 10 Prüf-Replays mit `sync-pruef.ps1` bis zum Schluss-Frame: **0 Mismatch**, alle 10 Schlussbilder aufgenommen.
+  - Rundweg `messung1` (Frame 600) und `tournament-city` (Frame 3000): A → B und B → C in allen Logik-Blöcken byte-gleich, außer den 6 Byte Einblenden in A → B.
+- **Offen** (brauchen beide eine Erweiterung des Spielstand-Formats; das geht erst, wenn `RETAIL_COMPATIBLE_XFER_SAVE` fällt):
+  - **Der Logik-Zufall steht nicht im Spielstand.** Nach dem Laden laufen die Zufallszahlen anders als im gespeicherten Spiel. Ein geladenes Spiel geht darum nie genau wie das Original weiter. Beim Laden ziehen außerdem die Bauvarianten (`ThingFactory::newObject`) Zufallszahlen.
+  - **`m_frameObjectsChangedTriggerAreas`** (GameLogic, steuert die Wach-Suche in `AIGuard`) steht nicht im Spielstand. Nach dem Laden ist es der Lade-Frame, weil jeder Objekt-Konstruktor es setzt. Wachende Einheiten suchen dann bis zu `m_guardEnemyScanRate` Frames lang, wo sie im Original schon aufgehört hätten.
+  - Darstellungs-Blöcke (GameClient, InGameUI, ParticleSystem, TerrainVisual, GhostObject) sind nicht untersucht.
+- **Werkzeuge** (`Werkzeuge/spielstand/`): wie oben, dazu `partdiff.py` (Partition: Sicht-Zellen je Spieler und die Warteschlange der zurückzunehmenden Sicht).

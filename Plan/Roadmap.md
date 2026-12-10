@@ -131,7 +131,7 @@ Plan: [[Plan/64-Bit]]. Braucht Etappe 3 fertig + Ersatz für Miles (Audio) und B
   - [x] A11 Dateiformate unter 32 und 64 Bit
   - [x] Logik und Mathe: `Inv_Sqrt_Legacy`/`Float_To_Long` ohne x87, CRC- und Spielstand-Stellen, `static_assert` (Haupt-PC 2026-12-10, in `dx11` `5237ce110`, 10 Replays ohne Mismatch, auch mit den x64-Zweigen)
   - [x] Spielstände: Laden wendet nichts doppelt an, Laden + Speichern ist im Logik-Teil byte-gleich (Haupt-PC 2026-12-10, `dx11` `041e00c16`, [[Plan/64-Bit]])
-  - [ ] Spielstand aus dem Replay gegen den ersten geladenen: weitere Lade-Fehler (Untersuchung läuft, [[Plan/64-Bit]])
+  - [x] Spielstand aus dem Replay gegen den ersten geladenen: 9 weitere Lade-Fehler behoben, Logik-Teil byte-gleich (Haupt-PC 2026-12-10, `dx11` `ef6478b99`, [[Plan/64-Bit]])
   - [ ] Zeiger, `__asm` und Dateiformate in der Grafik (nach DirectX 11, Haupt-PC; `.w3d`-Größen)
   - [ ] x64-exe bauen und starten, alle Prüf-Replays ohne Mismatch
 - [ ] 5. Prüfen, was GeneralsX schon gelöst hat, bevor wir es selbst bauen
@@ -140,6 +140,7 @@ Plan: [[Plan/64-Bit]]. Braucht Etappe 3 fertig + Ersatz für Miles (Audio) und B
 Noch nicht in Teilschritte zerlegt: Das passiert, wenn die Etappe dran ist (vorher messen). Bis dahin sind die Punkte unten die Schritte.
 - [ ] Pathfinding beschleunigen (zuerst die schnellere Wegfindung, die schon im Code steckt, per Retail-Kompatibilität AUS, dann eigene Algorithmen)
 - [ ] Mehrkern (deterministisch)
+- [ ] Spielstand-Format erweitern, wenn die Retail-Kompatibilität fällt: Logik-Zufall und `m_frameObjectsChangedTriggerAreas` mitspeichern, damit ein geladenes Spiel genau wie das Original weiterläuft ([[Plan/64-Bit]], „Spielstand aus dem Replay“)
 - [ ] Logik/Render-Entkopplung → FPS-Limit weg
 - [ ] Mismatch-Ursachen fixen
 
