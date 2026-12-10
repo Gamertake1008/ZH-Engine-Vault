@@ -122,7 +122,7 @@ Plan: [[Plan/64-Bit]]. Braucht Etappe 3 fertig + Ersatz für Miles (Audio) und B
   - [x] A4 OpenAL im Alltag: Alt+Tab und Gerätewechsel in Ordnung, Replay ohne Mismatch (Gefecht kürzer als 1 Stunde, vom Nutzer so festgelegt; Aufgabe 23)
 - [ ] 4. Code 64-Bit-fest, x64-Build (Vorbereitung beim Kollegen, bauen und starten nach DirectX 11)
   - [x] A5 FPU-Studie (Abweichung allein durch `Inv_Sqrt_Legacy`, bitgleicher Nachbau; offen nur die x64-C-Laufzeit)
-  - [x] x64-C-Laufzeit (Aufgabe 33, Kollege, `kollege/x64` `827ae72d3`): `float`-Mathe in der x86-Form, bitgleich bis auf `atan2` (1 in ~1 Mrd., Entscheidung Nutzer offen, [[Plan/64-Bit]])
+  - [x] x64-C-Laufzeit (Aufgabe 33, Kollege, in `dx11` `ddf189767`): `float`-Mathe in der x86-Form, bitgleich bis auf `atan2` (1 in ~1 Mrd., Entscheidung Nutzer offen, [[Plan/64-Bit]])
   - [x] A6 x64-Presets, erster x64-Bau mit Fehlerliste
   - [x] A7 Drittbibliotheken für x64
   - [x] A8 Zeiger in `int`/`long`/`DWORD` außerhalb von Grafik und Logik
@@ -132,6 +132,7 @@ Plan: [[Plan/64-Bit]]. Braucht Etappe 3 fertig + Ersatz für Miles (Audio) und B
   - [x] Logik und Mathe: `Inv_Sqrt_Legacy`/`Float_To_Long` ohne x87, CRC- und Spielstand-Stellen, `static_assert` (Haupt-PC 2026-12-10, in `dx11` `5237ce110`, 10 Replays ohne Mismatch, auch mit den x64-Zweigen)
   - [x] Spielstände: Laden wendet nichts doppelt an, Laden + Speichern ist im Logik-Teil byte-gleich (Haupt-PC 2026-12-10, `dx11` `041e00c16`, [[Plan/64-Bit]])
   - [x] Spielstand aus dem Replay gegen den ersten geladenen: 9 weitere Lade-Fehler behoben, Logik-Teil byte-gleich (Haupt-PC 2026-12-10, `dx11` `ef6478b99`, [[Plan/64-Bit]])
+  - [x] Laden + Speichern in allen Blöcken gleich (Zeichen-ID-Zähler, Geisterobjekte; nur Darstellung, Haupt-PC 2026-12-10, `dx11` `e7803d15e`)
   - [ ] Zeiger, `__asm` und Dateiformate in der Grafik (nach DirectX 11, Haupt-PC; `.w3d`-Größen)
   - [ ] x64-exe bauen und starten, alle Prüf-Replays ohne Mismatch
 - [ ] 5. Prüfen, was GeneralsX schon gelöst hat, bevor wir es selbst bauen
