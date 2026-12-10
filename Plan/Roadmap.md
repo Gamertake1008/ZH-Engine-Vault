@@ -133,6 +133,7 @@ Plan: [[Plan/64-Bit]]. Braucht Etappe 3 fertig + Ersatz für Miles (Audio) und B
   - [x] Spielstände: Laden wendet nichts doppelt an, Laden + Speichern ist im Logik-Teil byte-gleich (Haupt-PC 2026-12-10, `dx11` `041e00c16`, [[Plan/64-Bit]])
   - [x] Spielstand aus dem Replay gegen den ersten geladenen: 9 weitere Lade-Fehler behoben, Logik-Teil byte-gleich (Haupt-PC 2026-12-10, `dx11` `ef6478b99`, [[Plan/64-Bit]])
   - [x] Laden + Speichern in allen Blöcken gleich (Zeichen-ID-Zähler, Geisterobjekte; nur Darstellung, Haupt-PC 2026-12-10, `dx11` `e7803d15e`)
+  - [x] Darstellung im Spielstand aus dem Replay gleich dem geladenen (Superwaffen-Anzeige, Baumdrehung, Versorgungslager, Übergangs-Animation, Drawable-Reihenfolge; Haupt-PC 2026-12-10, `dx11` `1301af770`)
   - [ ] Zeiger, `__asm` und Dateiformate in der Grafik (nach DirectX 11, Haupt-PC; `.w3d`-Größen)
   - [ ] x64-exe bauen und starten, alle Prüf-Replays ohne Mismatch
 - [ ] 5. Prüfen, was GeneralsX schon gelöst hat, bevor wir es selbst bauen
