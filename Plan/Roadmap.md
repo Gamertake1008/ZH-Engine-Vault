@@ -75,7 +75,7 @@ Plan und Stand: [[Plan/DirectX11]]. Bis zur Abnahme bleibt `main` (D3D8) spielba
     - [x] 6g7 Punkt-Sprites/Schnee, Smudges, Graustufen, Blenden, Gelände-Partikel (Engine `1b080a7db`; Alpha-Test je Grafikkarte `d7fb67962`)
     - [x] 6g8 Bildschirmfilter, Szenen-Durchgänge, Drahtgitter, Profiler-Bilder (Haupt-PC halb, fertig vom Kollegen, Engine `f103398c0`)
     - [x] 6g9 flaches Gelände (Kollege, Engine `ccb733dfe`)
-- [ ] **Weg Schritt 7:** DX8-exe gegen DX11-exe pixelgleich, automatisch per Skript (`all-maps.py`, `dx8-dx11-compare.ps1`)
+- [ ] **Weg Schritt 7:** DX8-exe gegen DX11-exe pixelgleich, automatisch per Skript (`all-maps.py`, `dx8-dx11-compare.ps1`) — läuft (Haupt-PC 2026-12-10): 10 Prüf-Replays ✅ nur bekannte Reste; 62 Karten, Kampagne, Menü mit Kulisse offen ([[Plan/DirectX11]] Weg Schritt 7 „Stand“)
   - [ ] alle Mehrspieler-Karten an festen Stellen
   - [ ] die Replays aus `Replays/` (Einheiten, Effekte in Bewegung)
   - [ ] Kampagnenkarten (`all-maps.py --campaign`)
