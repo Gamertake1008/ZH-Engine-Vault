@@ -516,4 +516,8 @@ Die Vorschläge aus A5 und A11 in Logik und Mathe. Die Grafik ist nicht angefass
 - Im Originalspiel kann man in einem Replay nicht speichern, das Menü bietet es nicht an. Es ist also kein Fehler für Spieler, nur eine Lücke für unsere Spielstand-Prüfung.
 - **Möglicher Weg (offen, braucht Entscheidung):** Unter `GAME_REPLAY` die Spieler aus `TheRecorder->getGameInfo()` als `SkirmishGameInfo` mitschreiben und so laden, als wäre es ein Gefecht.
   - Alte Spielstände sind nicht betroffen: Spielstände aus Replays lassen sich heute ohnehin nicht laden.
-  - Vorher zu klären: Woher kennt der Ladevorgang den Spielmodus, bevor er diesen Block liest? Und läuft die Logik nach dem Laden als Gefecht gleich weiter wie im Replay?
+  - Geklärt: Der Spielmodus steht im Spielstand (`GameStateMap.cpp` um Zeile 345, ab Version 2) und wird vor dem Spieler-Block gelesen (`setGameMode`). Ein Replay-Spielstand lädt also als `GAME_REPLAY`. Ohne laufendes Replay setzt `GameLogic` (um Zeile 1249) dann aber kein `TheGameInfo`, deshalb entstehen Einzelspieler-Teams.
+  - Daraus folgen zwei Wege:
+    - (a) Beim Speichern im Replay als `GAME_SKIRMISH` speichern und die Spieler aus dem Replay in einen `SkirmishGameInfo` kopieren (Plätze einzeln, dazu Karte, Startgeld, Seed).
+    - (b) Den Spieler-Block auch unter `GAME_REPLAY` schreiben und beim Laden außerhalb eines Replays wie bei einem Gefecht `TheGameInfo` setzen.
+  - Für beide Wege braucht es auf dem Haupt-PC noch den Speicher-Test-Patch (`spielstand-test-apply.py` liegt nur auf dem zweiten PC).
