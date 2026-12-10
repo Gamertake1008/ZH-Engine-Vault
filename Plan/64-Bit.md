@@ -509,15 +509,22 @@ Die Vorschläge aus A5 und A11 in Logik und Mathe. Die Grafik ist nicht angefass
 - **Geprüft:** 10 Prüf-Replays bis zum Ende: 0 Mismatch.
 - **Neue Stellen:** Wer einen neuen Typ roh speichern will, muss ihn trivial kopierbar machen oder mit Begründung und Größen-Assert in `XferUserBytes` eintragen.
 
-## Laden aus Replay-Spielständen: Ursache genauer (Haupt-PC, 2026-12-10 nachts, nur aufgeschrieben)
-- Wer bei einem Spielstand mitspielt, steht nur bei Gefechten (`GAME_SKIRMISH`) im Spielstand: `GameStateMap.cpp` (um Zeile 445) schreibt dann `TheSkirmishGameInfo` mit, sonst nichts.
-- Ein Replay läuft als `GAME_REPLAY`, die Spieler kommen aus `TheRecorder->getGameInfo()` (`GameLogic.cpp` um Zeile 1249). Ein Spielstand aus einem Replay enthält deshalb keine Spieler.
-- Beim Laden baut `loadQueuedSaveGame` ein Einzelspieler-Spiel auf. Dessen Teams passen nicht zu den gespeicherten, deshalb meldet `TeamFactory::xfer` den Fehler.
-- Im Originalspiel kann man in einem Replay nicht speichern, das Menü bietet es nicht an. Es ist also kein Fehler für Spieler, nur eine Lücke für unsere Spielstand-Prüfung.
-- **Möglicher Weg (offen, braucht Entscheidung):** Unter `GAME_REPLAY` die Spieler aus `TheRecorder->getGameInfo()` als `SkirmishGameInfo` mitschreiben und so laden, als wäre es ein Gefecht.
-  - Alte Spielstände sind nicht betroffen: Spielstände aus Replays lassen sich heute ohnehin nicht laden.
-  - Geklärt: Der Spielmodus steht im Spielstand (`GameStateMap.cpp` um Zeile 345, ab Version 2) und wird vor dem Spieler-Block gelesen (`setGameMode`). Ein Replay-Spielstand lädt also als `GAME_REPLAY`. Ohne laufendes Replay setzt `GameLogic` (um Zeile 1249) dann aber kein `TheGameInfo`, deshalb entstehen Einzelspieler-Teams.
-  - Daraus folgen zwei Wege:
-    - (a) Beim Speichern im Replay als `GAME_SKIRMISH` speichern und die Spieler aus dem Replay in einen `SkirmishGameInfo` kopieren (Plätze einzeln, dazu Karte, Startgeld, Seed).
-    - (b) Den Spieler-Block auch unter `GAME_REPLAY` schreiben und beim Laden außerhalb eines Replays wie bei einem Gefecht `TheGameInfo` setzen.
-  - Für beide Wege braucht es auf dem Haupt-PC noch den Speicher-Test-Patch (`spielstand-test-apply.py` liegt nur auf dem zweiten PC).
+## Laden aus Replay-Spielständen (Haupt-PC, 2026-12-10 nachts, Engine `bdae26a83` auf `dx11`)
+- **Ursache:** Spieler (`SkirmishGameInfo`) stehen nur bei `GAME_SKIRMISH` im Spielstand (`GameStateMap.cpp`). Ein Replay läuft als `GAME_REPLAY`, sein Spielstand hatte keine Spieler. Beim Laden entstanden Einzelspieler-Teams, `TeamFactory::xfer` warf „Prototype count mismatch“.
+- **Behoben:** Gespeichert während eines Replays, steht im Spielstand der Modus `GAME_SKIRMISH` und die Spieler des Replays in Form eines `SkirmishGameInfo`. Das Spiel lädt ihn als Gefecht. Andere Spielstände bleiben wie vorher. Das Originalspiel bietet Speichern im Replay gar nicht an, es ist für unsere Spielstand-Prüfung gedacht.
+- **Geprüft:** `messung1` bei Frame 600 im Replay gespeichert, mit `-loadsave` geladen (SC_OK, Frame 600) und wieder gespeichert. Der ganze Bau läuft durch.
+- **Test-Patch (lokal, nie committen):**
+  - Der Patch: Scratchpad-Skript `savetest.py apply|revert`.
+  - Schalter: `ZH_TEST_SAVE_AT` und `ZH_TEST_SAVE_NAME` speichern bei Frame N und beenden das Spiel. `ZH_TEST_SAVE_AFTER_LOAD` speichert direkt nach `-loadsave`.
+  - **Falle:** Den `-loadsave`-Pfad mit Leerzeichen in Anführungszeichen setzen. Sonst hängt das Spiel an einer unsichtbaren Fehlermeldung.
+
+## Vorhandener Fehler: Laden zählt Upgrade-Wirkungen beim Spieler doppelt (Haupt-PC, 2026-12-10 nachts, in Arbeit)
+- **Befund:** Laden, sofort wieder speichern und vergleichen. `Player::m_radarCount` springt bei jedem Laden von 2 auf 4. Dazu wachsen `CHUNK_Players` (+480 Byte je Laden) und `CHUNK_Partition`.
+- **Ursache (Radar, gemessen):**
+  - Beim Laden wird jedes Objekt neu gebaut, und der Konstruktor ruft `updateUpgradeModules()` auf (`Object.cpp` um Zeile 534).
+  - Die Spieler-Upgrades sind dann schon geladen (`CHUNK_Players` kommt vor `CHUNK_GameLogic`), `m_upgradeExecuted` des Objekts aber noch nicht. Deshalb läuft `RadarUpgrade::upgradeImplementation` noch einmal und ruft `addRadar` auf.
+  - Der Zähler stand aber schon richtig im Spielstand.
+  - Gemessen mit Protokoll-Patch: zwei Aufrufe bei Frame 600, einer je Radargebäude.
+- **Folge für Spieler:** Nach dem Laden bleibt das Radar, auch wenn alle Radargebäude zerstört sind (Zähler 4, abgezogen werden nur 2).
+- **Vermutlich derselbe Fehler bei anderen Upgrades,** die beim Spieler zählen oder etwas erzeugen: `PowerPlantUpgrade` (`addPowerBonus`), `CostModifierUpgrade`, `ObjectCreationUpgrade`, `GrantScienceUpgrade`. Noch nicht geprüft.
+- **Offen:** eine saubere Lösung, die jede betroffene Wirkung abdeckt, statt das Radar einzeln zu flicken. Replays sind nicht betroffen, das Ganze passiert nur beim Laden.
