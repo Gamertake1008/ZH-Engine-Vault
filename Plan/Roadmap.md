@@ -86,7 +86,7 @@ Plan und Stand: [[Plan/DirectX11]]. Bis zur Abnahme bleibt `main` (D3D8) spielba
   - [x] Prüflücken auf AMD geschlossen (Haupt-PC 2026-12-11 nachts, [[Plan/DirectX11]] Punkt 9): alle 17 seltenen Texture-Mapper, Abziehbilder, WorldBuilder-Ufer, Bildschirmfilter mit Glättung, BumpEnv (unerreichbar). Fund behoben: zwei Grid-WS-Mapper stürzten ab (Engine `155927508`)
   - [ ] Kantenglättung in Replays: auf AMD wiederholbar, DX8 gegen DX11 aber einzelne Kantenpixel bis 109 Stufen; Ursache eingegrenzt, nicht gefunden
   - [ ] Neue Mess-Replays und Referenzbilder mit der DX8-exe (nach dem Retail-Schalter, die alten Replays laufen dann nicht mehr gleich)
-  - [ ] Retail-Schalter umlegen (dann rechnet Bezier ohne D3DX)
+  - [ ] Retail-Schalter umlegen (dann rechnet Bezier ohne D3DX). Was er alles umschaltet (auch Spielregeln): [[Plan/Retail-Schalter]]; Probebau gemessen, alte Replays Mismatch ab Bild 0
 - [ ] **Weg Schritt 10:** D3D8/D3DX8 komplett löschen (auch Caps/Modi → DXGI)
 - **Messungen des Kollegen für DirectX 11** ([[Anleitung-Kollege]], Teil B):
   - [x] B12 D3D8-Antworten auf NVIDIA (NVIDIA lädt DXT1 als DXT2)
