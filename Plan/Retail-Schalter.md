@@ -1,16 +1,17 @@
 # Retail-Schalter (`RETAIL_COMPATIBLE_GAME=OFF`)
 
-Was der Build-Schalter `RTS_BUILD_OPTION_RETAIL_COMPATIBLE_GAME=OFF` (`cmake/config-retail.cmake`) im Code umschaltet. Er setzt alle `RETAIL_COMPATIBLE_*`-Schalter aus `GameDefines.h` und `BaseDefines.h` auf 0. Gezählt am Engine-Stand `155927508` (2026-12-11). Entscheidung zum Umlegen: [[Entscheidungen]] (Zeile zur Wegfindung). Wann: Weg Schritt 9 ([[Plan/DirectX11]]).
+Was der Build-Schalter `RTS_BUILD_OPTION_RETAIL_COMPATIBLE_GAME=OFF` (`cmake/config-retail.cmake`) im Code umschaltet. Er setzt alle `RETAIL_COMPATIBLE_*`-Schalter aus `GameDefines.h` und `BaseDefines.h` auf 0. Gezählt am Engine-Stand `155927508` (2026-12-11). Entscheidung: [[Entscheidungen]]. Umgelegt in Weg Schritt 9 ([[Plan/DirectX11]]).
 
-## Was jetzt schon gilt, egal wie der Schalter steht
+## Was ohnehin galt
 
 - **Mehrspieler mit dem Original geht mit unserer exe ohnehin nicht.** CMake meldet es selbst: Nur der VC6-Compiler (12.00.8804) rechnet CRC-gleich zum Original, wir bauen mit Visual Studio 2022. Die Retail-Kompatibilität bewahrt bei uns also nur, dass unsere eigene exe mit sich selbst und mit unseren bisherigen Replays gleich rechnet.
-- **Die bisherigen Mess-Replays** (`messung1`, `messung-wasser`, `lights-out`, Prüflücken-Replays) sind mit eingeschaltetem Schalter aufgenommen. Nach dem Umlegen laufen sie anders ab und müssen neu aufgenommen werden, die Referenzbilder ebenso.
 
-## Gemessen (Probebau, Haupt-PC, 2026-12-11)
+## Stand
 
-- Ein eigener Bauordner mit `-DRTS_BUILD_OPTION_RETAIL_COMPATIBLE_GAME=OFF` baut DX8- und DX11-Spiel ohne Fehler. Alle acht Schalter stehen dann auf 0.
-- Alte Replays (`messung1`, `lights-out`) melden mit dieser exe schon in **Bild 0 einen Mismatch** und laufen danach weiter, bis zur Zeitgrenze des Vergleichsskripts. Also gleich nach dem Umlegen neue Mess-Replays aufnehmen; für Vergleiche mit alten Replays taugt die exe nicht.
+- **Umgelegt am 2026-12-11** (Engine `823bf63ae`, Nutzer-Entscheidung nach dieser Übersicht): alle Schalter in `BaseDefines.h`/`GameDefines.h` auf 0. Wer das Original-Verhalten zum Vergleich bauen will, setzt sie dort auf 1 (oder CMake `RTS_BUILD_OPTION_RETAIL_COMPATIBLE_GAME=ON`).
+- Damit an: GameMath für die Logik-Mathe (`USE_DETERMINISTIC_MATH`), Bezier ohne D3DX.
+- **Alte Replays** melden ab der ersten Prüfsumme einen Mismatch, und ein Mismatch hält das Spiel an. Mit `-ignoreReplaySyncErrors` spielen sie weiter, aber eine andere Partie (die alten Befehle in der neuen Logik). Das Vergleichsskript reicht den Schalter über `-ExtraArgs` durch.
+- Gemessen: Logik in zwei Läufen und zwischen DX8- und DX11-exe gleich (11 Prüf-Replays, ohne Fenster, Prüfsummen), Einzelheiten in [[Plan/DirectX11]] Punkt 9.
 
 ## Die Teilschalter
 
@@ -54,7 +55,6 @@ Gezählt: 83 Stellen als Fehlerbehebung markiert, 19 als Korrektur, 3 als Abstim
 
 ## Folgen fürs Projekt
 
-- Die Bezier-Rechnung kommt ohne D3DX aus ([[Plan/DirectX11]], Weg Schritt 5).
 - Die 64-Bit-Logik-Mathe läuft über GameMath ([[Plan/64-Bit]]).
 - Das Spielstand-Format kann erweitert werden ([[Plan/Roadmap]], Etappe 4).
-- Der Determinismus bleibt: Alle Änderungen sind feste Regeln, zwei Läufe derselben exe bleiben gleich. Das muss nach dem Umlegen gemessen werden (zwei Läufe je Replay, Mehrspieler-Test).
+- Offen: neue Mess-Replays (der Nutzer spielt sie), echter Mehrspieler-Test zwischen zwei PCs, NVIDIA-Gegenprobe.

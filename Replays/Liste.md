@@ -1,5 +1,7 @@
 # Replays für die Prüflücken
 
+> **Seit 2026-12-11 (Engine `823bf63ae`, Retail-Kompatibilität aus) spielen alle diese Replays mit der neuen exe eine andere Partie:** Mismatch ab der ersten Prüfsumme, und ein Mismatch hält das Spiel an. Abspielen nur mit `-ignoreReplaySyncErrors` (Vergleichsskript: `-ExtraArgs`). Für Bildvergleiche taugen sie weiter, die beschriebenen Szenen (EMP-Treffer, späte Bilder) stimmen aber nicht mehr sicher. Neue Replays spielt der Nutzer.
+
 Aufgenommen mit der selbst gebauten `generalszh.exe` vom Zweig `dx11` (Commit steht je Zeile dabei). Jedes Replay ist mit derselben exe bis zum Ende abgelaufen, ohne Meldung über eine Abweichung (`generalszh.exe -headless -replay <name>.rep`, Exitcode 0). Wozu: [[Plan/DirectX11]], „Bekannte Prüflücken“. Zum Abspielen die Datei in den Replay-Ordner der Nutzerdaten kopieren (`-replay` sucht nur dort, Unterordner gehen: `-replay pruefluecken\lights-out.rep`).
 
 | Datei | Karte | exe (Commit) | Länge (Frames) | Was zu sehen ist |

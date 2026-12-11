@@ -29,7 +29,7 @@
    - **Harte Abhängigkeit (Haupt-PC, 2026-12-08, `dx11` `f7ab5c44f`):** `d3d8`/`d3dx8` gibt es nur in 32 Bit.
      - Sie brauchen zum einen der DX8-Renderer, die eigene Bibliothek `z_ww3d2_dx8`.
      - Zum anderen die Bezier-Flugbahn: `BezierSegment`, `BezFwdIterator` und `DumbProjectileBehavior` nutzen D3DX und sind Spiellogik.
-     - **Ein x64-Spiel geht darum nur als DX11-exe (`generalszh-dx11.exe`, ab Weg Schritt 6d) und erst nach Weg Schritt 9**, wenn die Bezier-Rechnung eigene Mathe hat ([[Plan/DirectX11]]).
+     - **Ein x64-Spiel geht darum nur als DX11-exe (`generalszh-dx11.exe`, ab Weg Schritt 6d) und erst nach Weg Schritt 9**, wenn die Bezier-Rechnung eigene Mathe hat ([[Plan/DirectX11]]; erledigt 2026-12-11, Engine `823bf63ae`).
      - Nicht umgehen: kein Stub, nichts weglassen. Die Bezier-Rechnung ist Logik und muss bitgenau bleiben.
      - Bis dahin bauen und prüfen wir Ton, Video und Code in der 32-Bit-exe.
 5. Prüfen, was GeneralsX schon gelöst hat, bevor wir es selbst bauen.
@@ -91,7 +91,7 @@ Nur gelesen, nichts geändert. Zeilen gelten für `aecb86c3a`. `MAM` = `Core/Gam
   - Neue Spielstände betrifft das nicht. Alte 32-Bit-Spielstände dieser Version wären unter 64 Bit kaputt.
 - **Grafik-Dateikopf:** `LegacyDDSURFACEDESC2` (`Generals/…/WW3D2/ddsfile.h:141`, das GeneralsMD-`ddsfile.cpp:129` benutzt ihn auch) hat ein `void* Surface`. Er wird mit `sizeof` aus der DDS-Datei gelesen. Unter 64 Bit wird er 4 Byte größer, und jede DDS-Textur wird falsch gelesen. Vor dem ersten x64-Build durch ein 32-Bit-Feld ersetzen.
 - **Nur-32-Bit-Bibliotheken:**
-  - d3d8/d3dx8 (`cmake/dx8.cmake`, nur bei `SIZEOF_VOID_P == 4`, `CMakeLists.txt:54`). `d3dx8math` hängt noch über `BezierSegment.h` an der Spiellogik (Weg Schritt 9).
+  - d3d8/d3dx8 (`cmake/dx8.cmake`, nur bei `SIZEOF_VOID_P == 4`, `CMakeLists.txt:54`). Die Spiellogik braucht `d3dx8math` seit Engine `823bf63ae` nicht mehr.
   - Miles `mss32` und Bink `binkw32`: Ihre Lader sind unter `_WIN64` abgeschaltet.
 - **Build:**
   - Es gibt kein x64-Preset.
@@ -442,7 +442,7 @@ Gesucht: alles, was roh (Speicherabbild einer Struktur) in Spielstände, Replays
 
 **Ergebnis:** Unter x64 weicht die Logik ab, und zwar **allein wegen `WWMath::Inv_Sqrt_Legacy`**. Mit einem `float`-Nachbau der x87-Schritte (bitgleich) und `lrintf` in `Float_To_Long` laufen alle 11 Prüf-Replays in 32 Bit mit den x64-Zweigen ohne Mismatch. **Die Logik braucht für x64 also eigene Mathe, aber nur an dieser einen Stelle** (plus `Float_To_Long` für die Grafik). Noch nicht abgedeckt: die C-Laufzeit von x64 (siehe Teil 2 und Prüflücke unten).
 - **Der 32-Bit-Bau rechnet schon mit SSE2.** In `build/win32` steht kein `/arch`, MSVC nimmt für x86 seit VS 2012 `/arch:SSE2`. Gezählt im fertigen `generalszh.exe` (`dumpbin /disasm`, Skript `D:/ZH-Messung/werkzeuge/fpu-zaehlen.cmd`): 40.808 `movss`, 13.541 `mulss`, 8.656 `addss` gegen 3.459 `fld`, 2.815 `fmul`. Der x87-Rest kommt aus D3DX8, aus Grafik-Code und aus den `__asm`-Wegen in `WWMath/wwmath.h`. Eine eigene SSE2-exe zu bauen bringt also nichts Neues; **was sich unter x64 ändert, sind genau diese `__asm`-Wege und die C-Laufzeit.**
-- **Warum die `__asm`-Wege rechnen:** `USE_DETERMINISTIC_MATH` ist aus, weil `RETAIL_COMPATIBLE_CRC` an ist (`BaseDefines.h:29-41`). Dann nimmt `wwmath.h` unter `_M_IX86` x87-Assembler, sonst (x64) einen C++-Zweig.
+- **Warum die `__asm`-Wege rechneten (bis 2026-12-11):** `USE_DETERMINISTIC_MATH` war aus, weil `RETAIL_COMPATIBLE_CRC` an war (`BaseDefines.h:29-41`); seit Engine `823bf63ae` ist es an. Dann nimmt `wwmath.h` unter `_M_IX86` x87-Assembler, sonst (x64) einen C++-Zweig.
 - **Teil 1, x87-Weg gegen den C++-Zweig von x64** (Testprogramm `D:/ZH-Messung/werkzeuge/fpu-studie/`, Funktionen wörtlich kopiert, mit der Genauigkeit des Spiels: `setFPMode`, 24 Bit, Runden zum Nächsten; 100.000 Werte):
 
   | Funktion | anders | Bemerkung |
@@ -514,7 +514,7 @@ GameMath `59f7ccd4` (wie `cmake/gamemath.cmake`), die `gm.lib` aus `build/win32`
 - **Für die Umstellung (Weg b) vormerken:**
   - Die `double`-Fassungen von `WWMath` unter `USE_DETERMINISTIC_MATH` sperren oder auf die `float`-Fassung leiten (wie `Pow`). Sonst bricht der erste neue `double`-Aufruf die Gleichheit unbemerkt.
   - Nach der Umstellung messung1 und die Prüf-Replays neu aufnehmen; mit der echten x64-exe gegen x86 auf Mismatch prüfen.
-  - **Empfehlung Haupt-PC** (2026-12-10, noch keine Entscheidung): jetzt (a). Wenn `RETAIL_COMPATIBLE_GAME`/`RETAIL_COMPATIBLE_CRC` fallen (neue Mess-Replays), `USE_DETERMINISTIC_MATH` für die ganze Logik-Mathe auf x86 und x64, nicht nur `atan2`. Gründe: Original-Kompatibilität ist kein Ziel ([[Entscheidungen]]); bei rund 10 Mio. `atan2`-Aufrufen je Partie (Locomotor) liefe grob jede 100. Partie zwischen 32 und 64 Bit auseinander; (c) ist nicht seltener als (a); die C-Laufzeit kommt mit `-MD` aus `ucrtbase.dll`, die zu Windows gehört. Vorher mit dem Vergleichswerkzeug prüfen, dass die `gm_`-Funktionen x86 (mit `setFPMode`) gegen x64 über alle Eingaben gleich sind (laut `wwmath.h` weicht `gm_pow` unter x87 ab).
+  - **Umgesetzt 2026-12-11** (Engine `823bf63ae`): Retail-Kompatibilität aus, `USE_DETERMINISTIC_MATH` an, GameMath für die ganze Logik-Mathe. Die frühere Empfehlung Haupt-PC (2026-12-10): jetzt (a). Wenn `RETAIL_COMPATIBLE_GAME`/`RETAIL_COMPATIBLE_CRC` fallen (neue Mess-Replays), `USE_DETERMINISTIC_MATH` für die ganze Logik-Mathe auf x86 und x64, nicht nur `atan2`. Gründe: Original-Kompatibilität ist kein Ziel ([[Entscheidungen]]); bei rund 10 Mio. `atan2`-Aufrufen je Partie (Locomotor) liefe grob jede 100. Partie zwischen 32 und 64 Bit auseinander; (c) ist nicht seltener als (a); die C-Laufzeit kommt mit `-MD` aus `ucrtbase.dll`, die zu Windows gehört. Vorher mit dem Vergleichswerkzeug prüfen, dass die `gm_`-Funktionen x86 (mit `setFPMode`) gegen x64 über alle Eingaben gleich sind (laut `wwmath.h` weicht `gm_pow` unter x87 ab).
 
 ## Umgesetzt vom Haupt-PC (2026-12-10, Engine `5237ce110`, in `dx11` zusammengeführt)
 Die Vorschläge aus A5 und A11 in Logik und Mathe. Die Grafik ist nicht angefasst (dort arbeitet der Kollege an DirectX 11).

@@ -44,14 +44,13 @@ Plan und Stand: [[Plan/DirectX11]]. Bis zur Abnahme bleibt `main` (D3D8) spielba
   - [x] 4h Umrisse hinter Gebäuden
   - [x] 4i Volumen-Schatten
   - [x] 4j Textur-Schatten (danach Absturz-Reparatur großer Textur-Schatten)
-- [x] **Weg Schritt 5:** Spielcode Datei für Datei umstellen, jeweils Replay-pixelgleich. Zähler „Ziel“ 22 (nur noch Bezier), `DX8Wrapper`-Zeilen 0 (fertig 2026-12-08).
+- [x] **Weg Schritt 5:** Spielcode Datei für Datei umstellen, jeweils Replay-pixelgleich. Zähler „Ziel“ 22 (nur noch Bezier, seit Schritt 9 0), `DX8Wrapper`-Zeilen 0 (fertig 2026-12-08).
   - [x] Kleine Dateien: `W3DStatusCircle`, `W3DSnow`, `W3DSmudge`, `W3DTreeBuffer`, `W3DTerrainParticles`
   - [x] `shader.cpp`, `texturefilter`, `formconv`, `dx8renderer`, `sortingrenderer`, kleine Reste (`camera`, `render2dsentence`, `W3DScreenshot`, `rddesc.h`), Farbmaske im Gelände
   - [x] Drahtgitter in `HeightMap` (`Renderer::Begin/End_Wireframe_Terrain`, Engine `41d17a78f`)
   - [x] Die 52 `DX8Wrapper`-Aufrufe in `W3DDisplay` waren toter `EXTENDED_STATS`-Code, gelöscht (Engine `4a2c44471`)
   - [x] Die übrigen 14 `DX8Wrapper`-Zeilen (neue `Renderer`-Funktionen, tote DX8-Bildstatistik gelöscht; Engine `aecb86c3a`)
   - [x] Unnötige Einbindungen von `dx8wrapper.h`/D3D8 entfernt (38 → 2, übrig Bezier; Engine `aecb86c3a`)
-  - Bezier (22 der 25 Zeilen) ist Spiellogik und bleibt bis Weg Schritt 9; Schritt 5 endet also bei 22, nicht bei 0.
 - [x] **Zwischenschritt:** Textur-Schatten reparieren (Engine `47cd3c4fd`, [[Plan/Szene-und-Schatten]]). Prüfstellen a–e geprüft, Lage überall richtig. Offene Kleinigkeiten in [[Offene-Fragen]].
 - [x] **Weg Schritt 6:** Natives `D3D11Backend.cpp` ([[Plan/DirectX11]])
   - [x] 6a Einbindungen
@@ -85,8 +84,8 @@ Plan und Stand: [[Plan/DirectX11]]. Bis zur Abnahme bleibt `main` (D3D8) spielba
 - [ ] **Weg Schritt 9:** Checkpunkt vor dem Löschen ([[Plan/DirectX11]])
   - [x] Prüflücken auf AMD geschlossen (Haupt-PC 2026-12-11 nachts, [[Plan/DirectX11]] Punkt 9): alle 17 seltenen Texture-Mapper, Abziehbilder, WorldBuilder-Ufer, Bildschirmfilter mit Glättung, BumpEnv (unerreichbar). Fund behoben: zwei Grid-WS-Mapper stürzten ab (Engine `155927508`)
   - [ ] Kantenglättung in Replays: auf AMD wiederholbar, DX8 gegen DX11 aber einzelne Kantenpixel bis 109 Stufen; Ursache eingegrenzt, nicht gefunden
-  - [ ] Neue Mess-Replays und Referenzbilder mit der DX8-exe (nach dem Retail-Schalter, die alten Replays laufen dann nicht mehr gleich)
-  - [ ] Retail-Schalter umlegen (dann rechnet Bezier ohne D3DX). Was er alles umschaltet (auch Spielregeln): [[Plan/Retail-Schalter]]; Probebau gemessen, alte Replays Mismatch ab Bild 0
+  - [x] Retail-Schalter umgelegt (2026-12-11, Engine `823bf63ae`, [[Plan/Retail-Schalter]]): Bezier ohne D3DX, Zähler „Ziel“ 0, Logik in zwei Läufen und DX8/DX11 gleich (11 Prüf-Replays)
+  - [ ] Neue Mess-Replays (Nutzer spielt, wie `messung1`) und Referenzbilder mit der DX8-exe; bis dahin alte Replays mit `-ignoreReplaySyncErrors`
 - [ ] **Weg Schritt 10:** D3D8/D3DX8 komplett löschen (auch Caps/Modi → DXGI)
 - **Messungen des Kollegen für DirectX 11** ([[Anleitung-Kollege]], Teil B):
   - [x] B12 D3D8-Antworten auf NVIDIA (NVIDIA lädt DXT1 als DXT2)
@@ -148,7 +147,7 @@ Plan: [[Plan/64-Bit]]. Braucht Etappe 3 fertig + Ersatz für Miles (Audio) und B
 
 ## Etappe 5 — Logik
 Noch nicht in Teilschritte zerlegt: Das passiert, wenn die Etappe dran ist (vorher messen). Bis dahin sind die Punkte unten die Schritte.
-- [ ] Pathfinding beschleunigen (zuerst die schnellere Wegfindung, die schon im Code steckt, per Retail-Kompatibilität AUS, dann eigene Algorithmen)
+- [ ] Pathfinding beschleunigen (die schnellere Wegfindung der Basis ist seit dem Retail-Schalter an, Engine `823bf63ae`; zuerst mit neuem `messung1` nachmessen, dann eigene Algorithmen)
 - [ ] Mehrkern (deterministisch)
 - [ ] Spielstand-Format erweitern, wenn die Retail-Kompatibilität fällt: Logik-Zufall und `m_frameObjectsChangedTriggerAreas` mitspeichern, damit ein geladenes Spiel genau wie das Original weiterläuft ([[Plan/64-Bit]], „Spielstand aus dem Replay“; Patch und Weiterlauf-Test geparkt, geladenes Spiel weicht schon nach 1 Frame ab)
 - [ ] Logik/Render-Entkopplung → FPS-Limit weg

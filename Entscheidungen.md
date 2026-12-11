@@ -5,7 +5,7 @@ Nur was **heute gilt**. Verworfene Wege stehen unten, je eine Zeile, damit sie n
 ## Projekt
 - **Basis ist Vanilla Zero Hour (Steam-Version) + eigene Engine.** Contra dient nur als Inspiration für Effekte. Effekte werden selbst gebaut, **keine Contra-Dateien kopieren**. (2026-12-04)
 - **Geschlossene Community (~250 Leute).** Alle spielen über unseren Launcher mit unseren Dateien. **Kompatibilität mit dem Original ist kein Ziel**: Logik darf geändert werden, solange sie deterministisch bleibt. (2026-12-04)
-  - Der Build-Schalter `RETAIL_COMPATIBLE_GAME=OFF` (schnellere Wegfindung von TheSuperHackers) wird erst umgelegt, wenn der DirectX-11-Bildvergleich das Mess-Replay `messung1` nicht mehr braucht. Danach mit neuem Mess-Replay.
+  - **Retail-Kompatibilität ist aus** (Nutzer 2026-12-11, Engine `823bf63ae`): alle `RETAIL_COMPATIBLE_*` stehen im Code auf 0, auch mit den rund 100 Spielregel-Korrekturen der Basis (Liste in [[Plan/Retail-Schalter]]). Alte Replays laufen nur noch mit `-ignoreReplaySyncErrors`.
 - **Eigener Launcher** (Prüfsummen gegen Mismatches, Updates). **Online**, wenn kostenlos und mit guter Verbindung machbar, sonst LAN über Radmin/Hamachi. (2026-12-04)
 - **Reihenfolge: erst Engine-Umbau (DirectX 11 + 64 Bit), danach Pathfinding.** (2026-12-04, Nutzer ausdrücklich)
 - **Die 64-Bit-Vorarbeit macht der Kollege** auf dem eigenen Zweig `kollege/x64` (Ton, Videos, Code 64-Bit-fest, x64-Build vorbereiten), parallel zum DirectX-11-Umbau. Der Haupt-PC prüft jeden fertigen Teil und führt ihn in `dx11` zusammen. Ersetzt die Festlegung vom 2026-12-07 („Vorarbeit 64 Bit macht der Haupt-PC“). Die fertige 64-Bit-exe geht erst nach DirectX 11 (es gibt kein 64-Bit-D3D8). (2026-12-08, Nutzer: „Ja, übernehmen“)
