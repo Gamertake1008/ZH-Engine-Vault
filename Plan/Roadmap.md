@@ -86,7 +86,7 @@ Plan und Stand: [[Plan/DirectX11]]. Bis zur Abnahme bleibt `main` (D3D8) spielba
 - [ ] **Weg Schritt 10:** D3D8/D3DX8 komplett löschen (auch Caps/Modi → DXGI)
 - **Messungen des Kollegen für DirectX 11** ([[Anleitung-Kollege]], Teil B):
   - [x] B12 D3D8-Antworten auf NVIDIA (NVIDIA lädt DXT1 als DXT2)
-  - [x] B13 Erster Start der DX11-exe auf NVIDIA (kein Absturz, Menü ohne Kulisse gleich DX8; **mit Kulisse fehlt das Menü in DX11**, nach 6g wieder prüfen)
+  - [x] B13 Erster Start der DX11-exe auf NVIDIA (kein Absturz, Menü ohne Kulisse gleich DX8; mit Kulisse schien das Menü in DX11 zu fehlen: es wartet auf eine Mausbewegung, siehe B21)
   - [x] B14 Vergleichs-Werkzeug `dx8-dx11-compare.ps1` (seit 2026-12-10 auf `dx11` `3776434f1`, erstmals mit DX11-exe gelaufen)
   - [x] B15 Test-Patches für Prüflücken (BumpEnv offen)
   - [x] B16 Kampagnen-Ausreißer (Wanduhr beim Laden)
@@ -94,7 +94,7 @@ Plan und Stand: [[Plan/DirectX11]]. Bis zur Abnahme bleibt `main` (D3D8) spielba
   - [x] B18 Welche Effekte zeigen die Prüf-Replays (Zählung je Frame; [[Replays/Liste]], 6g)
   - [x] B19 Fehlende Prüfstellen für 6g: alle fehlenden Effekte im Gefecht nicht erreichbar, Begründung in [[Replays/Liste]]
   - [x] B20 Trilinear auf NVIDIA: D3D8 = D3D11-Hardware, 0 Pixel; der Shader-Ausgleich weicht dort um ±1 ab (1,75 %), Entscheidung beim Nutzer ([[Plan/DirectX11]], Prüflücken)
-  - [ ] B21 Menü mit Kulisse wieder prüfen (nach 6g5)
+  - [x] B21 Menü mit Kulisse wieder prüfen (2026-12-11: kein Fehler; das Menü wartet mit Kulisse in DX8 und DX11 auf eine Mausbewegung, dann gleich, kein `missing:`)
   - [ ] Kollege baut seit 2026-12-09 spät mit: 6g4 Bäume, 6g5 Wasser, Szene `sixteenbit`, Werkzeug für Schritt 7 (Aufgaben 25–29)
 
 ## Etappe 3b — Sichtbare Grafik-Verbesserungen (vorgezogen)
