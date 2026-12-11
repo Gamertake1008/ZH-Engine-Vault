@@ -166,7 +166,7 @@ Es gelten alle Regeln oben (nicht auf `dx11` pushen, Grafik und Logik nur aufsch
 - **Geprüft.** Aufbau:
   - AntiAliasing 0.
   - DX8 mit `effekte_aus.py --keep`: die 6g7-Liste plus `Draw_Monochrome,Draw_Cross_Fade,Draw_Motion_Blur,Fill_Screen_Alpha,Begin_Scene_Pass,End_Scene_Pass,Begin_Wireframe_Terrain,End_Wireframe_Terrain`.
-  - Filter per `filter-test.patch`.
+  - Filter per `filter-test.py`.
   - Replays: messung1 900/3600 + messung-wasser 3000.
 
   Ergebnisse:

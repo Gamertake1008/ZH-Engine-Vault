@@ -1,4 +1,4 @@
-# 6g8: Bildschirmfilter per filter-test.patch erzwungen, DX8-Test-exe gegen DX11-exe (multi-check, streng).
+# 6g8: Bildschirmfilter per filter-test.py erzwungen, DX8-Test-exe gegen DX11-exe (multi-check, streng).
 #   powershell -File 6g8-filter.ps1 -Name f8 -Out D:\ZH-Messung\6g8\filter1
 param([string] $Name = 'f8', [string] $Out = 'D:\ZH-Messung\6g8\filter',
       [string[]] $Cases = @('1/1', '1/2', '2/6', '2/7', '2/12', '2/14', '3/4', '3/5'), [int] $MaxParallel = 12)
