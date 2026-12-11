@@ -75,7 +75,7 @@ Plan und Stand: [[Plan/DirectX11]]. Bis zur Abnahme bleibt `main` (D3D8) spielba
     - [x] 6g7 Punkt-Sprites/Schnee, Smudges, Graustufen, Blenden, Gelände-Partikel (Engine `1b080a7db`; Alpha-Test je Grafikkarte `d7fb67962`)
     - [x] 6g8 Bildschirmfilter, Szenen-Durchgänge, Drahtgitter, Profiler-Bilder (Haupt-PC halb, fertig vom Kollegen, Engine `f103398c0`)
     - [x] 6g9 flaches Gelände (Kollege, Engine `ccb733dfe`)
-- [ ] **Weg Schritt 7:** DX8-exe gegen DX11-exe pixelgleich, automatisch per Skript (`all-maps.py`, `dx8-dx11-compare.ps1`) — läuft (Haupt-PC 2026-12-10): 10 Prüf-Replays ✅ und 62 Karten ✅ nur bekannte Reste; dabei behoben: Absturz tournament-city (Hochlade-Speicher, Engine `3d491661e`) und NaN-Texturkoordinaten (thefrontline, `4513dc8ac`); Kampagne angehalten bei 73/85 Karten DX8 (DX11 offen), Menü mit Kulisse offen ([[Plan/DirectX11]] Weg Schritt 7 „Stand“)
+- [ ] **Weg Schritt 7:** DX8-exe gegen DX11-exe pixelgleich, automatisch per Skript (`all-maps.py`, `s7-parallel.py`, `s7-stabil.py`) — **auf AMD fertig** (Haupt-PC 2026-12-11, Engine `6137b73c0`): 10 Prüf-Replays, 62 Mehrspielerkarten, 85 Kampagnenkarten, Hauptmenü mit Kulisse; behoben: Absturz tournament-city (`3d491661e`), NaN-Texturkoordinaten thefrontline (`4513dc8ac`), ZBIAS-Steigung (Uferwellen md_gla03, `6137b73c0`). Bekannte Reste: Kantenpixel, Wasser-Glitzer (Mip POINT), Baum-Zeitrauschen in beiden exe. Haken erst nach NVIDIA (Kollege Aufgaben 35–39, [[Plan/DirectX11]] Weg Schritt 7 „Stand“)
   - [ ] alle Mehrspieler-Karten an festen Stellen
   - [ ] die Replays aus `Replays/` (Einheiten, Effekte in Bewegung)
   - [ ] Kampagnenkarten (`all-maps.py --campaign`)
@@ -96,6 +96,7 @@ Plan und Stand: [[Plan/DirectX11]]. Bis zur Abnahme bleibt `main` (D3D8) spielba
   - [x] B20 Trilinear auf NVIDIA: D3D8 = D3D11-Hardware, 0 Pixel; der Shader-Ausgleich weicht dort um ±1 ab (1,75 %), Entscheidung beim Nutzer ([[Plan/DirectX11]], Prüflücken)
   - [x] B21 Menü mit Kulisse wieder prüfen (2026-12-11: kein Fehler; das Menü wartet mit Kulisse in DX8 und DX11 auf eine Mausbewegung, dann gleich, kein `missing:`)
   - [ ] Kollege baut seit 2026-12-09 spät mit: 6g4 Bäume, 6g5 Wasser, Szene `sixteenbit`, Werkzeug für Schritt 7 (Aufgaben 25–29)
+  - [ ] Kollege, neu 2026-12-11: Aufgaben 35–39 (ZBIAS auf NVIDIA, Drahtgitter neu, Schritt 7 auf NVIDIA mit zwei Läufen je exe, Baum-Zeitrauschen gla08, Wasser-Glitzer) ([[Anleitung-Kollege]])
 
 ## Etappe 3b — Sichtbare Grafik-Verbesserungen (vorgezogen)
 Noch nicht in Teilschritte zerlegt: Das passiert, wenn Etappe 3 fertig ist. Bis dahin sind die Punkte unten die Schritte.
