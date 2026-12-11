@@ -1,16 +1,12 @@
-# Roadmap (Stand 2026-12-09)
+# Roadmap (Stand 2026-12-11)
 
 Basis: Vanilla Zero Hour + eigene Engine (Fork TheSuperHackers). Siehe [[Entscheidungen]], [[Plan/Hauptziele]].
 **Reihenfolge laut Nutzer: erst DirectX 11, dann sichtbare Grafik-Verbesserungen (Etappe 3b, vorgezogen am 2026-12-08), dann 64 Bit, danach Pathfinding.**
 
 ## Wer arbeitet gerade woran
-- **Haupt-PC:** Etappe 3, **Weg Schritt 6** (DX11-Backend), Teilschritte 6a–6g in [[Plan/DirectX11]]: ✅ 6a, ✅ 6b (außer DX8-Kern und Bezier sieht kein Spiel-Code mehr D3D8), ✅ 6c (DX8-Teil eigene Bibliothek `z_ww3d2_dx8`), ✅ 6d (Gerüst `D3D11Backend.cpp`, zweite exe `generalszh-dx11.exe`, Engine `ef7aeacaa`), ✅ 6e (Ressourcen, die DX11-exe startet bis ins Menü ohne Absturz, Engine `19ac736c5`), ✅ 6f (normale Zeichnungen mit `W3DMaterial`, Engine `ac32b06c8`, 2026-12-09):
-  - Die DX11-exe zeichnet Menü, 2D und Modelle (Einheiten, Gebäude, Palmen) wie die DX8-exe. Gelände, Wasser, Schatten und die übrigen Effekte fehlen noch bewusst, die kommen in 6g.
-  - **Menü pixelgleich mit DX8**, ohne und **mit 8-facher Kantenglättung** (der AMD-Treiber mischt die Glättung unter DX8 „gammakorrekt“, nachgebaut). Mauszeiger aufs Pixel gleich. Gamma im Vollbild wie DX8.
-  - Alle 9 Prüf-Replays gegen eine Test-DX8-exe ohne die noch fehlenden Effekte: 2 ganz gleich, sonst nur Rundung der Grafikkarte (höchstens 41 Pixel um 1–2 Farbstufen).
-  - **6g läuft** (Effekte mit eigenen Shadern, Teilschritte 6g1–6g9 in [[Plan/DirectX11]]): ✅ **6g1 Gelände** (Engine `ca9d5cb3b`, 2026-12-09). Fund dabei: Der D3D11-Treiber filtert trilinear anders als D3D8, darum mischt jetzt der Shader die Mip-Stufen selbst (auch für Modelle). 9 Prüf-Replays: Gelände nur noch 0,1–0,3 % der Pixel um 1 Farbstufe (vorher 8–43 %, bis 15 Stufen). ✅ **6g2 Straßen und Brandflecken** (Engine `b857c92ca`, 2026-12-09): gleich gut wie das Gelände; Tiefentest jetzt als Gerätezustand wie in D3D8. ✅ **6g3 Nebel-Durchgang und Schichten** (Engine `d6dedd2a4`, kein neuer Shader nötig). Trilinear nur auf AMD im Shader gemischt (Nutzer, Engine `6af2512be`). ✅ **6g4 Bäume** (Kollege, `8df245fa9`), ✅ **6g6 Stencil und Schatten** (`2fd582680`), ✅ **6g7 Schnee, Smudges, Graustufen, Blenden, Gelände-Partikel** (`1b080a7db`). ✅ **6g8 Bildschirmfilter, Szenen-Durchgänge, Drahtgitter, Profiler-Bilder** (Kollege, `f103398c0`, 2026-12-10). ✅ **6g9 flaches Gelände** (Kollege, `ccb733dfe`, 2026-12-10): **6g ist fertig.** Alpha-Test je Grafikkarte wie Trilinear (Nutzer, `d7fb67962`): NVIDIA 8 Bit, AMD float. Kollege baut 6g4/6g5 auf eigenen Zweigen mit. **Übergabe gilt jetzt (2026-12-09 spät, Limit aufgebraucht): der Kollege macht DirectX 11 weiter** (6g4–6g9, Schritt 7; der Haupt-PC pausiert, Übergabe in [[Anleitung-Kollege]]).
-- Weg Schritt 5 ist fertig bis auf Bezier (Schritt 9): Zähler „Ziel“ von 201 auf 22, `DX8Wrapper`-Aufrufe im Spielcode von 75 auf 0, `dx8wrapper.h`-Einbindungen 38 → 2. Textur-Schatten repariert (Engine `47cd3c4fd`). Dazu Aufnahme-Regeln: im Aufnahme-Modus kein Maus-Tooltip mehr, und neuer Schalter `-mute` (alle Lautstärken 0, Ton bleibt an) für stumme Test-Spiele. `-noaudio` ist dafür ungeeignet, es verändert die Spiellogik ([[Technik-Fallen]]).
-- **Kollege** (zweiter PC, seit 2026-12-06): misst und sucht Prüfstellen, ändert keinen Engine-Code. Aktuelle Aufgaben und alles Erledigte: [[Anleitung-Kollege]] (2026-12-08 spät erledigt: Gegenprobe NVIDIA für Tooltip und `-mute` ohne Mismatch, 78/78, Kampagne 839/850 mit einem nicht wiederholbaren Ausreißer-Lauf, [[Plan/DirectX11]]; Prüfstellen für die Textur-Schatten-Reparatur, zwei Läufe gleich, [[Replays/Liste]]; **64-Bit-Vorarbeit auf `kollege/x64`:** Bestandsaufnahme, Tonbibliothek OpenAL Soft (entschieden), **OpenAL-Tongerät hinter Build-Schalter gebaut und geprüft** (`53743447b5`, Bink-Ton `40b6ba8d20`, auf `dx11` `f7ab5c44f`: Längen byte-gleich mit Miles, Stummtest ohne Mismatch, 78/78, Probehören vom Nutzer bestätigt, auch die Briefings); **FFmpeg-Videos hinter Build-Schalter mit Ton über OpenAL** (`f90bd5f856`, Zeit-Fix `3af7fd3eb2`: alle 41 Videos so lang wie mit Bink, Ton und Bild synchron, 11 Replays ohne Mismatch, 78/78), Details in [[Plan/64-Bit]]; 2026-12-09: Hauptmenü mit FFmpeg wiederholbar wie mit Bink (A2), win64-Presets und erster x64-Bau (A6, Fehlerliste), Drittbibliotheken (A7), **Zeiger-Korrekturen außerhalb von Grafik und Logik** (`kollege/x64` `ab4fe73a9b`…`a2949f59ea`: Registry, Thread, Absturzbericht/Stapel unter x64, x87-Umrechnung; 11 Replays ohne Mismatch, 78/78, x64-Bau 208 → 22 Compiler-Fehler, A8–A10), Dateiformate 32/64 Bit mit `static_assert`-Vorschlägen und zwei Logik-Funden (A11); **DirectX 11, gemessen auf NVIDIA:** D3D8-Antworten, NVIDIA lädt DXT1 als DXT2 (Bild anders, Entscheidung Haupt-PC, B12), Vergleichs-Skript `dx8-dx11-compare.ps1` (B14), Mapper und Abziehbilder im Bild belegt (B15), Wanduhr beim Laden belegt (B16), Zeit je Logik-Tick der 8-Spieler-Replays (B17), Details in [[Plan/DirectX11]]; **FPU-Studie (A5): unter x64 weicht die Logik allein wegen `Inv_Sqrt_Legacy` ab, ein bitgleicher `float`-Nachbau behebt es (11 Replays ohne Mismatch), Vorschlag für den Haupt-PC in [[Plan/64-Bit]]**; **OpenAL hörbar (A3): Logik gleich (3 × 11 Replays ohne Mismatch), aber `isCurrentlyPlaying` antwortet anders als Miles (1–21 % der Aufrufe, Miles gegen Miles 0–0,6 %), Ursache offen**; **OpenAL im Alltag (A4): Probehören 8-Spieler-Gefecht 13 min ohne Auffälligkeit, Schlacht mit vollen Kanälen ohne Mismatch**; **erster Start der DX11-exe auf NVIDIA (B13): kein Absturz, 21 `missing:` alle aus 6g, Menü ohne Kulisse gleich DX8; mit Kulisse fehlen in DX11 Menürahmen und Knöpfe (Prüflücke)**; offen: x64-Build, A3-Ursache, Alt+Tab/Gerätewechsel/1-Stunden-Spiel).
+- **Wo wir stehen (kurz):** Etappe 3 (DirectX 11) ist gebaut: Weg Schritt 1–6 fertig, die DX11-exe zeichnet alles, was die DX8-exe zeichnet. **Jetzt läuft Schritt 7, die Abnahme:** jedes Bild der DX11-exe gegen die DX8-exe. Auf AMD fertig (nur bekannte Kleinst-Reste), auf NVIDIA misst der Kollege. Danach WorldBuilder (8), Prüflücken schließen (9), D3D8 löschen (10). Dann Etappe 3b (sichtbare Grafik) und Etappe 4 (64 Bit, viel Vorarbeit schon fertig).
+- **Haupt-PC (2026-12-11):** Schritt 7 auf AMD fertig ([[Plan/DirectX11]] Weg Schritt 7 „Stand“). Dabei ZBIAS-Fehler gefunden und behoben (`6137b73c0`). **Läuft:** ZBIAS und das Alpha einer fehlenden Textur je Grafikkarte wie D3D8 (der Kollege hat auf NVIDIA andere Werte gemessen; gleiches Muster wie Alpha-Test und Trilinear). Auf AMD muss das Bild dabei byte-gleich bleiben (materialtest 68/68 gleich, Prüf-Replays laufen).
+- **Kollege** (zweiter PC, seit 2026-12-06): misst auf NVIDIA, Aufgaben und Erledigtes in [[Anleitung-Kollege]]. Erledigt 2026-12-11: Aufgabe 35 (ZBIAS auf NVIDIA gemessen), 36 (Drahtgitter-Paare sind Linien-Rasterung, nicht ZBIAS). Offen: 37 (Schritt 7 auf NVIDIA), 38 (Baum-Zeitrauschen), 39 (Wasser-Glitzer). Früher: 64-Bit-Vorarbeit (Ton OpenAL, Videos FFmpeg, x64-Fehlerliste, FPU), Messungen B12–B21, 6g4/6g5/6g8/6g9.
   - Auf dem zweiten PC: Engine in `C:\Users\leonh\ZH-Engine` (Zweig `dx11`, Build von `4c12252f`), Testordner `D:\ZH-Engine-Test` (Hardlinks/Junctions auf die Steam-Installation in `D:\SteamLibrary`, die liegt auf D:; `Data` ist seit 2026-12-07 ein echter Ordner mit Junctions auf die Unterordner und eigenem `INI`), Start über die Desktop-Verknüpfung „ZH-Engine starten“. Ältere exe daneben als `generalszh-bddba6f8.exe`, Basis als `generalszh-base-0e728c77d.exe` (ohne `capture.patch`).
 
 ## Etappe 1 — Fundament ✅
@@ -57,7 +53,7 @@ Plan und Stand: [[Plan/DirectX11]]. Bis zur Abnahme bleibt `main` (D3D8) spielba
   - [x] Unnötige Einbindungen von `dx8wrapper.h`/D3D8 entfernt (38 → 2, übrig Bezier; Engine `aecb86c3a`)
   - Bezier (22 der 25 Zeilen) ist Spiellogik und bleibt bis Weg Schritt 9; Schritt 5 endet also bei 22, nicht bei 0.
 - [x] **Zwischenschritt:** Textur-Schatten reparieren (Engine `47cd3c4fd`, [[Plan/Szene-und-Schatten]]). Prüfstellen a–e geprüft, Lage überall richtig. Offene Kleinigkeiten in [[Offene-Fragen]].
-- [ ] **Weg Schritt 6 (jetzt):** Natives `D3D11Backend.cpp` ([[Plan/DirectX11]])
+- [x] **Weg Schritt 6:** Natives `D3D11Backend.cpp` ([[Plan/DirectX11]])
   - [x] 6a Einbindungen
   - [x] 6b vorkompilierte Kopfdatei
   - [x] 6c Bau aufteilen (`z_ww3d2_dx8`)
@@ -68,7 +64,6 @@ Plan und Stand: [[Plan/DirectX11]]. Bis zur Abnahme bleibt `main` (D3D8) spielba
     - [x] 6g1 Gelände (Engine `ca9d5cb3b`)
     - [x] 6g2 Straßen, Drei-Wege-Kacheln, Brandflecken (Engine `b857c92ca`)
     - [x] 6g3 Nebel-Durchgang und Schichten (Shroud, Uferwellen, Wolken, Überblend-Maske; Engine `d6dedd2a4`)
-    - [ ] **Wenn das Limit des Nutzers aufgebraucht ist, macht der Kollege weiter** (Übergabe 2026-12-09, [[Anleitung-Kollege]])
     - [x] 6g4 Bäume (Kollege, Engine `8df245fa9`; Alpha-Test jetzt 8 Bit wie D3D8)
     - [x] 6g5 Wasser mit Rand-Alpha (Kollege, Engine `9f7009298`)
     - [x] 6g6 Stencil: Umrisse, Volumen-Schatten, Schatten-Füllung, Textur-Schatten, Bildschirm-Rechtecke (Engine `2fd582680`)
@@ -76,9 +71,9 @@ Plan und Stand: [[Plan/DirectX11]]. Bis zur Abnahme bleibt `main` (D3D8) spielba
     - [x] 6g8 Bildschirmfilter, Szenen-Durchgänge, Drahtgitter, Profiler-Bilder (Haupt-PC halb, fertig vom Kollegen, Engine `f103398c0`)
     - [x] 6g9 flaches Gelände (Kollege, Engine `ccb733dfe`)
 - [ ] **Weg Schritt 7:** DX8-exe gegen DX11-exe pixelgleich, automatisch per Skript (`all-maps.py`, `s7-parallel.py`, `s7-stabil.py`) — **auf AMD fertig** (Haupt-PC 2026-12-11, Engine `6137b73c0`): 10 Prüf-Replays, 62 Mehrspielerkarten, 85 Kampagnenkarten, Hauptmenü mit Kulisse; behoben: Absturz tournament-city (`3d491661e`), NaN-Texturkoordinaten thefrontline (`4513dc8ac`), ZBIAS-Steigung (Uferwellen md_gla03, `6137b73c0`). Bekannte Reste: Kantenpixel, Wasser-Glitzer (Mip POINT), Baum-Zeitrauschen in beiden exe. Haken erst nach NVIDIA (Kollege Aufgaben 35–39, [[Plan/DirectX11]] Weg Schritt 7 „Stand“)
-  - [ ] alle Mehrspieler-Karten an festen Stellen
-  - [ ] die Replays aus `Replays/` (Einheiten, Effekte in Bewegung)
-  - [ ] Kampagnenkarten (`all-maps.py --campaign`)
+  - [x] AMD: Prüf-Replays, 62 Mehrspielerkarten, 85 Kampagnenkarten, Hauptmenü mit Kulisse (Haupt-PC 2026-12-11)
+  - [ ] ZBIAS und Alpha einer fehlenden Textur je Grafikkarte (Haupt-PC, läuft)
+  - [ ] NVIDIA: dasselbe (Kollege, Aufgabe 37)
 - [ ] **Weg Schritt 8:** WorldBuilder (Zero Hour) auf DX11 (nach dem Spiel)
 - [ ] **Weg Schritt 9:** Checkpunkt vor dem Löschen ([[Plan/DirectX11]])
   - [ ] Prüflücken schließen: Replays aufnehmen, Referenzbilder mit der DX8-exe, gegen DX11 vergleichen
@@ -95,8 +90,10 @@ Plan und Stand: [[Plan/DirectX11]]. Bis zur Abnahme bleibt `main` (D3D8) spielba
   - [x] B19 Fehlende Prüfstellen für 6g: alle fehlenden Effekte im Gefecht nicht erreichbar, Begründung in [[Replays/Liste]]
   - [x] B20 Trilinear auf NVIDIA: D3D8 = D3D11-Hardware, 0 Pixel; der Shader-Ausgleich weicht dort um ±1 ab (1,75 %), Entscheidung beim Nutzer ([[Plan/DirectX11]], Prüflücken)
   - [x] B21 Menü mit Kulisse wieder prüfen (2026-12-11: kein Fehler; das Menü wartet mit Kulisse in DX8 und DX11 auf eine Mausbewegung, dann gleich, kein `missing:`)
-  - [ ] Kollege baut seit 2026-12-09 spät mit: 6g4 Bäume, 6g5 Wasser, Szene `sixteenbit`, Werkzeug für Schritt 7 (Aufgaben 25–29)
-  - [ ] Kollege, neu 2026-12-11: Aufgaben 35–39 (ZBIAS auf NVIDIA, Drahtgitter neu, Schritt 7 auf NVIDIA mit zwei Läufen je exe, Baum-Zeitrauschen gla08, Wasser-Glitzer) ([[Anleitung-Kollege]])
+  - [x] Kollege baute mit: 6g4 Bäume, 6g5 Wasser, Szene `sixteenbit`, Werkzeug für Schritt 7 (Aufgaben 25–29)
+  - [x] Aufgabe 35 ZBIAS auf NVIDIA: 1 Einheit + ZBIAS/4 × Steigung (AMD anders); fehlende Textur liest dort Alpha 1 (AMD 0)
+  - [x] Aufgabe 36 Drahtgitter: Paare sind Linien-Rasterung bei Gleichstand, nicht ZBIAS (nur Debug-Taste)
+  - [ ] Aufgaben 37–39: Schritt 7 auf NVIDIA mit zwei Läufen je exe, Baum-Zeitrauschen gla08, Wasser-Glitzer ([[Anleitung-Kollege]])
 
 ## Etappe 3b — Sichtbare Grafik-Verbesserungen (vorgezogen)
 Noch nicht in Teilschritte zerlegt: Das passiert, wenn Etappe 3 fertig ist. Bis dahin sind die Punkte unten die Schritte.
@@ -119,7 +116,7 @@ Plan: [[Plan/64-Bit]]. Braucht Etappe 3 fertig + Ersatz für Miles (Audio) und B
   - [x] OpenAL-Tongerät hinter Build-Schalter, geprüft
   - [x] FFmpeg-Videos hinter Build-Schalter, Ton über OpenAL
   - [x] A2 Hauptmenü mit FFmpeg wiederholbar
-  - [ ] A3 OpenAL mit hörbarem Ton (kein Mismatch; `isCurrentlyPlaying` antwortet anders als Miles, Ursache offen; Aufgabe 22)
+  - [x] A3 OpenAL mit hörbarem Ton (kein Mismatch; die anderen `isCurrentlyPlaying`-Antworten kamen von 11 gleichzeitigen Spielen, einzeln gleich wie Miles; Aufgabe 22)
   - [x] A4 OpenAL im Alltag: Alt+Tab und Gerätewechsel in Ordnung, Replay ohne Mismatch (Gefecht kürzer als 1 Stunde, vom Nutzer so festgelegt; Aufgabe 23)
 - [ ] 4. Code 64-Bit-fest, x64-Build (Vorbereitung beim Kollegen, bauen und starten nach DirectX 11)
   - [x] A5 FPU-Studie (Abweichung allein durch `Inv_Sqrt_Legacy`, bitgleicher Nachbau; offen nur die x64-C-Laufzeit)
