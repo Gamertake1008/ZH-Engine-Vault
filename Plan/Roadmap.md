@@ -5,8 +5,8 @@ Basis: Vanilla Zero Hour + eigene Engine (Fork TheSuperHackers). Siehe [[Entsche
 
 ## Wer arbeitet gerade woran
 - **Wo wir stehen (kurz):** Etappe 3 (DirectX 11) ist gebaut: Weg Schritt 1–6 fertig, die DX11-exe zeichnet alles, was die DX8-exe zeichnet. **Jetzt läuft Schritt 7, die Abnahme:** jedes Bild der DX11-exe gegen die DX8-exe. Auf AMD fertig (nur bekannte Kleinst-Reste), auf NVIDIA misst der Kollege. Danach WorldBuilder (8), Prüflücken schließen (9), D3D8 löschen (10). Dann Etappe 3b (sichtbare Grafik) und Etappe 4 (64 Bit, viel Vorarbeit schon fertig).
-- **Haupt-PC (2026-12-11):** Schritt 7 auf AMD fertig ([[Plan/DirectX11]] Weg Schritt 7 „Stand“). Dabei ZBIAS-Fehler gefunden und behoben (`6137b73c0`). Danach ZBIAS und das Alpha einer fehlenden Textur je Grafikkarte wie D3D8 gebaut (`39e6b5bc4`; der Kollege hatte auf NVIDIA andere Werte gemessen; Muster wie Alpha-Test und Trilinear). Auf AMD byte-gleich (materialtest 68/68, Prüf-Replays 72/72).
-- **Kollege** (zweiter PC, seit 2026-12-06): misst auf NVIDIA, Aufgaben und Erledigtes in [[Anleitung-Kollege]]. Erledigt 2026-12-11: Aufgabe 35 (ZBIAS auf NVIDIA gemessen), 36 (Drahtgitter-Paare sind Linien-Rasterung, nicht ZBIAS). Offen: 40 (Gegenprobe der Regeln je Karte), 37 (Schritt 7 auf NVIDIA), 38 (Baum-Zeitrauschen), 39 (Wasser-Glitzer). Früher: 64-Bit-Vorarbeit (Ton OpenAL, Videos FFmpeg, x64-Fehlerliste, FPU), Messungen B12–B21, 6g4/6g5/6g8/6g9.
+- **Haupt-PC (2026-12-11):** Schritt 7 auf AMD fertig ([[Plan/DirectX11]] Weg Schritt 7 „Stand“). Dabei ZBIAS-Fehler gefunden und behoben (`6137b73c0`). Danach ZBIAS und das Alpha einer fehlenden Textur je Grafikkarte wie D3D8 gebaut (`39e6b5bc4`; der Kollege hatte auf NVIDIA andere Werte gemessen; Muster wie Alpha-Test und Trilinear). Auf AMD byte-gleich (materialtest 68/68, Prüf-Replays 72/72). Dann das Baum-Zeitrauschen behoben (`b29f462a9`): der AMD-Treiber ließ Blätter gleicher Tiefe in wechselnder Reihenfolge durch; die Bäume schreiben ihre Tiefe jetzt im Pixel-Shader. DX11 nimmt jetzt deterministisch auf (62 Karten 797/797, Kampagne bis auf Schnee).
+- **Kollege** (zweiter PC, seit 2026-12-06): misst auf NVIDIA, Aufgaben und Erledigtes in [[Anleitung-Kollege]]. Erledigt 2026-12-11: Aufgaben 35–39 (ZBIAS auf NVIDIA, Drahtgitter, Schritt 7 auf NVIDIA, Baum-Zeitrauschen gemessen, Wasser-Glitzer: D3D8 und D3D11 runden die Mip-Stufe gleich). Offen: 40 (Gegenprobe der Regeln je Karte), 41 (Baum-Tiefe auf NVIDIA). Früher: 64-Bit-Vorarbeit (Ton OpenAL, Videos FFmpeg, x64-Fehlerliste, FPU), Messungen B12–B21, 6g4/6g5/6g8/6g9.
   - Auf dem zweiten PC: Engine in `C:\Users\leonh\ZH-Engine` (Zweig `dx11`, Build von `4c12252f`), Testordner `D:\ZH-Engine-Test` (Hardlinks/Junctions auf die Steam-Installation in `D:\SteamLibrary`, die liegt auf D:; `Data` ist seit 2026-12-07 ein echter Ordner mit Junctions auf die Unterordner und eigenem `INI`), Start über die Desktop-Verknüpfung „ZH-Engine starten“. Ältere exe daneben als `generalszh-bddba6f8.exe`, Basis als `generalszh-base-0e728c77d.exe` (ohne `capture.patch`).
 
 ## Etappe 1 — Fundament ✅
@@ -70,10 +70,12 @@ Plan und Stand: [[Plan/DirectX11]]. Bis zur Abnahme bleibt `main` (D3D8) spielba
     - [x] 6g7 Punkt-Sprites/Schnee, Smudges, Graustufen, Blenden, Gelände-Partikel (Engine `1b080a7db`; Alpha-Test je Grafikkarte `d7fb67962`)
     - [x] 6g8 Bildschirmfilter, Szenen-Durchgänge, Drahtgitter, Profiler-Bilder (Haupt-PC halb, fertig vom Kollegen, Engine `f103398c0`)
     - [x] 6g9 flaches Gelände (Kollege, Engine `ccb733dfe`)
-- [ ] **Weg Schritt 7:** DX8-exe gegen DX11-exe pixelgleich, automatisch per Skript (`all-maps.py`, `s7-parallel.py`, `s7-stabil.py`) — **auf AMD fertig** (Haupt-PC 2026-12-11, Engine `6137b73c0`): 10 Prüf-Replays, 62 Mehrspielerkarten, 85 Kampagnenkarten, Hauptmenü mit Kulisse; behoben: Absturz tournament-city (`3d491661e`), NaN-Texturkoordinaten thefrontline (`4513dc8ac`), ZBIAS-Steigung (Uferwellen md_gla03, `6137b73c0`). Bekannte Reste: Kantenpixel, Wasser-Glitzer (Mip POINT), Baum-Zeitrauschen in beiden exe. Haken erst nach NVIDIA (Kollege Aufgaben 35–39, [[Plan/DirectX11]] Weg Schritt 7 „Stand“)
+- [ ] **Weg Schritt 7:** DX8-exe gegen DX11-exe pixelgleich, automatisch per Skript (`all-maps.py`, `s7-parallel.py`, `s7-stabil.py`) — **auf AMD fertig** (Haupt-PC 2026-12-11, Engine `6137b73c0`): 10 Prüf-Replays, 62 Mehrspielerkarten, 85 Kampagnenkarten, Hauptmenü mit Kulisse; behoben: Absturz tournament-city (`3d491661e`), NaN-Texturkoordinaten thefrontline (`4513dc8ac`), ZBIAS-Steigung (Uferwellen md_gla03, `6137b73c0`). Bekannte Reste: Kantenpixel, Wasser-Glitzer (Mip POINT). Baum-Zeitrauschen in DX11 behoben (`b29f462a9`). Haken erst nach NVIDIA (Kollege Aufgaben 40–41, [[Plan/DirectX11]] Weg Schritt 7 „Stand“)
   - [x] AMD: Prüf-Replays, 62 Mehrspielerkarten, 85 Kampagnenkarten, Hauptmenü mit Kulisse (Haupt-PC 2026-12-11)
   - [x] ZBIAS und Alpha einer fehlenden Textur je Grafikkarte (Haupt-PC, Engine `39e6b5bc4`; auf AMD byte-gleich, NVIDIA-Gegenprobe Kollege Aufgabe 40)
-  - [ ] NVIDIA: dasselbe (Kollege, Aufgaben 40 und 37)
+  - [x] Baum-Zeitrauschen DX11 (Haupt-PC, Engine `b29f462a9`: Bäume schreiben die Tiefe im Pixel-Shader; AMD gla08 12/12, 62 Karten 797/797)
+  - [x] NVIDIA Aufgaben 37–39 (Schritt 7 mit `6137b73c0`, Zeitrauschen gemessen, Mip-Rundung gleich)
+  - [ ] NVIDIA: Gegenprobe `39e6b5bc4` und `b29f462a9` (Kollege, Aufgaben 40 und 41)
 - [ ] **Weg Schritt 8:** WorldBuilder (Zero Hour) auf DX11 (nach dem Spiel)
 - [ ] **Weg Schritt 9:** Checkpunkt vor dem Löschen ([[Plan/DirectX11]])
   - [ ] Prüflücken schließen: Replays aufnehmen, Referenzbilder mit der DX8-exe, gegen DX11 vergleichen
@@ -93,7 +95,8 @@ Plan und Stand: [[Plan/DirectX11]]. Bis zur Abnahme bleibt `main` (D3D8) spielba
   - [x] Kollege baute mit: 6g4 Bäume, 6g5 Wasser, Szene `sixteenbit`, Werkzeug für Schritt 7 (Aufgaben 25–29)
   - [x] Aufgabe 35 ZBIAS auf NVIDIA: 1 Einheit + ZBIAS/4 × Steigung (AMD anders); fehlende Textur liest dort Alpha 1 (AMD 0)
   - [x] Aufgabe 36 Drahtgitter: Paare sind Linien-Rasterung bei Gleichstand, nicht ZBIAS (nur Debug-Taste)
-  - [ ] Aufgaben 37–40: Schritt 7 auf NVIDIA mit zwei Läufen je exe, Baum-Zeitrauschen gla08, Wasser-Glitzer ([[Anleitung-Kollege]])
+  - [x] Aufgaben 37–39: Schritt 7 auf NVIDIA mit zwei Läufen je exe, Baum-Zeitrauschen gla08, Wasser-Glitzer
+  - [ ] Aufgaben 40–41: Gegenproben auf NVIDIA ([[Anleitung-Kollege]])
 
 ## Etappe 3b — Sichtbare Grafik-Verbesserungen (vorgezogen)
 Noch nicht in Teilschritte zerlegt: Das passiert, wenn Etappe 3 fertig ist. Bis dahin sind die Punkte unten die Schritte.
