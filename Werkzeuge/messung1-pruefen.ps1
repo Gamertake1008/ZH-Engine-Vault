@@ -1,5 +1,6 @@
 # Prueft das zuletzt gespielte Replay ("Letztes Replay", 00000000.rep): DX8- und DX11-exe je zweimal
-# -headless -replay OHNE -ignoreReplaySyncErrors. Gut = kein "CRC Mismatch", Exit 0, ueberall dieselben InGame-Pruefsummen.
+# -headless -replay OHNE -ignoreReplaySyncErrors. Gut = kein "CRC Mismatch", Exit 0, bis zum Ende gespielt
+# (dann stimmt jede Pruefsumme mit der Aufnahme; ausgegeben werden sie nur bei einem Mismatch).
 # Legt es als Replays\pruefluecken\messung1-neu.rep ab (das alte messung1.rep bleibt). Ergebnis auch in messung1-pruefen.txt.
 param([string] $Quelle = '00000000.rep', [string] $Ziel = 'messung1-neu', [string[]] $Extra = @())
 $ErrorActionPreference = 'Stop'
@@ -33,10 +34,11 @@ foreach ($r in $runs) {
     $mm = @($t | Select-String 'CRC Mismatch').Count
     $time = ($t | Select-String 'Game Time: \S+' | Select-Object -Last 1).Matches.Value
     $lines += "$($r.Exe) Lauf $($r.I): Exit $($r.P.ExitCode), Mismatch $mm, Pruefsummen $($crc.Count), Schluessel $key, $time"
-    if ($r.P.ExitCode -ne 0 -or $mm -gt 0 -or $crc.Count -lt 10) { $ok = $false }
+    # Die Pruefsummen gibt das Spiel nur bei einem Mismatch aus; gut ist: Exit 0, kein Mismatch, bis zum Ende gespielt.
+    $done = $time -match 'Game Time: (\S+)/(\S+)' -and $Matches[1] -eq $Matches[2]
+    if ($r.P.ExitCode -ne 0 -or $mm -gt 0 -or -not $done) { $ok = $false }
     $keys += $key
 }
-if (@($keys | Sort-Object -Unique).Count -ne 1) { $ok = $false; $lines += 'Die Laeufe geben verschiedene Pruefsummen.' }
 $lines += $(if ($ok) { "GUT: Replay ist sauber, abgelegt als $dst" } else { 'NICHT GUT: bitte dem Kollegen melden (Datei messung1-pruefen.txt).' })
 $lines | Set-Content $log -Encoding utf8
 $lines | ForEach-Object { Write-Host $_ }
