@@ -1,12 +1,12 @@
-# Roadmap (Stand 2026-12-11)
+# Roadmap (Stand 2026-12-12)
 
 Basis: Vanilla Zero Hour + eigene Engine (Fork TheSuperHackers). Siehe [[Entscheidungen]], [[Plan/Hauptziele]].
 **Reihenfolge laut Nutzer: erst DirectX 11, dann sichtbare Grafik-Verbesserungen (Etappe 3b, vorgezogen am 2026-12-08), dann 64 Bit, danach Pathfinding.**
 
 ## Wer arbeitet gerade woran
-- **Wo wir stehen (kurz):** Etappe 3 (DirectX 11) ist gebaut: Weg Schritt 1–6 fertig, die DX11-exe zeichnet alles, was die DX8-exe zeichnet. Schritt 7, die Abnahme (jedes Bild der DX11-exe gegen die DX8-exe), ist auf AMD fertig (nur bekannte Kleinst-Reste), auf NVIDIA misst der Kollege. **Schritt 8 (WorldBuilder auf DX11) ist auf AMD fertig.** In Schritt 9 sind die Prüflücken auf AMD geschlossen bis auf einen Kantenrest mit Kantenglättung; offen sind dort noch der Retail-Schalter und neue Referenzbilder. Dann D3D8 löschen (10). Dann Etappe 3b (sichtbare Grafik) und Etappe 4 (64 Bit, viel Vorarbeit schon fertig).
+- **Wo wir stehen (kurz):** Etappe 3 (DirectX 11) ist gebaut: Weg Schritt 1–6 fertig, die DX11-exe zeichnet alles, was die DX8-exe zeichnet. **Schritt 7 (Abnahme) und Schritt 8 (WorldBuilder) sind auf AMD und NVIDIA fertig**; die NVIDIA-Reste (Baum-Zeitrauschen, Kantenrest mit Glättung = Eigenheit des NVIDIA-D3D8-Treibers) hat der Nutzer am 2026-12-12 hingenommen. In Schritt 9 sind alle Prüflücken geschlossen und der Retail-Schalter ist umgelegt; **offen ist nur noch das neue Mess-Replay `messung1` und die Referenzbilder damit.** Dabei fand der Kollege, dass mit Retail aus neu aufgenommene Replays nicht abspielten (Fix `kollege/replay-gruppe`, wird mit einer neuen Aufnahme bestätigt). Dann D3D8 löschen (10, nur mit Nutzer). Dann Etappe 3b (sichtbare Grafik) und Etappe 4 (64 Bit: die x64-exe läuft schon, Logik gleich x86).
 - **Haupt-PC (2026-12-11):** Schritt 7 auf AMD fertig ([[Plan/DirectX11]] Weg Schritt 7 „Stand“). Dabei ZBIAS-Fehler gefunden und behoben (`6137b73c0`). Danach ZBIAS und das Alpha einer fehlenden Textur je Grafikkarte wie D3D8 gebaut (`39e6b5bc4`; der Kollege hatte auf NVIDIA andere Werte gemessen; Muster wie Alpha-Test und Trilinear). Auf AMD byte-gleich (materialtest 68/68, Prüf-Replays 72/72). Dann das Baum-Zeitrauschen behoben (`b29f462a9`): der AMD-Treiber ließ Blätter gleicher Tiefe in wechselnder Reihenfolge durch; die Bäume schreiben ihre Tiefe jetzt im Pixel-Shader. DX11 nimmt jetzt deterministisch auf (62 Karten 797/797, Kampagne bis auf Schnee). Danach Weg Schritt 8: der WorldBuilder zeichnet über die `Renderer`-Schnittstelle, zweite exe `WorldBuilderZH-dx11.exe` (`794557086`), DX8 und DX11 zeigen dasselbe Bild.
-- **Kollege** (zweiter PC, seit 2026-12-06): misst auf NVIDIA, Aufgaben und Erledigtes in [[Anleitung-Kollege]]. Erledigt 2026-12-11: Aufgaben 35–39 (ZBIAS auf NVIDIA, Drahtgitter, Schritt 7 auf NVIDIA, Baum-Zeitrauschen gemessen, Wasser-Glitzer: D3D8 und D3D11 runden die Mip-Stufe gleich). Erledigt 2026-12-11/12: 40 (Regeln je Karte bestätigt), 41 (Baum-Tiefe wirkt auf NVIDIA nicht, Zeitrauschen bleibt), 42 (WorldBuilder auf NVIDIA), 43 (Retail aus: Logik NVIDIA = AMD, Bilder unverändert), **erste lauffähige x64-exe: Logik x64 = x86** (`kollege/x64` `3af269c5f`). Arbeitet bis Dienstag 21 Uhr allein (Übergabe), als Nächstes: Kantenrest mit Kantenglättung. Früher: 64-Bit-Vorarbeit (Ton OpenAL, Videos FFmpeg, x64-Fehlerliste, FPU), Messungen B12–B21, 6g4/6g5/6g8/6g9.
+- **Kollege** (zweiter PC, seit 2026-12-06): misst auf NVIDIA, Aufgaben und Erledigtes in [[Anleitung-Kollege]]. Erledigt 2026-12-11: Aufgaben 35–39 (ZBIAS auf NVIDIA, Drahtgitter, Schritt 7 auf NVIDIA, Baum-Zeitrauschen gemessen, Wasser-Glitzer: D3D8 und D3D11 runden die Mip-Stufe gleich). Erledigt 2026-12-11/12: 40 (Regeln je Karte bestätigt), 41 (Baum-Tiefe wirkt auf NVIDIA nicht, Zeitrauschen bleibt), 42 (WorldBuilder auf NVIDIA), 43 (Retail aus: Logik NVIDIA = AMD, Bilder unverändert), **erste lauffähige x64-exe: Logik x64 = x86** (`kollege/x64` `3af269c5f`). Erledigt 2026-12-12: Kantenrest mit Glättung eingegrenzt (NVIDIA-D3D8 mischt Halb-halb-Pixel linear mit 5/8 statt sRGB mit 1/2, vor allem 2D-Linien), Absturz der x64-exe beim Beenden behoben (`mempool.h`, `3af269c5f`), Replay-Fehler mit Retail aus gefunden und behoben (`kollege/replay-gruppe` `8ae035f9b`, [[Plan/Retail-Schalter]]). Arbeitet bis Dienstag 21 Uhr allein (Übergabe), als Nächstes: neues `messung1` prüfen, Referenzbilder DX8. Früher: 64-Bit-Vorarbeit (Ton OpenAL, Videos FFmpeg, x64-Fehlerliste, FPU), Messungen B12–B21, 6g4/6g5/6g8/6g9.
   - Auf dem zweiten PC: Engine in `C:\Users\leonh\ZH-Engine` (Zweig `dx11`, Build von `4c12252f`), Testordner `D:\ZH-Engine-Test` (Hardlinks/Junctions auf die Steam-Installation in `D:\SteamLibrary`, die liegt auf D:; `Data` ist seit 2026-12-07 ein echter Ordner mit Junctions auf die Unterordner und eigenem `INI`), Start über die Desktop-Verknüpfung „ZH-Engine starten“. Ältere exe daneben als `generalszh-bddba6f8.exe`, Basis als `generalszh-base-0e728c77d.exe` (ohne `capture.patch`).
 
 ## Etappe 1 — Fundament ✅
@@ -74,17 +74,18 @@ Plan und Stand: [[Plan/DirectX11]]. Bis zur Abnahme bleibt `main` (D3D8) spielba
   - [x] ZBIAS und Alpha einer fehlenden Textur je Grafikkarte (Haupt-PC, Engine `39e6b5bc4`; auf AMD byte-gleich, NVIDIA-Gegenprobe Kollege Aufgabe 40)
   - [x] Baum-Zeitrauschen DX11 (Haupt-PC, Engine `b29f462a9`: Bäume schreiben die Tiefe im Pixel-Shader; AMD gla08 12/12, 62 Karten 797/797)
   - [x] NVIDIA Aufgaben 37–39 (Schritt 7 mit `6137b73c0`, Zeitrauschen gemessen, Mip-Rundung gleich)
-  - [ ] NVIDIA: Gegenprobe `39e6b5bc4` und `b29f462a9` (Kollege, Aufgaben 40 und 41)
-- [ ] **Weg Schritt 8:** WorldBuilder (Zero Hour) auf DX11 — **auf AMD fertig** (Haupt-PC 2026-12-11, Engine `794557086`, [[Plan/DirectX11]] Weg Schritt 8). Haken nach NVIDIA (Kollege Aufgabe 42)
+  - [x] NVIDIA: Gegenprobe `39e6b5bc4` und `b29f462a9` (Kollege, Aufgaben 40 und 41; Baum-Zeitrauschen bleibt auf NVIDIA, vom Nutzer 2026-12-12 hingenommen)
+- [x] **Weg Schritt 8:** WorldBuilder (Zero Hour) auf DX11 — **auf AMD und NVIDIA fertig** (Haupt-PC 2026-12-11, Engine `794557086`, [[Plan/DirectX11]] Weg Schritt 8). Haken nach NVIDIA (Kollege Aufgabe 42)
   - [x] WorldBuilder ohne D3D8: Füllart/Culling/Licht über `Renderer`, Vorschau über `Read_Render_Target_Rect`, Beschriftungen/Rahmen/Lineal mit dem 2D-Zeichner ins Bild (Zähler „Editoren“ 22 → 0)
   - [x] Zwei exe `WorldBuilderZH.exe` und `WorldBuilderZH-dx11.exe`; auf AMD gleiches Bild (bis auf den laufenden Fluss), Vorschau byte-gleich
   - [x] Behoben: Kasten hinter den Beschriftungen in DX8 (Fluss ließ `ALPHAOP ADD` liegen) und verschobene Beschriftungen nach Größenänderung
   - [x] Prüflücke „doppeltes Multiplizieren“ (Platzier-Objekt) geschlossen
-  - [ ] NVIDIA (Kollege, Aufgabe 42)
+  - [x] NVIDIA (Kollege, Aufgabe 42: DX8 gegen DX11 nur ±1–2 im Gelände, Werkzeuge ohne Zusatz)
 - [ ] **Weg Schritt 9:** Checkpunkt vor dem Löschen ([[Plan/DirectX11]])
   - [x] Prüflücken auf AMD geschlossen (Haupt-PC 2026-12-11 nachts, [[Plan/DirectX11]] Punkt 9): alle 17 seltenen Texture-Mapper, Abziehbilder, WorldBuilder-Ufer, Bildschirmfilter mit Glättung, BumpEnv (unerreichbar). Fund behoben: zwei Grid-WS-Mapper stürzten ab (Engine `155927508`)
-  - [ ] Kantenglättung in Replays: auf AMD wiederholbar, DX8 gegen DX11 aber einzelne Kantenpixel bis 109 Stufen; Ursache eingegrenzt, nicht gefunden
+  - [x] Kantenglättung in Replays: auf NVIDIA eingegrenzt (Auflösen im NVIDIA-D3D8-Treiber, vor allem 2D-Linien der Bauleiste), vom Nutzer 2026-12-12 hingenommen
   - [x] Retail-Schalter umgelegt (2026-12-11, Engine `823bf63ae`, [[Plan/Retail-Schalter]]): Bezier ohne D3DX, Zähler „Ziel“ 0, Logik in zwei Läufen und DX8/DX11 gleich (11 Prüf-Replays)
+  - [x] Replay-Fehler mit Retail aus behoben (Kollege 2026-12-12, `kollege/replay-gruppe` `8ae035f9b`): die Vergeltungs-Nachricht in Frame 0 verschob die KI-Gruppen-Nummern, neu aufgenommene Replays liefen ab Frame 0 nicht
   - [ ] Neue Mess-Replays (Nutzer spielt, wie `messung1`) und Referenzbilder mit der DX8-exe; bis dahin alte Replays mit `-ignoreReplaySyncErrors`
 - [ ] **Weg Schritt 10:** D3D8/D3DX8 komplett löschen (auch Caps/Modi → DXGI)
 - **Messungen des Kollegen für DirectX 11** ([[Anleitung-Kollege]], Teil B):
@@ -102,7 +103,7 @@ Plan und Stand: [[Plan/DirectX11]]. Bis zur Abnahme bleibt `main` (D3D8) spielba
   - [x] Aufgabe 35 ZBIAS auf NVIDIA: 1 Einheit + ZBIAS/4 × Steigung (AMD anders); fehlende Textur liest dort Alpha 1 (AMD 0)
   - [x] Aufgabe 36 Drahtgitter: Paare sind Linien-Rasterung bei Gleichstand, nicht ZBIAS (nur Debug-Taste)
   - [x] Aufgaben 37–39: Schritt 7 auf NVIDIA mit zwei Läufen je exe, Baum-Zeitrauschen gla08, Wasser-Glitzer
-  - [ ] Aufgaben 40–41: Gegenproben auf NVIDIA ([[Anleitung-Kollege]])
+  - [x] Aufgaben 40–43: Gegenproben auf NVIDIA, WorldBuilder, Retail aus auf NVIDIA ([[Anleitung-Kollege]])
 
 ## Etappe 3b — Sichtbare Grafik-Verbesserungen (vorgezogen)
 Noch nicht in Teilschritte zerlegt: Das passiert, wenn Etappe 3 fertig ist. Bis dahin sind die Punkte unten die Schritte.
@@ -142,7 +143,7 @@ Plan: [[Plan/64-Bit]]. Braucht Etappe 3 fertig + Ersatz für Miles (Audio) und B
   - [x] Laden + Speichern in allen Blöcken gleich (Zeichen-ID-Zähler, Geisterobjekte; nur Darstellung, Haupt-PC 2026-12-10, `dx11` `e7803d15e`)
   - [x] Darstellung im Spielstand aus dem Replay gleich dem geladenen (Superwaffen-Anzeige, Baumdrehung, Versorgungslager, Übergangs-Animation, Drawable-Reihenfolge; Haupt-PC 2026-12-10, `dx11` `1301af770`)
   - [ ] Zeiger, `__asm` und Dateiformate in der Grafik (nach DirectX 11, Haupt-PC; `.w3d`-Größen)
-  - [ ] x64-exe bauen und starten, alle Prüf-Replays ohne Mismatch
+  - [x] x64-exe bauen und starten (Kollege 2026-12-12, `kollege/x64` `3af269c5f`): 0 Fehler, alle 10 Prüf-Replays mit denselben Prüfsummen wie x86 und AMD, Absturz beim Beenden behoben; Bild und Spielen mit Grafik unter x64 noch offen
 - [ ] 5. Prüfen, was GeneralsX schon gelöst hat, bevor wir es selbst bauen
 
 ## Etappe 5 — Logik
