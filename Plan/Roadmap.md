@@ -143,8 +143,8 @@ Plan: [[Plan/64-Bit]]. Braucht Etappe 3 fertig + Ersatz für Miles (Audio) und B
   - [x] Spielstand aus dem Replay gegen den ersten geladenen: 9 weitere Lade-Fehler behoben, Logik-Teil byte-gleich (Haupt-PC 2026-12-10, `dx11` `ef6478b99`, [[Plan/64-Bit]])
   - [x] Laden + Speichern in allen Blöcken gleich (Zeichen-ID-Zähler, Geisterobjekte; nur Darstellung, Haupt-PC 2026-12-10, `dx11` `e7803d15e`)
   - [x] Darstellung im Spielstand aus dem Replay gleich dem geladenen (Superwaffen-Anzeige, Baumdrehung, Versorgungslager, Übergangs-Animation, Drawable-Reihenfolge; Haupt-PC 2026-12-10, `dx11` `1301af770`)
-  - [ ] Zeiger, `__asm` und Dateiformate in der Grafik (nach DirectX 11, Haupt-PC; `.w3d`-Größen)
-  - [x] x64-exe bauen und starten (Kollege 2026-12-12, `kollege/x64` `3af269c5f`): 0 Fehler, alle 10 Prüf-Replays mit denselben Prüfsummen wie x86 und AMD, Absturz beim Beenden behoben; Bild und Spielen mit Grafik unter x64 noch offen
+  - [x] Zeiger, `__asm` und Dateiformate in der Grafik (Kollege 2026-12-14, `kollege/x64` `dc8252f6f`): DDS-Dateikopf war auf x64 4 Byte zu groß (alle 3D-Texturen fehlten), behoben; `__asm` nur in WWMath mit C-Ersatz; keine abgeschnittenen Zeiger in der Grafik; Werkzeuge GUIEdit/W3DView/WorldBuilder bauen und starten unter x64. **Bild x64 = x86 pixelgleich (70 Bildstellen)**
+  - [x] x64-exe bauen und starten (Kollege 2026-12-12, `kollege/x64` `3af269c5f`): 0 Fehler, alle 10 Prüf-Replays mit denselben Prüfsummen wie x86 und AMD, Absturz beim Beenden behoben; Bild x64 = x86 seit 2026-12-14 (DDS-Fix); Spielen mit Grafik unter x64 noch offen (Nutzer)
 - [ ] 5. Prüfen, was GeneralsX schon gelöst hat, bevor wir es selbst bauen
 
 ## Etappe 5 — Logik
