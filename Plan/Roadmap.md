@@ -88,7 +88,7 @@ Plan und Stand: [[Plan/DirectX11]]. Bis zur Abnahme bleibt `main` (D3D8) spielba
   - [x] Replay-Fehler mit Retail aus behoben (Kollege 2026-12-12, `kollege/replay-gruppe` `8ae035f9b`): die Vergeltungs-Nachricht in Frame 0 verschob die KI-Gruppen-Nummern, neu aufgenommene Replays liefen ab Frame 0 nicht
   - [x] Neues Mess-Replay `messung1-neu` (Nutzer 2026-12-12, 34 min, ohne Mismatch in DX8 und DX11)
   - [x] Referenzbilder mit der DX8-exe auf NVIDIA (Kollege 2026-12-12: 15 Bilder, jede Seite gegen sich 0, DX8 gegen DX11 nur ±1 bis auf 15 Einzelpixel); AMD mit demselben Replay beim Haupt-PC
-- [ ] **Weg Schritt 10:** D3D8/D3DX8 komplett löschen (auch Caps/Modi → DXGI)
+- [ ] **Weg Schritt 10:** D3D8/D3DX8 komplett löschen (auch Caps/Modi → DXGI) — **vorbereitet** (Kollege 2026-12-13, nur gelesen): Spiel-Code schon frei von D3D8, Caps/Modi schon über DXGI; Plan in 6 Schritten und drei Entscheidungen für den Nutzer in [[Plan/DirectX11]] Weg Schritt 10
 - **Messungen des Kollegen für DirectX 11** ([[Anleitung-Kollege]], Teil B):
   - [x] B12 D3D8-Antworten auf NVIDIA (NVIDIA lädt DXT1 als DXT2)
   - [x] B13 Erster Start der DX11-exe auf NVIDIA (kein Absturz, Menü ohne Kulisse gleich DX8; mit Kulisse schien das Menü in DX11 zu fehlen: es wartet auf eine Mausbewegung, siehe B21)
