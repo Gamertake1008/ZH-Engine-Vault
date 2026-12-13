@@ -275,7 +275,7 @@ Die `Renderer`-Schnittstelle von TheSuperHackers ist schon neutral (`WW3DFormat`
      5. **Skripte:** Vergleich „neue exe gegen eingefrorene Referenz“ statt „DX8 gegen DX11“; veraltete Kommentare.
      6. **Prüfen:** Bau ohne Fehler; `dumpbin /imports` der exe ohne `d3d8.dll`/`d3dx8`; alle Prüf-Replays ohne Mismatch und Bilder gleich der Referenz der Karte; `ctest -L rhi`.
    - **Entscheidungen für den Nutzer:**
-     - Sollen die DX8-Prüfungen weiterleben (eingefrorene DX8-exe und Referenzbilder je Karte, Schritt 1 und 3), oder reicht ab dem Löschen „DX11 gegen sich selbst“? Ab Etappe 3b ändert sich das Bild ohnehin absichtlich; mit allen Verbesserungen aus muss es aber gleich bleiben, dafür reichen DX11-Referenzbilder.
+     - ✅ **Nutzer 2026-12-13: „Freeze DX8 references“** — die DX8-Prüfungen leben weiter: eingefrorene DX8-exe und Referenzbilder je Karte (Schritt 1 und 3). ~~Oder reicht „DX11 gegen sich selbst“?~~ Ab Etappe 3b ändert sich das Bild ohnehin absichtlich; mit allen Verbesserungen aus muss es aber gleich bleiben, dafür reichen DX11-Referenzbilder.
      - Name der exe danach: `generalszh-dx11.exe` → `generalszh.exe`? (Verknüpfungen, Skripte, `messung1-spielen.cmd`)
      - Die neutralen Dateien mit `dx8` im Namen (`dx8vertexbuffer`, `dx8indexbuffer`, `dx8renderer`, `dx8texman`, `dx8polygonrenderer`, `dx8list`, `dx8rendererdebugger`, enthalten kein D3D8): jetzt umbenennen (großer, reiner Namens-Diff, eigener Commit) oder lassen?
 
