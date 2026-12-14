@@ -1,0 +1,41 @@
+# Etappe 5 — Logik (Plan)
+
+Angelegt vom Kollegen 2026-12-14 nach dem Auftrag des Nutzers: „jetzt gehen wir die Logik an. Schritt für Schritt, mehr Kerne anstelle 1 Kern“.
+
+## Grundregel
+Lockstep: Jeder PC rechnet **bitgleich**. Jeder Schritt muss die Logik-Kennzahlen aller Prüf-Replays unverändert lassen (Tabelle in [[Plan/64-Bit]]), und `messung1-neu` muss ohne `-ignoreReplaySyncErrors` bis zum Ende laufen. Das gilt für x86 und x64. Ein Schritt, der das Ergebnis ändert, ist falsch, auch wenn er schneller ist.
+
+## Messung (2026-12-14, `messung1-neu`, 33:54 Spielzeit = 61.031 Ticks, headless, Zeitmess-Test-Patch, RTX-3060-PC)
+| | x86 | x64 |
+|---|---|---|
+| Laufzeit gesamt | 715 s | 692 s |
+| Logik je Tick, Mittel / Median | 11,7 / 3,8 ms | 11,3 / 3,6 ms |
+| 95 % / 99 % / Höchstwert | 30 / 209 / 1436 ms | 29 / 208 / 1324 ms (Laden) |
+| Wegfindung (Anteil Logik) | 65 % | 66 % |
+| Objekt-Updates | 26 % | 25 % (davon `AIUpdateInterface` 11 %) |
+| Partition (quer) | 12 % | 11 % |
+| Skripte / AIPlayer | 2,5 % / 1,3 % | 2,6 % / 1,3 % |
+
+- x64 ist etwa 3 % schneller als x86.
+- **Die Ruckler sind fast nur Wegfindung:** 2.890 Ticks über 33 ms (davon 2.203 über 100 ms). In diesen Ticks sind **96–97 % Wegfindung**.
+- **Eine einzelne Pfadsuche dauert bis 592 ms** (`findPath`, Schnitt 7,4 ms bei 53.558 Aufrufen; `findClosestPath` bis 45 ms). Die schlimmsten Ticks (bis 614 ms) sind also **eine** Suche, nicht viele.
+- Folge: Mehrere Suchen gleichzeitig auf mehrere Kerne zu verteilen hilft gegen den Durchschnitt, aber **nicht** gegen die schlimmsten Ruckler. Dagegen hilft nur, die einzelne Suche schneller zu machen.
+
+## Code-Lage (Analyse 2026-12-14)
+- Pfad-Anfragen laufen über eine Warteschlange (`Pathfinder::queueForPath`, 512 Plätze), abgearbeitet einmal je Tick in `processPathfindQueue`, bis 5.000 Zellen verbraucht sind (Zähler fließt in die Kennzahl).
+- Die Suche schreibt ihre Zwischenstände **in das gemeinsame Gitter** (`PathfindCell::m_info` aus einem globalen Vorrat von 30.000 Einträgen, Open/Closed-Listen, `m_isTunneling`, `m_ignoreObstacleID`, Zonen-Flags, `m_blockedByAlly`). Ergebnisse werden sofort angewendet (`updateGoal`, `moveAllies`), und die nächste Suche sieht das. → So wie der Code ist, kann man Suchen **nicht** einfach parallel laufen lassen.
+- Die Open-Liste ist eine sortierte Liste mit Einfügen durch Durchlaufen (bis 5.000 Einträge) → bei großen Suchen quadratisch. Wahrscheinlich die Ursache der 600-ms-Suchen (prüfen).
+- Objekt-Updates: ein globaler Zufallsgenerator, IDs fortlaufend, Schaden sofort, Reihenfolge aus dem Heap. → **Nicht** sinnvoll parallelisierbar.
+- Es gibt im Logik-Code keine Threads, keinen Job-Mechanismus. Werkzeug zum Prüfen: `ReplaySimulation` kann Replays in mehreren Prozessen gleichzeitig prüfen.
+
+## Schritte
+Jeder Schritt: eigener Zweig `kollege/logik-<n>`, messen vorher/nachher mit `messung1-neu`, Kennzahlen aller Prüf-Replays gleich, dann Nutzer fragen.
+
+- [x] **L0 Messen** (oben)
+- [ ] **L1 Eine Pfadsuche schneller, ein Kern** — herausfinden, warum einzelne Suchen 600 ms brauchen; Open-Liste als Heap mit **genau derselben** Reihenfolge bei Gleichstand (Kosten, dann Einfügereihenfolge) und derselben 5.000er-Grenze. Ziel: die Ruckler. Ergebnis bitgleich.
+- [ ] **L2 Suchzustand aus dem Gitter lösen, ein Kern** — Zwischenstände einer Suche (Zellinfos, Listen, Flags, Zähler) in einen eigenen `SearchContext`. Vorrats-Grenze, Reihenfolge und Endwerte bleiben exakt. Ohne Threads; Voraussetzung für L3.
+- [ ] **L3 Mehrkern: Pfadsuchen auf Arbeits-Threads** — Arbeiter rechnen die nächsten Anfragen der Warteschlange vorab (ohne etwas zu verändern, mit Liste dessen, was sie gelesen haben). Der Haupt-Thread wendet in Warteschlangen-Reihenfolge an und nimmt ein vorab gerechnetes Ergebnis nur, wenn sich seither nichts Gelesenes geändert hat; sonst rechnet er neu. Die 5.000er-Grenze zählt der Haupt-Thread. Fallen: FPU-Modus je Thread (`setFPMode`), Speicher-Vorrat mit globaler Sperre, Debug-Ausgaben.
+- [ ] **L4 Mehrkern: Partition-Update** (ca. 4 %) — Zellen je Objekt parallel berechnen, Kontakte/Sicht der Reihe nach anwenden.
+- [ ] **L5 Logik und Bild entkoppeln** (eigenes Vorhaben) — Grafik auf eigenen Takt/Thread, FPS-Limit weg. Ändert die Logik nicht, aber viel Client-Code liest Logik-Daten.
+- Nicht geplant: Objekt-Updates, Skripte, KI parallel (Zufall, IDs, Reihenfolge).
+- Danach: Spielstand-Format (siehe [[Plan/Roadmap]]).
