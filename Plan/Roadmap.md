@@ -155,7 +155,7 @@ Plan: [[Plan/Logik]] (Kollege 2026-12-14, gemessen mit `messung1-neu`: Wegfindun
   - [x] L2 Suchzustand aus dem Gitter lösen: L2a–L2e fertig und bitgleich (`kollege/logik-2` `c367a51ab`); Zellinfo-Überlagerung je Suche hinter Bauschalter (kostet sonst ~10 %), für L3
 - [x] L3 gemessen (Kollege 2026-12-14): Pfadsuchen über mehrere Kerne bringen nur 1,01× (schwere Frames haben genau eine große Suche). Stattdessen die große Suche bitgleich beschleunigt, auf einem Kern: L3c/L3d (`kollege/logik-3`), messung1-neu −22 % ([[Plan/Logik]])
   - [x] L4 Partition-Update parallel gemessen: höchstens 0,5 % → nicht gebaut
-  - [ ] Gegnersuche (`getClosestObjects`, 12 %) bitgleich beschleunigen (Kollege, läuft)
+  - [ ] Gegnersuche (`getClosestObjects`, 12 %) bitgleich beschleunigen (Kollege, läuft): G2 leere Zellen überspringen `d9023187a`, ~2–3 %
   - Mehrkern bleibt offen: L5 (Grafik eigener Kern) oder Vorausrechnen über Frames (nicht gemessen)
 - [ ] Spielstand-Format erweitern, wenn die Retail-Kompatibilität fällt: Logik-Zufall und `m_frameObjectsChangedTriggerAreas` mitspeichern, damit ein geladenes Spiel genau wie das Original weiterläuft ([[Plan/64-Bit]], „Spielstand aus dem Replay“; Patch und Weiterlauf-Test geparkt, geladenes Spiel weicht schon nach 1 Frame ab)
 - [ ] Logik/Render-Entkopplung → FPS-Limit weg
