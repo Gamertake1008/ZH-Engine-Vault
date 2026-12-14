@@ -148,7 +148,7 @@ Plan: [[Plan/64-Bit]]. Braucht Etappe 3 fertig + Ersatz für Miles (Audio) und B
 - [ ] 5. Prüfen, was GeneralsX schon gelöst hat, bevor wir es selbst bauen
 
 ## Etappe 5 — Logik
-Noch nicht in Teilschritte zerlegt: Das passiert, wenn die Etappe dran ist (vorher messen). Bis dahin sind die Punkte unten die Schritte.
+Plan: [[Plan/Logik]] (Kollege 2026-12-14, gemessen mit `messung1-neu`: Wegfindung 66 % der Logik und 96 % der Ruckler; eine einzelne Suche bis 592 ms). Schritte: L1 eine Suche schneller → L2 Suchzustand lösen → L3 Pfadsuchen auf mehrere Kerne → L4 Partition parallel → L5 Logik/Bild entkoppeln.
 - [ ] Pathfinding beschleunigen (die schnellere Wegfindung der Basis ist seit dem Retail-Schalter an, Engine `823bf63ae`; zuerst mit neuem `messung1` nachmessen, dann eigene Algorithmen)
 - [ ] Mehrkern (deterministisch)
 - [ ] Spielstand-Format erweitern, wenn die Retail-Kompatibilität fällt: Logik-Zufall und `m_frameObjectsChangedTriggerAreas` mitspeichern, damit ein geladenes Spiel genau wie das Original weiterläuft ([[Plan/64-Bit]], „Spielstand aus dem Replay“; Patch und Weiterlauf-Test geparkt, geladenes Spiel weicht schon nach 1 Frame ab)
