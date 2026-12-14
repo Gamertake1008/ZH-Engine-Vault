@@ -4,7 +4,7 @@ Basis: Vanilla Zero Hour + eigene Engine (Fork TheSuperHackers). Siehe [[Entsche
 **Reihenfolge laut Nutzer: erst DirectX 11, dann sichtbare Grafik-Verbesserungen (Etappe 3b, vorgezogen am 2026-12-08), dann 64 Bit, danach Pathfinding.**
 
 ## Wer arbeitet gerade woran
-- **Wo wir stehen (kurz):** **Etappe 3 (DirectX 11) ist fertig: D3D8 ist gelöscht (2026-12-13, Engine `dx11` `9768fd094`), `generalszh.exe` zeichnet nur noch mit DirectX 11.** Schritt 7–10 auf AMD und NVIDIA erledigt, die NVIDIA-Reste vom Nutzer hingenommen. Die letzte D3D8-Fassung (`8ae035f9b`) ist als Referenz eingefroren (exe und Bilder je Grafikkarte; NVIDIA fertig, AMD zieht der Haupt-PC). Neues Mess-Replay `messung1-neu` liegt vor. **Als Nächstes: Etappe 3b (sichtbare Grafik), zuerst in Teilschritte zerlegen; Etappe 4 (64 Bit: x64-exe läuft schon, Logik gleich x86).**
+- **Wo wir stehen (kurz, 2026-12-14):** Etappe 3 (DirectX 11) ist fertig, D3D8 gelöscht (`dx11` `9768fd094`). **Etappe 4 (64 Bit) ist technisch fertig:** x64-exe läuft, Logik-Prüfsummen und Bild (70 Bildstellen) gleich x86 (`kollege/x64` `89aa4e15c`); offen nur Spielen unter x64 durch den Nutzer und der Merge nach `dx11` (Entscheidung Nutzer). **Jetzt: Etappe 5 (Logik), Kollege:** L1 zwei Teile fertig (messung1-neu 564 s → 428 s, Spitzen halbiert), Rest von L1 ganz am Ende (Nutzer); L2a–L2d fertig und bitgleich (`kollege/logik-2`), L2e läuft (bitgleich, aber noch zu langsam). Danach L3 Mehrkern. Etappe 3b (sichtbare Grafik) wartet.
 - **Haupt-PC (2026-12-11):** Schritt 7 auf AMD fertig ([[Plan/DirectX11]] Weg Schritt 7 „Stand“). Dabei ZBIAS-Fehler gefunden und behoben (`6137b73c0`). Danach ZBIAS und das Alpha einer fehlenden Textur je Grafikkarte wie D3D8 gebaut (`39e6b5bc4`; der Kollege hatte auf NVIDIA andere Werte gemessen; Muster wie Alpha-Test und Trilinear). Auf AMD byte-gleich (materialtest 68/68, Prüf-Replays 72/72). Dann das Baum-Zeitrauschen behoben (`b29f462a9`): der AMD-Treiber ließ Blätter gleicher Tiefe in wechselnder Reihenfolge durch; die Bäume schreiben ihre Tiefe jetzt im Pixel-Shader. DX11 nimmt jetzt deterministisch auf (62 Karten 797/797, Kampagne bis auf Schnee). Danach Weg Schritt 8: der WorldBuilder zeichnet über die `Renderer`-Schnittstelle, zweite exe `WorldBuilderZH-dx11.exe` (`794557086`), DX8 und DX11 zeigen dasselbe Bild.
 - **Kollege** (zweiter PC, seit 2026-12-06): misst auf NVIDIA, Aufgaben und Erledigtes in [[Anleitung-Kollege]]. Erledigt 2026-12-11: Aufgaben 35–39 (ZBIAS auf NVIDIA, Drahtgitter, Schritt 7 auf NVIDIA, Baum-Zeitrauschen gemessen, Wasser-Glitzer: D3D8 und D3D11 runden die Mip-Stufe gleich). Erledigt 2026-12-11/12: 40 (Regeln je Karte bestätigt), 41 (Baum-Tiefe wirkt auf NVIDIA nicht, Zeitrauschen bleibt), 42 (WorldBuilder auf NVIDIA), 43 (Retail aus: Logik NVIDIA = AMD, Bilder unverändert), **erste lauffähige x64-exe: Logik x64 = x86** (`kollege/x64` `3af269c5f`). Erledigt 2026-12-12: Kantenrest mit Glättung eingegrenzt (NVIDIA-D3D8 mischt Halb-halb-Pixel linear mit 5/8 statt sRGB mit 1/2, vor allem 2D-Linien), Absturz der x64-exe beim Beenden behoben (`mempool.h`, `3af269c5f`), Replay-Fehler mit Retail aus gefunden und behoben (`kollege/replay-gruppe` `8ae035f9b`, [[Plan/Retail-Schalter]]). Arbeitet bis Dienstag 21 Uhr allein (Übergabe), als Nächstes: neues `messung1` prüfen, Referenzbilder DX8. Früher: 64-Bit-Vorarbeit (Ton OpenAL, Videos FFmpeg, x64-Fehlerliste, FPU), Messungen B12–B21, 6g4/6g5/6g8/6g9.
   - Auf dem zweiten PC: Engine in `C:\Users\leonh\ZH-Engine` (Zweig `dx11`, Build von `4c12252f`), Testordner `D:\ZH-Engine-Test` (Hardlinks/Junctions auf die Steam-Installation in `D:\SteamLibrary`, die liegt auf D:; `Data` ist seit 2026-12-07 ein echter Ordner mit Junctions auf die Unterordner und eigenem `INI`), Start über die Desktop-Verknüpfung „ZH-Engine starten“. Ältere exe daneben als `generalszh-bddba6f8.exe`, Basis als `generalszh-base-0e728c77d.exe` (ohne `capture.patch`).
@@ -121,7 +121,7 @@ Nutzer 2026-12-08: „Ja, vorziehen“ ([[Entscheidungen]]). Erst wenn Etappe 3 
 Plan: [[Plan/64-Bit]]. Braucht Etappe 3 fertig + Ersatz für Miles (Audio) und Bink (Video).
 - [x] 1. Messen (Basis `messung1`)
 - [x] 2. Grafik auf DirectX 11 (Etappe 3, zwingend: kein 64-Bit-D3D8; seit 2026-12-13 gibt es kein D3D8 mehr)
-- [ ] 3. Ton und Video ersetzen (Kollege, `kollege/x64`)
+- [x] 3. Ton und Video ersetzen (Kollege, `kollege/x64`)
   - [x] A1 Bestandsaufnahme (Ton, Video, 64-Bit-Hindernisse)
   - [x] Tonbibliothek gewählt: OpenAL Soft (Nutzer)
   - [x] OpenAL-Tongerät hinter Build-Schalter, geprüft
@@ -129,7 +129,7 @@ Plan: [[Plan/64-Bit]]. Braucht Etappe 3 fertig + Ersatz für Miles (Audio) und B
   - [x] A2 Hauptmenü mit FFmpeg wiederholbar
   - [x] A3 OpenAL mit hörbarem Ton (kein Mismatch; die anderen `isCurrentlyPlaying`-Antworten kamen von 11 gleichzeitigen Spielen, einzeln gleich wie Miles; Aufgabe 22)
   - [x] A4 OpenAL im Alltag: Alt+Tab und Gerätewechsel in Ordnung, Replay ohne Mismatch (Gefecht kürzer als 1 Stunde, vom Nutzer so festgelegt; Aufgabe 23)
-- [ ] 4. Code 64-Bit-fest, x64-Build (Vorbereitung beim Kollegen, bauen und starten nach DirectX 11)
+- [x] 4. Code 64-Bit-fest, x64-Build (Kollege 2026-12-14, `kollege/x64` `89aa4e15c`; offen: Spielen unter x64 durch den Nutzer, Merge nach `dx11` nach Entscheidung des Nutzers)
   - [x] A5 FPU-Studie (Abweichung allein durch `Inv_Sqrt_Legacy`, bitgleicher Nachbau; offen nur die x64-C-Laufzeit)
   - [x] x64-C-Laufzeit (Aufgabe 33, Kollege, in `dx11` `ddf189767`): `float`-Mathe in der x86-Form, bitgleich bis auf `atan2` (1 in ~1 Mrd.). Entschieden 2026-12-10: jetzt so lassen, mit `RETAIL_COMPATIBLE_GAME=OFF` GameMath für die ganze Logik-Mathe; GameMath-`float`-Funktionen x86/x64 über alle Eingaben bitgleich geprüft ([[Plan/64-Bit]])
   - [x] A6 x64-Presets, erster x64-Bau mit Fehlerliste
@@ -145,12 +145,15 @@ Plan: [[Plan/64-Bit]]. Braucht Etappe 3 fertig + Ersatz für Miles (Audio) und B
   - [x] Darstellung im Spielstand aus dem Replay gleich dem geladenen (Superwaffen-Anzeige, Baumdrehung, Versorgungslager, Übergangs-Animation, Drawable-Reihenfolge; Haupt-PC 2026-12-10, `dx11` `1301af770`)
   - [x] Zeiger, `__asm` und Dateiformate in der Grafik (Kollege 2026-12-14, `kollege/x64` `dc8252f6f`): DDS-Dateikopf war auf x64 4 Byte zu groß (alle 3D-Texturen fehlten), behoben; `__asm` nur in WWMath mit C-Ersatz; keine abgeschnittenen Zeiger in der Grafik; Werkzeuge GUIEdit/W3DView/WorldBuilder bauen und starten unter x64. **Bild x64 = x86 pixelgleich (70 Bildstellen)**
   - [x] x64-exe bauen und starten (Kollege 2026-12-12, `kollege/x64` `3af269c5f`): 0 Fehler, alle 10 Prüf-Replays mit denselben Prüfsummen wie x86 und AMD, Absturz beim Beenden behoben; Bild x64 = x86 seit 2026-12-14 (DDS-Fix); Spielen mit Grafik unter x64 noch offen (Nutzer)
-- [ ] 5. Prüfen, was GeneralsX schon gelöst hat, bevor wir es selbst bauen
+- [ ] 5. Prüfen, was GeneralsX schon gelöst hat, bevor wir es selbst bauen — Hinweis: Code von GeneralsX wird nach Sperrregel nicht übernommen, höchstens Ideen ansehen
 
 ## Etappe 5 — Logik
 Plan: [[Plan/Logik]] (Kollege 2026-12-14, gemessen mit `messung1-neu`: Wegfindung 66 % der Logik und 96 % der Ruckler; eine einzelne Suche bis 592 ms). Schritte: L1 eine Suche schneller → L2 Suchzustand lösen → L3 Pfadsuchen auf mehrere Kerne → L4 Partition parallel → L5 Logik/Bild entkoppeln.
 - [ ] Pathfinding beschleunigen (die schnellere Wegfindung der Basis ist seit dem Retail-Schalter an, Engine `823bf63ae`; zuerst mit neuem `messung1` nachmessen, dann eigene Algorithmen)
-- [ ] Mehrkern (deterministisch)
+  - [x] L0 Messen mit `messung1-neu`: Wegfindung 66 % der Logik, 96 % der Ruckler
+  - [ ] L1 eine Suche schneller: 2 Teile fertig (Open-List-Index, Bewegungs-Zwischenspeicher; `kollege/logik-1`), messung1-neu x64 564 s → 428 s, Ticks über 250 ms 19 → 1. **Rest bewusst ans Ende** (Nutzer 2026-12-14)
+  - [ ] L2 Suchzustand aus dem Gitter lösen: L2a–L2d fertig und bitgleich (`kollege/logik-2`); L2e (Zellinfos je Suche in einer Überlagerung) bitgleich, aber noch +39 % Laufzeit, wird gerade schneller gemacht
+- [ ] Mehrkern (deterministisch): L3 Pfadsuchen auf Arbeits-Threads (nach L2), L4 Partition-Update parallel
 - [ ] Spielstand-Format erweitern, wenn die Retail-Kompatibilität fällt: Logik-Zufall und `m_frameObjectsChangedTriggerAreas` mitspeichern, damit ein geladenes Spiel genau wie das Original weiterläuft ([[Plan/64-Bit]], „Spielstand aus dem Replay“; Patch und Weiterlauf-Test geparkt, geladenes Spiel weicht schon nach 1 Frame ab)
 - [ ] Logik/Render-Entkopplung → FPS-Limit weg
 - [ ] Mismatch-Ursachen fixen
