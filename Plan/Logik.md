@@ -73,6 +73,8 @@ Jeder Schritt: eigener Zweig `kollege/logik-<n>`, messen vorher/nachher mit `mes
     - Verworfen: L3e (blockedByAlly inline, nur schreiben wenn gesetzt) — kein messbarer Gewinn (449/452 s).
     - Rest im Profil (`D:\ZH-Messung\l3\profil-l3e.txt`): `examineCellsAlongLine` 19 % Selbstzeit (Speicherzugriffe Zelle, Cache-Eintrag, Info), `computeCheckForMovement` 5 %, `getClosestObjects` 7 %.
 - [ ] **L4 Mehrkern: Partition-Update** (ca. 4 %) — Zellen je Objekt parallel berechnen, Kontakte/Sicht der Reihe nach anwenden.
+  - **Messung vor L4 (Kollege 2026-12-14, Profil nach L3d, `D:\ZH-Messung\l3\profil-l3e.txt`):** `PartitionManager::update` 7,3 % inklusiv, davon Kontaktliste/`onCollide` 3,2 % (Reihenfolge zählt), `updateCellsTouched` 2,7 %, darin Sicht/Bedrohung (`handlePartitionCellMaintenance`, Reihenfolge zählt) bis 2,2 %. Parallel rechenbar bleibt nur die Zellgeometrie, **≤ 0,5 % der Laufzeit** → L4 lohnt nicht.
+    - Größere serielle Posten jetzt: Wegfindung ~40 % (Linien-Lauf 24 %), **`getClosestObjects` 12 %** (fast alles aus `AI::findClosestEnemy` über `iterateObjectsInRange`), `computeCheckForMovement` aus `linePassableCallback` 2,7 %.
 - [ ] **L5 Logik und Bild entkoppeln** (eigenes Vorhaben) — Grafik auf eigenen Takt/Thread, FPS-Limit weg. Ändert die Logik nicht, aber viel Client-Code liest Logik-Daten.
 - Nicht geplant: Objekt-Updates, Skripte, KI parallel (Zufall, IDs, Reihenfolge).
 - Danach: Spielstand-Format (siehe [[Plan/Roadmap]]).
