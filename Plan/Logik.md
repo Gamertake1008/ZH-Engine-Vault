@@ -29,6 +29,8 @@ Lockstep: Jeder PC rechnet **bitgleich**. Jeder Schritt muss die Logik-Kennzahle
 - Es gibt im Logik-Code keine Threads, keinen Job-Mechanismus. Werkzeug zum Prüfen: `ReplaySimulation` kann Replays in mehreren Prozessen gleichzeitig prüfen.
 
 ## Schritte
+**Entscheidung Nutzer 2026-12-14:** L1 nach zwei Teilen (−24 % Gesamtzeit, Spitzen halbiert) vorerst ruhen lassen und mit den nächsten Schritten weitermachen (L2, L3 …); **ganz am Ende weiter optimieren** (Rest von L1; eine nicht bitgleiche, deutlich schnellere Wegfindung wäre eine eigene Grundsatzentscheidung des Nutzers). Schätzung des Kollegen, bitgleich noch erreichbar: L1-Rest 10–20 %, Mehrkern 25–35 % weniger Logikzeit; nicht bitgleich 5–10× schnellere Wegfindung.
+
 Jeder Schritt: eigener Zweig `kollege/logik-<n>`, messen vorher/nachher mit `messung1-neu`, Kennzahlen aller Prüf-Replays gleich, dann Nutzer fragen.
 
 - [x] **L0 Messen** (oben)
