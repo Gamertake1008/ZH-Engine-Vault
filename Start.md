@@ -20,8 +20,11 @@ Langzeitprojekt: die Zero-Hour-Engine (SAGE, Quellcode von EA, GPL-3) modernisie
 | **Fallen, die schon Zeit gekostet haben** | [[Technik-Fallen]] |
 | Was ist noch ungeklärt | [[Offene-Fragen]] |
 | Herkunft des Codes, fremde Projekte | [[Quellen]] |
+| Logik (Wegfindung, Spitzen, Mehrkern) | [[Plan/Logik]] |
+| Launcher (eigener Judgement-Launcher des Nutzers) | [[Plan/Launcher]] |
 | Vault und Code auf einem zweiten PC | [[Anleitung-Kollege]] |
 
 ## Wo der Code liegt
-- Engine: `C:\Users\tanki\Desktop\ZH-Engine`, GitHub `Gamertake1008/ZH-Engine`, Zweig **`dx11`** (DirectX-11-Umbau); `main` = spielbare D3D8-Version.
+- Engine: `C:\Users\tanki\Desktop\ZH-Engine`, GitHub `Gamertake1008/ZH-Engine` (**öffentlich** seit 2026-12-15), Hauptzweig **`dx11`** (DirectX 11, D3D8 seit 2026-12-13 gelöscht). `main` ist der alte D3D8-Stand vom 2026-12-05 (was damit passiert, entscheidet der Nutzer). Zweige, die noch nicht in `dx11` sind: [[Plan/Roadmap]], „Wer arbeitet gerade woran“.
+- Launcher: `C:\Users\tanki\Desktop\judgement-launcher` (eigener Launcher des Nutzers, Tauri 2 + React, nicht in Git), [[Plan/Launcher]].
 - Testordner zum Spielen und Messen: `C:\Users\tanki\ZH-Engine-Test` (Start: Desktop-Verknüpfung „ZH-Engine starten“).

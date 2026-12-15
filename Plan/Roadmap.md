@@ -1,16 +1,31 @@
-# Roadmap (Stand 2026-12-12)
+# Roadmap (Stand 2026-12-15)
 
 Basis: Vanilla Zero Hour + eigene Engine (Fork TheSuperHackers). Siehe [[Entscheidungen]], [[Plan/Hauptziele]].
-**Reihenfolge laut Nutzer: erst DirectX 11, dann sichtbare Grafik-Verbesserungen (Etappe 3b, vorgezogen am 2026-12-08), dann 64 Bit, danach Pathfinding.**
+**Reihenfolge laut Nutzer: erst DirectX 11, dann sichtbare Grafik-Verbesserungen (Etappe 3b, vorgezogen am 2026-12-08), dann 64 Bit, danach Pathfinding.** Tatsächlich ging es nach DirectX 11 auf Wunsch des Nutzers mit 64 Bit und Logik weiter (2026-12-14: „jetzt gehen wir die Logik an“); Etappe 3b wartet.
 
-## Wer arbeitet gerade woran
-- **Wo wir stehen (kurz, 2026-12-14):** Etappe 3 (DirectX 11) ist fertig, D3D8 gelöscht (`dx11` `9768fd094`). **Etappe 4 (64 Bit) ist technisch fertig:** x64-exe läuft, Logik-Prüfsummen und Bild (70 Bildstellen) gleich x86 (`kollege/x64` `89aa4e15c`); offen nur Spielen unter x64 durch den Nutzer und der Merge nach `dx11` (Entscheidung Nutzer). **Jetzt: Etappe 5 (Logik), Kollege:** L1 zwei Teile fertig (messung1-neu 564 s → 428 s, Spitzen halbiert), Rest von L1 ganz am Ende (Nutzer); L2 fertig und bitgleich (`kollege/logik-2`). L3 Mehrkern über Warteschlangen-Einträge lohnt nicht (Messung: 1,01×); stattdessen große Suche bitgleich beschleunigt: L3c/L3d (`kollege/logik-3`), messung1-neu −22 %. Etappe 3b (sichtbare Grafik) wartet.
-- **Haupt-PC (2026-12-11):** Schritt 7 auf AMD fertig ([[Plan/DirectX11]] Weg Schritt 7 „Stand“). Dabei ZBIAS-Fehler gefunden und behoben (`6137b73c0`). Danach ZBIAS und das Alpha einer fehlenden Textur je Grafikkarte wie D3D8 gebaut (`39e6b5bc4`; der Kollege hatte auf NVIDIA andere Werte gemessen; Muster wie Alpha-Test und Trilinear). Auf AMD byte-gleich (materialtest 68/68, Prüf-Replays 72/72). Dann das Baum-Zeitrauschen behoben (`b29f462a9`): der AMD-Treiber ließ Blätter gleicher Tiefe in wechselnder Reihenfolge durch; die Bäume schreiben ihre Tiefe jetzt im Pixel-Shader. DX11 nimmt jetzt deterministisch auf (62 Karten 797/797, Kampagne bis auf Schnee). Danach Weg Schritt 8: der WorldBuilder zeichnet über die `Renderer`-Schnittstelle, zweite exe `WorldBuilderZH-dx11.exe` (`794557086`), DX8 und DX11 zeigen dasselbe Bild.
-- **Kollege** (zweiter PC, seit 2026-12-06): misst auf NVIDIA, Aufgaben und Erledigtes in [[Anleitung-Kollege]]. Erledigt 2026-12-11: Aufgaben 35–39 (ZBIAS auf NVIDIA, Drahtgitter, Schritt 7 auf NVIDIA, Baum-Zeitrauschen gemessen, Wasser-Glitzer: D3D8 und D3D11 runden die Mip-Stufe gleich). Erledigt 2026-12-11/12: 40 (Regeln je Karte bestätigt), 41 (Baum-Tiefe wirkt auf NVIDIA nicht, Zeitrauschen bleibt), 42 (WorldBuilder auf NVIDIA), 43 (Retail aus: Logik NVIDIA = AMD, Bilder unverändert), **erste lauffähige x64-exe: Logik x64 = x86** (`kollege/x64` `3af269c5f`). Erledigt 2026-12-12: Kantenrest mit Glättung eingegrenzt (NVIDIA-D3D8 mischt Halb-halb-Pixel linear mit 5/8 statt sRGB mit 1/2, vor allem 2D-Linien), Absturz der x64-exe beim Beenden behoben (`mempool.h`, `3af269c5f`), Replay-Fehler mit Retail aus gefunden und behoben (`kollege/replay-gruppe` `8ae035f9b`, [[Plan/Retail-Schalter]]). Arbeitet bis Dienstag 21 Uhr allein (Übergabe), als Nächstes: neues `messung1` prüfen, Referenzbilder DX8. Früher: 64-Bit-Vorarbeit (Ton OpenAL, Videos FFmpeg, x64-Fehlerliste, FPU), Messungen B12–B21, 6g4/6g5/6g8/6g9.
-  - Auf dem zweiten PC: Engine in `C:\Users\leonh\ZH-Engine` (Zweig `dx11`, Build von `4c12252f`), Testordner `D:\ZH-Engine-Test` (Hardlinks/Junctions auf die Steam-Installation in `D:\SteamLibrary`, die liegt auf D:; `Data` ist seit 2026-12-07 ein echter Ordner mit Junctions auf die Unterordner und eigenem `INI`), Start über die Desktop-Verknüpfung „ZH-Engine starten“. Ältere exe daneben als `generalszh-bddba6f8.exe`, Basis als `generalszh-base-0e728c77d.exe` (ohne `capture.patch`).
+## Wer arbeitet gerade woran (Stand 2026-12-15)
+- **Die Übergabe an den Kollegen ist beendet** (galt bis 2026-12-15, 21 Uhr). Der Haupt-PC ist zurück; wer was macht, wird neu abgesprochen und hier eingetragen.
+- **Auf `dx11` (`9768fd094`):** Etappe 3 fertig, D3D8 gelöscht. Offen nur die Referenzbilder auf AMD (Haupt-PC).
+- **Noch nicht in `dx11`, eine Kette nacheinander** (jeder Zweig enthält den vorigen, alle auf dem neuesten `dx11`, ein Merge ist jeweils nur Vorspulen):
+  - `kollege/x64` `dc8252f6f`: Etappe 4 technisch fertig (Logik und Bild gleich x86). Offen: Spielen unter x64 durch den Nutzer, Merge-Freigabe.
+  - `kollege/logik-1` `0bef2e76c` → `kollege/logik-2` `c367a51ab` → `kollege/logik-3` `bf8eb0f8f`: alle bitgleich ([[Plan/Logik]]).
+  - `kollege/spitzen` `adfd33801`: Verhalten geändert (Nutzer „1 mit 3“), Commits noch „WIP“, Abnahme im Spiel durch den Nutzer offen, `messung1` hat mehr Takte über 50 ms.
+  - Vorgeschlagene Reihenfolge: `x64`, dann `logik-1` bis `logik-3`, `spitzen` erst nach der Abnahme.
+- **Spielseitige Netz- und Options-Änderungen auf dem alten `main`** (noch nicht in `dx11`):
+  - `kollege/lan-version` `92c11cff2`: LAN-Beitritt prüft exe- und INI-Prüfsumme.
+  - `kollege/joinlan` `2004f4262`: `-joinLAN <IP>` tritt einem Netzwerk-Spiel bei.
+  - `kollege/fps-kamera` `8c2b5415b`: Bildrate frei, Regler Kamerahöhe. **Nicht bewiesen, dass die Logik-Kennzahlen gleich bleiben.**
+  - Probe mit `git merge-tree` (2026-12-15): ohne Textkonflikt auf `dx11` und auf `spitzen`. Gebaut und geprüft auf `dx11` noch nicht.
+- **Launcher:** nur der eigene Launcher des Nutzers (Judgement-Launcher, [[Plan/Launcher]]). Der Launcher des Kollegen (`kollege/launcher`) wird nicht verwendet.
+- **Schon verteilt:** Der Zweig `releases` hat Build 3 und 4 im Kanal `test` (für den Launcher des Kollegen). Build 4 ist eine x64-exe, beim Kollegen lokal aus `spitzen` und den drei Zweigen oben gebaut, also aus keinem Commit nachbaubar. Was damit passiert, entscheidet der Nutzer ([[Plan/Launcher]]).
+- **Alte Zweige** (löschen nur nach OK des Nutzers):
+  - Ganz in `dx11` aufgegangen: `kollege/6g4`, `kollege/6g5`, `kollege/6g8`, `kollege/6g9`, `kollege/alle-karten`, `kollege/bildschirmfilter`, `kollege/texture-mapper`, `kollege/werkzeuge`, `kollege/replay-gruppe`, `kollege/dx8-loeschen`.
+  - Überholt: `haupt/6g8`, `kollege/kampagnen` (`--campaign` ist in `dx11`).
+  - Nicht in `dx11`, Entscheidung offen: `kollege/mip-gleichstand` (Szene `mipround`, Konflikt in `MaterialTest.cpp`), `kollege/effekt-ausloeser` (Skript `effect-triggers.py`).
+- **Rechner:** Haupt-PC (AMD) Engine `C:\Users\tanki\Desktop\ZH-Engine`, Testordner `C:\Users\tanki\ZH-Engine-Test`. Kollege (NVIDIA RTX 3060) Engine `C:\Users\leonh\ZH-Engine`, Testordner `D:\ZH-Engine-Test` (Hardlinks/Junctions auf die Steam-Installation in `D:\SteamLibrary`), Messdaten `D:\ZH-Messung`.
 
 ## Etappe 1 — Fundament ✅
-- [x] TheSuperHackers-Code geklont → `Desktop\ZH-Engine`, privat auf GitHub `Gamertake1008/ZH-Engine`
+- [x] TheSuperHackers-Code geklont → `Desktop\ZH-Engine`, auf GitHub `Gamertake1008/ZH-Engine` (seit 2026-12-15 öffentlich)
 - [x] exe bauen (Preset `win32`, VS 2022). Brauchte VS-Komponente **MFC**.
 - [x] Läuft im Testordner `C:\Users\tanki\ZH-Engine-Test` (ohne GenTool), Spiel auf Englisch. Start: Desktop-Verknüpfung „ZH-Engine starten“.
 - [x] Profil-Build (`win32-profile`, Tracy) + Tracy v0.13.1 in `C:\Users\tanki\Tools\Tracy`
@@ -89,7 +104,7 @@ Plan und Stand: [[Plan/DirectX11]]. Bis zur Abnahme bleibt `main` (D3D8) spielba
   - [x] Neues Mess-Replay `messung1-neu` (Nutzer 2026-12-12, 34 min, ohne Mismatch in DX8 und DX11)
   - [x] Referenzbilder mit der DX8-exe auf NVIDIA (Kollege 2026-12-12: 15 Bilder, jede Seite gegen sich 0, DX8 gegen DX11 nur ±1 bis auf 15 Einzelpixel); AMD mit demselben Replay beim Haupt-PC
 - [x] **Weg Schritt 10:** D3D8/D3DX8 komplett gelöscht (Kollege 2026-12-13, Engine `dx11` `9768fd094`, Nutzer-Go): `generalszh.exe` ist die DX11-exe, Werkzeuge auf DX11, DX8-Referenz eingefroren (exe + Bilder je Karte), Bild der neuen exe gleich der DX11-exe davor ([[Plan/DirectX11]] Weg Schritt 10). Offen nur: AMD-Referenzbilder (Haupt-PC)
-- **Messungen des Kollegen für DirectX 11** ([[Anleitung-Kollege]], Teil B):
+- **Messungen des Kollegen für DirectX 11** (Ergebnisse in [[Plan/DirectX11]] und [[Replays/Liste]]):
   - [x] B12 D3D8-Antworten auf NVIDIA (NVIDIA lädt DXT1 als DXT2)
   - [x] B13 Erster Start der DX11-exe auf NVIDIA (kein Absturz, Menü ohne Kulisse gleich DX8; mit Kulisse schien das Menü in DX11 zu fehlen: es wartet auf eine Mausbewegung, siehe B21)
   - [x] B14 Vergleichs-Werkzeug `dx8-dx11-compare.ps1` (seit 2026-12-10 auf `dx11` `3776434f1`, erstmals mit DX11-exe gelaufen)
@@ -104,7 +119,7 @@ Plan und Stand: [[Plan/DirectX11]]. Bis zur Abnahme bleibt `main` (D3D8) spielba
   - [x] Aufgabe 35 ZBIAS auf NVIDIA: 1 Einheit + ZBIAS/4 × Steigung (AMD anders); fehlende Textur liest dort Alpha 1 (AMD 0)
   - [x] Aufgabe 36 Drahtgitter: Paare sind Linien-Rasterung bei Gleichstand, nicht ZBIAS (nur Debug-Taste)
   - [x] Aufgaben 37–39: Schritt 7 auf NVIDIA mit zwei Läufen je exe, Baum-Zeitrauschen gla08, Wasser-Glitzer
-  - [x] Aufgaben 40–43: Gegenproben auf NVIDIA, WorldBuilder, Retail aus auf NVIDIA ([[Anleitung-Kollege]])
+  - [x] Aufgaben 40–43: Gegenproben auf NVIDIA, WorldBuilder, Retail aus auf NVIDIA ([[Plan/DirectX11]], [[Plan/Retail-Schalter]])
 
 ## Etappe 3b — Sichtbare Grafik-Verbesserungen (vorgezogen)
 Noch nicht in Teilschritte zerlegt: Das passiert, wenn Etappe 3 fertig ist. Bis dahin sind die Punkte unten die Schritte.
@@ -112,7 +127,7 @@ Nutzer 2026-12-08: „Ja, vorziehen“ ([[Entscheidungen]]). Erst wenn Etappe 3 
 - [ ] Erstes Ziel: Kantenglättung und anisotrope Filterung gut sichtbar und als Standard (beide gibt es schon in `Options.ini`; Kantenglättung wirkt, wenn sie in der Instanz-Datei steht, siehe Prüflücke in [[Plan/DirectX11]]). Die DX11-exe kann Kantenglättung schon (6f); mit DX11 können später auch die Bildschirmfilter mit Kantenglättung laufen.
 - [ ] **Grafik-Optionsmenü wie in AAA-Spielen** (Nutzerwunsch 2026-12-04, nur das Menü). Umsetzung direkt nach DirectX 11.
   - Eigenes `.wnd`-Layout mit Reitern (Anzeige / Grafik / Effekte) und Schiebereglern.
-  - Neue Einstellungen: Kantenglättung in Stufen, anisotrope Filterung, Schattenqualität, VSync, (freies FPS-Limit erst nach der Logik-Entkopplung in Etappe 5), Render-Skalierung, Wasserspiegelung, Sichtweite, Partikelqualität.
+  - Neue Einstellungen: Kantenglättung in Stufen, anisotrope Filterung, Schattenqualität, VSync, Bildrate (das Limit ist schon frei: `kollege/fps-kamera`, Etappe 6), Render-Skalierung, Wasserspiegelung, Sichtweite, Partikelqualität.
   - Die bestehenden Einzelschalter (Schatten 2D/3D, Wolken, Lichtkarte, weiches Wasser, Hitze, Verdeckung, Bäume, Partikel, Texturen) werden übernommen.
 - [ ] Neue Effekte (inspiriert von Contra, selbst gebaut)
 
@@ -129,7 +144,7 @@ Plan: [[Plan/64-Bit]]. Braucht Etappe 3 fertig + Ersatz für Miles (Audio) und B
   - [x] A2 Hauptmenü mit FFmpeg wiederholbar
   - [x] A3 OpenAL mit hörbarem Ton (kein Mismatch; die anderen `isCurrentlyPlaying`-Antworten kamen von 11 gleichzeitigen Spielen, einzeln gleich wie Miles; Aufgabe 22)
   - [x] A4 OpenAL im Alltag: Alt+Tab und Gerätewechsel in Ordnung, Replay ohne Mismatch (Gefecht kürzer als 1 Stunde, vom Nutzer so festgelegt; Aufgabe 23)
-- [x] 4. Code 64-Bit-fest, x64-Build (Kollege 2026-12-14, `kollege/x64` `89aa4e15c`; offen: Spielen unter x64 durch den Nutzer, Merge nach `dx11` nach Entscheidung des Nutzers)
+- [x] 4. Code 64-Bit-fest, x64-Build (Kollege 2026-12-14, `kollege/x64` `dc8252f6f`; offen: Spielen unter x64 durch den Nutzer, Merge nach `dx11` nach Entscheidung des Nutzers)
   - [x] A5 FPU-Studie (Abweichung allein durch `Inv_Sqrt_Legacy`, bitgleicher Nachbau; offen nur die x64-C-Laufzeit)
   - [x] x64-C-Laufzeit (Aufgabe 33, Kollege, in `dx11` `ddf189767`): `float`-Mathe in der x86-Form, bitgleich bis auf `atan2` (1 in ~1 Mrd.). Entschieden 2026-12-10: jetzt so lassen, mit `RETAIL_COMPATIBLE_GAME=OFF` GameMath für die ganze Logik-Mathe; GameMath-`float`-Funktionen x86/x64 über alle Eingaben bitgleich geprüft ([[Plan/64-Bit]])
   - [x] A6 x64-Presets, erster x64-Bau mit Fehlerliste
@@ -157,15 +172,19 @@ Plan: [[Plan/Logik]] (Kollege 2026-12-14, gemessen mit `messung1-neu`: Wegfindun
   - [x] L4 Partition-Update parallel gemessen: höchstens 0,5 % → nicht gebaut
   - [ ] Gegnersuche (`getClosestObjects`, 12 %) bitgleich beschleunigen (Kollege, läuft): G2 leere Zellen überspringen `d9023187a`, ~2–3 %
   - Mehrkern bleibt offen: L5 (Grafik eigener Kern) oder Vorausrechnen über Frames (nicht gemessen)
-  - [ ] **L5-Vorstufe: Logik-Spitzen senken** (Kollege, `kollege/spitzen`; Verhalten geändert, Nutzer-Entscheidung 2026-12-15 „1 mit 3 kombinieren“): festgefahrene Einheiten lassen nach Fehlversuchen nach, Zell-Vorrat je Karte mit Grenze 30.000 je Suche, Ersatzweg aus der ersten Suche. messung1-neu: Sekunden mit Ruckler 52 % → 11 %. Offen: messung1 schwere Takte, Abnahme im Spiel durch den Nutzer ([[Plan/Logik]])
+  - [ ] **L5-Vorstufe: Logik-Spitzen senken** (Kollege, `kollege/spitzen`; Verhalten geändert, Nutzer-Entscheidung 2026-12-15 „1 mit 3 kombinieren“): festgefahrene Einheiten lassen nach Fehlversuchen nach, Zell-Vorrat je Karte mit Grenze 30.000 je Suche, Ersatzweg aus der ersten Suche; Commits noch „WIP“, vor dem Merge zusammenfassen. messung1-neu: Sekunden mit Ruckler 52 % → 11 %. Offen: messung1 schwere Takte, Abnahme im Spiel durch den Nutzer ([[Plan/Logik]])
 - [ ] Spielstand-Format erweitern, wenn die Retail-Kompatibilität fällt: Logik-Zufall und `m_frameObjectsChangedTriggerAreas` mitspeichern, damit ein geladenes Spiel genau wie das Original weiterläuft ([[Plan/64-Bit]], „Spielstand aus dem Replay“; Patch und Weiterlauf-Test geparkt, geladenes Spiel weicht schon nach 1 Frame ab)
-- [ ] Logik/Render-Entkopplung → FPS-Limit weg
+- [ ] Logik/Render-Entkopplung: L5a Einheiten weich zwischen den Logik-Takten ([[Plan/Logik]]); das FPS-Limit selbst ist schon frei (`kollege/fps-kamera`, die Einheiten bewegen sich aber weiter in 30er-Schritten)
 - [ ] Mismatch-Ursachen fixen
 
 ## Etappe 6 — Launcher & Netzwerk
-Plan für den Launcher: [[Plan/Launcher]] (Kollege 2026-12-15: Muss/Soll/Kann, Kriterien, Teilschritte LA0–LA7, offene Fragen F1–F8 an den Nutzer; noch nichts gebaut).
-Noch nicht in Teilschritte zerlegt: Das passiert, wenn die Etappe dran ist (vorher messen). Bis dahin sind die Punkte unten die Schritte.
-- [ ] Eigener Launcher: Installation, Updates, Prüfsummen, Spielstart
+Plan: [[Plan/Launcher]]. **Launcher ist nur der eigene Judgement-Launcher des Nutzers** (`C:\Users\tanki\Desktop\judgement-launcher`, Tauri 2 + React; Nutzer 2026-12-15: „wir benutzen nur den, kein anderen“). Heute ist er nur Oberfläche: „Spiel starten“ und „Settings“ tun noch nichts.
+- [ ] Launcher: Spiel finden, unsere Dateien prüfen, Spiel starten, Updates (Teilschritte in [[Plan/Launcher]])
+- [ ] Spielseitig, gebaut vom Kollegen, noch nicht in `dx11` (Abschnitt „Wer arbeitet gerade woran“):
+  - [x] Gleiche Version im LAN: Beitritt prüft exe- und INI-Prüfsumme (`kollege/lan-version`; offen: Test über zwei PCs mit Radmin)
+  - [x] Beitritt per Kommandozeile `-joinLAN <IP>` (`kollege/joinlan`)
+  - [ ] Bildrate frei und Regler Kamerahöhe (`kollege/fps-kamera`; offen: Logik-Kennzahlen gleich beweisen)
+Für das Netzwerk gilt: noch nicht in Teilschritte zerlegt. Das passiert, wenn es dran ist (vorher messen).
 - [ ] Netzcode für Radmin/Hamachi optimieren
 - [ ] Online-Lobby, wenn kostenlos machbar
 - [ ] **Mehr als 8 Spieler** (Nutzerwunsch 2026-12-04). Dafür muss erweitert werden:
