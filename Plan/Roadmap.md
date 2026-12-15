@@ -5,20 +5,14 @@ Basis: Vanilla Zero Hour + eigene Engine (Fork TheSuperHackers). Siehe [[Entsche
 
 ## Wer arbeitet gerade woran (Stand 2026-12-15)
 - **Die Übergabe an den Kollegen ist beendet** (galt bis 2026-12-15, 21 Uhr). Der Haupt-PC ist zurück; wer was macht, wird neu abgesprochen und hier eingetragen.
-- **Auf `dx11` (`9768fd094`):** Etappe 3 fertig, D3D8 gelöscht. Offen nur die Referenzbilder auf AMD (Haupt-PC).
-- **Noch nicht in `dx11`, eine Kette nacheinander** (jeder Zweig enthält den vorigen, alle auf dem neuesten `dx11`, ein Merge ist jeweils nur Vorspulen):
-  - `kollege/x64` `dc8252f6f`: Etappe 4 technisch fertig (Logik und Bild gleich x86). Offen: Spielen unter x64 durch den Nutzer, Merge-Freigabe.
-  - `kollege/logik-1` `0bef2e76c` → `kollege/logik-2` `c367a51ab` → `kollege/logik-3` `bf8eb0f8f`: alle bitgleich ([[Plan/Logik]]).
+- **Auf `dx11` (`c4f74ae79`, 2026-12-15 spät, Nutzer „ja, mach das“):** Etappe 3 fertig, D3D8 gelöscht; gemergt `kollege/x64` (`e1eb1b2da`), `kollege/logik-3` mit logik-1/2 (`2aaed0846`), `kollege/fps-kamera` mit `acc8956df` (`c4f74ae79`; `-fps`/`-noFPSLimit` in jedem Build, Spieltempo von der Bildrate getrennt, Netzwerkspiele Logik fest 30); dazu die Launcher-Sperre (`422f0ab57`). **Geprüft auf dem Haupt-PC** mit [[Werkzeuge/pruef-replays.ps1]]: 10 Prüf-Replays, Kennzahlen vor dem Merge = nach dem Merge = mit fps-kamera, x86 = x64 (20/20). Die Kennzahlen weichen von der Tabelle des Kollegen ab (andere Spieldaten, vermutlich deutsch/englisch, nicht geklärt); die Referenz des Haupt-PCs steht im Skript. Offen: Referenzbilder auf AMD; `messung1-neu` ohne `-ignoreReplaySyncErrors` (liegt nur beim Kollegen).
+- **Noch nicht in `dx11`:**
   - `kollege/spitzen` `adfd33801`: Verhalten geändert (Nutzer „1 mit 3“), Commits noch „WIP“, Abnahme im Spiel durch den Nutzer offen, `messung1` hat mehr Takte über 50 ms.
-  - Vorgeschlagene Reihenfolge: `x64`, dann `logik-1` bis `logik-3`, `spitzen` erst nach der Abnahme.
-- **Spielseitige Netz- und Options-Änderungen auf dem alten `main`** (noch nicht in `dx11`):
-  - `kollege/lan-version` `92c11cff2`: LAN-Beitritt prüft exe- und INI-Prüfsumme.
-  - `kollege/joinlan` `2004f4262`: `-joinLAN <IP>` tritt einem Netzwerk-Spiel bei.
-  - `kollege/fps-kamera` `8c2b5415b`: Bildrate frei, Regler Kamerahöhe. **Nicht bewiesen, dass die Logik-Kennzahlen gleich bleiben.**
-  - Probe mit `git merge-tree` (2026-12-15): ohne Textkonflikt auf `dx11` und auf `spitzen`. Gebaut und geprüft auf `dx11` noch nicht.
+  - Auf dem alten `main`: `kollege/lan-version` `92c11cff2` (LAN-Beitritt prüft exe- und INI-Prüfsumme), `kollege/joinlan` `2004f4262` (`-joinLAN <IP>`, braucht der Launcher fürs Beitreten aus der Liste).
+- **Erste Version verteilt (2026-12-15):** Judgement-Server, Kanal `stable` Build 2 und Kanal `test` Build 3 = x64 aus `dx11` `c4f74ae79` mit Launcher-Sperre + Launcher 0.0.2 ([[Plan/Launcher]]).
 - **Etappe 3b (Kollege, ab 2026-12-15, Nutzer „Grundlage, dann Glühen“):** Zweig `kollege/grafik-3b` von `dx11`, Plan und Stand in [[Plan/Grafik-3b]]. Läuft: Schritt 1 Grundlage (Nachbearbeitung, Schalter), danach Schritt 2 Glühen.
 - **Launcher:** nur der eigene Launcher des Nutzers (Judgement-Launcher, [[Plan/Launcher]]). Der Launcher des Kollegen (`kollege/launcher`) wird nicht verwendet.
-- **Schon verteilt:** Der Zweig `releases` hat Build 3 und 4 im Kanal `test` (für den Launcher des Kollegen). Build 4 ist eine x64-exe, beim Kollegen lokal aus `spitzen` und den drei Zweigen oben gebaut, also aus keinem Commit nachbaubar. Was damit passiert, entscheidet der Nutzer ([[Plan/Launcher]]).
+- **Alter Verteilweg:** Der Zweig `releases` hat Build 3 und 4 im Kanal `test` für den verworfenen Launcher des Kollegen; der Judgement-Launcher liest ihn nicht.
 - **Alte Zweige** (löschen nur nach OK des Nutzers):
   - Ganz in `dx11` aufgegangen: `kollege/6g4`, `kollege/6g5`, `kollege/6g8`, `kollege/6g9`, `kollege/alle-karten`, `kollege/bildschirmfilter`, `kollege/texture-mapper`, `kollege/werkzeuge`, `kollege/replay-gruppe`, `kollege/dx8-loeschen`.
   - Überholt: `haupt/6g8`, `kollege/kampagnen` (`--campaign` ist in `dx11`).
