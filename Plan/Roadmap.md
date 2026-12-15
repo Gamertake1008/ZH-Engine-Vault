@@ -184,6 +184,8 @@ Plan: [[Plan/Launcher]]. **Launcher ist nur der eigene Judgement-Launcher des Nu
 - [x] Launcher: Spiel finden, eigener Spielordner, Dateien prüfen, Spiel starten, Updates, Einstellungen, Netzwerk-Spiele (JL0–JL5, [[Plan/Launcher]])
 - [ ] Launcher JL6: erste echte Version signiert veröffentlichen und an Tester (braucht OK des Nutzers)
 - [ ] Spielseitig: `-fps`/`-noFPSLimit` wirken nur im Debug-Build, aus `RTS_DEBUG` holen
+- [x] Download-Server bei Cloudflare, nur der Judgement-Launcher wird bedient, Spiel startet nur über ihn (2026-12-15, [[Plan/Launcher]])
+- [ ] **Online-Spiel ohne VPN** (Idee 2026-12-15, Nutzerfrage „kostenfreie Möglichkeiten“): Lobby als Cloudflare-Worker + Durable Object (gratis, kein UDP), Weiterleitung (UDP-Relay) auf Oracle Cloud Always Free; spielseitig den toten GameSpy-Weg ersetzen. Bis dahin Radmin VPN (Netze bis 150 Leute).
 - [ ] Spielseitig, gebaut vom Kollegen, noch nicht in `dx11` (Abschnitt „Wer arbeitet gerade woran“):
   - [x] Gleiche Version im LAN: Beitritt prüft exe- und INI-Prüfsumme (`kollege/lan-version`; offen: Test über zwei PCs mit Radmin)
   - [x] Beitritt per Kommandozeile `-joinLAN <IP>` (`kollege/joinlan`)
