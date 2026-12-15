@@ -1,0 +1,84 @@
+# Anleitung: Eine neue Version im Launcher veröffentlichen
+
+Für beide (Haupt-PC und Kollege). Ziel: Wer auch immer hochlädt, alle Spieler und wir beide haben danach **dieselbe** Version, und keiner löscht aus Versehen, was der andere hochgeladen hat.
+
+**Wie es funktioniert, in einem Satz:** Der Befehl `release` holt zuerst den aktuellen Stand vom Server, nimmt die nächste freie Versionsnummer, signiert die Dateien und lädt erst hoch, wenn in der Zwischenzeit niemand anderes etwas veröffentlicht hat.
+
+Server: https://judgement.orbit-launcher.workers.dev (Download-Seite und Updates). Technik: [[Plan/Launcher]].
+
+## Einmal einrichten
+
+### 1. Programme
+- Git, **Node.js 20 oder neuer**, **Rust** (rustup), Visual Studio 2022 mit C++ (für die Engine ohnehin da).
+- Prüfen im Terminal: `node --version`, `cargo --version`.
+
+### 2. Die drei Schlüssel
+Der Haupt-PC gibt sie **persönlich** weiter (USB-Stick oder verschlüsselt), **nie** über Git, GitHub, einen Discord-Kanal oder ein Ticket. Ablegen in `C:\Users\<dein Name>\judgement-schluessel\`:
+
+| Datei | Wofür |
+|---|---|
+| `release.key` | signiert Spielversionen; **wer ihn hat, kann allen Spielern Updates schicken** |
+| `client.secret` | Zugang zum Server (Abgleich vor dem Hochladen); wird in den Launcher eingebaut |
+| `game.secret` | wird in die Spiel-exe eingebaut (Launcher-Sperre) |
+
+### 3. Zugang zu Cloudflare
+- Der Besitzer des Cloudflare-Kontos (Haupt-PC) legt ein **API-Token** an: Cloudflare-Dashboard → Profil → *API Tokens* → *Create Token* → Vorlage **„Edit Cloudflare Workers“** → bei *Account Resources* nur dieses Konto → erstellen. Das Token persönlich weitergeben wie die Schlüssel.
+- Beim Kollegen einmal im Terminal (PowerShell), danach ein **neues** Terminal öffnen:
+  ```
+  setx CLOUDFLARE_API_TOKEN "<das Token>"
+  ```
+- Das Konto steht schon in `server/wrangler.jsonc` (`account_id`), mehr braucht es nicht.
+- Zurückziehen geht jederzeit im Dashboard (Token löschen).
+
+### 4. Launcher-Code holen und vorbereiten
+```
+git clone <Adresse des Launcher-Repos> judgement-launcher
+cd judgement-launcher
+npm ci
+npm run build
+```
+`npm run build` baut die Oberfläche; ohne sie lässt sich das Signier-Werkzeug nicht übersetzen. Den Ordner `server/site/v1` und `server/site/download` füllt später der Abgleich, die stehen nicht im Repo.
+
+## Jedes Mal: eine neue Spielversion veröffentlichen
+
+### 1. Die Spiel-exe **mit Launcher-Sperre** bauen (x64)
+Im Engine-Ordner (`ZH-Engine`), in der „x64 Native Tools Command Prompt for VS 2022“:
+```
+set VCPKG_ROOT=C:\Program Files\Microsoft Visual Studio\2022\Community\VC\vcpkg
+cmake --preset win64 -DRTS_LAUNCHER_SECRET_FILE=C:\Users\<dein Name>\judgement-schluessel\game.secret
+cmake --build build\win64 --config Release --target z_generals
+```
+Die Meldung `-- generalszh starts only through the Judgement launcher` muss beim cmake-Schritt kommen. Eine exe ohne Sperre lehnt `release` ab. Vorher wie immer: `git pull`, und nur veröffentlichen, was committet und gepusht ist (die Versionsnummer nennt den Commit).
+
+### 2. Veröffentlichen
+Im Ordner `judgement-launcher\server`:
+```
+node publish.mjs release C:\…\ZH-Engine\build\win64\GeneralsMD\Release beide 0.1.3-<commit>
+```
+- **`beide`** = gleiche Dateien in „stable“ und „test“ (der Normalfall). Nur `test` = zum gemeinsamen Ausprobieren, bevor es alle bekommen.
+- **Version:** `0.1.<laufend>-<die ersten 9 Zeichen des Engine-Commits>`, zum Beispiel `0.1.3-8e1b2eb82` (`git rev-parse --short=9 HEAD`).
+- Erst ausprobieren, ohne hochzuladen: davor `set JUDGEMENT_DRY_RUN=1` (PowerShell: `$env:JUDGEMENT_DRY_RUN=1`), danach `node publish.mjs sync`, damit der Ordner wieder dem Server entspricht.
+
+Der Befehl macht:
+1. Stand vom Server holen (Kanäle, ihre Versionen, aktueller Launcher).
+2. Nächste freie Nummer nehmen und signieren: `generalszh.exe`, `OpenAL32.dll`, `avcodec-62.dll`, `avformat-62.dll`, `avutil-60.dll`, `swscale-9.dll`, `z.dll` und der Launcher von der Download-Seite.
+3. Prüfen, dass inzwischen niemand anderes veröffentlicht hat. Sonst bricht er ab, ohne etwas hochzuladen: einfach noch einmal starten.
+4. Hochladen.
+
+### 3. Prüfen
+- Ein paar Sekunden warten (Cloudflare verteilt kurz).
+- Launcher starten → Settings → „Jetzt nach Updates suchen“ → „UPDATE · BUILD <Nummer>“ muss erscheinen.
+- Dem anderen Bescheid geben und in [[Plan/Roadmap]] unter „Verteilt“ eintragen (Build-Nummern, Commit).
+
+## Einen neuen Launcher veröffentlichen
+Selten. Reihenfolge einhalten, sonst holt der Abgleich den alten Launcher zurück:
+1. Version in `src-tauri/tauri.conf.json` und `src-tauri/Cargo.toml` erhöhen, committen.
+2. `npx tauri build` (im Ordner `judgement-launcher`).
+3. Im Ordner `server`: `node publish.mjs sync`, dann `node publish.mjs launcher ..\src-tauri\target\release\judgement-launcher.exe <version>`, dann `node publish.mjs deploy`. Jetzt liegt er auf der Download-Seite.
+4. Danach eine Spielversion mit `release` veröffentlichen (auch die gleiche exe wie zuletzt). Erst dann tauschen sich die installierten Launcher selbst aus.
+
+## Wichtig
+- **Nie `node publish.mjs deploy` ohne vorheriges `sync`.** `deploy` ersetzt auf dem Server **alles** durch den eigenen Ordner. `release` macht den Abgleich selbst.
+- Nicht gleichzeitig veröffentlichen. Falls doch: Schritt 3 von `release` merkt es und lädt nichts hoch.
+- Schlüssel und Token nie in Git, nie in Screenshots, nie in den Chat.
+- Eine Version kann nicht „zurückgenommen“ werden (die Nummern gehen nur vorwärts). Bei einem Fehler: die alte, gute exe neu mit `release` veröffentlichen, sie bekommt dann eine neue Nummer.

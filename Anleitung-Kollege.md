@@ -7,6 +7,7 @@
 | **Engine-Quellcode** (alle Code-Änderungen) | GitHub `Gamertake1008/ZH-Engine` | `git pull` — Änderungen landen dort, sobald sie committet und gepusht sind (nicht automatisch beim Speichern) |
 | **Spieldateien** (`.big`, Texturen, Modelle, Musik von EA) | **nur lokal**, eigene Steam-Installation | **Werden nie hochgeladen** (Urheberrecht EA). Jeder braucht Zero Hour selbst auf Steam |
 | Fertige exe (`generalszh.exe`) | wird aus dem Code gebaut | jeder baut selbst |
+| **Launcher-Code und Veröffentlichen** | Repo `judgement-launcher` (Zugang klärt der Haupt-PC), Schlüssel nur persönlich | [[Anleitung-Veroeffentlichen]] |
 
 Wir haben **keine Spieldateien verändert** — alle Änderungen stecken im Code (z. B. die Steam-Fixes für Installationspfad und Sprache). Deshalb reicht Code + eigene Steam-Version.
 
