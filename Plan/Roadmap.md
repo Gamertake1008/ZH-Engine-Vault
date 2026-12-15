@@ -16,6 +16,7 @@ Basis: Vanilla Zero Hour + eigene Engine (Fork TheSuperHackers). Siehe [[Entsche
   - `kollege/joinlan` `2004f4262`: `-joinLAN <IP>` tritt einem Netzwerk-Spiel bei.
   - `kollege/fps-kamera` `8c2b5415b`: Bildrate frei, Regler Kamerahöhe. **Nicht bewiesen, dass die Logik-Kennzahlen gleich bleiben.**
   - Probe mit `git merge-tree` (2026-12-15): ohne Textkonflikt auf `dx11` und auf `spitzen`. Gebaut und geprüft auf `dx11` noch nicht.
+- **Etappe 3b (Kollege, ab 2026-12-15, Nutzer „Grundlage, dann Glühen“):** Zweig `kollege/grafik-3b` von `dx11`, Plan und Stand in [[Plan/Grafik-3b]]. Läuft: Schritt 1 Grundlage (Nachbearbeitung, Schalter), danach Schritt 2 Glühen.
 - **Launcher:** nur der eigene Launcher des Nutzers (Judgement-Launcher, [[Plan/Launcher]]). Der Launcher des Kollegen (`kollege/launcher`) wird nicht verwendet.
 - **Schon verteilt:** Der Zweig `releases` hat Build 3 und 4 im Kanal `test` (für den Launcher des Kollegen). Build 4 ist eine x64-exe, beim Kollegen lokal aus `spitzen` und den drei Zweigen oben gebaut, also aus keinem Commit nachbaubar. Was damit passiert, entscheidet der Nutzer ([[Plan/Launcher]]).
 - **Alte Zweige** (löschen nur nach OK des Nutzers):
@@ -122,7 +123,7 @@ Plan und Stand: [[Plan/DirectX11]]. Bis zur Abnahme bleibt `main` (D3D8) spielba
   - [x] Aufgaben 40–43: Gegenproben auf NVIDIA, WorldBuilder, Retail aus auf NVIDIA ([[Plan/DirectX11]], [[Plan/Retail-Schalter]])
 
 ## Etappe 3b — Sichtbare Grafik-Verbesserungen (vorgezogen)
-Noch nicht in Teilschritte zerlegt: Das passiert, wenn Etappe 3 fertig ist. Bis dahin sind die Punkte unten die Schritte.
+Teilschritte und Stand: [[Plan/Grafik-3b]] (Kollege, ab 2026-12-15).
 Nutzer 2026-12-08: „Ja, vorziehen“ ([[Entscheidungen]]). Erst wenn Etappe 3 ganz fertig ist: Ab hier ändert sich das Bild absichtlich, gegen das Original wird nicht mehr verglichen. Jede Verbesserung bleibt abschaltbar, und mit allem aus muss das Bild weiter gleich DX11-Stand sein.
 - [ ] Erstes Ziel: Kantenglättung und anisotrope Filterung gut sichtbar und als Standard (beide gibt es schon in `Options.ini`; Kantenglättung wirkt, wenn sie in der Instanz-Datei steht, siehe Prüflücke in [[Plan/DirectX11]]). Die DX11-exe kann Kantenglättung schon (6f); mit DX11 können später auch die Bildschirmfilter mit Kantenglättung laufen.
 - [ ] **Grafik-Optionsmenü wie in AAA-Spielen** (Nutzerwunsch 2026-12-04, nur das Menü). Umsetzung direkt nach DirectX 11.
