@@ -31,12 +31,13 @@ Der Haupt-PC gibt sie **persönlich** weiter (USB-Stick oder verschlüsselt), **
 - Zurückziehen geht jederzeit im Dashboard (Token löschen).
 
 ### 4. Launcher-Code holen und vorbereiten
+Der Launcher-Code hat kein GitHub (Nutzer 2026-12-16: „als ZIP“). Der Haupt-PC schickt `judgement-launcher-<commit>.zip` (ohne Schlüssel, die stehen nicht darin). Entpacken, zum Beispiel nach `C:\Users\<dein Name>\Desktop\`, dann:
 ```
-git clone <Adresse des Launcher-Repos> judgement-launcher
 cd judgement-launcher
 npm ci
 npm run build
 ```
+Ändert der Haupt-PC etwas am Launcher-Code oder an `publish.mjs`, kommt eine neue ZIP: den alten Ordner löschen und die neue entpacken. Der Ordner `server/site` darf mit weg, der Abgleich holt alles neu. **Am Launcher-Code ändert nur der Haupt-PC etwas**, sonst laufen zwei Stände auseinander.
 `npm run build` baut die Oberfläche; ohne sie lässt sich das Signier-Werkzeug nicht übersetzen. Den Ordner `server/site/v1` und `server/site/download` füllt später der Abgleich, die stehen nicht im Repo.
 
 ## Jedes Mal: eine neue Spielversion veröffentlichen
