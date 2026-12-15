@@ -162,6 +162,7 @@ Plan: [[Plan/Logik]] (Kollege 2026-12-14, gemessen mit `messung1-neu`: Wegfindun
 - [ ] Mismatch-Ursachen fixen
 
 ## Etappe 6 — Launcher & Netzwerk
+Plan für den Launcher: [[Plan/Launcher]] (Kollege 2026-12-15: Muss/Soll/Kann, Kriterien, Teilschritte LA0–LA7, offene Fragen F1–F8 an den Nutzer; noch nichts gebaut).
 Noch nicht in Teilschritte zerlegt: Das passiert, wenn die Etappe dran ist (vorher messen). Bis dahin sind die Punkte unten die Schritte.
 - [ ] Eigener Launcher: Installation, Updates, Prüfsummen, Spielstart
 - [ ] Netzcode für Radmin/Hamachi optimieren

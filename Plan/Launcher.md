@@ -1,0 +1,83 @@
+# Launcher
+
+Etappe 6 in [[Plan/Roadmap]]. Entscheidungen dazu: [[Entscheidungen]] („Eigener Launcher“, „Geschlossene Community“). Plan vom Kollegen, 2026-12-15, **noch nichts gebaut**. Gebaut wird erst, wenn der Engine-Umbau so weit ist (Nutzer 2026-12-07); die offenen Fragen unten entscheidet der Nutzer vorher.
+
+## Wozu
+- **Mismatches verhindern:** Alle ~250 Spieler haben genau dieselbe exe, dieselben DLLs und dieselben Daten. Der Launcher prüft das vor jedem Start; das Spiel selbst prüft es vor jedem Mehrspieler-Spiel.
+- **Updates ohne Handarbeit:** Eine neue Version kommt mit einem Klick (oder von selbst) bei allen an. Unsere Verhaltensänderungen (z. B. Wegfindung, [[Plan/Logik]]) sind nur dann unbedenklich, wenn wirklich alle dieselbe Version haben (Nutzer 2026-12-15: „Die selbe Version erhalten sowieso später alle durch einen Launcher“).
+- **Einfacher Einstieg:** Steam-Spiel finden, unsere Dateien daneben einrichten, Spiel starten. Keine Ordner von Hand kopieren.
+
+## Was heute gilt (Bestandsaufnahme 2026-12-15)
+- **Spieldaten:** Die exe lädt alle `*.big` aus **ihrem eigenen Ordner** und das Basisspiel aus `ZH_Generals\` daneben (Steam schreibt keinen Generals-Registry-Eintrag; `BIGFileSystem.cpp`, `loadArchiveFilesFromDirectory`). Darum liegt die exe heute *im* Spielordner. Die Daten gehören EA und werden **nie** verteilt ([[Entscheidungen]]); jeder braucht sein eigenes Steam-Spiel („The Ultimate Collection“).
+- **Unsere Dateien (x64):** `generalszh.exe`, `OpenAL32.dll`, FFmpeg (`avcodec-62`, `avformat-62`, `avutil-60`, `swresample-6`, `swscale-9`), `z.dll`; später die kompilierten Shader, falls sie nicht in der exe stecken. Zusammen wenige 10 MB.
+- **Benutzerdaten:** `Dokumente\Command and Conquer Generals Zero Hour Data` (Options.ini, Replays, Spielstände, eigene Karten; `GlobalData.cpp`, `BuildUserDataPathFromRegistry`). Dieselben Ordner nutzt das Original.
+- **Prüfsummen im Spiel:** Das Spiel rechnet beim Start eine exe-Prüfsumme (`m_exeCRC`) und eine INI-Prüfsumme (`m_iniCRC`) und schreibt beide in jedes Replay. **Im LAN-Beitritt ist der Vergleich für Zero Hour abgeschaltet** (`LANAPIhandlers.cpp:290`, `#if !RTS_ZEROHOUR`, „@todo Enable CRC checks!“): Wer eine andere exe oder andere INIs hat, kann beitreten und erzeugt dann einen Mismatch. Karten werden nur über ihren Namen und eine Datei-Prüfsumme abgeglichen.
+- **Lizenz:** Der Engine-Code steht unter **GPL-3.0** (`LICENSE.md`). Wer die exe weitergibt, muss den Empfängern auch den Quellcode zugänglich machen (Frage F2).
+- **Im Repo:** `Core/Tools/Launcher` ist der alte EA-Launcher (Patch-Download über `patchw32.dll`); er wird nicht weiterverwendet.
+
+## Muss (erste Version)
+1. **Spiel finden:** Steam-Installation über die Registry (`HKCU\Software\Valve\Steam`, `SteamPath`) und `steamapps\libraryfolders.vdf`; sonst Ordner von Hand wählen. Prüfen, dass Zero Hour und `ZH_Generals` vollständig und in der erwarteten Steam-Fassung sind (Prüfsummen-Liste der Original-Dateien, nur Prüfsummen verteilen, keine Daten).
+2. **Unsere Version einrichten** (wohin: Frage F3), **ohne Original-Dateien zu überschreiben** ([[CLAUDE]]).
+3. **Prüfen vor jedem Start:** jede unserer Dateien gegen das signierte Verzeichnis der aktuellen Version (SHA-256). Abweichung → reparieren (neu laden) oder Start verweigern.
+4. **Updates:** Verzeichnis (Manifest) laden, **Signatur prüfen**, nur geänderte Dateien laden, jede Datei per SHA-256 prüfen, erst wenn alles da ist umschalten (alte Version bleibt bis dahin spielbar, Rückfall möglich). Auch der Launcher selbst wird so aktualisiert.
+5. **Spiel starten** mit den richtigen Argumenten; Launcher geht danach aus dem Weg (kein Dauer-Prozess).
+6. **Gleiche Version im Mehrspieler erzwingen:** im Spiel den LAN-Prüfsummen-Vergleich wieder einschalten und auf unsere Prüfsumme erweitern (Spielcode, Frage F6); im Launcher die Versionsnummer gut sichtbar zeigen.
+7. **Ohne Administratorrechte** installierbar und lauffähig (Installation unter dem Benutzerprofil oder im gewählten Ordner).
+
+## Soll
+- **Einstellungen** vor dem Start: Auflösung, Fenstermodus, die neuen Grafik-Einstellungen aus Etappe 3b. Schreibt `Options.ini`; das Spiel bleibt die Stelle, die sie liest.
+- **Kanal „Test“** neben „Stabil“: Tester bekommen eine neue Version vor allen anderen. Mehrspieler nur innerhalb desselben Kanals und derselben Version.
+- **Mismatch-Hilfe:** Nach einem Mismatch Replay und Log einsammeln und als ZIP bereitlegen, das der Spieler selbst weitergibt. Hochladen nur mit ausdrücklicher Zustimmung und nur, wenn es ein kostenloses Ziel gibt (Frage F5).
+- **Deinstallation**, die nur unsere Dateien entfernt.
+
+## Kann (später, eigene Schritte in Etappe 6)
+- Online-Lobby und Vermittlung (Roadmap: „wenn kostenlos machbar“), Radmin/Hamachi-Hinweise, mehr als 8 Spieler. Gehören zu „Netzwerk“, nicht in die erste Version.
+- Neuigkeiten/Änderungsliste der Version im Launcher.
+- Eigene Karten-Pakete der Community verteilen (dann mit denselben Prüfsummen).
+
+## Kriterien
+- **Sicherheit:** Jede Update-Datei ist über das Manifest signiert (privater Schlüssel nur beim Nutzer, öffentlicher Schlüssel im Launcher). Nur HTTPS. Keine ausführbaren Dateien aus anderen Quellen. Nach dem Laden wird jede Datei per SHA-256 geprüft, bevor sie benutzt wird. Wer den Server übernimmt, kann ohne den privaten Schlüssel nichts verteilen.
+- **Datenschutz:** Der Launcher sendet nichts außer den Abrufen von Manifest und Dateien; kein Konto, keine Telemetrie, keine Nutzerkennung. Logs/Replays verlassen den PC nur, wenn der Spieler es auslöst.
+- **Kosten:** Betrieb kostenlos (Hosting, Bandbreite). Ein Code-Signatur-Zertifikat kostet Geld (Frage F4).
+- **Kein fremder Code** aus Forks oder späterer TheSuperHackers-Arbeit ([[Entscheidungen]]); Bibliotheken nur mit klarer Lizenz, mit SHA-256 festgenagelt.
+- **Windows 10/11, x64** (wie die exe).
+- **Robust:** Abbruch mitten im Update (Strom, Netz) hinterlässt eine startbare alte Version. Volle Platte, gesperrte Datei, Virenscanner werden mit klarer Meldung behandelt.
+- **Klein und schnell:** Start bis Spielstart unter 2 s, wenn kein Update ansteht; Update lädt nur geänderte Dateien.
+- **Auf Deutsch und Englisch** (Community-Sprache: Frage F7).
+
+## Vorschlag Technik (Entscheidung Nutzer, Frage F1)
+| | C++ mit Win32 + Dear ImGui (D3D11) | C# .NET 8 (WPF), eine exe | Rust + Tauri (Web-Oberfläche) |
+|---|---|---|---|
+| Passt zu unserem Bau | gleiche Werkzeuge (VS, CMake), eine Sprache | zweite Sprache, eigener Bau | dritte Sprache, Node/npm im Bau |
+| Größe | ~2–3 MB | ~70 MB (eigenständig) oder .NET-Laufzeit nötig | ~5–10 MB, braucht WebView2 |
+| HTTPS, SHA-256, Signatur | Windows-eigen (WinHTTP, CNG/BCrypt, ECDSA P-256) | eingebaut | Bibliotheken (crates) |
+| Oberfläche | schlicht, aber vollständig im Griff | am bequemsten | am schönsten |
+| Fremde Bibliotheken | nur Dear ImGui (MIT) | keine | viele (npm/crates) |
+**Empfehlung: C++ mit Dear ImGui**: keine Laufzeit, kaum fremder Code (gut für „SHA-256 festnageln“ und Sicherheit), gleicher Bau wie die Engine.
+
+## Offene Fragen (entscheidet der Nutzer)
+- **F1 Technik:** C++/ImGui (Empfehlung), C#/.NET oder Rust/Tauri?
+- **F2 Quellcode und Verteilung (GPL-3.0):** Die exe weiterzugeben verpflichtet, den Empfängern den Quellcode anzubieten. Möglichkeiten: Engine-Repo öffentlich machen; oder bei jeder Version ein Quellcode-Archiv mitverteilen. Das Engine-Repo ist heute privat.
+- **F3 Wohin installieren:** (a) unsere Dateien in den Steam-Ordner neben das Original (einfach, wie heute; Original-Dateien bleiben unberührt, Steam-„Dateien prüfen“ lässt fremde Dateien liegen) oder (b) eigener Ordner, und die exe bekommt eine Option für den Datenordner (kleine Änderung an `BIGFileSystem`, Spielcode). (b) ist sauberer (Steam-Updates und andere Mods stören nicht).
+- **F4 Code-Signatur:** Ohne Zertifikat warnt Windows SmartScreen beim ersten Start („Unbekannter Herausgeber“). Mit Zertifikat kostet es (z. B. Azure Trusted Signing etwa 10 $/Monat, klassische Zertifikate deutlich mehr). Warnung hinnehmen?
+- **F5 Hosting der Updates:** kostenlos z. B. GitHub Releases in einem **öffentlichen** Repo nur für Versionen (private Repos verlangen Anmeldung beim Laden) oder Cloudflare R2 (10 GB frei, Abruf kostenlos). Hängt an F2.
+- **F6 Prüfsummen im Netzcode:** LAN-Beitritt wieder an exe- und INI-Prüfsumme binden (Spielcode, ändert Netzverhalten: Spieler mit anderer Version kommen nicht mehr ins Spiel). Ja?
+- **F7 Sprachen:** Deutsch und Englisch, oder nur eine?
+- **F8 Wer veröffentlicht:** Nur der Nutzer signiert Versionen (Schlüssel nur auf dem Haupt-PC)? Wer darf den Kanal „Test“ befüllen?
+
+## Teilschritte (Vorschlag, in dieser Reihenfolge)
+- [ ] **LA0 Bestandsaufnahme messen:** genaue Dateiliste, die die fertige x64-exe braucht (DLLs, Shader, Daten); welche Steam-Fassungen es gibt (Prüfsummen der Original-`*.big` bei 2–3 Spielern vergleichen); was ein frischer PC braucht (VC-Laufzeit?). Ergebnis hier eintragen.
+- [ ] **LA1 Versions-Verzeichnis und Signatur:** Manifest-Format (Version, Kanal, Dateien mit Pfad, Größe, SHA-256), Signatur ECDSA P-256; Werkzeug, das aus einem Bau eine Version macht und signiert. Test: verändertes Manifest oder vertauschte Datei wird abgelehnt.
+- [ ] **LA2 Grundgerüst:** Steam-Spiel finden und prüfen, unsere Dateien prüfen, Spiel starten. Test auf einem frischen Windows-Benutzer.
+- [ ] **LA3 Updates:** Laden, prüfen, atomar umschalten, Rückfall, Selbst-Update. Test: Abbruch an jeder Stelle (Netz trennen, Prozess beenden) → alte Version startet weiter.
+- [ ] **LA4 Gleiche Version im Spiel:** Prüfsummen-Vergleich im LAN-Beitritt (F6), Version im Spiel sichtbar. Test: zwei PCs mit verschiedener Version kommen nicht zusammen, mit gleicher schon.
+- [ ] **LA5 Einstellungen** (nach Etappe 3b, damit die neuen Grafik-Optionen feststehen).
+- [ ] **LA6 Verteilung:** Hosting (F5), Quellcode (F2), Signatur (F4); erste Version an 2–3 Tester (Kanal „Test“).
+- [ ] **LA7 Mismatch-Hilfe** (Logs/Replays einsammeln).
+Danach Netzwerk (eigene Notiz, wenn dran): Radmin/Hamachi optimieren, Online-Lobby, mehr als 8 Spieler.
+
+## Abnahme der ersten Version
+- Ein Tester mit frischem Steam-Zero-Hour bekommt mit **einer** heruntergeladenen Datei in unter 5 Minuten ein laufendes Spiel unserer Version.
+- Eine neue Version erreicht alle Tester ohne Handarbeit; ein abgebrochenes Update lässt nie ein kaputtes Spiel zurück.
+- Zwei Spieler mit verschiedener Version kommen nicht in dasselbe Spiel; mit gleicher Version ein LAN-Spiel über Radmin ohne Mismatch.
+- Eine absichtlich veränderte Datei wird vor dem Start erkannt und repariert.
