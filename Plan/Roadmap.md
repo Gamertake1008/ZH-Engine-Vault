@@ -180,8 +180,10 @@ Plan: [[Plan/Logik]] (Kollege 2026-12-14, gemessen mit `messung1-neu`: Wegfindun
 - [ ] Mismatch-Ursachen fixen
 
 ## Etappe 6 — Launcher & Netzwerk
-Plan: [[Plan/Launcher]]. **Launcher ist nur der eigene Judgement-Launcher des Nutzers** (`C:\Users\tanki\Desktop\judgement-launcher`, Tauri 2 + React; Nutzer 2026-12-15: „wir benutzen nur den, kein anderen“). Heute ist er nur Oberfläche: „Spiel starten“ und „Settings“ tun noch nichts.
-- [ ] Launcher: Spiel finden, unsere Dateien prüfen, Spiel starten, Updates (Teilschritte in [[Plan/Launcher]])
+Plan: [[Plan/Launcher]]. **Launcher ist nur der eigene Judgement-Launcher des Nutzers** (`C:\Users\tanki\Desktop\judgement-launcher`, Tauri 2 + React; Nutzer 2026-12-15: „wir benutzen nur den, kein anderen“). Seit 2026-12-15 eingebunden (lokales Git, `0672e15`).
+- [x] Launcher: Spiel finden, eigener Spielordner, Dateien prüfen, Spiel starten, Updates, Einstellungen, Netzwerk-Spiele (JL0–JL5, [[Plan/Launcher]])
+- [ ] Launcher JL6: erste echte Version signiert veröffentlichen und an Tester (braucht OK des Nutzers)
+- [ ] Spielseitig: `-fps`/`-noFPSLimit` wirken nur im Debug-Build, aus `RTS_DEBUG` holen
 - [ ] Spielseitig, gebaut vom Kollegen, noch nicht in `dx11` (Abschnitt „Wer arbeitet gerade woran“):
   - [x] Gleiche Version im LAN: Beitritt prüft exe- und INI-Prüfsumme (`kollege/lan-version`; offen: Test über zwei PCs mit Radmin)
   - [x] Beitritt per Kommandozeile `-joinLAN <IP>` (`kollege/joinlan`)

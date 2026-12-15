@@ -4,12 +4,15 @@ Etappe 6 in [[Plan/Roadmap]]. Entscheidungen dazu: [[Entscheidungen]] („Eigene
 
 **Es gilt nur der eigene Launcher des Nutzers, der Judgement-Launcher** (Nutzer 2026-12-15: „ich habe ein eigenen gebaut, wir benutzen nur den, kein anderen“). Der Launcher des Kollegen (C++/ImGui, `kollege/launcher`) ist verworfen; aus seiner Arbeit bleibt nur das Wissen unten und die Änderungen im Spielcode.
 
-## Judgement-Launcher: Stand 2026-12-15
-- **Ort:** `C:\Users\tanki\Desktop\judgement-launcher`, **nicht in Git** (keine Sicherung, kein Verlauf).
-- **Technik:** Tauri 2 (Rust) + React 19 + TypeScript + Vite. Fenster ohne Rahmen 1240×680, Name „Judgement — C&C Generals: Zero Hour“, Kennung `com.joel.judgement.launcher`, Version 0.0.1. Kein Installer (`bundle.active = false`).
-- **Was er kann:** Titel „JUDGEMENT“, Abzeichen „DIRECTX 11 · 64-BIT“, Hintergrundbild mit Wasser, das der Maus folgt (`WaterRippleCanvas`, WebGL2-Höhenfeld; je Sprache ein Bild `src/assets/hero-bg.jpg` / `hero-bg-en.jpg`), Sprache Deutsch/Englisch (`i18n.ts`, gespeichert im Browser-Speicher), Fenster „Credits“ und „Changelog“ (eigene Fenster über Rust-Befehle `open_credits_window` / `open_changelog_window`), Minimieren/Schließen.
-- **Was er noch nicht kann:** „SPIEL STARTEN“ und „Settings“ sind nur Attrappen (`dummy-btn`, `aria-disabled`). Der Rust-Teil hat keine Befehle für Spiel, Dateien oder Netz. „Engine Status: BEREIT · X64 DX11“ und „Build“ sind fester Text.
-- **Rechte (Tauri-Capabilities):** nur Fenster minimieren/schließen/ziehen. Für Prozessstart, Dateien und Netz müssen Befehle im Rust-Teil dazukommen (nicht über Web-Plugins, damit die Oberfläche selbst nichts darf).
+## Judgement-Launcher: Stand 2026-12-15 (abends, eingebunden)
+- **Ort:** `C:\Users\tanki\Desktop\judgement-launcher`, **lokales Git-Repo** (Zweig `main`, Commits `24c6d77` Stand des Nutzers, `71f5038` Rust-Teil, `1b52114` Oberfläche, `0672e15` eigener Spielordner). Kein Remote, nichts gepusht (Frage J1).
+- **Technik:** Tauri 2 (Rust) + React 19 + TypeScript + Vite. Fenster ohne Rahmen 1240×680, Kennung `com.joel.judgement.launcher`, Version 0.0.1. Kein Installer (`bundle.active = false`). Design des Nutzers unverändert, neue Teile im selben Stil (`src/styles/panels.css`).
+- **Ordner neben der Launcher-exe** (tragbar, nicht AppData; für Tests `JUDGEMENT_ROOT`): `launcher.json` (Einstellungen), `versions/<build>/` (unsere Version, höchstens aktuelle + vorige), `current`, `download/<build>/` (fortsetzbar), **`game/`** (eigener Spielordner, siehe Wissen).
+- **Rust-Module** (`src-tauri/src`): `steam.rs` (Steam finden, 12 Pflicht-`.big`), `gamedata.rs` (eigener Spielordner), `manifest.rs` (Format + Signatur), `install.rs` (Versionen, Umschalten, Aufräumen), `update.rs` (Kanal/Release über HTTPS, nur Geändertes laden, Selbst-Update), `game.rs` (VC-Laufzeit, Bildschirm-Hz, Start), `lan.rs` (Netzwerk-Spiele hören), `settings.rs`, `lib.rs` (Tauri-Befehle). Werkzeug `judgement-release` (keygen/pubkey/make/verify/channel).
+- **Oberfläche:** Status und Build echt; großer Knopf je nach Lage INSTALLIEREN / UPDATE / SPIELDATEN EINRICHTEN / SPIEL STARTEN / LÄUFT; Fortschrittsanzeige; Fenster „Settings“ (Zero-Hour-Ordner automatisch oder von Hand, Spielordner abgleichen, Auflösung, Fenster, Bildrate, Kanal, Update-Suche, Dateien prüfen, Version aus Ordner installieren, Ordner öffnen) und „Netzwerk“ (Spiele im LAN/Radmin mit Beitreten, Beitritt per IP).
+- **Signatur:** Format `JUDGEMENT-MANIFEST 1` (wie `releases` des Kollegen, aber eigenes Magic), ECDSA P-256. **Neuer Schlüssel**, privater Teil nur in `C:\Users\tanki\judgement-schluessel\release.key` (nicht im Repo, sichern!), öffentlicher in `src-tauri/release-public-key.txt`. Build 3/4 des Kollegen (Test-Schlüssel) nimmt der Launcher nicht an.
+- **Update-Adressen (eingebaut, noch leer):** `raw.githubusercontent.com/Gamertake1008/ZH-Engine/releases/judgement/channels/{channel}` und `…/judgement/builds/{build}/`. Dort ist noch nichts veröffentlicht (braucht OK des Nutzers); bis dahin meldet der Launcher „noch keine Version“.
+- **Geprüft:** 8 Rust-Tests (Manifest-Angriffe, Signatur, VDF, LAN-Paket hin und zurück, Spielordner-Liste), Update-Weg gegen lokalen Server (neu, Teil-Update, Reparatur, kein Rückschritt, fremde Signatur, falscher Inhalt, falscher Kanal, nur HTTPS), Ende-zu-Ende mit der echten 32-Bit-DX11-exe vom 11.12.: über die Oberfläche installiert, Spielordner eingerichtet (298 Dateien, 2,66 GB), gestartet mit `-mute`, Original-Zero-Hour ohne Contra (vom Nutzer bestätigt: „hat funktioniert“), LAN-Liste mit nachgebauten Ankündigungen.
 
 ## Wozu
 - **Mismatches verhindern:** Alle ~250 Spieler haben genau dieselbe exe, dieselben DLLs und dieselben Daten. Der Launcher prüft das vor jedem Start; das Spiel selbst prüft es vor jedem Mehrspieler-Spiel.
@@ -18,12 +21,12 @@ Etappe 6 in [[Plan/Roadmap]]. Entscheidungen dazu: [[Entscheidungen]] („Eigene
 
 ## Wissen für den Launcher (gilt unabhängig vom Launcher)
 - **Spieldaten:** Die exe lädt alle `*.big` aus dem **Arbeitsordner** und das Basisspiel aus `ZH_Generals\` darin (Steam schreibt keinen Generals-Registry-Eintrag; `BIGFileSystem.cpp`). Die Daten gehören EA und werden **nie** verteilt; jeder braucht sein eigenes Steam-Spiel („The Ultimate Collection“, Steam-App 2732960).
-- **Eigener Ordner geht ohne Spielcode-Änderung** (entschieden, [[Entscheidungen]]): `generalszh.exe -setCwd <Steam-Ordner>` (`CommandLine.cpp`, `parseSetCwd`); `*.big` kommen dann aus dem Steam-Ordner, DLLs aus dem exe-Ordner. Geprüft vom Kollegen 2026-12-15: Prüf-Replay `blitze` gleiche Kennzahl wie im Testordner, im Steam-Ordner keine Datei geändert.
+- **Eigener Spielordner** (Nutzer 2026-12-15: „mach doch ein eigenen Ordner wo alle Spieldateien drinne sind, so haben wir es früher mit Mods gemacht“): Der Launcher kopiert die **Original-Daten** aus dem Steam-Ordner nach `<Launcher>\game\` und startet `generalszh.exe -setCwd <game>` (`CommandLine.cpp`, `parseSetCwd`). Grund: Im Steam-Ordner liegt Contra (`!ContraXBeta2_*.big/.ctr`), das sonst mitgeladen wird. Kopiert wird nur: jede `.big` ohne `!` im Hauptordner und in `ZH_Generals`, `Data/{Cursors,Movies,English,WaterPlane,Scripts}` beider Spiele, `MSS`, `mss32.dll`, `binkw32.dll` (Miles und Bink lädt die exe zur Laufzeit aus dem Arbeitsordner, nicht über die Import-Tabelle). Contra hat `Data/Scripts/*.scb` und `Scripts.ini` zu `.backup` umbenannt; fehlt das Original, bekommt die Kopie den alten Namen. Abgleich über Größe + Änderungszeit, nur Geändertes wird kopiert, eigene Dateien im Spielordner bleiben. Der Steam-Ordner wird nur gelesen.
 - **Steam finden** (so hat es der Kollege gebaut und geprüft): Registry `HKCU\Software\Valve\Steam` → `SteamPath`, dann `steamapps\libraryfolders.vdf` (alle Bibliotheken), dann `steamapps\appmanifest_2732960.acf` → Installationsordner. Dort 12 Pflicht-`.big` prüfen.
 - **Dateien unserer x64-Version** (LA0 des Kollegen): `generalszh.exe`, `OpenAL32.dll`, `avcodec-62.dll`, `avformat-62.dll`, `avutil-60.dll`, `swscale-9.dll`, `z.dll`; `swresample-6.dll` importiert keine unserer Dateien (prüfen, bevor sie wegfällt). Shader stecken in der exe. Alle brauchen die **VC++-Laufzeit 2015–2022 x64** (`MSVCP140`, `VCRUNTIME140_1`, `MSVCP140_ATOMIC_WAIT`): prüfen und notfalls die Microsoft-Installation anbieten, oder die DLLs app-lokal beilegen (Microsoft erlaubt das).
 - **Benutzerdaten:** `Dokumente\Command and Conquer Generals Zero Hour Data` (Options.ini, Replays, Spielstände, eigene Karten), dieselben Ordner wie das Original.
 - **Prüfsummen im Spiel:** Das Spiel rechnet beim Start eine exe-Prüfsumme (`m_exeCRC`: CRC über die exe-Datei + Versionsnummer + `SkirmishScripts.scb`/`MultiplayerScripts.scb`) und eine INI-Prüfsumme (`m_iniCRC`, nur `Data\INI\…`, keine Sprachdateien) und schreibt beide in jedes Replay. Jede andere exe, auch nur ein anderer Zeitstempel, ist eine andere Version.
-- **Kommandozeile, die der Launcher braucht** (Spielcode, Zweige des Kollegen, noch nicht in `dx11`): `-joinLAN <IPv4>` tritt einem Netzwerk-Spiel bei (`kollege/joinlan`); `-fps <n>` / `-noFPSLimit` (`kollege/fps-kamera`). Netzwerk-Spiele kündigen sich per UDP an (Port 8086, `MSG_GAME_ANNOUNCE` alle 10 s, Paket 6 Byte Kopf + 471 Byte `LANMessage`); Direktverbindungs-Spiele kündigen sich nicht an.
+- **Kommandozeile, die der Launcher braucht** (Spielcode, Zweige des Kollegen, noch nicht in `dx11`): `-joinLAN <IPv4>` tritt einem Netzwerk-Spiel bei (`kollege/joinlan`, steht außerhalb von `RTS_DEBUG`, wirkt im Release). **`-fps <n>` / `-noFPSLimit` gibt es nur im Debug-Build** (in `dx11` und `kollege/fps-kamera` innerhalb `#if defined(RTS_DEBUG)`, geprüft 2026-12-15; im Release-Spiel blieb die Anzeige bei 30). Der Launcher gibt sie schon mit; spielseitig müssen sie aus dem Debug-Block (offener Punkt unten). Netzwerk-Spiele kündigen sich per UDP an (Port 8086, `MSG_GAME_ANNOUNCE` alle 10 s, Paket 6 Byte Kopf + 471 Byte `LANMessage`); Direktverbindungs-Spiele kündigen sich nicht an.
 - **Fenstertitel:** zeigt heute den Autor des letzten Commits (Erbe von TheSuperHackers, `version.cpp`). Muss durch den Projektnamen ersetzt werden.
 - **Lizenz:** Der Engine-Code steht unter **GPL-3.0**. Wer die exe weitergibt, muss den Quellcode zugänglich machen; das Engine-Repo ist öffentlich, also reicht es, wenn der Code **jeder** verteilten Version als Commit gepusht ist.
 - **Im Repo:** `Core/Tools/Launcher` ist der alte EA-Launcher, er wird nicht verwendet.
@@ -60,19 +63,25 @@ Etappe 6 in [[Plan/Roadmap]]. Entscheidungen dazu: [[Entscheidungen]] („Eigene
 - **Robust:** Abbruch mitten im Update hinterlässt eine startbare alte Version.
 - **Windows 10/11 x64**, Deutsch und Englisch (hat der Judgement-Launcher schon).
 
-## Teilschritte (Vorschlag, Reihenfolge mit dem Nutzer abstimmen)
-- [ ] **JL0 Sichern:** Judgement-Launcher in Git (eigenes Repo oder Ordner im Engine-Repo, Frage J1), ohne `node_modules`, `dist`, `src-tauri/target`.
-- [ ] **JL1 Spiel finden und starten:** Rust-Befehle Steam suchen, Pflicht-`.big` prüfen, exe mit `-setCwd` starten; „SPIEL STARTEN“ echt machen, Status echt anzeigen.
-- [ ] **JL2 Versionsprüfung:** signiertes Verzeichnis + SHA-256 je Datei vor jedem Start (Format offen, Frage J3).
-- [ ] **JL3 Updates** mit Rückfall und Selbst-Update.
-- [ ] **JL4 Einstellungen** (Bildrate, Auflösung; Grafik nach Etappe 3b).
-- [ ] **JL5 Netzwerk-Spiele** (Liste, Beitreten).
-- [ ] **JL6 Verteilung** an 2–3 Tester, dann alle.
+## Teilschritte
+- [x] **JL0 Sichern:** lokales Git-Repo (J1 offen: wohin pushen).
+- [x] **JL1 Spiel finden und starten** (Steam, Pflicht-`.big`, VC-Laufzeit, eigener Spielordner, Start mit `-setCwd`).
+- [x] **JL2 Versionsprüfung** (signiertes Manifest, SHA-256 je Datei, „Dateien prüfen“).
+- [x] **JL3 Updates** mit Rückfall (vorige Version bleibt) und Selbst-Update (laufende exe → `.old.exe`).
+- [x] **JL4 Einstellungen** (Auflösung, Fenster, Bildrate, Kanal; Grafik nach Etappe 3b).
+- [x] **JL5 Netzwerk-Spiele** (Liste über UDP 8086, nur zuhören; Beitreten per `-joinLAN`).
+- [ ] **JL6 Verteilung:** erste echte Version bauen (x64 aus einem Commit), mit `judgement-release make` signieren, nach `releases/judgement/` veröffentlichen (nur nach OK), Release-exe des Launchers bauen, an 2–3 Tester.
+- **Offen im Launcher:**
+  - Fehlermeldungen aus Rust sind nur Deutsch (englische Oberfläche zeigt sie deutsch).
+  - VC-Prüfung sucht die x64-Laufzeit; die 32-Bit-Test-exe braucht die x86-Laufzeit (für die x64-Version passt es).
+  - Benutzerdaten (Options.ini, Replays) teilen sich weiter den Dokumente-Ordner mit dem Original und Contra.
+  - Die Patchnotes des Nutzers sagen noch „Spieldatei-Integration & Auto-Updater folgen“ (Text des Nutzers, nicht geändert).
+- **Offen im Spiel** (für Etappe 6): `-fps`/`-noFPSLimit` aus `RTS_DEBUG` holen; `kollege/joinlan` mergen.
 
 ## Offene Fragen (entscheidet der Nutzer)
 - **J1:** Wohin mit dem Launcher-Code: eigenes Repo oder in das Engine-Repo (dann öffentlich)?
 - **J2 Projektname:** Der Launcher heißt „Judgement“. Ist das der Projektname, auch für den Fenstertitel des Spiels?
-- **J3 Updates:** Das Format des Zweigs `releases` (signiertes Manifest, Dateien nach SHA-256) weiterverwenden, im Judgement-Launcher neu in Rust gebaut? Und was passiert mit Build 3/4, die schon im Kanal `test` liegen?
+- **J3 Updates:** vorläufig so gebaut: Format des Kollegen in Rust nachgebaut, eigenes Magic, neuer Schlüssel, eigener Unterordner `releases/judgement/`. Offen: Ist das so recht, und was passiert mit Build 3/4 des Kollegen im Kanal `test`?
 - **J4 Bilder:** Woher stammen `hero-bg.jpg`/`hero-bg-en.jpg` (eigene oder fremde Rechte)?
-- **J5 Schlüssel:** Wer signiert Versionen (Schlüssel nur auf dem Haupt-PC)? Wer darf den Kanal „Test“ befüllen?
+- **J5 Schlüssel:** vorläufig: Schlüssel nur auf dem Haupt-PC (`C:\Users\tanki\judgement-schluessel\release.key`). Offen: Wer darf den Kanal „Test“ befüllen? Sicherung des Schlüssels (ohne ihn kann niemand mehr Updates ausliefern).
 - **J6 Code-Signatur:** Ohne Zertifikat warnt Windows SmartScreen beim ersten Start. Hinnehmen oder bezahlen (z. B. Azure Trusted Signing etwa 10 $/Monat)?
