@@ -157,6 +157,7 @@ Plan: [[Plan/Logik]] (Kollege 2026-12-14, gemessen mit `messung1-neu`: Wegfindun
   - [x] L4 Partition-Update parallel gemessen: höchstens 0,5 % → nicht gebaut
   - [ ] Gegnersuche (`getClosestObjects`, 12 %) bitgleich beschleunigen (Kollege, läuft): G2 leere Zellen überspringen `d9023187a`, ~2–3 %
   - Mehrkern bleibt offen: L5 (Grafik eigener Kern) oder Vorausrechnen über Frames (nicht gemessen)
+  - [ ] **L5-Vorstufe: Logik-Spitzen senken** (Kollege, `kollege/spitzen`; Verhalten geändert, Nutzer-Entscheidung 2026-12-15 „1 mit 3 kombinieren“): festgefahrene Einheiten lassen nach Fehlversuchen nach, Zell-Vorrat je Karte mit Grenze 30.000 je Suche, Ersatzweg aus der ersten Suche. messung1-neu: Sekunden mit Ruckler 52 % → 11 %. Offen: messung1 schwere Takte, Abnahme im Spiel durch den Nutzer ([[Plan/Logik]])
 - [ ] Spielstand-Format erweitern, wenn die Retail-Kompatibilität fällt: Logik-Zufall und `m_frameObjectsChangedTriggerAreas` mitspeichern, damit ein geladenes Spiel genau wie das Original weiterläuft ([[Plan/64-Bit]], „Spielstand aus dem Replay“; Patch und Weiterlauf-Test geparkt, geladenes Spiel weicht schon nach 1 Frame ab)
 - [ ] Logik/Render-Entkopplung → FPS-Limit weg
 - [ ] Mismatch-Ursachen fixen
