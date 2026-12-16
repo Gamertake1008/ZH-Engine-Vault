@@ -60,7 +60,7 @@ Textur-Präfixe in `Art/Textures` (Hinweis auf Inhalt, ungeprüft): `cb` 3302 (Z
 | # | Vorhaben | Automatisch? | Aufwand |
 |---|---|---|---|
 | D1 | **Trefferspuren am Gebäude** — **fertig** (`dx11` `b6cb75f80`, Einzelheiten unten) | ja, für alle Gebäude, keine Handarbeit | mittel |
-| D2 | **Brocken und Staub bei jedem Treffer** — **gebaut auf Zweig `haupt/truemmer` `ad75689e2`, wartet auf Abnahme** (Einzelheiten unten) | ja | klein bis mittel |
+| D2 | **Brocken und Staub bei jedem Treffer** — **fertig, in `dx11` `ad75689e2`** (Nutzer 2026-12-16 „Ja, übernehmen“, Einzelheiten unten) | ja | klein bis mittel |
 | D3 | **Glut und Rauch an schweren Treffern**: kleine Brandstellen, die eine Weile weiterqualmen | ja | klein |
 | D4 | **Schönerer Einsturz**: Gebäude sackt sichtbar ein und kippt leicht, große Staubwalze, Brocken, Erschütterung; danach wie bisher Trümmer | ja, für alle Gebäude | mittel |
 | D5 | **(Stufe 2, Probe) In Stücke brechen beim Einsturz**: Ein Werkzeug zerlegt die Modelle vorab automatisch in Bruchstücke (Voronoi), die fallen 2–3 s und verschwinden im Staub, dann Trümmer. Kurz und staubig, daher fallen Schwächen der automatischen Zerlegung (hohle Innenseiten) kaum auf | halb: Zerlegung automatisch, Qualität nur an Proben prüfbar | groß; erst an 3–5 häufigen Gebäuden ausprobieren, Nutzer entscheidet |
@@ -85,7 +85,7 @@ Textur-Präfixe in `Art/Textures` (Hinweis auf Inhalt, ungeprüft): `cb` 3302 (Z
 **Risse (`34ae305d4`):** Risse aus Rauschen sind weiche, wurmige Formen (wirkten wie Dreck), egal wie breit. Jetzt **Zellkanten (Voronoi)** im Weltraum, Zellen etwa 4,5 Einheiten (`damageCellEdge`, 27 Nachbarzellen): gerade, kantige, verzweigte Linien, etwa 2 Pixel breit, fast schwarz mit heller Bruchkante, nach dem Ruß, nur in Teilen der Spur (Rauschmaske) und zur Mitte hin. Mit 2,5er-Zellen und ohne Maske war es ein Netz über das ganze Gebäude. Geprüft: aus gegen `dx11` 10/10 pixelgleich, Prüf-Replays 10/10, Bildrate 1920×1080 je 3 Läufe an 120/116/115, aus 131/115/111 — im Rauschen (auch hier begrenzt die Logik).
 **Prüfungen je Schritt:** Schalter aus = pixelgleich mit vorher (Aufnahmen mit `-captureFastForward`), zwei Läufe gleich, Prüf-Replays 10/10 (beweist: Logik unberührt), Bildrate in einem großen Gefecht vorher/nachher, Bilder vorher/nachher für den Nutzer.
 
-### D2 Brocken und Staub (gebaut 2026-12-16, `haupt/truemmer` `ad75689e2`, noch nicht in dx11)
+### D2 Brocken und Staub (fertig 2026-12-16, `dx11` `ad75689e2`)
 **Was man sieht:** Kugeln/Granaten: 4–6 Splitter und ein heller Staubhauch aus der Wand, harte Geschosse (Panzerbrechend, Gatling, Vulcan) zu 60 % Funken, andere zu 25 %. Laser/Partikelstrahl: Staub und Funken. Explosionen (Schadensradius ≥ 4): 8–12 Brocken, Staubwolke, Funken; Menge und Größe wachsen mit dem Radius (0,7- bis 1,8-fach). Feuer/Molotow: nichts (D3).
 **Schalter:** `Options.ini` `DamageDebris`, `-damageDebris`/`-noDamageDebris`, Standard an (`m_useDamageDebris`).
 **Aufbau:** `reportDamageMark` (Weapon.cpp, aus D1) läuft jetzt, wenn Spuren **oder** Brocken an sind; bestimmt die getroffene Seite der Box (Dach, sonst die nächste Wand) und ruft `spawnDamageDebris`: Partikelsysteme per `findTemplate`/`createParticleSystem`, `setLocalTransform` mit Z-Achse aus der Wand (`VelOrthoZ` = von der Wand weg), `setBurstCountMultiplier`/`setSizeMultiplier`. Die Systeme liegen in `GameData/Judgement/ParticleSystem/Gebaeudeschaden.ini` (JGHitChips, JGHitDust, JGHitSparks, JGBlastChunks, JGBlastDust; Original-Texturen EXSmallDirtDebris, EXDirtDebris, EXSmokePuff, EXSpark01).
