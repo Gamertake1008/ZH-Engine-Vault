@@ -84,3 +84,30 @@ Weitere Wünsche aus der Roadmap: Kantenglättung und anisotrope Filterung als S
 **Prüfung:** alles aus (`-noBloom -noSoftParticles -noGroundDetail -textureFilter Bilinear -anisotropy 2`) gegen reines `dx11`: 19/19 Bilder pixelgleich.
 
 **Als Nächstes:** Weg 2, Texturen hochskalieren. Jeder Download braucht das OK des Nutzers.
+
+## Schritt 5 — Bodentexturen, Weg 2: HD-Boden (Stand 2026-12-16, Kollege, `05544e3486`)
+**Nutzer:** Real-ESRGAN laden (OK im Chat): `realesrgan-ncnn-vulkan-20220424-windows.zip`, Release v0.2.5.0, 45.474.481 Bytes, SHA256 `abc02804e17982a3be33675e4d471e91ea374e65b70167abc09e31acb412802d`. Liegt in `D:\ZH-Messung\download\`. Danach: „Umbau angehen“.
+
+**Warum ein Umbau:** Die Engine rechnet die Kachelgröße aus den Pixeln (`imageWidth/64`). Größere Texturen allein machen den Boden größer statt schärfer und bringen die Kachelnummern der Karten durcheinander.
+
+**Was es tut:** Mit `HdTerrain` (Standard an; `-hdTerrain`, `-noHdTerrain`) bekommt jede Kachel eine Kopie mit 128 Texeln pro Feld:
+- aus `Art/TerrainHD/<Textur>`, wenn es die Datei in doppelter Größe gibt;
+- sonst wird das Original mit verdoppelten Pixeln übernommen.
+
+Der Atlas ist doppelt so groß und 32 Bit statt 16 Bit (A1R5G5B5), mit einer Mip-Stufe mehr. Positionen und UVs bleiben die des normalen Atlas. Die HD-Kopien werden nach dem Atlasbau freigegeben.
+
+**Texturen:** `scripts/renderer/terrainhd` baut 382 Dateien (215 MB) aus `Terrain.big` des Grundspiels (233 Texturen) und `TerrainZH.big` (149). Terrain.ini nennt 291 Texturen, der Großteil kommt aus dem Grundspiel.
+
+**Befunde:**
+- Real-ESRGAN allein entrauscht Sand und Erde: Die Körnung geht verloren, der Boden wird flau. Gras wird dagegen schöner.
+- Jetzige Fassung: das Original mit Catmull-Rom vergrößert, plus nur die Details von Real-ESRGAN oberhalb der Originalauflösung. Damit ist sie nie flauer als das Original.
+- Bei der Standardkamera in 1080p hat ein Feld weniger Bildpixel als die 64 Texel des Originals. Deshalb ist in 1080p kaum etwas zu sehen. In 4K oder nah gezoomt sind Steinkanten und Spuren schärfer.
+
+**Prüfungen:**
+- Alles aus (plus `-noHdTerrain`) gegen `dx11`: 19/19 gleich. textur-schatten 7100 zeigte einmal 6 Pixel Δ1, bei 5 Wiederholungen gleich.
+- Replay-Zeit unverändert (46 s).
+- Speicher-Spitze etwa +210 MB.
+
+**Offen:**
+- Die HD-Texturen (215 MB) sind noch nicht im Launcher-Paket. Zum Testen liegen sie in `Desktop\game\Art\TerrainHD`, einem neuen Ordner (nur dort, nichts überschrieben). Möglich wäre eine eigene .big.
+- Nutzer-Urteil in 4K steht noch aus.
