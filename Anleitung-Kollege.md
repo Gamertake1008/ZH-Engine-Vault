@@ -7,7 +7,7 @@
 | **Engine-Quellcode** (alle Code-Änderungen) | GitHub `Gamertake1008/ZH-Engine` | `git pull` — Änderungen landen dort, sobald sie committet und gepusht sind (nicht automatisch beim Speichern) |
 | **Spieldateien** (`.big`, Texturen, Modelle, Musik von EA) | **nur lokal**, eigene Steam-Installation | **Werden nie hochgeladen** (Urheberrecht EA). Jeder braucht Zero Hour selbst auf Steam |
 | Fertige exe (`generalszh.exe`) | wird aus dem Code gebaut | jeder baut selbst |
-| **Launcher-Code und Veröffentlichen** | nur beim Haupt-PC (kein GitHub); der Kollege bekommt eine ZIP, Schlüssel nur persönlich | [[Anleitung-Veroeffentlichen]] |
+| **Launcher-Code und Veröffentlichen** | nur beim Haupt-PC (kein GitHub); der Kollege bekommt für den Notfall immer die aktuelle ZIP, Schlüssel nur persönlich | [[Anleitung-Veroeffentlichen]] |
 
 Wir haben **keine Spieldateien verändert** — alle Änderungen stecken im Code (z. B. die Steam-Fixes für Installationspfad und Sprache). Deshalb reicht Code + eigene Steam-Version.
 
@@ -41,5 +41,23 @@ Wir haben **keine Spieldateien verändert** — alle Änderungen stecken im Code
 - **Die Übergabe vom 2026-12-11 ist beendet** (galt bis 2026-12-15, 21 Uhr). Alle Aufgaben bis 43 sind erledigt, ihre Ergebnisse stehen in [[Plan/DirectX11]], [[Plan/64-Bit]], [[Plan/Retail-Schalter]], [[Plan/Logik]] und [[Replays/Liste]]. Die alten Aufgabenlisten, Sperrlisten und Übergabe-Abschnitte sind gelöscht (stehen im Git-Verlauf des Vaults).
 - **Was der Kollege seitdem gebaut hat und was davon noch nicht in `dx11` ist:** [[Plan/Roadmap]], „Wer arbeitet gerade woran“.
 - **Launcher:** Es gilt nur der eigene Judgement-Launcher des Nutzers ([[Plan/Launcher]]). Am Launcher des Kollegen (`kollege/launcher`) wird nicht weitergearbeitet, und in den Kanal `releases` kommt nichts Neues, bis der Nutzer über die Updates entschieden hat.
-- **Neue Aufgaben** für den Kollegen stehen hier, sobald sie mit dem Nutzer abgesprochen sind. Bis dahin: nichts nach `dx11` pushen und nichts in `dx11` zusammenführen; eigene Arbeit nur auf `kollege/<thema>`.
+- **Neue Aufgaben** für den Kollegen stehen hier, sobald sie mit dem Nutzer abgesprochen sind. Eigene Arbeit nur auf `kollege/<thema>`; nach `dx11` erst, wenn die Prüfungen der Aufgabe bestanden sind und der Haupt-PC Bescheid weiß.
+
+## Aufgabe 44 — HD-Effekttexturen (vom Nutzer freigegeben 2026-12-16)
+**Ziel:** Explosionen, Feuer, Rauch und Funken weniger matschig: die Partikeltexturen in doppelter Auflösung ([[Plan/Grafik-Gesamtplan]] A2, letzter offener Teil von „Explosionen schöner“). Gleiche Methode wie beim HD-Boden ([[Plan/Grafik-3b]] Schritt 4/5): Original vergrößert + nur feine Zusatzdetails von Real-ESRGAN (Detailübertragung), nie flauer als das Original.
+
+**Umfang:** 81 verschiedene Partikeltexturen (aus `ParticleSystem.ini`, Feld `ParticleName`). **Zuerst die 12 häufigsten** (`EXexplo03` 159×, `EXCloud01` 155×, `EXLnzFlar2` 99× …, Liste mit Zählung neu erstellen), Bilder vorher/nachher zeigen, dann der Rest.
+
+**Worauf achten:**
+- **Alphakanal** gehört dazu (Rauch, Atlas-Partikel ONE / INV_SRC_ALPHA). Alpha getrennt hochrechnen, nicht verschmieren; der Rand muss weich bleiben.
+- Additive Texturen (schwarzer Grund = durchsichtig): der Grund muss exakt schwarz bleiben, sonst entsteht ein grauer Kasten.
+- Ausgabe als **eigene .big** (z. B. `EffectsHDZH.big`) neben den Originalen; fehlt sie oder ist ein Schalter aus (`Options.ini` `HdEffects`, `-hdEffects`, `-noHdEffects`), gilt das Original. Ob die Engine dafür Code braucht (wie `Art/TerrainHD`) oder gleiche Namen in einer späteren .big reichen, **erst prüfen und messen**, dann entscheiden; im Vault festhalten.
+- DXT-Formate: Was DXT war, bleibt DXT (Werkzeug prüfen, Download nur mit OK des Nutzers: Datei, Quelle, Größe, SHA256). Speicher vorher/nachher messen.
+- Nur Darstellung, keine Logik.
+
+**Prüfungen:** Alles aus (plus `-noHdEffects`) gegen `dx11` pixelgleich (Bildvergleich wie bei Schritt 4–7; auf dem Haupt-PC gibt es `Werkzeuge/bmpvergleich.py` ohne Zusatzpakete); Prüf-Replays 10/10; Bildrate vorher/nachher; Bilder vorher/nachher von emp-patriot 6740–6760 und einer Feuer-Szene.
+
+**Zweig:** `kollege/effekte-hd`. **Fürs Launcher-Paket:** die .big muss dann in jeden Release-Ordner (wie `TerrainHDZH.big`, siehe [[Anleitung-Veroeffentlichen]]).
+
+**Nicht anfassen (Haupt-PC arbeitet daran):** Partikel-Zeichnen und weiche Partikel (`Set_Soft_Particles`, `applySoft`). Dort wird gerade untersucht, warum Raketen-Einschläge an Boden und Gebäuden keine Explosion mehr zeigen (Nutzer 2026-12-16).
 - Regeln wie immer ([[CLAUDE]]): erst messen, Determinismus ist heilig, Test-Patches nie einchecken (auch nicht in verteilte Builds), Spiele nur mit `-mute` (nie `-noaudio`) und nie hängen lassen, vor jedem Push `git pull`, nach jedem Schritt Vault und [[Plan/Roadmap]] nachführen.
