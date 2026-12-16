@@ -52,6 +52,23 @@ Textur-Präfixe in `Art/Textures` (Hinweis auf Inhalt, ungeprüft): `cb` 3302 (Z
 | C5 | Kantenglättung als Standard (MSAA/FXAA) | Roadmap-Wunsch |
 | C6 | Grafikmenü mit allen Schaltern | Schritt 8 (geplant) |
 
+## Teil D — Gebäudeschaden, nur Optik (Nutzer 2026-12-16)
+**Entscheidung des Nutzers:** „nur schön aussehen, die Gebäudefunktion soll dennoch bestehen, bis es halt zu kaputt ist“ → Stufe 1, dazu was von Stufe 2 automatisch geht. **Keine Spieländerung:** Trefferpunkte, Schadensstufen, Besatzung, Wegfindung, Einsturz-Zeitpunkt bleiben, wie sie sind. Spiellogik-Änderungen (Löcher als Durchgang, Deckung) sind ausdrücklich nicht gewollt.
+
+**Grundlage (geprüft 2026-12-16):** Heute tauscht ein Gebäude nur sein ganzes Modell (heil → beschädigt → schwer beschädigt → Trümmer, `MODELCONDITION_DAMAGED/REALLYDAMAGED/RUBBLE`), dazu Feuer/Rauch an festen Knochen. Den genauen Einschlagpunkt kennt die Logik in `WeaponTemplate::dealDamageInternal` (`pos`). Die Grafik liest ihn dort nur mit (Meldung an den `Drawable` des Opfers, nur bei Gebäuden), ohne Logik-Zustand oder Logik-Zufall zu berühren. Achtung: `ActiveBody::doDamageFX` hat eigene Logik-Zustände (`m_lastDamageFXDone`, `m_nextDamageFXTime`, gespeichert) — dort nichts ändern. Alles Neue nutzt den Client-Zufall.
+
+| # | Vorhaben | Automatisch? | Aufwand |
+|---|---|---|---|
+| D1 | **Trefferspuren am Gebäude** genau an der Einschlagstelle: Ruß, Risse, abgeplatzter Putz. Je Gebäude die letzten ~16 Treffer (Ort im Modellraum, Stärke, Alter), der Material-Shader dunkelt und zerfurcht die Oberfläche dort mit Rauschen. Bleibt beim Wechsel auf das „beschädigt“-Modell erhalten (Modellraum) | ja, für alle Gebäude, keine Handarbeit | mittel |
+| D2 | **Brocken und Staub bei jedem Treffer**: kleine Mauerbrocken (Partikel, später kleine Modelle), Staubwolke in Gebäudefarbe, Funken bei Metall | ja (neue Partikelsysteme in `JudgementDaten.big` + Code-Auslöser aus D1) | klein bis mittel |
+| D3 | **Glut und Rauch an schweren Treffern**: kleine Brandstellen, die eine Weile weiterqualmen | ja | klein |
+| D4 | **Schönerer Einsturz**: Gebäude sackt sichtbar ein und kippt leicht, große Staubwalze, Brocken, Erschütterung; danach wie bisher Trümmer | ja, für alle Gebäude | mittel |
+| D5 | **(Stufe 2, Probe) In Stücke brechen beim Einsturz**: Ein Werkzeug zerlegt die Modelle vorab automatisch in Bruchstücke (Voronoi), die fallen 2–3 s und verschwinden im Staub, dann Trümmer. Kurz und staubig, daher fallen Schwächen der automatischen Zerlegung (hohle Innenseiten) kaum auf | halb: Zerlegung automatisch, Qualität nur an Proben prüfbar | groß; erst an 3–5 häufigen Gebäuden ausprobieren, Nutzer entscheidet |
+| — | Löcher in Wänden zu Lebzeiten | **nein**, braucht modellierte Innenseiten je Gebäude (Handarbeit) | nicht geplant |
+
+**Reihenfolge:** D1 → D2/D3 → D4 → Probe D5.
+**Prüfungen je Schritt:** Schalter aus = pixelgleich mit vorher (Aufnahmen mit `-captureFastForward`), zwei Läufe gleich, Prüf-Replays 10/10 (beweist: Logik unberührt), Bildrate in einem großen Gefecht vorher/nachher, Bilder vorher/nachher für den Nutzer.
+
 ## Vorschlag Reihenfolge (größter sichtbarer Gewinn zuerst)
 1. **A2 Effekttexturen HD** + **B4 Hitzeflimmern** + **B5 Schuss-Rauch** — Explosionen sind das, was der Nutzer am meisten mag („Die Raketen sehen richtig geil aus“).
 2. **C1 Licht pro Pixel** → danach **B6** Explosionslicht.
