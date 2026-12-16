@@ -98,8 +98,8 @@ Textur-Präfixe in `Art/Textures` (Hinweis auf Inhalt, ungeprüft): `cb` 3302 (Z
 | Teil | Wer | Stand |
 |---|---|---|
 | Kanonen-Texturen (Strahl, Funken, Flares) | Kollege, [[Anleitung-Kollege]] Aufgabe 45 | offen |
-| **Glühender Boden + Plasma-Spur** (ein System) | Haupt-PC | gebaut auf Zweig `haupt/bodenglut` 681407ce6, **noch nicht in dx11**: wartet auf Abnahme des Nutzers mit echter Kanone |
-| **Linsenreflex** (PostEffects, neben dem Glow) | Haupt-PC | gebaut auf `haupt/bodenglut` bf48a96c5, wartet wie der Boden auf Abnahme |
+| **Glühender Boden + Plasma-Spur** (ein System) | Haupt-PC | gebaut auf Zweig `haupt/bodenglut` (681407ce6, Farbe 34a590d2e), mit echter Kanone aufgenommen, **noch nicht in dx11**: wartet auf Abnahme des Nutzers |
+| **Linsenreflex** (PostEffects, neben dem Glow) | Haupt-PC | gebaut auf `haupt/bodenglut` (bf48a96c5, Farbe 34a590d2e), wartet wie der Boden auf Abnahme |
 | Trümmer/Staub (D2), Glut-Funken (D3) | Haupt-PC | offen |
 
 **Glühender Boden (`W3DGroundGlow`, Core/GameEngineDevice):**
@@ -114,7 +114,9 @@ Textur-Präfixe in `Art/Textures` (Hinweis auf Inhalt, ungeprüft): `cb` 3302 (Z
 - Die Kanone meldet pro Frame den Einschlagpunkt (Stärke = Strahlbreite); W3DView verfolgt bis zu 4 Lichter (ein: 8, aus: 12 Frames, Flackern nach Logik-Frame, aus, sobald das Licht das Bild verlässt). Gezeichnet im Composite: dünner Streifen + Saum waagerecht, Lichthof, 3 Geisterbilder durch die Bildmitte; Größen in Bildhöhen.
 - **Verworfen:** Streifen aus dem Leuchtbild (Helligkeitsschwelle) — dann streifen auch große Explosionen und Mündungsfeuer grell über das Bild; Helligkeit trennt die Kanone nicht davon.
 - Schalter: `LensFlare`, `-lensFlare`/`-noLensFlare`, `-lensFlareStrength <Prozent>`. Geprüft: 16/16 pixelgleich, Replays 10/10.
-- **Kanonen-Replays** `superwaffen.rep` / `superwaffen-nah.rep` (Nutzer 2026-12-16, in `pruefluecken`) spielen auf der Nutzerkarte `sandbox lite`, die auf dem Haupt-PC fehlt — ohne sie lädt das Replay nicht.
+- **Strahlfarbe:** Reflex und frisches Plasma nehmen die `OuterColor` des Strahls (`LaserDrawInterface::getLaserOuterColor`): normale Kanone blau, **Superwaffen-General (Alexander) im Original magenta** (`SupW_ParticleUplinkCannon_OrbitalLaser` `R:255 G:0 B:255`) — magenta ist kein Fehler.
+- **Kanonen-Replays** `superwaffen.rep` (Strahl wandert, feuert Frame 7622–7981) und `superwaffen-nah.rep` (fester Punkt, 7599–7958), Nutzer 2026-12-16, in `pruefluecken`, Karte **Sandbox Lite** (Nutzerkarte, muss in `Maps` liegen), Superwaffen-General. Gefechte schreiben keine Logik-Prüfsummen → Logik-Gleichheit über Bilder nach dem Effekt (9200, 11000 pixelgleich mit dx11).
+- Testordner mit Build-26-Daten: `hdfx\mod26` (`EffectsHDZH.big` `774979bc…` vom eigenen Server, `JudgementDaten.big` frisch aus dem Repo).
 
 **Regeln:** nur Grafik — Objekt-Erzeugung (OCL), Waffen, Schaden und alles, was die Logik liest, bleibt unverändert; neue Partikel nur mit Client-Zufall; jedes Teil einzeln abschaltbar, alles aus = pixelgleich.
 
