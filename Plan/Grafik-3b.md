@@ -14,7 +14,7 @@ Zweig `kollege/grafik-3b` (von `dx11` `9768fd094`, `dx11` `8e1b2eb823` eingemisc
 |---|---|---|
 | 1 | **Grundlage:** Nachbearbeitung des Weltbilds im DX11-Backend (nach der 3D-Welt, vor Oberfläche und Maus), Schalter, Prüfung „alles aus = heutiges Bild“ | fertig (`c5f20a8a8a`) |
 | 2 | **Glühen (Bloom):** Explosionen, Mündungsfeuer, Laser, Partikelkanone strahlen | erste Fassung (`5e73b39f8a`), Feinschliff offen |
-| 3 | Weiche Partikel (kein harter Schnitt in Boden/Gebäude), Hitzeflimmern, Druckwellen | geplant |
+| 3 | Weiche Partikel (kein harter Schnitt in Boden/Gebäude), Hitzeflimmern, Druckwellen | weiche Partikel fertig (`a5ada09d5f`), Hitzeflimmern und Druckwellen offen |
 | 4 | Dynamisches Licht pro Pixel (Explosionen und Feuer beleuchten Boden und Einheiten) | geplant |
 | 5 | Schattenkarten (weiche Schatten für Einheiten, Gebäude, Bäume) | geplant |
 | 6 | Umgebungsverdeckung (SSAO), Farbgebung, Schärfe | geplant |
@@ -52,3 +52,17 @@ Weitere Wünsche aus der Roadmap: Kantenglättung und anisotrope Filterung als S
 - Bildrate 1280×720, RTX 3060, je 2 Läufe an/aus: tournament-city ≈ 310 fps, emp-patriot ≈ 450 fps, Unterschied im Rauschen der Läufe.
 
 **Offen:** Standardstärke und Schwelle festlegen, Nutzer-Urteil im Spiel; Modelle ändern ist erlaubt (Nutzer 2026-12-16), bisher war keines nötig.
+
+**Veröffentlichung (2026-12-16):** Nutzer: „im Launcher als Update hinterlegen“. Paket `D:\ZH-Messung\3b\release-0.1.3` (exe mit Launcher-Sperre aus `5e73b39f8`, gebaut mit `werkzeuge\build-3b-release.cmd` in `build\win64-release`; DLLs aus Version 6, weil sie vom Haupt-PC sind und alle Tests mit ihnen liefen). Probelauf ok (wären Build 8 stable, Build 9 test). **Hochladen scheiterte:** Das Cloudflare-Token darf lesen, aber nicht schreiben (`assets-upload-session`: „No access“). Es fehlt das Recht Workers Scripts: Edit. Der Server ist unverändert (stable 6, test 7). Nutzer: „laden wir später hoch“.
+
+## Schritt 3 — Weiche Partikel (Stand 2026-12-16, Kollege)
+**Ablauf:** Billboard-Partikel (`PointGroupClass`, nicht die bodenparallelen) setzen `Renderer::Set_Soft_Particles`. Das Kennzeichen steht im `RenderStateStruct`, so behalten es auch die sortierten Partikel. Vor dem ersten solchen Zeichenaufruf im Bild kopiert das Backend den Tiefenpuffer (D24S8 typlos, auch mit MSAA). Der Shader (`applySoft` am Ende von `shade`, b3/t4/t5) blendet über 8 Welt-Einheiten vor dem Hintergrund aus. Je nach Mischung: additiv → weniger Farbe, Alpha → weniger Deckung, vormultipliziert (Atlas) → beides.
+
+**Schalter:** `Options.ini` `SoftParticles` (yes/no), `-softParticles`, `-noSoftParticles`, `-softParticleDistance <Einheiten>` (Standard 8; 20 ist zu blass).
+
+**Ergebnis:** Das Leuchten einer Explosion endete vorher mit einer harten Kante im Boden (emp-patriot 6750), jetzt läuft es weich aus. Die Explosion bleibt hell.
+
+**Prüfungen (x64, Launcher-Daten):**
+- `-noBloom -noSoftParticles` gegen reines `dx11`: 19/19 Bilder pixelgleich.
+- Mit 4× MSAA (Options.ini `AntiAliasing = 4`, danach zurück) wirkt es genauso.
+- Bildrate je 2 Läufe an/aus (tournament-city ≈ 306–311, emp-patriot ≈ 444–454): im Rauschen.
