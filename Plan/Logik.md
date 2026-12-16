@@ -28,6 +28,23 @@ Lockstep: Jeder PC rechnet **bitgleich**. Jeder Schritt muss die Logik-Kennzahle
 - Objekt-Updates: ein globaler Zufallsgenerator, IDs fortlaufend, Schaden sofort, Reihenfolge aus dem Heap. → **Nicht** sinnvoll parallelisierbar.
 - Es gibt im Logik-Code keine Threads, keinen Job-Mechanismus. Werkzeug zum Prüfen: `ReplaySimulation` kann Replays in mehreren Prozessen gleichzeitig prüfen.
 
+
+## Fahr-KI überarbeiten (Nutzer 2026-12-16: „Die gesamte Fahr ki (Pathfinding) muss definitiv optimiert werden“)
+Anlass: Panzergruppen fahren als Schlange und werden einzeln von 3 Raketenwerfern abgeschossen. Verhalten darf sich ändern (wie „1 mit 3“, [[Entscheidungen]]), alles hinter Schaltern `PRESERVE_RETAIL_…` in `GameDefines.h`, Schalter auf 1 = bitgleicher Vergleichsbau. Aufbauen auf `kollege/spitzen`.
+
+**Befund (Kollege, Code-Lesen):**
+- Gruppenbefehl (`AIGroup::groupMoveToPosition`): ab 3 Fahrzeugen (`AIData.ini` `MinVehiclesForGroup 3`) und 100 Einheiten Strecke ein gemeinsamer Weg (`friend_computeGroundPath`) mit 2–3 Spalten (`friend_moveVehicleToPos`), sonst jeder eigener Weg = derselbe kürzeste Weg = Gänsemarsch.
+- Gruppentempo (`AIGroup::getSpeed`, langsamstes Mitglied) gilt nur für Formationen (Strg+F, `getFormationID`) und Skript-Wegpunkte (`AIStates.cpp` ~2067/3298/4070). Normaler Gruppenbefehl: jeder Vollgas → Kette zieht sich auseinander.
+- Angriff: jeder sucht erst in eigener Reichweite eine freie Schussposition (`Pathfinder::findAttackPath`); die Gruppe hilft dem Vordersten nicht.
+- Engstellen: nach Brücke/Rampe bleibt die Gruppe in einer Reihe.
+
+**Plan (Reihenfolge nach Wirkung), je Schritt messen und dem Nutzer zeigen:**
+0. Messung: Prüfszene (Nutzer-Replay: Panzergruppe quer über die Karte gegen 3 Raketenwerfer) + Kennzahlen je Gruppenbefehl: Länge der Kolonne, Ankunft erstes/letztes Fahrzeug, Überlebende. Logik-Zeit (Spitzen) mitmessen.
+1. Gemeinsames Marschtempo auch beim normalen Gruppenbefehl (Fahrzeuge auf dem Gruppenweg; Nachzügler dürfen aufholen, Vorderste warten).
+2. Gemeinsam angreifen: wird ein Gruppenmitglied beschossen oder greift an, rücken die anderen in Schussposition nach und verteilen sich daneben.
+3. Breite Front: mehr Spalten bei großen Gruppen, nach Engstellen wieder auffächern, Sammeln vor dem Ziel.
+4. Fahrverhalten im Gedränge: Stau, gegenseitiges Blockieren, Wenden, Ausweichen (nach Messung).
+Danach: neue Referenzen der Prüf-Replays, Abnahme im Spiel, über den Launcher verteilen (alle brauchen dieselbe Version).
 ## Schritte
 **Entscheidung Nutzer 2026-12-14:** L1 nach zwei Teilen (−24 % Gesamtzeit, Spitzen halbiert) vorerst ruhen lassen und mit den nächsten Schritten weitermachen (L2, L3 …); **ganz am Ende weiter optimieren** (Rest von L1; eine nicht bitgleiche, deutlich schnellere Wegfindung wäre eine eigene Grundsatzentscheidung des Nutzers). Schätzung des Kollegen, bitgleich noch erreichbar: L1-Rest 10–20 %, Mehrkern 25–35 % weniger Logikzeit; nicht bitgleich 5–10× schnellere Wegfindung.
 
