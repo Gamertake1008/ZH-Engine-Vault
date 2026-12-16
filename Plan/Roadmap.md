@@ -11,11 +11,10 @@ Basis: Vanilla Zero Hour + eigene Engine (Fork TheSuperHackers). Siehe [[Entsche
   - `kollege/lan-version` (`5cf255d0f`): Beitritt nur mit gleicher exe- und INI-Prüfsumme; `kollege/joinlan` (`d2fed7ee8`): `-joinLAN <IPv4>`
   - Launcher-Sperre (`422f0ab57`); Ton-Absturz-Fix (`8e1b2eb82`): OpenAL-Ende-Rückrufe laufen auf dem Spiel-Thread statt ungesperrt im Ton-Thread (Wettlauf mit geteilten Umgebungsgeräuschen, Absturz beim Nutzer in `playSample3D`). Miles-x86 hat denselben Wettlauf aus dem Original.
   - **Geprüft** mit [[Werkzeuge/pruef-replays.ps1]] (10 Prüf-Replays, Referenz des Haupt-PCs): bis `d2fed7ee8` x86 = x64, je 20/20. Die Kennzahlen weichen von der Tabelle des Kollegen ab (andere Spieldaten, nicht geklärt).
-- **Verteilt (2026-12-16):** Kanal `stable` Build 8, Kanal `test` Build 9 = Version `0.1.3-5e73b39f8`: x64 aus `kollege/grafik-3b` `5e73b39f8` (= `dx11` `8e1b2eb82` + Bloom + Glühen), mit Launcher-Sperre, Launcher 0.0.2. Hochgeladen vom Haupt-PC, weil das Cloudflare-Token des Kollegen nur lesen darf (es braucht „Workers Scripts: Edit“). Wie man veröffentlicht: [[Anleitung-Veroeffentlichen]].
+- **Verteilt (2026-12-16):** Kanal `stable` Build 8, Kanal `test` Build 9 = Version `0.1.3-5e73b39f8`: x64 aus `kollege/grafik-3b` `5e73b39f8` (= `dx11` `8e1b2eb82` + Bloom + Glühen), mit Launcher-Sperre, Launcher 0.0.2. Hochgeladen vom Haupt-PC, weil das Cloudflare-Token des Kollegen nur lesen darf (es braucht „Workers Scripts: Edit“). Wie man veröffentlicht: [[Anleitung-Veroeffentlichen]]. **LAN-Beitritt zwischen zwei PCs mit dem Launcher funktioniert** (Nutzer 2026-12-16).
 - **Offen:**
   - Replay-Prüfung für `8e1b2eb82` auf dem Haupt-PC nachholen (für den Ton-Fix abgebrochen; der Kollege hat mit dem Glühen-Stand geprüft).
-  - Echter LAN-Beitritt zwischen zwei PCs mit dem Launcher.
-  - `kollege/grafik-3b` ist noch nicht in `dx11` (weitere Schritte laufen dort).
+  - Zweig `kollege/grafik-3b` ist noch nicht in den Hauptzweig `dx11` gemergt (verteilt ist er schon als Build 8/9; weitere Grafik-Schritte laufen dort).
   - `kollege/spitzen` `adfd33801`: Verhalten geändert (Nutzer „1 mit 3“), Commits noch „WIP“, Abnahme im Spiel durch den Nutzer offen, `messung1` hat mehr Takte über 50 ms.
   - Referenzbilder auf AMD; `messung1-neu` ohne `-ignoreReplaySyncErrors` (liegt nur beim Kollegen).
   - Kollege braucht für eigenes Hochladen ein Token mit Schreibrecht.
