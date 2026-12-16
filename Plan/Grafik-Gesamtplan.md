@@ -98,8 +98,8 @@ Textur-Präfixe in `Art/Textures` (Hinweis auf Inhalt, ungeprüft): `cb` 3302 (Z
 | Teil | Wer | Stand |
 |---|---|---|
 | Kanonen-Texturen (Strahl, Funken, Flares) | Kollege, [[Anleitung-Kollege]] Aufgabe 45 | offen |
-| **Glühender Boden + Plasma-Spur** (ein System) | Haupt-PC | gebaut auf Zweig `haupt/bodenglut` (681407ce6, Farbe 34a590d2e), mit echter Kanone aufgenommen, **noch nicht in dx11**: wartet auf Abnahme des Nutzers |
-| **Linsenreflex** (PostEffects, neben dem Glow) | Haupt-PC | gebaut auf `haupt/bodenglut` (bf48a96c5, Farbe 34a590d2e), wartet wie der Boden auf Abnahme |
+| **Glühender Boden + Plasma-Spur** (ein System) | Haupt-PC | **fertig, in `dx11` `34a590d2e`** (Nutzer 2026-12-16 „Ja, übernehmen“) |
+| **Linsenreflex** (PostEffects, neben dem Glow) | Haupt-PC | **fertig, in `dx11` `34a590d2e`** |
 | Trümmer/Staub (D2), Glut-Funken (D3) | Haupt-PC | offen |
 
 **Glühender Boden (`W3DGroundGlow`, Core/GameEngineDevice):**
