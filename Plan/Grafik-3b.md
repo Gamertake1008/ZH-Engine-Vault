@@ -118,3 +118,25 @@ Der Atlas ist doppelt so groß und 32 Bit statt 16 Bit (A1R5G5B5), mit einer Mip
 - Zum Testen liegt sie in `Desktop\game`. Den losen Ordner `Art\TerrainHD` habe ich wieder entfernt.
 - Das Bild in 4K ist pixelgleich mit dem aus den losen Dateien.
 - **Fürs Launcher-Paket:** `TerrainHDZH.big` neben die exe ins Spielverzeichnis legen. Fehlt sie, nimmt das Spiel automatisch die Originale.
+
+## Schritt 6 — Druckwellen (Stand 2026-12-16, Kollege)
+**Nutzer:** „Weiter an der Grafik“. Das ist der offene Punkt aus Schritt 3.
+
+**Was es tut:**
+- **Auslöser:** Explosionen, die die Kamera wackeln lassen (`ViewShakeFXNugget`), starten an ihrer Stelle eine Druckwelle (`View::addShockwave`; `W3DView` hält die letzten 16).
+- **Größe und Stärke:** nach Wackelstärke, 30 bis 260 Welt-Einheiten und 7 bis 34 Pixel bei 1080 Zeilen.
+- **Ablauf:** Die Welle wächst und verblasst über 20 Logik-Frames. Sie liest nur den Logik-Frame und ändert nichts an der Logik.
+- **Zeichnen:** Im Glow-Composite wird das Bild durch jeden Ring (höchstens 8) entlang des Radius verschoben, wie eine Linse. Ohne Welle liest der Composite das Bild wie bisher. Die Welle wirkt nur bei eingeschaltetem Bloom.
+
+**Schalter:** `Options.ini` `Shockwaves`, `-shockwaves`, `-noShockwaves` (Standard an).
+
+**Befunde:**
+- Die erste Stärke (3 bis 16 px) war kaum zu sehen und ist jetzt etwa 2,5-mal so stark.
+- Unten verdeckt die Steuerleiste den Ring, weil die Oberfläche nach den Effekten gezeichnet wird.
+- Zu sehen in emp-patriot 6740–6752.
+
+**Prüfungen:**
+- Alles aus (plus `-noShockwaves`) gegen `dx11`: 19/19 gleich.
+- Replay-Zeit unverändert (emp-patriot 21,5 s).
+
+**Offen:** Hitzeflimmern. Das Urteil des Nutzers im Spiel steht noch aus.
