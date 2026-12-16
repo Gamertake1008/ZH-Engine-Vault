@@ -42,3 +42,24 @@ Wunsch des Nutzers 2026-12-16: Die Atomrakete des Nuklear-Generals (Tsing Shi Ta
 - **Stand 3:** Beim Zielen bleiben die schon geklickten Punkte markiert (nur beim Schützen, `InGameUI::handleRadiusCursor`, Hauptziel volle Größe, Nebenziele 0,47). Texte DE/EN über neuen Baustein `GameData/Judgement/Texte/Mirv.txt` → `Data\German|English\generals.csf` in `JudgementDaten.big` (`csf.py` liest/schreibt CSF, Rundweg byte-gleich geprüft): Timer „Skyfire Protocol“, Gebäude „Thermonuklearer MIRV-Silokomplex“, Abschuss-Knopf, Bau-Knopf, Tooltips; im Spiel geprüft (englische Texte, Label-Abfrage in der Prüfszene).
 - **Stand 4:** Computerstimme beim Abschuss: `GameData/Judgement/audio_mirv.py` erzeugt mit der Windows-Sprachausgabe (Hedda deutsch, Zira englisch) drei Warntöne + Grollen + Stimme mit Funkfilter, Dateien liegen im Repo (`Audio/jskyfire.wav`, `Audio/German/jskyfire.wav`; das Spiel nimmt zuerst `Sounds\<Sprache>\`). AudioEvent `JudgementSkyfireAnsage` (`Type = ui everyone`) als `InitiateSound` der Fähigkeit, die Sirene am Ziel bleibt. Im Spiel geprüft: Ereignis und Datei werden gefunden. Einschläge: jeder Kopf hat den normalen Atom-Effekt mit Knall (vier hörbare Einschläge).
 - **Offen (Reihenfolge):** sichtbare Teilung der Rakete (heute starten vier Raketen aus dem Silo, Plan: nur der Träger startet, über dem Ziel Blitz und drei Köpfe lösen sich); Modell vom Kollegen einsetzen; im echten Spiel prüfen: Zielen mit 4 Klicks, Markierung, Texte, Ton (Nutzer); Test im Gefecht.
+
+## Übergabe an den Haupt-PC (Kollege 2026-12-16)
+Der Nutzer will, dass der Haupt-PC ab hier weiterarbeitet.
+- **Zweig `kollege/mirv`** (`b45fde8657`, gepusht). Er baut auf `kollege/fahr-ki` auf: Fahr-KI (WIP-Commits, Schalter `PRESERVE_RETAIL_GROUP_VEHICLE_*`) plus `dx11` bis `fe96be034d`. Für einen MIRV-Zweig ohne Fahr-KI die Commits ab `59c5d80e61` („MIRV: Superwaffe mit Haupt- und Nebenzielen …“) bis `b45fde8657` auf `dx11` übernehmen (cherry-pick).
+- **Code:**
+  - `OCLSpecialPower` (`MirvTargets`, `MirvRadius`, `MirvOCL`, automatische Nebenziele);
+  - `SpecialPowerModuleInterface::getExtraTargetCount/Radius`;
+  - Netzwerkbefehl: zusätzliche Orts-Argumente in `CommandXlat::issueSpecialPowerCommand` und `GameLogicDispatch::onDoSpecialPowerAtLocation`;
+  - Markierung: `InGameUI::handleRadiusCursor`;
+  - `EMPUpdate`: `OnlyAffectEnemies`, `DoesNotAffectAirborne`;
+  - Waffen-Flag `NOT_OWN`.
+- **Daten:** `GameData/Judgement/Ableitungen/Mirv.txt`, `ObjectCreationList/Mirv.ini`, `SoundEffects/Mirv.ini`, `Texte/Mirv.txt`, `Audio/` (Ansage neu erzeugen: `python -I GameData/Judgement/audio_mirv.py`, braucht die Windows-Stimmen Hedda und Zira). `judgement_big.py` kann jetzt „Kopie“/„Aendere“, Texte (CSF) und Audio. Die `JudgementDaten.big` wird damit rund 2 MB größer (beide `generals.csf`).
+- **Prüfen:**
+  - `Werkzeuge/mirv-szene-apply.py` (TEST-ONLY, nie committen: anwenden, bauen, `git checkout -- .`).
+  - Start: `ZH_FAHR_KARTE=Maps\Winding River\Winding River.map`, `ZH_MIRV_SZENE=<log>`, optional `ZH_MIRV_KLICKS=1`; dann `generalszh.exe -setCwd <Spiel> -headless -mute -mod <Ordner mit der neuen JudgementDaten.big>`.
+  - Crash-Dumps lesen: `Werkzeuge/dump-stelle.py <dump> <exe> <pdb-Ordner>`.
+- **Nicht im Launcher.** Noch nicht veröffentlichen, solange Teilung, Modell und der Test im echten Spiel fehlen.
+- **Nächste Schritte:**
+  1. 3D-Modell einsetzen (W3D-Name und Animationen im Silo-`Draw` über `Aendere Object Nuke_ChinaNuclearMissileLauncher`).
+  2. Sichtbare Teilung (nur der Träger startet, über dem Ziel Blitz und Abwurf der Nebenköpfe; Flugsteuerung `NeutronMissileUpdate`, etwa 1–2 h; günstige Alternative: versetzter Start + Lichtblitz am Scheitelpunkt).
+  3. Test im echten Spiel: 4 Klicks, Markierung, deutsche Texte, Ton.
