@@ -55,11 +55,11 @@ Textur-Präfixe in `Art/Textures` (Hinweis auf Inhalt, ungeprüft): `cb` 3302 (Z
 ## Teil D — Gebäudeschaden, nur Optik (Nutzer 2026-12-16)
 **Entscheidung des Nutzers:** „nur schön aussehen, die Gebäudefunktion soll dennoch bestehen, bis es halt zu kaputt ist“ → Stufe 1, dazu was von Stufe 2 automatisch geht. **Keine Spieländerung:** Trefferpunkte, Schadensstufen, Besatzung, Wegfindung, Einsturz-Zeitpunkt bleiben, wie sie sind. Spiellogik-Änderungen (Löcher als Durchgang, Deckung) sind ausdrücklich nicht gewollt.
 
-**Grundlage (geprüft 2026-12-16):** Heute tauscht ein Gebäude nur sein ganzes Modell (heil → beschädigt → schwer beschädigt → Trümmer, `MODELCONDITION_DAMAGED/REALLYDAMAGED/RUBBLE`), dazu Feuer/Rauch an festen Knochen. Den genauen Einschlagpunkt kennt die Logik in `WeaponTemplate::dealDamageInternal` (`pos`). Die Grafik liest ihn dort nur mit (Meldung an den `Drawable` des Opfers, nur bei Gebäuden), ohne Logik-Zustand oder Logik-Zufall zu berühren. Achtung: `ActiveBody::doDamageFX` hat eigene Logik-Zustände (`m_lastDamageFXDone`, `m_nextDamageFXTime`, gespeichert) — dort nichts ändern. Alles Neue nutzt den Client-Zufall.
+**Grundlage (geprüft 2026-12-16):** Heute tauscht ein Gebäude nur sein ganzes Modell (heil → beschädigt → schwer beschädigt → Trümmer, `MODELCONDITION_DAMAGED/REALLYDAMAGED/RUBBLE`), dazu Feuer/Rauch an festen Knochen. Den genauen Einschlagpunkt kennt die Logik in `WeaponTemplate::dealDamageInternal` (`pos`). Die Grafik liest ihn dort nur mit (Meldung an den `Drawable` des Opfers, nur bei Gebäuden), ohne Logik-Zustand oder Logik-Zufall zu berühren. Achtung: `ActiveBody::doDamageFX` hat eigene Logik-Zustände (`m_lastDamageFXDone`, `m_nextDamageFXTime`, gespeichert) — dort nichts ändern. Alles Neue nutzt Client-Zufall oder einen Hash, nie den Logik-Zufall.
 
 | # | Vorhaben | Automatisch? | Aufwand |
 |---|---|---|---|
-| D1 | **Trefferspuren am Gebäude** genau an der Einschlagstelle: Ruß, Risse, abgeplatzter Putz. Je Gebäude die letzten ~16 Treffer (Ort im Modellraum, Stärke, Alter), der Material-Shader dunkelt und zerfurcht die Oberfläche dort mit Rauschen. Bleibt beim Wechsel auf das „beschädigt“-Modell erhalten (Modellraum) | ja, für alle Gebäude, keine Handarbeit | mittel |
+| D1 | **Trefferspuren am Gebäude** — **fertig** (`dx11` `b6cb75f80`, Einzelheiten unten) | ja, für alle Gebäude, keine Handarbeit | mittel |
 | D2 | **Brocken und Staub bei jedem Treffer**: kleine Mauerbrocken (Partikel, später kleine Modelle), Staubwolke in Gebäudefarbe, Funken bei Metall | ja (neue Partikelsysteme in `JudgementDaten.big` + Code-Auslöser aus D1) | klein bis mittel |
 | D3 | **Glut und Rauch an schweren Treffern**: kleine Brandstellen, die eine Weile weiterqualmen | ja | klein |
 | D4 | **Schönerer Einsturz**: Gebäude sackt sichtbar ein und kippt leicht, große Staubwalze, Brocken, Erschütterung; danach wie bisher Trümmer | ja, für alle Gebäude | mittel |
@@ -67,6 +67,21 @@ Textur-Präfixe in `Art/Textures` (Hinweis auf Inhalt, ungeprüft): `cb` 3302 (Z
 | — | Löcher in Wänden zu Lebzeiten | **nein**, braucht modellierte Innenseiten je Gebäude (Handarbeit) | nicht geplant |
 
 **Reihenfolge:** D1 → D2/D3 → D4 → Probe D5.
+
+### D1 Trefferspuren (fertig 2026-12-16, `dx11` `b6cb75f80`)
+**Was man sieht:** An der Trefferstelle Ruß (fleckig, ausgefranster Rand), ein paar helle Flecken abgeplatzter Putz (grauer Beton) und dünne Risse. Die Spielerfarbe bleibt, nur in den Putzflecken wird sie grau. Bilder: acht-farben-2 10.800 (Kommandozentrale nach vielen Treffern), messung1 16.200.
+**Schalter:** `Options.ini` `DamageMarks` (yes/no), `-damageMarks`, `-noDamageMarks`, Standard an (`TheGlobalData->m_useDamageMarks`).
+**Aufbau:**
+- **Logik meldet nur:** `WeaponTemplate::dealDamageInternal` (GeneralsMD `Weapon.cpp`) ruft nach `attemptDamage` `reportDamageMark`, wenn wirklich Schaden ankam, das Opfer `KINDOF_STRUCTURE` ist und der Schadenstyp Spuren hinterlässt (`damageTypeLeavesMarks`: Explosion, Panzerbrechend, Gewehr, Gatling, Flamme, Laser, Partikelstrahl, Raketen, Minen, Bomben, Molotow, Vulcan; nicht Gift, Strahlung, Heilung, Hacken usw.). Treffpunkt: Bei Detonationen (Rakete, Granate; `pos` vor dem Überschreiben mit dem Opfer-Mittelpunkt gemerkt) der nächste Punkt der Gebäude-Box; bei direkten Schüssen der Eintritt der Linie vom Schützen (halbe Höhe) in die Box, Zielpunkt gestreut über einen Hash aus Opfer-ID, Frame, Schützen-ID, Schaden. **Keine Logik-Zufallszahl, kein Logik-Zustand.** Ohne `Drawable` (headless) passiert nichts.
+- **Größe/Stärke:** Radius `clamp(3, max(Primär-, Sekundär-Radius/2)·0,75, 14)`; Stärke `clamp(0,25, 0,25 + 6·Schaden/MaxLeben, 0,95)`.
+- **Zeichnung:** `ObjectDrawInterface::addDamageMark` (beide `DrawModule.h`, leer), `W3DModelDraw` hält `RenderDamageMarks` (`WW3D2/damagemarks.h`, max. 16, nahe Treffer verschmelzen: Stärke +0,6·s bis 1, Radius wächst bis 1,6-fach) und setzt sie auf jedes neue Render-Objekt (`RenderObjClass::Set_Damage_Marks`, auch beim Modellwechsel heil → beschädigt). `meshrenderer.cpp` sucht sie über `Get_Container()`, nur für undurchsichtige, sofort gezeichnete Meshes; `Renderer::Set_Damage_Marks` → `D3D11Backend` lädt sie je Zeichnung in Kamera-Koordinaten nach **b4** (`render::DamageMarkConstants`), danach wieder leer.
+- **Shader** `W3DMaterial.hlsl` `applyDamage` vor dem Nebel: Rauschen im Weltraum um jede Spur (steht beim Kameraschwenk still). `VSOut` hat dafür `viewPos : TEXCOORD2`.
+**Prüfungen (Haupt-PC, AMD, 1280×720, `-captureFastForward`, `-mod` hdfx):**
+- `-noDamageMarks` gegen `dx11` `9eeefc9e7`: **21/21 Bilder pixelgleich** aus allen 10 Prüf-Replays.
+- Zwei Läufe gleich (an/an, aus/aus je 3/3), Prüf-Replays headless 10/10.
+- **Mit Grafik** (dort läuft der Haken): an gegen aus gleiche Prüfsummen bis zum Aufnahmebild, acht-farben-2 119, tournament-city 132, messung1 180.
+- Bildrate acht-farben-2 10.250–11.000 (Basis mit Spuren im Bild), `-fps 999`, je 3 Läufe allein: an 127/127/119, aus 109/122/136 — im Rauschen. Diese Szene begrenzt die Logik (Aufnahme-Modus rechnet je Bild einen Logik-Schritt), nicht die Grafikkarte; der Shader-Zweig läuft nur auf Meshes mit Spuren. Gemessen mit lokalem Test-Patch (`ZH_TEST_FPSLOG`, `m_averageFPS` je Sekunde in eine Datei), nicht eingecheckt.
+**Befund unterwegs:** Die erste Fassung war viel zu stark (nach vielen Treffern das ganze Gebäude mit Mauermuster überzogen, Spielerfarbe grau), die zweite kaum sichtbar; die dritte ist die eingebaute. Feineinstellung nach Nutzer-Urteil.
 **Prüfungen je Schritt:** Schalter aus = pixelgleich mit vorher (Aufnahmen mit `-captureFastForward`), zwei Läufe gleich, Prüf-Replays 10/10 (beweist: Logik unberührt), Bildrate in einem großen Gefecht vorher/nachher, Bilder vorher/nachher für den Nutzer.
 
 ## Vorschlag Reihenfolge (größter sichtbarer Gewinn zuerst)
