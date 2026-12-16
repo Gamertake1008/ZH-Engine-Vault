@@ -94,6 +94,22 @@ Textur-Präfixe in `Art/Textures` (Hinweis auf Inhalt, ungeprüft): `cb` 3302 (Z
 | **E1** (gestartet 2026-12-16, Nutzer „Ja, Stufe 1 starten“) | Strahl (Kern, Leuchten), Linsenreflex, Plasma-Spur, glühender Boden; Trümmer/Glut über D2/D3 | eigene Texturen, Partikel-INI in `JudgementDaten.big`, Zeichencode |
 | E2 | Einschlag beleuchtet die Umgebung (blaues Licht auf Boden und Gebäuden) | C1 Licht pro Pixel, B6 Explosionslicht |
 
+### E1 Stand
+| Teil | Wer | Stand |
+|---|---|---|
+| Kanonen-Texturen (Strahl, Funken, Flares) | Kollege, [[Anleitung-Kollege]] Aufgabe 45 | offen |
+| **Glühender Boden + Plasma-Spur** (ein System) | Haupt-PC | gebaut auf Zweig `haupt/bodenglut` 681407ce6, **noch nicht in dx11**: wartet auf Abnahme des Nutzers mit echter Kanone |
+| Linsenreflex (PostEffects, neben dem Glow) | Haupt-PC | offen |
+| Trümmer/Staub (D2), Glut-Funken (D3) | Haupt-PC | offen |
+
+**Glühender Boden (`W3DGroundGlow`, Core/GameEngineDevice):**
+- Die Logik (`ParticleUplinkCannonUpdate`) meldet pro Frame den Bodenpunkt des Strahls über `GameClient::addGroundGlow` (wie `addScorch`), liest nichts zurück, kein Zufall. Punkte erst ab ¼ Radius Abstand oder 4 Frames; höchstens 600; Leben 30 s (900 Logik-Frames); Alter aus dem Logik-Frame → Aufnahmen wiederholbar.
+- Farbe nach Alter auf der CPU: Blitz (0,25 s) → blaues Plasma (~1 s) → orange Glut (ab 0,4–2,5 s, ab 3 s langsam schwächer, Flackern) → ab 20 s ausblenden. Radius = Brandfleck-Radius (≈ 30).
+- Gezeichnet wie die Brandflecken als geländetreue Gitter, aber additiv über den Material-Weg (wie die additiven Decals in `flushDecals`), damit das Leuchten sie einsammelt. Rissmuster: selbst erzeugte, kachelbare 128er-Textur (Voronoi-Kanten + Rauschen), gebaut beim Laden der Karte (sonst einmal 4 ms Ruckler beim ersten Strahl).
+- Schalter: Options.ini `GroundGlow`, `-groundGlow` / `-noGroundGlow` (Standard an).
+- Geprüft: an und aus 16/16 pixelgleich mit dx11 4097e9cd6 (Szenen ohne Kanone), Replays 10/10; volle Probe-Bahn ≈ 0,1 ms CPU pro Bild, leer 0,2 µs.
+- **Test ohne Kanonen-Replay:** Test-Patch `glow-test-apply.py` (Scratchpad, nie committen) legt per `ZH_TEST_GLOW=<Frame>` eine künstliche Bahn durch die Bildmitte; Aufnahmen bei emp-patriot ab 3000, lights-out ab 600. Ein echtes Replay mit Kanone fehlt noch (Nutzer oder Kollege `superwaffen.rep`).
+
 **Regeln:** nur Grafik — Objekt-Erzeugung (OCL), Waffen, Schaden und alles, was die Logik liest, bleibt unverändert; neue Partikel nur mit Client-Zufall; jedes Teil einzeln abschaltbar, alles aus = pixelgleich.
 
 ## Vorschlag Reihenfolge (größter sichtbarer Gewinn zuerst)
