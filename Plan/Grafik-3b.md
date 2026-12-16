@@ -66,3 +66,21 @@ Weitere Wünsche aus der Roadmap: Kantenglättung und anisotrope Filterung als S
 - `-noBloom -noSoftParticles` gegen reines `dx11`: 19/19 Bilder pixelgleich.
 - Mit 4× MSAA (Options.ini `AntiAliasing = 4`, danach zurück) wirkt es genauso.
 - Bildrate je 2 Läufe an/aus (tournament-city ≈ 306–311, emp-patriot ≈ 444–454): im Rauschen.
+
+## Schritt 4 — Bodentexturen, Weg 1 (Stand 2026-12-16, Kollege, `e535469101`)
+**Nutzer:** „Texturen anpassen, damit Gras etc. ordentlicher aussieht“, Weg 1 (Code) zuerst, dann Weg 2 (Texturen hochskalieren). Danach: „lass die Texturveränderungen konstant an“. Beides ist also Standard, die Schalter sind nur für Prüfungen.
+
+**Was es tut:**
+- Der Texturfilter ist jetzt standardmäßig anisotrop 16×. Der alte Options.ini-Standard (Bilinear, 2×) zählt als „nicht gewählt“, außer `TextureFilterChosen = yes`. Der Boden (`Begin_Terrain`) folgt jetzt dem Filter.
+- Bodenabwandlung (`Terrain.hlsl`): Die Helligkeit schwankt um bis zu 8 % über etwa 80 Welt-Einheiten (Rauschen in Weltkoordinaten). Das bricht die sich wiederholenden Kacheln auf.
+
+**Schalter:** `-textureFilter <None|Point|Bilinear|Trilinear|Anisotropic>`, `-anisotropy <2..16>`, `Options.ini` `GroundDetail`, `-groundDetail`, `-noGroundDetail`.
+
+**Befunde:**
+- Anisotrop sieht man bei der steilen RTS-Kamera kaum (wenige Pixel mit Δ1).
+- Feinkörnung unter einem Texel: Getestet mit Stärke 10 % und 16 %, nicht sichtbar, verworfen. Die Kacheln haben genug eigene Feinstruktur.
+- Falle: `-textureFilter` in GlobalData wirkte nicht, weil `W3DDisplay` die Options.ini danach liest. Der Vorrang steht jetzt dort.
+
+**Prüfung:** alles aus (`-noBloom -noSoftParticles -noGroundDetail -textureFilter Bilinear -anisotropy 2`) gegen reines `dx11`: 19/19 Bilder pixelgleich.
+
+**Als Nächstes:** Weg 2, Texturen hochskalieren. Jeder Download braucht das OK des Nutzers.
