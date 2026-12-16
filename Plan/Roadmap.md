@@ -137,7 +137,7 @@ Nutzer 2026-12-08: „Ja, vorziehen“ ([[Entscheidungen]]). Erst wenn Etappe 3 
   - [ ] **Schuss-Rauch** (Nutzerwunsch 2026-12-15): Waffen hinterlassen beim Schießen sichtbaren Rauch (Mündung, Panzer- und Artillerie-Abschuss). Nur Darstellung über Partikel auf der Client-Seite, die Spiellogik bleibt unberührt (Prüf-Replays ohne Mismatch), abschaltbar über die Partikelqualität. Selbst gebaut, nichts aus Contra übernommen. Noch nicht zerlegt: zuerst nachsehen, welche Waffen heute schon `FireFX`/`FireOCL` mit Rauch haben.
 - [ ] **Gesamtplan Texturen/Grafik** (Nutzer 2026-12-16, Entwurf vom Kollegen, noch nicht abgestimmt): [[Plan/Grafik-Gesamtplan]]
   - Schon fertig (Zweig `kollege/grafik-3b`): [x] Glühen · [x] weiche Partikel · [x] anisotrope Filterung als Standard · [x] Bodenabwandlung · [x] HD-Boden (`TerrainHDZH.big`) · [x] Druckwellen
-  - [ ] 1. Effekttexturen HD (81 Partikeltexturen, zuerst die 12 häufigsten) + Hitzeflimmern + Schuss-Rauch
+  - [ ] 1. Effekttexturen HD (81 Partikeltexturen, zuerst die 12 häufigsten) — offen, braucht ein Hochskalier-Werkzeug (Download nur mit OK); Hitzeflimmern fertig (`c24ecd5db`), Schuss-Rauch fertig (`0b49159b7`)
   - [ ] 2. Licht pro Pixel, danach Licht von Explosionen (65 LightPulse-Auslöser)
   - [ ] 3. Modelltexturen HD (6770 Texturen, zuerst Gebäude der Fraktionen, dann Fahrzeuge), eigene `.big`
   - [ ] 4. Weiche Schatten (Schattenkarten), Umgebungsverdeckung, Farbgebung

@@ -14,7 +14,7 @@ Zweig `kollege/grafik-3b` (von `dx11` `9768fd094`, `dx11` `8e1b2eb823` eingemisc
 |---|---|---|
 | 1 | **Grundlage:** Nachbearbeitung des Weltbilds im DX11-Backend (nach der 3D-Welt, vor Oberfläche und Maus), Schalter, Prüfung „alles aus = heutiges Bild“ | fertig (`c5f20a8a8a`) |
 | 2 | **Glühen (Bloom):** Explosionen, Mündungsfeuer, Laser, Partikelkanone strahlen | erste Fassung (`5e73b39f8a`), Feinschliff offen |
-| 3 | Weiche Partikel (kein harter Schnitt in Boden/Gebäude), Hitzeflimmern, Druckwellen | weiche Partikel fertig (`a5ada09d5f`), Hitzeflimmern und Druckwellen offen |
+| 3 | Weiche Partikel (kein harter Schnitt in Boden/Gebäude), Hitzeflimmern, Druckwellen | weiche Partikel fertig (`a5ada09d5f`), Druckwellen fertig (`8a7fc858bd`), Hitzeflimmern fertig (Schritt 7) |
 | 4 | Dynamisches Licht pro Pixel (Explosionen und Feuer beleuchten Boden und Einheiten) | geplant |
 | 5 | Schattenkarten (weiche Schatten für Einheiten, Gebäude, Bäume) | geplant |
 | 6 | Umgebungsverdeckung (SSAO), Farbgebung, Schärfe | geplant |
@@ -139,4 +139,22 @@ Der Atlas ist doppelt so groß und 32 Bit statt 16 Bit (A1R5G5B5), mit einer Mip
 - Alles aus (plus `-noShockwaves`) gegen `dx11`: 19/19 gleich.
 - Replay-Zeit unverändert (emp-patriot 21,5 s).
 
-**Offen:** Hitzeflimmern. Das Urteil des Nutzers im Spiel steht noch aus.
+**Offen:** Das Urteil des Nutzers im Spiel steht noch aus.
+
+## Schritt 7 — Hitzeflimmern (Stand 2026-12-16, Haupt-PC, `dx11` `c24ecd5db`)
+**Nutzer:** „weiter mit grafik“ (automatisch weiter, war weg).
+
+**Was es tut:**
+- **Wo:** über allem, was glüht (Feuer, Explosionen, Abgasflammen, Laser). Die Maske ist das Glühen selbst (halbe Größe, nach dem Hochrechnen), etwas **unterhalb** des Pixels abgegriffen (1,0 % und 2,8 % der Bildhöhe), weil heiße Luft steigt. Keine Auslöser-Liste, die Logik sieht nichts davon.
+- **Schwelle:** `smoothstep(0.03, 0.2, Glühen)`. Ohne Schwelle (erste Fassung, Verstärkung ×6) bewegte der weite Lichthof 16–32 % des Bildes um 1–3 Stufen; mit Schwelle 2–9 % im vollen Gefecht, 0 % bei Nacht mit Lampen (lights-out) und in ruhigen Szenen.
+- **Wie:** zwei Lagen Wert-Rauschen (11 und 5 Pixel bei 1080 Zeilen), steigen mit der Zeit nach oben; Stärke 2,5 Pixel bei 1080 Zeilen. Zeit = Uhr des Clients (`timeGetTime`, alle 10 min umgebrochen), nie der Logik-Frame. Im Composite zusammen mit den Druckwellen-Verschiebungen.
+- Nur bei eingeschaltetem Glühen.
+
+**Schalter:** `Options.ini` `HeatShimmer` (yes/no), `-heatShimmer`, `-noHeatShimmer` (Standard an).
+
+**Prüfungen (Haupt-PC, AMD, 1280×720, ohne `-mod`):**
+- `-noHeatShimmer` gegen `0b49159b7`: 7/7 Bilder pixelgleich (emp-patriot 6740/6750/6760, lights-out 1200/2400, tournament-city 3000/6000).
+- Mit Flimmern: emp-patriot 6750 Feuerbälle mit welligem Rand, Soldat daneben verzerrt, Rauchfahnen gekräuselt.
+- Prüf-Replays 10/10.
+- Bildrate (AMD RX 9060 XT, 1280×720, `-fps 999`, emp-patriot, gleiche Szene): aus 930–947, an 954 — im Rauschen. Die Wandzeit einer Aufnahme taugt nicht als Maß (läuft in Spielgeschwindigkeit, beide 227,9 s).
+- Hilfsmittel ohne Pillow/numpy: `Werkzeuge/bmpvergleich.py`, `Werkzeuge/bmp-staerke.py` (Anteil je Abweichungsstufe).

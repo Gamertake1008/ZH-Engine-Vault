@@ -36,8 +36,8 @@ Textur-Präfixe in `Art/Textures` (Hinweis auf Inhalt, ungeprüft): `cb` 3302 (Z
 | B1 | Glühen (Bloom) | fertig, Feinschliff offen |
 | B2 | Weiche Partikel | fertig |
 | B3 | Druckwellen (ViewShake-Auslöser) | fertig (`8a7fc858bd`), Urteil im Spiel offen |
-| B4 | **Hitzeflimmern** über Feuer, Abgasen, Explosionen | offen; Auslöser: Partikelsysteme mit Feuer-Texturen oder FX-Listen; Verzerrung wie B3 |
-| B5 | **Schuss-Rauch** (Nutzerwunsch 2026-12-15) | offen; neue Partikelsysteme an Mündungsfeuern, nur Darstellung |
+| B4 | **Hitzeflimmern** über Feuer, Abgasen, Explosionen | fertig (Grafik-3b Schritt 7): Maske aus dem Glühen statt Auslöser-Liste, Urteil im Spiel offen |
+| B5 | **Schuss-Rauch** (Nutzerwunsch 2026-12-15) | fertig für MGs und Maschinenkanonen (`0b49159b7`, [[Plan/Judgement-Daten]]); Panzer-/Artillerie-Abschuss offen |
 | B6 | **Licht von Explosionen** (LightPulse 65× → echtes Punktlicht pro Pixel auf Boden und Einheiten) | hängt an C1 |
 | B7 | **Funken/Trümmer mit Glühen**, längere Glut nach Explosionen | Daten (ParticleSystem.ini) + B1 |
 | B8 | **Bessere Brand-/Einschlagspuren** (TerrainScorch 47×, `EXScorch01.tga`) | HD-Textur + weicher Rand |
