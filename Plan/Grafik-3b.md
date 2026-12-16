@@ -158,3 +158,12 @@ Der Atlas ist doppelt so groß und 32 Bit statt 16 Bit (A1R5G5B5), mit einer Mip
 - Prüf-Replays 10/10.
 - Bildrate (AMD RX 9060 XT, 1280×720, `-fps 999`, emp-patriot, gleiche Szene): aus 930–947, an 954 — im Rauschen. Die Wandzeit einer Aufnahme taugt nicht als Maß (läuft in Spielgeschwindigkeit, beide 227,9 s).
 - Hilfsmittel ohne Pillow/numpy: `Werkzeuge/bmpvergleich.py`, `Werkzeuge/bmp-staerke.py` (Anteil je Abweichungsstufe).
+
+## Aufgabe 44 — HD-Effekttexturen (Stand 2026-12-16, Kollege, Zweig `kollege/effekte-hd` `cba4c922ce`, WIP)
+**Weg:** `Art/EffectsHD/<name>.dds` ersetzt die Partikeltextur gleichen Namens (`W3DFileSystem::Set_Name`, Schalter `HdEffects`, `-hdEffects`, `-noHdEffects`, Standard an). Die Datei enthält oben **eine neue Stufe in doppelter Auflösung** und darunter **alle Stufen des Originals Byte für Byte**, im Format des Originals (DXT bleibt DXT). Werkzeuge `scripts/renderer/effecthd`: `effecthd.py` (DXT lesen, Detailübertragung wie beim Boden, Alpha getrennt, Schwarz bleibt schwarz) und `bcenc.py` (eigener kleiner BC1/BC3-Kodierer nur für die oberste Stufe; Originale neu kodiert 49–62 dB, kein Download nötig).
+**Befunde:**
+- Zuerst als 32-Bit-TGA versucht: Schon das *unveränderte* Original als TGA machte den Hof additiver Blitze (`EXLnzFlar2/3`, `EXexplo03`) dunkler, das Glühen kleiner (emp-patriot 6746: 17 % der Pixel anders). Ursache: Bei TGA rechnet die Engine die kleineren Mip-Stufen selbst, die DDS bringt eigene mit (und der DDS-Lader verwirft die zwei kleinsten). Deshalb DDS mit den Original-Stufen.
+- Partikel-Atlas (`textureatlas.cpp`, 4 Seiten 2048², 5 Mip-Stufen, A8R8G8B8) nimmt 512er an; die kleinste Atlas-Stufe ist dann 32 statt 16 px (nicht angefasst, Partikel-Zeichnen gehört dem Haupt-PC).
+- **Sichtbarer Gewinn klein:** emp-patriot mit den 12 häufigsten Texturen: 1080p höchstens 9 Helligkeitsstufen anders, 4K höchstens 17; Ausschnitte praktisch gleich. Effekte sind auf dem Bildschirm meist kleiner als die Original-Textur (256 px). Texturvergleich: kleine, scharfe Texturen gewinnen (Erdbrocken 64 px, Linsenstrahlen), weiche Explosionen und Rauch kaum.
+- `-noHdEffects` = pixelgleich mit „ohne Archiv“. 12 Texturen = 1,4 MB.
+**Offen:** restliche 69 Texturen, Prüfungen (alles aus gegen `dx11`, Replays 10/10, Bildrate), Entscheidung des Nutzers, ob es sich lohnt.
