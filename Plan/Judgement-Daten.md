@@ -31,5 +31,10 @@ Stand 2026-12-16, Engine `dx11` `0b49159b7`.
 - Bewiesen mit knallroter Test-Variante: Bild 9600 in `messung1` zeigt sie nur mit der .big, das Geld aller Spieler gleich.
 - Noch nicht mit der echten (grauen, dezenten) Variante im Spiel angesehen und mit dem Nutzer abgestimmt.
 
+## Flammenwerfer (Kollege 2026-12-16, `kollege/effekte-hd` `9cdfc74faf`)
+- `ParticleSystem/Flammenwerfer.ini`: `FlameThrowerSpray`, `FlameThrowerTrail02`, `FlamethrowerTarget` (je auch `Upgraded`) zeichnen `JGFlameExplo.tga` statt `EXexplo03.tga`. Eine spätere `ParticleSystem`-Definition gleichen Namens ändert nur die genannten Felder (`INI::parseParticleSystemDefinition` nimmt die vorhandene Vorlage). Partikelsysteme gehen nicht in die INI-Prüfsumme.
+- Die Textur liegt in `EffectsHDZH.big`: `Art/EffectsHD/JGFlameExplo.dds` (Flamme 45 %), `Art/Textures/JGFlameExplo.dds` (Original, für HD aus). Werkzeug: `aufwerten_dds.py … "EXexplo03=fire_darker>JGFlameExplo"`. Damit bekommt `EXexplo03` für alle anderen Explosionen (auch die Atombombe) wieder die kräftige Fassung aus Build 22. Muster für eigene Superwaffen-Texturen.
+- Mit HD aus: flammenpanzer 3750 586 Pixel um 1 Stufe anders als ohne Datei (Original-DDS aus Generals `Textures.big` statt der Zero-Hour-Textur), mit dem Auge nicht zu sehen.
+
 ## Werkzeuge
 - `Werkzeuge/pruef-replays.ps1 -Mod <ordner>` lädt die .big mit.
