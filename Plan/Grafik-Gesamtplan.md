@@ -37,7 +37,7 @@ Textur-Präfixe in `Art/Textures` (Hinweis auf Inhalt, ungeprüft): `cb` 3302 (Z
 | B2 | Weiche Partikel | fertig |
 | B3 | Druckwellen (ViewShake-Auslöser) | fertig (`8a7fc858bd`), Urteil im Spiel offen |
 | B4 | **Hitzeflimmern** über Feuer, Abgasen, Explosionen | fertig (Grafik-3b Schritt 7): Maske aus dem Glühen statt Auslöser-Liste, Urteil im Spiel offen |
-| B5 | **Schuss-Rauch** (Nutzerwunsch 2026-12-15) | fertig für MGs und Maschinenkanonen (`0b49159b7`, [[Plan/Judgement-Daten]]); Panzer-/Artillerie-Abschuss offen |
+| B5 | **Schuss-Rauch** (Nutzerwunsch 2026-12-15) | fertig für MGs und Maschinenkanonen (`0b49159b7`, [[Plan/Judgement-Daten]]); **Panzer/Artillerie gebaut 2026-12-17** (`haupt/glut`): Das Original hat nur 2 Wölkchen für 1,7 s, dazu jetzt eine nachziehende dunkelgraue Wolke (`JG_MuzzleSmokeTank` leichte Panzer, `JG_MuzzleSmokeLarge` schwere Kanonen inkl. Atomkanone), startet 3–5 Frames nach dem Schuss, damit der Mündungsblitz hell bleibt. Hellgrau war auf hellem Boden unsichtbar. Gute Szene: acht-farben-2 10853 (Panzer oben rechts), Test-Patch `b5-test-apply.py` (`ZH_TEST_B5`) |
 | B6 | **Licht von Explosionen** (LightPulse 65× → echtes Punktlicht pro Pixel auf Boden und Einheiten) | hängt an C1 |
 | B7 | **Funken/Trümmer mit Glühen**, längere Glut nach Explosionen | Daten (ParticleSystem.ini) + B1 |
 | B8 | **Bessere Brand-/Einschlagspuren** (TerrainScorch 47×, `EXScorch01.tga`) | HD-Textur + weicher Rand |
@@ -61,12 +61,19 @@ Textur-Präfixe in `Art/Textures` (Hinweis auf Inhalt, ungeprüft): `cb` 3302 (Z
 |---|---|---|---|
 | D1 | **Trefferspuren am Gebäude** — **fertig** (`dx11` `b6cb75f80`, Einzelheiten unten) | ja, für alle Gebäude, keine Handarbeit | mittel |
 | D2 | **Brocken und Staub bei jedem Treffer** — **fertig, in `dx11` `ad75689e2`** (Nutzer 2026-12-16 „Ja, übernehmen“, Einzelheiten unten) | ja | klein bis mittel |
-| D3 | **Glut und Rauch an schweren Treffern**: kleine Brandstellen, die eine Weile weiterqualmen | ja | klein |
+| D3 | **Glut und Rauch an schweren Treffern** — gebaut 2026-12-17 (Einzelheiten unten) | ja | klein |
 | D4 | **Schönerer Einsturz**: Gebäude sackt sichtbar ein und kippt leicht, große Staubwalze, Brocken, Erschütterung; danach wie bisher Trümmer | ja, für alle Gebäude | mittel |
 | D5 | **(Stufe 2, Probe) In Stücke brechen beim Einsturz**: Ein Werkzeug zerlegt die Modelle vorab automatisch in Bruchstücke (Voronoi), die fallen 2–3 s und verschwinden im Staub, dann Trümmer. Kurz und staubig, daher fallen Schwächen der automatischen Zerlegung (hohle Innenseiten) kaum auf | halb: Zerlegung automatisch, Qualität nur an Proben prüfbar | groß; erst an 3–5 häufigen Gebäuden ausprobieren, Nutzer entscheidet |
 | — | Löcher in Wänden zu Lebzeiten | **nein**, braucht modellierte Innenseiten je Gebäude (Handarbeit) | nicht geplant |
 
 **Reihenfolge:** D1 → D2/D3 → D4 → Probe D5.
+
+### D3 Glut und Rauch (gebaut 2026-12-17, Zweig `haupt/glut`)
+**Was man sieht:** Nach schweren Treffern bleibt an der Trefferstelle eine kleine Brandstelle: Flämmchen (12 s), aufsteigende Glutfunken (15 s), eine hellgraue Rauchfahne, die der Wind schräg wegträgt (20 s). Klingt von selbst aus.
+**Auslöser (`spawnSmolder`, Weapon.cpp, aus `reportDamageMark`):** Feuer/Molotow 30 %; Explosion (Radius ≥ 4) oder Strahl mit Stärke ≥ 0,3: 50 %; sonst Volltreffer mit Stärke ≥ 0,45: 35 %. Client-Zufall. `placeSmolder` hält eine kleine Client-Tabelle (höchstens 48 Stellen, 3 je Gebäude, 7 Einheiten Abstand, Zeit nach Logik-Frame). Die Systeme hängen am Drawable des Gebäudes (`attachToDrawable`, lokale Matrix = Inverse der Gebäude-Matrix × Trefferrahmen): Stürzt es ein, gehen sie mit.
+**Daten:** `Gebaeudeschaden.ini` JGSmolderFlame (EXfthrower02, additiv), JGSmolderEmbers (EXSpark01), JGSmolderSmoke (EXSmokePuff, Alpha). DriftVelocity wirkt in Weltrichtung, Gravity positiv steigt.
+**Schalter:** `Options.ini` `Smolder`, `-smolder`/`-noSmolder`, Standard an (`m_useSmolder`).
+**Befunde:** In vollen Schlachten gehen die Stellen in den Explosionen unter oder das Gebäude stürzt ohnehin ein; sichtbar werden sie an Gebäuden, die den Angriff überleben. Erste Größen zu klein, Rauch zuerst ein dunkler Klumpen (von oben sieht man eine Säule nicht) → heller, durchsichtiger, schräg vom Wind. Test-Patch `smolder-test-apply.py` (Scratchpad, nie committen): `ZH_TEST_SMOLDERAT=<Frame>` setzt Stellen auf bis zu 4 Gebäude im Bild; gute Szene tournament-city 3000 (Kaserne, Nacht), Bilder 3060/3200/3400.
 
 ### D1 Trefferspuren (fertig 2026-12-16, `dx11` `b6cb75f80`, Risse `34ae305d4`)
 **Was man sieht:** An der Trefferstelle Ruß (fleckig, ausgefranster Rand), ein paar helle Flecken abgeplatzter Putz (grauer Beton) und dünne Risse. Die Spielerfarbe bleibt, nur in den Putzflecken wird sie grau. Bilder: acht-farben-2 10.800 (Kommandozentrale nach vielen Treffern), messung1 16.200.
@@ -110,7 +117,7 @@ Textur-Präfixe in `Art/Textures` (Hinweis auf Inhalt, ungeprüft): `cb` 3302 (Z
 **Meldung des Nutzers:** Flammenwand des Dragon „als würde ich mit 50 % weniger Partikeln spielen“, dazu Atomkanone ohne Mündungsfeuer („kommt einfach eine Kugel raus“), Scorpion, Raptor, Overlord, Inferno-Kanone, Atom-Raketenwerfer.
 **Ursache:** In der Options.ini des Nutzers steht `MaxParticleCount = 100` (StaticGameLOD Custom). Gemessen (Test-Patch `ZH_TEST_PCOUNT`, nie committen) braucht seine große Schlacht bis 4934 gleichzeitige Partikel. Ist der Topf voll, verwirft `ParticleSystem::createParticle` neue Partikel. **Falle:** Aufnahmen (`-captureFrames`) schalten auf „Sehr hoch“ (5000) — in Prüfbildern sieht man das Problem darum nicht. Der Flammenstrahl des Kollegen war nicht schuld.
 **Gebaut:** Grenze in `ParticleSys.cpp` fest 1.000.000.000 (Nutzer: „erhöhe ihn auf 1b“), die Options-Grenze (Regler, Voreinstellungen, Taste „Details runter“) gilt nicht mehr. Feld-Partikel-Grenze (`MaxFieldParticleCount`) und dynamisches LOD unverändert — Letzteres lässt unter 25 FPS weiterhin Partikel weg.
-**Prüfungen:** pixelgleich 8/8 gegen vorher (dort unter 5000 Partikeln), Prüf-Replays 10/10, Logik-Prüfsummen **mit Grafik** gleich (acht-farben-2 107, emp-patriot 108 — headless entstehen keine Partikel, darum zählt nur dieser Vergleich). In `dx11` `d99f75251` (Nutzer: autonom weiterarbeiten). Der Nutzer soll die Liste (Scorpion, Atomkanone, Raptor, Overlord, Inferno, Atom-Raketenwerfer, Flammenwand) mit dem neuen Build nachsehen.
+**Prüfungen:** pixelgleich 8/8 gegen vorher (dort unter 5000 Partikeln), Prüf-Replays 10/10, Logik-Prüfsummen **mit Grafik** gleich (acht-farben-2 107, emp-patriot 108 — headless entstehen keine Partikel, darum zählt nur dieser Vergleich). In `dx11` `d99f75251` (Nutzer: autonom weiterarbeiten). **Nutzer 2026-12-16 nach eigenem Test (ohne FPS-Grenze): „partikel funktioniert super alles geht wieder“** — die ganze Liste lag am Limit.
 
 ## Teil E — Partikelkanone wie im Video (Nutzer 2026-12-16)
 **Vorbild:** Video „Generals Evolution – Helix-Angriff vs. Partikelkanone“ (beim Nutzer in `Downloads\Video`). Generals Evolution ist eine fremde Mod in einer anderen Engine: **nichts übernehmen** (keine Dateien, kein Code), nur das Aussehen selbst nachbauen. Nutzer: „das sieht geisteskrank gut aus“.
