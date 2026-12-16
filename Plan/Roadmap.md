@@ -4,7 +4,8 @@ Basis: Vanilla Zero Hour + eigene Engine (Fork TheSuperHackers). Siehe [[Entsche
 **Reihenfolge laut Nutzer: erst DirectX 11, dann sichtbare Grafik-Verbesserungen (Etappe 3b, vorgezogen am 2026-12-08), dann 64 Bit, danach Pathfinding.** Tatsächlich ging es nach DirectX 11 auf Wunsch des Nutzers mit 64 Bit und Logik weiter (2026-12-14: „jetzt gehen wir die Logik an“); beides ist seit 2026-12-15 in `dx11`. Seit 2026-12-15 läuft Etappe 3b (Kollege).
 
 ## Wer arbeitet gerade woran (Stand 2026-12-16)
-- **Haupt-PC:** Launcher, Verteilen, Fehlerbehebung aus dem Spielen (zuletzt Ton-Absturz). **Kollege:** Etappe 3b Grafik auf `kollege/grafik-3b` ([[Plan/Grafik-3b]]).
+- **Partikelkanone (Teil E1, Nutzer 2026-12-16 „Ja, so aufteilen“):** **Kollege** macht die Texturen (Aufgabe 45 in [[Anleitung-Kollege]]), **Haupt-PC** die neuen Teile per Code (glühender Boden, Plasma-Spur, Linsenreflex, D2/D3) in `W3DLaserDraw.cpp`, `PostEffects.*` und neuen Dateien — dort nicht gleichzeitig arbeiten.
+- **Haupt-PC:** Launcher, Verteilen, Fehlerbehebung aus dem Spielen, Grafik Teil D/E. **Kollege:** Effekte auf `kollege/effekte-hd` ([[Plan/Grafik-3b]]).
 - **Auf `dx11` (`8a7fc858b`, 2026-12-16 auf `kollege/grafik-3b` vorgespult, Nutzer „ja, vorspulen“ und „erst seine Sachen verteilen“): Bloom, Glühen, weiche Partikel, Bodentexturen (anisotrop, Bodenabwandlung), HD-Boden-Umbau, Druckwellen;** Prüf-Replays 10/10 gleich (x64). Etappe 3 fertig, D3D8 gelöscht; dazu gemergt (2026-12-15, Nutzer „ja, mach das“ / „ja, mergen“):
   - `kollege/x64` (`e1eb1b2da`), `kollege/logik-3` mit logik-1/2 (`2aaed0846`)
   - `kollege/fps-kamera` (`c4f74ae79`): `-fps`/`-noFPSLimit` in jedem Build, Spieltempo von der Bildrate getrennt, Netzwerkspiele Logik fest 30, Regler Kamerahöhe

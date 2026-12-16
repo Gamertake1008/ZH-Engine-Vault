@@ -63,3 +63,17 @@ Wir haben **keine Spieldateien verändert** — alle Änderungen stecken im Code
 
 **Weiche Partikel:** Seit `dx11` `f6bd15e6f` blenden sie je nach Partikelgröße aus (Raketen-Einschläge waren unsichtbar, [[Plan/Grafik-3b]] Schritt 3). Vor dem Zusammenführen `kollege/effekte-hd` auf den neuen `dx11` bringen. **Tipp für die Bildvergleiche:** `-captureFastForward` spult bis 10 s vor das erste Bild vor (20 s statt 4 min); nur Läufe mit dem Schalter untereinander vergleichen ([[Technik-Fallen]]).
 - Regeln wie immer ([[CLAUDE]]): erst messen, Determinismus ist heilig, Test-Patches nie einchecken (auch nicht in verteilte Builds), Spiele nur mit `-mute` (nie `-noaudio`) und nie hängen lassen, vor jedem Push `git pull`, nach jedem Schritt Vault und [[Plan/Roadmap]] nachführen.
+
+## Aufgabe 45 — Partikelkanone: Texturen (Nutzer 2026-12-16, „Ja, so aufteilen“)
+**Hintergrund:** Der Nutzer möchte die Partikelkanone so eindrucksvoll wie im Video „Generals Evolution – Helix-Angriff vs. Partikelkanone“ ([[Plan/Grafik-Gesamtplan]] Teil E). Generals Evolution ist eine fremde Mod: **nichts übernehmen**, nur das Aussehen selbst nachbauen. Im Video: greller weißer Strahlkern mit breitem, sattem blauem Leuchten; beim Einschlag blau-weißes Licht, dazu orange Feuerbälle an getroffenen Gebäuden.
+
+**Aufteilung (vom Nutzer so bestätigt):**
+- **Kollege (diese Aufgabe): alle Texturen der Kanone.** Strahl `EXNoise02` (dein `beam()`), Einschlag `JGSWFire`/`JGSWFireS` aus `Superwaffen.ini`, dazu die Lichtblitze, die nur die Kanone benutzt (`ParticleCannonUplink_HitFlare`, `ParticleUplinkCannon_LaunchFlare`, Außenknoten). Andere Effekte mit denselben Original-Texturen dürfen sich nicht ändern, also wie bei `JGSW*` eigene Namen. Dateien: `scripts/renderer/effecthd/*`, `GameData/Judgement/ParticleSystem/Superwaffen.ini`, `EffectsHDZH.big`.
+- **Haupt-PC: neue Teile per Code.** Glühend verbrannter Boden, blaue Plasma-Spur am Boden, Linsenreflex (Nachbearbeitung, neben deinem Glühen), Trümmer und Glut (Teil D2/D3). Dateien: `W3DLaserDraw.cpp`, `PostEffects.*` (nur der neue Linsenreflex-Teil), neue Dateien. **Bitte in dieser Zeit `PostEffects.*` und `W3DLaserDraw.cpp` nicht ändern**, sonst gibt es Konflikte; wenn doch nötig, vorher im Vault bei [[Plan/Roadmap]] eintragen.
+
+**Dein Stand wird zuerst zusammengeführt:** Der Haupt-PC prüft `kollege/effekte-hd` bis `d5612abe5` (Glühgrenze, Quellgrenze, Superwaffen- und Flammenwerfer-INI) und führt es nach `dx11`. Danach bitte auf `dx11` weiterarbeiten (neuer Zweig oder `dx11` in deinen Zweig holen).
+- **Wichtig für Releases:** `Superwaffen.ini` und `Flammenwerfer.ini` verweisen auf Texturen (`JGSW*`, eigene Flammenwerfer-Textur), die nur in deiner Test-`.big` stecken (`D:\ZH-Messung\3b\fx-mod-sw`), nicht in der `EffectsHDZH.big` von Build 24 (`c3547e3b…`). Ein Release aus `dx11` ohne deine neue `.big` zeigte dort fehlende Texturen. **Bitte die neue `EffectsHDZH.big` mit dem nächsten Build hochladen** und ihren SHA256 hier und in [[Plan/Launcher]] eintragen. Bis dahin baut niemand ein Release aus `dx11`, ohne diese `.big` beizulegen.
+
+**Prüfszene:** `superwaffen.rep` (deins, „Sandbox lite“), Partikelkanone Frame 7700–7900. Bitte die Datei auch dem Haupt-PC geben (über den Nutzer), der hat sie nicht.
+
+**Prüfungen wie bei Aufgabe 44:** Alles aus = pixelgleich, zwei Läufe gleich, Prüf-Replays 10/10, Bilder vorher/nachher an `superwaffen.rep` 7700–7900 (mit `-noHeatShimmer`), Nutzer-Urteil.
