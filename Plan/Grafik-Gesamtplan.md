@@ -1,0 +1,68 @@
+# Grafik-Gesamtplan: Texturen, Modelle, FX
+
+Nutzer 2026-12-16: „einen gesamten Plan für die kompletten Texturen/Grafik-Aufbereitung, was noch sein kann: FX, Gebäudetexturen etc.“ Entwurf vom Kollegen. **Noch nicht mit dem Nutzer abgestimmt.** Stand der umgesetzten Schritte: [[Plan/Grafik-3b]].
+
+## Bestand (gezählt 2026-12-16, Grundspiel + Zero Hour, ZH überschreibt)
+| Was | Anzahl | Größe | Formate |
+|---|---|---|---|
+| Texturen `Art/Textures` (Modelle, FX, Oberfläche im Spiel) | 6770 | 399 MB | DXT1 3723, DXT5 2870, TGA 168, DXT3 9 |
+| davon Kantenlänge | ≤128: 2422 · 256: 4088 · 512: 222 · 1024: 38 | | |
+| Bodentexturen `Art/Terrain` | 382 | 54 MB | TGA — **HD erledigt** (`TerrainHDZH.big`) |
+| Oberflächen-Bilder `english` | 66 | 74 MB | TGA |
+| W3D-Modelle | 8896 | | |
+| Partikelsysteme / FX-Listen | 1087 / 431 | | |
+| Partikel-Mischarten | additiv 589, Alpha 470, Alpha-Test 26 | | |
+| Partikeltexturen | 81 verschiedene; am häufigsten `EXexplo03` (159×), `EXCloud01` (155×), `EXLnzFlar2` (99×) | | |
+| FX-Auslöser | ViewShake 141 (SEVERE 45, SUBTLE 40, STRONG 29, NORMAL 27), LightPulse 65, TerrainScorch 47 | | |
+
+Textur-Präfixe in `Art/Textures` (Hinweis auf Inhalt, ungeprüft): `cb` 3302 (Zivilgebäude), `pm` 561, `at` 337, `ut` 296, `cv` 224, `nt` 169, `ex` 145 (Effekte), `pt` 129, `av` 111 (Amerika-Fahrzeuge), `nb`/`ub`/`ab`/`zb` (Gebäude der Fraktionen).
+
+**Wichtige Lehre aus dem Boden (Schritt 5):** Bei der Standardkamera in 1080p hat ein Kartenfeld weniger Bildpixel als die Texel der Originaltextur. Höhere Auflösung zahlt sich erst in 4K oder nah gezoomt aus. Real-ESRGAN allein entrauscht Fotostrukturen. Die Detailübertragung (Original vergrößert + nur feine Zusatzdetails) ist der sichere Weg.
+
+## Teil A — Texturen und Modelle (Daten)
+| # | Vorhaben | Nutzen | Aufwand / Risiko |
+|---|---|---|---|
+| A1 | **Modelltexturen HD** (Gebäude, Fahrzeuge, Infanterie; 256er → 512er), Detailübertragung wie beim Boden, als eigene `TexturesHDZH.big` | Gebäude und Einheiten schärfer, vor allem 4K und Zoom | mittel. DXT neu komprimieren (Werkzeug nötig, Download-OK). Speicher ×4 für diese Texturen. Prüfen, ob die Engine größere Texturen ohne UV-Änderung nimmt (Modelle nutzen normierte UVs, also wahrscheinlich ja) |
+| A2 | **Effekttexturen HD** (die 81 Partikeltexturen, zuerst die 12 häufigsten) | Explosionen, Rauch, Feuer weniger matschig | klein, wenige Dateien, große Wirkung |
+| A3 | **Normal-/Glanzkarten** für Gebäude und Fahrzeuge, aus den Farbtexturen abgeleitet | Licht und Tiefe auf Oberflächen | groß: braucht Material-Shader-Erweiterung + Licht pro Pixel (C1) |
+| A4 | **Emissiv-Karten** (Fenster, Lampen) statt des additiven Nachtdurchgangs | sauberes Glühen bei Nacht | mittel, hängt an A3/Shader |
+| A5 | **Modelle überarbeiten** (mehr Polygone, runde Formen) | erlaubt (Nutzer 2026-12-16) | sehr groß, Handarbeit; Treffer-/Logikdaten der Modelle dürfen sich nicht ändern (Determinismus) |
+| A6 | **Oberfläche (UI) HD** (`english`, 66 Bilder) | scharfe Menüs in 4K | klein bis mittel |
+| A7 | **Himmel und Wasser-Texturen** | Stimmung | klein |
+
+## Teil B — FX (Partikel, Explosionen)
+| # | Vorhaben | Stand |
+|---|---|---|
+| B1 | Glühen (Bloom) | fertig, Feinschliff offen |
+| B2 | Weiche Partikel | fertig |
+| B3 | Druckwellen (ViewShake-Auslöser) | fertig (`8a7fc858bd`), Urteil im Spiel offen |
+| B4 | **Hitzeflimmern** über Feuer, Abgasen, Explosionen | offen; Auslöser: Partikelsysteme mit Feuer-Texturen oder FX-Listen; Verzerrung wie B3 |
+| B5 | **Schuss-Rauch** (Nutzerwunsch 2026-12-15) | offen; neue Partikelsysteme an Mündungsfeuern, nur Darstellung |
+| B6 | **Licht von Explosionen** (LightPulse 65× → echtes Punktlicht pro Pixel auf Boden und Einheiten) | hängt an C1 |
+| B7 | **Funken/Trümmer mit Glühen**, längere Glut nach Explosionen | Daten (ParticleSystem.ini) + B1 |
+| B8 | **Bessere Brand-/Einschlagspuren** (TerrainScorch 47×, `EXScorch01.tga`) | HD-Textur + weicher Rand |
+
+## Teil C — Licht, Schatten, Bild
+| # | Vorhaben | aus Grafik-3b |
+|---|---|---|
+| C1 | Dynamisches Licht pro Pixel | Schritt 4 (geplant) |
+| C2 | Schattenkarten (weiche Schatten) | Schritt 5 (geplant) |
+| C3 | Umgebungsverdeckung (SSAO), Farbgebung, Schärfe | Schritt 6 (geplant) |
+| C4 | Wasser: Spiegelung, Brechung, Schaum | Schritt 7 (geplant) |
+| C5 | Kantenglättung als Standard (MSAA/FXAA) | Roadmap-Wunsch |
+| C6 | Grafikmenü mit allen Schaltern | Schritt 8 (geplant) |
+
+## Vorschlag Reihenfolge (größter sichtbarer Gewinn zuerst)
+1. **A2 Effekttexturen HD** + **B4 Hitzeflimmern** + **B5 Schuss-Rauch** — Explosionen sind das, was der Nutzer am meisten mag („Die Raketen sehen richtig geil aus“).
+2. **C1 Licht pro Pixel** → danach **B6** Explosionslicht.
+3. **A1 Modelltexturen HD** (zuerst Gebäude der Fraktionen, dann Fahrzeuge).
+4. **C2 Schattenkarten**, **C3 SSAO/Farbe**.
+5. **A3/A4 Normal- und Emissiv-Karten**.
+6. **C4 Wasser**, **A6 UI**, **C6 Grafikmenü**.
+7. **A5 Modelle** nur gezielt, nach Absprache.
+
+## Regeln für alles
+- Nur Darstellung; Spiellogik und Modelldaten, die die Logik liest (Knochen, Kollision), bleiben unverändert.
+- Jeder Effekt einzeln abschaltbar; alles aus = pixelgleich mit `dx11`.
+- Neue Daten als eigene `.big` neben den Originalen; fehlen sie, gilt das Original.
+- Jeder Download nur mit OK des Nutzers (Datei, Quelle, Größe, SHA256).
