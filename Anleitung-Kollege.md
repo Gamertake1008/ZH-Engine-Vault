@@ -59,5 +59,5 @@ Wir haben **keine Spieldateien verändert** — alle Änderungen stecken im Code
 
 **Zweig:** `kollege/effekte-hd`. **Fürs Launcher-Paket:** die .big muss dann in jeden Release-Ordner (wie `TerrainHDZH.big`, siehe [[Anleitung-Veroeffentlichen]]).
 
-**Nicht anfassen (Haupt-PC arbeitet daran):** Partikel-Zeichnen und weiche Partikel (`Set_Soft_Particles`, `applySoft`). Dort wird gerade untersucht, warum Raketen-Einschläge an Boden und Gebäuden keine Explosion mehr zeigen (Nutzer 2026-12-16).
+**Weiche Partikel:** Seit `dx11` `f6bd15e6f` blenden sie je nach Partikelgröße aus (Raketen-Einschläge waren unsichtbar, [[Plan/Grafik-3b]] Schritt 3). Vor dem Zusammenführen `kollege/effekte-hd` auf den neuen `dx11` bringen. **Tipp für die Bildvergleiche:** `-captureFastForward` spult bis 10 s vor das erste Bild vor (20 s statt 4 min); nur Läufe mit dem Schalter untereinander vergleichen ([[Technik-Fallen]]).
 - Regeln wie immer ([[CLAUDE]]): erst messen, Determinismus ist heilig, Test-Patches nie einchecken (auch nicht in verteilte Builds), Spiele nur mit `-mute` (nie `-noaudio`) und nie hängen lassen, vor jedem Push `git pull`, nach jedem Schritt Vault und [[Plan/Roadmap]] nachführen.
