@@ -111,3 +111,10 @@ Der Atlas ist doppelt so groß und 32 Bit statt 16 Bit (A1R5G5B5), mit einer Mip
 **Offen:**
 - Die HD-Texturen (215 MB) sind noch nicht im Launcher-Paket. Zum Testen liegen sie in `Desktop\game\Art\TerrainHD`, einem neuen Ordner (nur dort, nichts überschrieben). Möglich wäre eine eigene .big.
 - Nutzer-Urteil in 4K steht noch aus.
+
+**HD-Texturen als .big (2026-12-16):** Der Nutzer wollte eine eigene .big. Die Datei heißt `TerrainHDZH.big`, enthält 382 Dateien unter `Art\TerrainHD\` und ist 223.416.612 Bytes groß.
+- SHA256 `5c635a244769ac29728b117a0f01f832a890f3ce3dd69c9b642aa051434d4f6e`.
+- Gebaut mit `scripts/renderer/terrainhd/bigpack.py`. Das Original liegt in `D:\ZH-Messung\3b\TerrainHDZH.big`.
+- Zum Testen liegt sie in `Desktop\game`. Den losen Ordner `Art\TerrainHD` habe ich wieder entfernt.
+- Das Bild in 4K ist pixelgleich mit dem aus den losen Dateien.
+- **Fürs Launcher-Paket:** `TerrainHDZH.big` neben die exe ins Spielverzeichnis legen. Fehlt sie, nimmt das Spiel automatisch die Originale.
