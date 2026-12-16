@@ -30,3 +30,10 @@ Wunsch des Nutzers 2026-12-16: Die Atomrakete des Nuklear-Generals (Tsing Shi Ta
 
 ## Offen
 - 3D-Modell vom Haupt-PC (Name der W3D-Datei und Animationen für Öffnen/Abschuss mitteilen).
+
+## Stand Code (Kollege 2026-12-16, Zweig `kollege/mirv` `59c5d80e6`, gepusht, Basis `kollege/fahr-ki` = Build 30)
+- **Fertig, gebaut:** `OCLSpecialPower` kennt `MirvTargets`, `MirvRadius`, `MirvOCL` (INI). Abschuss: erst die Neben-OCLs, dann das Haupt-OCL. Nebenziele = geklickte Punkte (auf `MirvRadius` begrenzt); fehlen welche (KI, Skript, altes Spiel), nimmt die Logik die teuersten gegnerischen Gebäude im Umkreis (feste Reihenfolge, Mindestabstand 0,3 × Radius), sonst Punkte auf einem Kreis → **KI-Zielwahl damit erledigt**.
+- Netzwerk: `MSG_DO_SPECIAL_POWER_AT_LOCATION` hängt die Nebenziele als weitere Orts-Argumente an; `GameLogicDispatch` liest sie (nur Orts-Argumente nach dem Quellobjekt) und reicht sie über `OCLSpecialPower::setPendingExtraTargets` weiter.
+- Zielen: `CommandXlat` sammelt Hauptziel + Nebenziele (Klick außerhalb des Radius wird ignoriert), der Zielmodus bleibt bis zum letzten Klick an; Verlassen des Zielmodus (`InGameUI::setGUICommand`) vergisst die Klicks = **Abbruch feuert nichts**.
+- Geprüft: ohne MIRV-Daten Logik-Prüfsummen aller 10 Prüf-Replays gleich wie Build 30.
+- **Offen (Reihenfolge):** Daten für den Nuklear-General (Silo +50 %, 7 min, höchstens 1, Haupt-OCL 125 %, Neben-OCL ⅓, Texte „Skyfire Protocol“); Markierung der gewählten Punkte beim Zielen; EMP-Ring 1,5× nur Fahrzeuge/Gebäude 4 s; Strahlung 1,5× lang, eigene Einheiten abgeschirmt; sichtbare Teilung der Rakete; Computerstimme + Töne; Modell vom Haupt-PC einsetzen; Test im Gefecht.
