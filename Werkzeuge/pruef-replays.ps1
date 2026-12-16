@@ -2,8 +2,9 @@
 # jedes Replay -headless -replay ... -ignoreReplaySyncErrors, Schluessel = erste 8 Hex-Ziffern des SHA-256 ueber
 # alle "InGame:"-Kennzahlen (wie messung1-pruefen.ps1). Gut = Exit 0, bis zum Ende gespielt, Schluessel = Referenz.
 # Die Replays muessen in <Dokumente>\Command and Conquer Generals Zero Hour Data\Replays\pruefluecken liegen.
-#   pruef-replays.ps1 -Exe <generalszh.exe> -Daten <Spielordner mit den Original-Daten> [-Parallel 4] [-Ausgabe <ordner>]
-param([Parameter(Mandatory)] [string] $Exe, [Parameter(Mandatory)] [string] $Daten, [int] $Parallel = 4, [string] $Ausgabe = $env:TEMP)
+#   pruef-replays.ps1 -Exe <generalszh.exe> -Daten <Spielordner mit den Original-Daten> [-Parallel 4] [-Ausgabe <ordner>] [-Mod <ordner>]
+# -Mod <ordner>: laedt die .big dieses Ordners zusaetzlich (wie der Launcher, z. B. JudgementDaten.big).
+param([Parameter(Mandatory)] [string] $Exe, [Parameter(Mandatory)] [string] $Daten, [int] $Parallel = 4, [string] $Ausgabe = $env:TEMP, [string] $Mod = '')
 $ErrorActionPreference = 'Stop'
 # Referenz je PC (die Kennzahlen haengen an den Spieldaten; Ursache des Unterschieds nicht geklaert, vermutlich
 # deutsche gegen englische Daten). Gemessen mit -Daten = Spielordner des Judgement-Launchers (englische Steam-Daten).
@@ -22,7 +23,9 @@ while ($offen.Count -gt 0 -or $laufend.Count -gt 0) {
     while ($offen.Count -gt 0 -and $laufend.Count -lt $Parallel) {
         $name = $offen.Dequeue()
         $out = Join-Path $Ausgabe "pruef-$name.txt"
-        $p = Start-Process -FilePath $Exe -ArgumentList @('-setCwd', "`"$Daten`"", '-headless', '-replay', "pruefluecken/$name.rep", '-ignoreReplaySyncErrors') `
+        $argumente = @('-setCwd', "`"$Daten`"", '-headless', '-replay', "pruefluecken/$name.rep", '-ignoreReplaySyncErrors')
+        if ($Mod) { $argumente += @('-mod', "`"$Mod`"") }
+        $p = Start-Process -FilePath $Exe -ArgumentList $argumente `
              -WorkingDirectory $exeDir -RedirectStandardOutput $out -PassThru -WindowStyle Hidden
         $null = $p.Handle
         $laufend += [pscustomobject]@{ Name = $name; P = $p; Out = $out; Start = Get-Date }
