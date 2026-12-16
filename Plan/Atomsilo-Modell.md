@@ -20,3 +20,14 @@ Quelle: `C:\Users\tanki\Downloads\MIRV_Silo_Complex.glb` (three.js-Export, 451 K
 3. Modell zuschneiden auf die Plattform, auf die alte Größe skalieren, Teamfarbe, Schadensstufen, Trümmer.
 4. INI nur für den Atom-General: Modell-Zustände, Luke-Zustände, Effekte, Ton, Geometrie.
 5. Test-exe für den Nutzer; danach Logik-Messung und Doku.
+
+## Stand 2026-12-16 spät (angehalten auf Wunsch des Nutzers)
+
+- Werkzeuge fertig und hochgeladen in haupt/glut 20746c441 (scripts/models: w3dlib, gltf, pngtga, mirv_silo).
+- mirv_silo.py baut 9 Modelle (JGMIRV, _A2, _A3, je D und E) und 8 Texturen. Der Schacht wird
+  über die Sortierstufen nach dem Gelände gezeichnet (Wand Stufe 3 mit Tiefentest ALWAYS, Deko 2, Rest 1).
+  Im Spiel ist das noch NICHT geprüft.
+- Offen: judgement_big.py um Binär-Dateien (Art\W3D, Art\Textures) und den Ersatz des Silo-Blocks
+  in Data\INI\Object\NukeGeneral.ini erweitern; GLB dauerhaft ablegen (liegt nur in Downloads);
+  INI-Block (Modelle, Knochen, Hitbox, Effekte, Luken-Ton); erster Test im Spiel.
+- Im Spiel ist noch nichts davon, dx11 bleibt fe96be034.
