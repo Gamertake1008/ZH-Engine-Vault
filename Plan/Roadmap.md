@@ -14,7 +14,7 @@ Basis: Vanilla Zero Hour + eigene Engine (Fork TheSuperHackers). Siehe [[Entsche
 - **Verteilt (2026-12-16):** Kanal `stable` Build 8, Kanal `test` Build 9 = Version `0.1.3-5e73b39f8`: x64 aus `kollege/grafik-3b` `5e73b39f8` (= `dx11` `8e1b2eb82` + Bloom + Glühen), mit Launcher-Sperre, Launcher 0.0.2. Hochgeladen vom Haupt-PC, weil das Cloudflare-Token des Kollegen nur lesen darf (es braucht „Workers Scripts: Edit“). Wie man veröffentlicht: [[Anleitung-Veroeffentlichen]]. **LAN-Beitritt zwischen zwei PCs mit dem Launcher funktioniert** (Nutzer 2026-12-16).
 - **Offen:**
   - Die neueren Schritte auf `kollege/grafik-3b` (weiche Partikel, Bodentexturen, HD-Boden mit `TerrainHDZH.big`, Druckwellen) sind noch nicht in `dx11`.
-  - `kollege/spitzen` `adfd33801`: Verhalten geändert (Nutzer „1 mit 3“), Commits noch „WIP“, Abnahme im Spiel durch den Nutzer offen, `messung1` hat mehr Takte über 50 ms.
+  - `kollege/spitzen` `adfd33801`: Verhalten geändert (Nutzer „1 mit 3“). **Vom Nutzer abgenommen** (2026-12-16: „funktioniert, passt so“). Vor dem Merge in `dx11`: Kollege fasst die „WIP“-Commits sauber zusammen, neue Referenz-Kennzahlen für die Prüf-Replays (altes Verhalten nur noch im Vergleichsbau mit den Schaltern auf 1); offen bleibt `messung1` mit mehr Takten über 50 ms.
   - Referenzbilder auf AMD; `messung1-neu` ohne `-ignoreReplaySyncErrors` (liegt nur beim Kollegen).
   - Kollege braucht für eigenes Hochladen ein Token mit Schreibrecht.
 - **Launcher:** nur der eigene Launcher des Nutzers (Judgement-Launcher, [[Plan/Launcher]]). Der Launcher des Kollegen (`kollege/launcher`) wird nicht verwendet.
