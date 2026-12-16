@@ -99,7 +99,7 @@ Textur-Präfixe in `Art/Textures` (Hinweis auf Inhalt, ungeprüft): `cb` 3302 (Z
 |---|---|---|
 | Kanonen-Texturen (Strahl, Funken, Flares) | Kollege, [[Anleitung-Kollege]] Aufgabe 45 | offen |
 | **Glühender Boden + Plasma-Spur** (ein System) | Haupt-PC | gebaut auf Zweig `haupt/bodenglut` 681407ce6, **noch nicht in dx11**: wartet auf Abnahme des Nutzers mit echter Kanone |
-| Linsenreflex (PostEffects, neben dem Glow) | Haupt-PC | offen |
+| **Linsenreflex** (PostEffects, neben dem Glow) | Haupt-PC | gebaut auf `haupt/bodenglut` bf48a96c5, wartet wie der Boden auf Abnahme |
 | Trümmer/Staub (D2), Glut-Funken (D3) | Haupt-PC | offen |
 
 **Glühender Boden (`W3DGroundGlow`, Core/GameEngineDevice):**
@@ -109,6 +109,12 @@ Textur-Präfixe in `Art/Textures` (Hinweis auf Inhalt, ungeprüft): `cb` 3302 (Z
 - Schalter: Options.ini `GroundGlow`, `-groundGlow` / `-noGroundGlow` (Standard an).
 - Geprüft: an und aus 16/16 pixelgleich mit dx11 4097e9cd6 (Szenen ohne Kanone), Replays 10/10; volle Probe-Bahn ≈ 0,1 ms CPU pro Bild, leer 0,2 µs.
 - **Test ohne Kanonen-Replay:** Test-Patch `glow-test-apply.py` (Scratchpad, nie committen) legt per `ZH_TEST_GLOW=<Frame>` eine künstliche Bahn durch die Bildmitte; Aufnahmen bei emp-patriot ab 3000, lights-out ab 600. Ein echtes Replay mit Kanone fehlt noch (Nutzer oder Kollege `superwaffen.rep`).
+
+**Linsenreflex (`W3DView::addLensFlare`, `PostEffects.hlsl` `lensFlares`):**
+- Die Kanone meldet pro Frame den Einschlagpunkt (Stärke = Strahlbreite); W3DView verfolgt bis zu 4 Lichter (ein: 8, aus: 12 Frames, Flackern nach Logik-Frame, aus, sobald das Licht das Bild verlässt). Gezeichnet im Composite: dünner Streifen + Saum waagerecht, Lichthof, 3 Geisterbilder durch die Bildmitte; Größen in Bildhöhen.
+- **Verworfen:** Streifen aus dem Leuchtbild (Helligkeitsschwelle) — dann streifen auch große Explosionen und Mündungsfeuer grell über das Bild; Helligkeit trennt die Kanone nicht davon.
+- Schalter: `LensFlare`, `-lensFlare`/`-noLensFlare`, `-lensFlareStrength <Prozent>`. Geprüft: 16/16 pixelgleich, Replays 10/10.
+- **Kanonen-Replays** `superwaffen.rep` / `superwaffen-nah.rep` (Nutzer 2026-12-16, in `pruefluecken`) spielen auf der Nutzerkarte `sandbox lite`, die auf dem Haupt-PC fehlt — ohne sie lädt das Replay nicht.
 
 **Regeln:** nur Grafik — Objekt-Erzeugung (OCL), Waffen, Schaden und alles, was die Logik liest, bleibt unverändert; neue Partikel nur mit Client-Zufall; jedes Teil einzeln abschaltbar, alles aus = pixelgleich.
 
