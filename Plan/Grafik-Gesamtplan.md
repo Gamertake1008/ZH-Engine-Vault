@@ -68,7 +68,7 @@ Textur-Präfixe in `Art/Textures` (Hinweis auf Inhalt, ungeprüft): `cb` 3302 (Z
 
 **Reihenfolge:** D1 → D2/D3 → D4 → Probe D5.
 
-### D1 Trefferspuren (fertig 2026-12-16, `dx11` `b6cb75f80`)
+### D1 Trefferspuren (fertig 2026-12-16, `dx11` `b6cb75f80`, Risse `34ae305d4`)
 **Was man sieht:** An der Trefferstelle Ruß (fleckig, ausgefranster Rand), ein paar helle Flecken abgeplatzter Putz (grauer Beton) und dünne Risse. Die Spielerfarbe bleibt, nur in den Putzflecken wird sie grau. Bilder: acht-farben-2 10.800 (Kommandozentrale nach vielen Treffern), messung1 16.200.
 **Schalter:** `Options.ini` `DamageMarks` (yes/no), `-damageMarks`, `-noDamageMarks`, Standard an (`TheGlobalData->m_useDamageMarks`).
 **Aufbau:**
@@ -81,7 +81,8 @@ Textur-Präfixe in `Art/Textures` (Hinweis auf Inhalt, ungeprüft): `cb` 3302 (Z
 - Zwei Läufe gleich (an/an, aus/aus je 3/3), Prüf-Replays headless 10/10.
 - **Mit Grafik** (dort läuft der Haken): an gegen aus gleiche Prüfsummen bis zum Aufnahmebild, acht-farben-2 119, tournament-city 132, messung1 180.
 - Bildrate acht-farben-2 10.250–11.000 (Basis mit Spuren im Bild), `-fps 999`, je 3 Läufe allein: an 127/127/119, aus 109/122/136 — im Rauschen. Diese Szene begrenzt die Logik (Aufnahme-Modus rechnet je Bild einen Logik-Schritt), nicht die Grafikkarte; der Shader-Zweig läuft nur auf Meshes mit Spuren. Gemessen mit lokalem Test-Patch (`ZH_TEST_FPSLOG`, `m_averageFPS` je Sekunde in eine Datei), nicht eingecheckt.
-**Befund unterwegs:** Die erste Fassung war viel zu stark (nach vielen Treffern das ganze Gebäude mit Mauermuster überzogen, Spielerfarbe grau), die zweite kaum sichtbar; die dritte ist die eingebaute. Feineinstellung nach Nutzer-Urteil.
+**Befund unterwegs:** Die erste Fassung war viel zu stark (nach vielen Treffern das ganze Gebäude mit Mauermuster überzogen, Spielerfarbe grau), die zweite kaum sichtbar; die dritte ist die eingebaute. Nutzer: „passt“, nur die Risse sah man nicht.
+**Risse (`34ae305d4`):** Risse aus Rauschen sind weiche, wurmige Formen (wirkten wie Dreck), egal wie breit. Jetzt **Zellkanten (Voronoi)** im Weltraum, Zellen etwa 4,5 Einheiten (`damageCellEdge`, 27 Nachbarzellen): gerade, kantige, verzweigte Linien, etwa 2 Pixel breit, fast schwarz mit heller Bruchkante, nach dem Ruß, nur in Teilen der Spur (Rauschmaske) und zur Mitte hin. Mit 2,5er-Zellen und ohne Maske war es ein Netz über das ganze Gebäude. Geprüft: aus gegen `dx11` 10/10 pixelgleich, Prüf-Replays 10/10, Bildrate 1920×1080 je 3 Läufe an 120/116/115, aus 131/115/111 — im Rauschen (auch hier begrenzt die Logik).
 **Prüfungen je Schritt:** Schalter aus = pixelgleich mit vorher (Aufnahmen mit `-captureFastForward`), zwei Läufe gleich, Prüf-Replays 10/10 (beweist: Logik unberührt), Bildrate in einem großen Gefecht vorher/nachher, Bilder vorher/nachher für den Nutzer.
 
 ## Vorschlag Reihenfolge (größter sichtbarer Gewinn zuerst)
