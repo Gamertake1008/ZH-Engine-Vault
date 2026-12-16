@@ -36,5 +36,8 @@ Stand 2026-12-16, Engine `dx11` `0b49159b7`.
 - Die Textur liegt in `EffectsHDZH.big`: `Art/EffectsHD/JGFlameExplo.dds` (Flamme 45 %), `Art/Textures/JGFlameExplo.dds` (Original, für HD aus). Werkzeug: `aufwerten_dds.py … "EXexplo03=fire_darker>JGFlameExplo"`. Damit bekommt `EXexplo03` für alle anderen Explosionen (auch die Atombombe) wieder die kräftige Fassung aus Build 22. Muster für eigene Superwaffen-Texturen.
 - Mit HD aus: flammenpanzer 3750 586 Pixel um 1 Stufe anders als ohne Datei (Original-DDS aus Generals `Textures.big` statt der Zero-Hour-Textur), mit dem Auge nicht zu sehen.
 
+## Superwaffen (Kollege 2026-12-16, `d5612abe58`)
+- `ParticleSystem/Superwaffen.ini`: `NukeMushroomRing`, `ParticleUplinkCannon_Fire`, `ParticleUplinkCannon_Magma`, `ScudMissleExplosion` → `JGSWFire.tga` (EXexplo03 `fire`); `NukeMushroomExplosion`, `ScudMissleExplosionTrail` (eingefärbt) → `JGSWFireS.tga` (`fire_structure`); `NukeMushroomCloudRing`, `NukeMushroomStem`, `NukeShockwave`, `NukeShockwaveInverted` → `JGSWCloud.tga` (EXCloud01 `smoke`); `ScudMissleExplosionTrailSmoke`, `ScudMissleSmoke` → `JGSWSmoke.tga` (EXSmokNew1 `smoke`). Die Systeme gehören nur zu `FX_Nuke`, `SupW_FX_Nuke`, `WeaponFX_CINEConvoyNuke`, Scud-Sturm und Partikelkanone.
+
 ## Werkzeuge
 - `Werkzeuge/pruef-replays.ps1 -Mod <ordner>` lädt die .big mit.
