@@ -125,6 +125,15 @@ Nutzer 2026-12-08: „Ja, vorziehen“ ([[Entscheidungen]]). Erst wenn Etappe 3 
   - Die bestehenden Einzelschalter (Schatten 2D/3D, Wolken, Lichtkarte, weiches Wasser, Hitze, Verdeckung, Bäume, Partikel, Texturen) werden übernommen.
 - [ ] Neue Effekte (inspiriert von Contra, selbst gebaut)
   - [ ] **Schuss-Rauch** (Nutzerwunsch 2026-12-15): Waffen hinterlassen beim Schießen sichtbaren Rauch (Mündung, Panzer- und Artillerie-Abschuss). Nur Darstellung über Partikel auf der Client-Seite, die Spiellogik bleibt unberührt (Prüf-Replays ohne Mismatch), abschaltbar über die Partikelqualität. Selbst gebaut, nichts aus Contra übernommen. Noch nicht zerlegt: zuerst nachsehen, welche Waffen heute schon `FireFX`/`FireOCL` mit Rauch haben.
+- [ ] **Gesamtplan Texturen/Grafik** (Nutzer 2026-12-16, Entwurf vom Kollegen, noch nicht abgestimmt): [[Plan/Grafik-Gesamtplan]]
+  - Schon fertig (Zweig `kollege/grafik-3b`): [x] Glühen · [x] weiche Partikel · [x] anisotrope Filterung als Standard · [x] Bodenabwandlung · [x] HD-Boden (`TerrainHDZH.big`) · [x] Druckwellen
+  - [ ] 1. Effekttexturen HD (81 Partikeltexturen, zuerst die 12 häufigsten) + Hitzeflimmern + Schuss-Rauch
+  - [ ] 2. Licht pro Pixel, danach Licht von Explosionen (65 LightPulse-Auslöser)
+  - [ ] 3. Modelltexturen HD (6770 Texturen, zuerst Gebäude der Fraktionen, dann Fahrzeuge), eigene `.big`
+  - [ ] 4. Weiche Schatten (Schattenkarten), Umgebungsverdeckung, Farbgebung
+  - [ ] 5. Normal-, Glanz- und Leucht-Karten für Gebäude und Fahrzeuge
+  - [ ] 6. Wasser, Oberfläche (UI) in HD, Grafikmenü
+  - [ ] 7. Modelle überarbeiten, nur gezielt nach Absprache
 
 ## Etappe 4 — 64 Bit
 **Vorarbeit macht der Kollege** auf `kollege/x64`, parallel zu DirectX 11 (Nutzer 2026-12-08): erst Ton (Ersatz für Miles), dann Videos (FFmpeg), Code 64-Bit-fest, x64-Build vorbereiten. Die 64-Bit-exe selbst erst nach Etappe 3.
