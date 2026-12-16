@@ -52,6 +52,8 @@ cmake --build build\win64 --config Release --target z_generals
 Die Meldung `-- generalszh starts only through the Judgement launcher` muss beim cmake-Schritt kommen. Eine exe ohne Sperre lehnt `release` ab. Vorher wie immer: `git pull`, und nur veröffentlichen, was committet und gepusht ist (die Versionsnummer nennt den Commit).
 
 ### 2. Veröffentlichen
+**Eigene Spieldaten:** Jede `.big` im Release-Ordner geht mit (zum Beispiel `TerrainHDZH.big`, der HD-Boden). Der Launcher (ab 0.0.3) startet das Spiel dann mit `-mod <Versionsordner>`, und das Spiel lädt sie zusätzlich zu den Originalen. Hat die laufende Version eine `.big`, die jetzt im Release-Ordner fehlt, bricht `release` ab, damit sie nicht aus Versehen verschwindet.
+
 Im Ordner `judgement-launcher\server`:
 ```
 node publish.mjs release C:\…\ZH-Engine\build\win64\GeneralsMD\Release beide 0.1.3-<commit>
