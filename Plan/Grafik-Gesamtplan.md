@@ -85,6 +85,17 @@ Textur-Präfixe in `Art/Textures` (Hinweis auf Inhalt, ungeprüft): `cb` 3302 (Z
 **Risse (`34ae305d4`):** Risse aus Rauschen sind weiche, wurmige Formen (wirkten wie Dreck), egal wie breit. Jetzt **Zellkanten (Voronoi)** im Weltraum, Zellen etwa 4,5 Einheiten (`damageCellEdge`, 27 Nachbarzellen): gerade, kantige, verzweigte Linien, etwa 2 Pixel breit, fast schwarz mit heller Bruchkante, nach dem Ruß, nur in Teilen der Spur (Rauschmaske) und zur Mitte hin. Mit 2,5er-Zellen und ohne Maske war es ein Netz über das ganze Gebäude. Geprüft: aus gegen `dx11` 10/10 pixelgleich, Prüf-Replays 10/10, Bildrate 1920×1080 je 3 Läufe an 120/116/115, aus 131/115/111 — im Rauschen (auch hier begrenzt die Logik).
 **Prüfungen je Schritt:** Schalter aus = pixelgleich mit vorher (Aufnahmen mit `-captureFastForward`), zwei Läufe gleich, Prüf-Replays 10/10 (beweist: Logik unberührt), Bildrate in einem großen Gefecht vorher/nachher, Bilder vorher/nachher für den Nutzer.
 
+## Teil E — Partikelkanone wie im Video (Nutzer 2026-12-16)
+**Vorbild:** Video „Generals Evolution – Helix-Angriff vs. Partikelkanone“ (beim Nutzer in `Downloads\Video`). Generals Evolution ist eine fremde Mod in einer anderen Engine: **nichts übernehmen** (keine Dateien, kein Code), nur das Aussehen selbst nachbauen. Nutzer: „das sieht geisteskrank gut aus“.
+**Zerlegt (aus Einzelbildern):** greller Strahlkern mit breitem blauem Leuchten; waagerechte Lichtstreifen über das Bild; beim Einschlag wird die ganze Umgebung blau angestrahlt; blaue Plasma-Spur am Boden entlang des Strahlwegs; orange Explosionen an getroffenen Gebäuden; viele fliegende Trümmer und Funken; danach glühend verbrannter Boden mit brennenden Resten und Brandringen.
+
+| Stufe | Inhalt | Hängt an |
+|---|---|---|
+| **E1** (gestartet 2026-12-16, Nutzer „Ja, Stufe 1 starten“) | Strahl (Kern, Leuchten), Linsenreflex, Plasma-Spur, glühender Boden; Trümmer/Glut über D2/D3 | eigene Texturen, Partikel-INI in `JudgementDaten.big`, Zeichencode |
+| E2 | Einschlag beleuchtet die Umgebung (blaues Licht auf Boden und Gebäuden) | C1 Licht pro Pixel, B6 Explosionslicht |
+
+**Regeln:** nur Grafik — Objekt-Erzeugung (OCL), Waffen, Schaden und alles, was die Logik liest, bleibt unverändert; neue Partikel nur mit Client-Zufall; jedes Teil einzeln abschaltbar, alles aus = pixelgleich.
+
 ## Vorschlag Reihenfolge (größter sichtbarer Gewinn zuerst)
 1. **A2 Effekttexturen HD** + **B4 Hitzeflimmern** + **B5 Schuss-Rauch** — Explosionen sind das, was der Nutzer am meisten mag („Die Raketen sehen richtig geil aus“).
 2. **C1 Licht pro Pixel** → danach **B6** Explosionslicht.
