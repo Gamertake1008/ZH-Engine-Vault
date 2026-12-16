@@ -1,15 +1,24 @@
-# Roadmap (Stand 2026-12-15)
+# Roadmap (Stand 2026-12-16)
 
 Basis: Vanilla Zero Hour + eigene Engine (Fork TheSuperHackers). Siehe [[Entscheidungen]], [[Plan/Hauptziele]].
-**Reihenfolge laut Nutzer: erst DirectX 11, dann sichtbare Grafik-Verbesserungen (Etappe 3b, vorgezogen am 2026-12-08), dann 64 Bit, danach Pathfinding.** Tatsächlich ging es nach DirectX 11 auf Wunsch des Nutzers mit 64 Bit und Logik weiter (2026-12-14: „jetzt gehen wir die Logik an“); Etappe 3b wartet.
+**Reihenfolge laut Nutzer: erst DirectX 11, dann sichtbare Grafik-Verbesserungen (Etappe 3b, vorgezogen am 2026-12-08), dann 64 Bit, danach Pathfinding.** Tatsächlich ging es nach DirectX 11 auf Wunsch des Nutzers mit 64 Bit und Logik weiter (2026-12-14: „jetzt gehen wir die Logik an“); beides ist seit 2026-12-15 in `dx11`. Seit 2026-12-15 läuft Etappe 3b (Kollege).
 
-## Wer arbeitet gerade woran (Stand 2026-12-15)
-- **Die Übergabe an den Kollegen ist beendet** (galt bis 2026-12-15, 21 Uhr). Der Haupt-PC ist zurück; wer was macht, wird neu abgesprochen und hier eingetragen.
-- **Auf `dx11` (`d2fed7ee8`, 2026-12-15 spät, Nutzer „ja, mach das“ / „ja, mergen“):** Etappe 3 fertig, D3D8 gelöscht; gemergt `kollege/x64` (`e1eb1b2da`), `kollege/logik-3` mit logik-1/2 (`2aaed0846`), `kollege/fps-kamera` mit `acc8956df` (`c4f74ae79`; `-fps`/`-noFPSLimit` in jedem Build, Spieltempo von der Bildrate getrennt, Netzwerkspiele Logik fest 30); `kollege/lan-version` (`5cf255d0f`: Beitritt nur mit gleicher exe- und INI-Prüfsumme, keine wiederholten Anfragen nach Ablehnung) und `kollege/joinlan` (`d2fed7ee8`: `-joinLAN <IPv4>`, getestet bis zur Beitrittsanfrage: Lobby → Direktverbindung → eine Meldung „Connection timed out“ bei fehlendem Gastgeber); dazu die Launcher-Sperre (`422f0ab57`). **Geprüft auf dem Haupt-PC** mit [[Werkzeuge/pruef-replays.ps1]]: 10 Prüf-Replays, Kennzahlen vor dem Merge = nach dem Merge = mit fps-kamera = mit lan-version/joinlan, x86 = x64 (je 20/20). Die Kennzahlen weichen von der Tabelle des Kollegen ab (andere Spieldaten, vermutlich deutsch/englisch, nicht geklärt); die Referenz des Haupt-PCs steht im Skript. Offen: Referenzbilder auf AMD; `messung1-neu` ohne `-ignoreReplaySyncErrors` (liegt nur beim Kollegen).
-- **Noch nicht in `dx11`:**
+## Wer arbeitet gerade woran (Stand 2026-12-16)
+- **Haupt-PC:** Launcher, Verteilen, Fehlerbehebung aus dem Spielen (zuletzt Ton-Absturz). **Kollege:** Etappe 3b Grafik auf `kollege/grafik-3b` ([[Plan/Grafik-3b]]).
+- **Auf `dx11` (`8e1b2eb82`):** Etappe 3 fertig, D3D8 gelöscht; dazu gemergt (2026-12-15, Nutzer „ja, mach das“ / „ja, mergen“):
+  - `kollege/x64` (`e1eb1b2da`), `kollege/logik-3` mit logik-1/2 (`2aaed0846`)
+  - `kollege/fps-kamera` (`c4f74ae79`): `-fps`/`-noFPSLimit` in jedem Build, Spieltempo von der Bildrate getrennt, Netzwerkspiele Logik fest 30, Regler Kamerahöhe
+  - `kollege/lan-version` (`5cf255d0f`): Beitritt nur mit gleicher exe- und INI-Prüfsumme; `kollege/joinlan` (`d2fed7ee8`): `-joinLAN <IPv4>`
+  - Launcher-Sperre (`422f0ab57`); Ton-Absturz-Fix (`8e1b2eb82`): OpenAL-Ende-Rückrufe laufen auf dem Spiel-Thread statt ungesperrt im Ton-Thread (Wettlauf mit geteilten Umgebungsgeräuschen, Absturz beim Nutzer in `playSample3D`). Miles-x86 hat denselben Wettlauf aus dem Original.
+  - **Geprüft** mit [[Werkzeuge/pruef-replays.ps1]] (10 Prüf-Replays, Referenz des Haupt-PCs): bis `d2fed7ee8` x86 = x64, je 20/20. Die Kennzahlen weichen von der Tabelle des Kollegen ab (andere Spieldaten, nicht geklärt).
+- **Verteilt (2026-12-16):** Kanal `stable` Build 8, Kanal `test` Build 9 = Version `0.1.3-5e73b39f8`: x64 aus `kollege/grafik-3b` `5e73b39f8` (= `dx11` `8e1b2eb82` + Bloom + Glühen), mit Launcher-Sperre, Launcher 0.0.2. Hochgeladen vom Haupt-PC, weil das Cloudflare-Token des Kollegen nur lesen darf (es braucht „Workers Scripts: Edit“). Wie man veröffentlicht: [[Anleitung-Veroeffentlichen]].
+- **Offen:**
+  - Replay-Prüfung für `8e1b2eb82` auf dem Haupt-PC nachholen (für den Ton-Fix abgebrochen; der Kollege hat mit dem Glühen-Stand geprüft).
+  - Echter LAN-Beitritt zwischen zwei PCs mit dem Launcher.
+  - `kollege/grafik-3b` ist noch nicht in `dx11` (weitere Schritte laufen dort).
   - `kollege/spitzen` `adfd33801`: Verhalten geändert (Nutzer „1 mit 3“), Commits noch „WIP“, Abnahme im Spiel durch den Nutzer offen, `messung1` hat mehr Takte über 50 ms.
-- **Verteilt (2026-12-15):** Judgement-Server, Kanal `stable` Build 6 und Kanal `test` Build 7 = x64 aus `dx11` `8e1b2eb82` (Absturz-Fix Ton: OpenAL-Ende-Rückrufe laufen auf dem Spiel-Thread statt ungesperrt im Ton-Thread; Wettlauf mit geteilten Umgebungsgeräuschen von Objekten, Absturz beim Nutzer 2026-12-15 in `playSample3D`; mit Zähler im Spiel geprüft, Replay-Prüfung auf Wunsch des Nutzers abgebrochen und noch nachzuholen; Miles-x86 hat denselben Wettlauf aus dem Original) mit Launcher-Sperre + Launcher 0.0.2 ([[Plan/Launcher]]). Offen: echter LAN-Beitritt zwischen zwei PCs mit dem Launcher.
-- **Etappe 3b (Kollege, ab 2026-12-15, Nutzer „Grundlage, dann Glühen“):** Zweig `kollege/grafik-3b` von `dx11`, Plan und Stand in [[Plan/Grafik-3b]]. Läuft: Schritt 1 Grundlage (Nachbearbeitung, Schalter), danach Schritt 2 Glühen.
+  - Referenzbilder auf AMD; `messung1-neu` ohne `-ignoreReplaySyncErrors` (liegt nur beim Kollegen).
+  - Kollege braucht für eigenes Hochladen ein Token mit Schreibrecht.
 - **Launcher:** nur der eigene Launcher des Nutzers (Judgement-Launcher, [[Plan/Launcher]]). Der Launcher des Kollegen (`kollege/launcher`) wird nicht verwendet.
 - **Alter Verteilweg:** Der Zweig `releases` hat Build 3 und 4 im Kanal `test` für den verworfenen Launcher des Kollegen; der Judgement-Launcher liest ihn nicht.
 - **Alte Zweige** (löschen nur nach OK des Nutzers):
