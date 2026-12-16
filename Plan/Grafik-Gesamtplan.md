@@ -62,7 +62,7 @@ Textur-Präfixe in `Art/Textures` (Hinweis auf Inhalt, ungeprüft): `cb` 3302 (Z
 | D1 | **Trefferspuren am Gebäude** — **fertig** (`dx11` `b6cb75f80`, Einzelheiten unten) | ja, für alle Gebäude, keine Handarbeit | mittel |
 | D2 | **Brocken und Staub bei jedem Treffer** — **fertig, in `dx11` `ad75689e2`** (Nutzer 2026-12-16 „Ja, übernehmen“, Einzelheiten unten) | ja | klein bis mittel |
 | D3 | **Glut und Rauch an schweren Treffern** — gebaut 2026-12-17 (Einzelheiten unten) | ja | klein |
-| D4 | **Schönerer Einsturz**: Gebäude sackt sichtbar ein und kippt leicht, große Staubwalze, Brocken, Erschütterung; danach wie bisher Trümmer | ja, für alle Gebäude | mittel |
+| D4 | **Schönerer Einsturz**: Staubwalze + Staubwolke bei jedem großen Gebäude, Hochhäuser kippen beim Versinken | ja | **fertig, in dx11 0cdc8cce4**; zivile Gebäude-Double in Arbeit |
 | D5 | **(Stufe 2, Probe) In Stücke brechen beim Einsturz**: Ein Werkzeug zerlegt die Modelle vorab automatisch in Bruchstücke (Voronoi), die fallen 2–3 s und verschwinden im Staub, dann Trümmer. Kurz und staubig, daher fallen Schwächen der automatischen Zerlegung (hohle Innenseiten) kaum auf | halb: Zerlegung automatisch, Qualität nur an Proben prüfbar | groß; erst an 3–5 häufigen Gebäuden ausprobieren, Nutzer entscheidet |
 | — | Löcher in Wänden zu Lebzeiten | **nein**, braucht modellierte Innenseiten je Gebäude (Handarbeit) | nicht geplant |
 
@@ -100,6 +100,15 @@ Textur-Präfixe in `Art/Textures` (Hinweis auf Inhalt, ungeprüft): `cb` 3302 (Z
 - INI-Dateien für `judgement_big.py` nur Latin-1 (kein Gedankenstrich), sonst bricht der Bau ab.
 **Befunde:** Erste Fassung zu klein und blass (wie die ersten Risse); Staub zuerst zu dunkel (wirkte wie Rauch) → hell 228/218/198, Deckkraft 0,45–0,55. Bilder mit Brocken weichen **überall leicht** ab, weil die neuen Partikel Client-Zufall verbrauchen und danach aller Rauch anders streut — kein Logik-Fehler (Prüfsummen gleich). Gute Prüfszene: acht-farben-2 10600/10785 (Kommandozentrale unter Beschuss); messung1-Treffer liegen unter der Spielerliste. Treffer finden: lokaler Test-Patch `ZH_TEST_D2LOG` (Bild, Bildschirmposition je Treffer), nicht eingecheckt.
 **Prüfungen:** `-noDamageDebris` gegen `dx11` `34a590d2e` 8/8 pixelgleich (Standard-Satz), an/an 8/8 gleich, Logik-Prüfsummen mit Grafik an = aus = dx11 (emp-patriot 87, tournament-city 108, acht-farben-2 107, lights-out 12), Prüf-Replays 10/10.
+
+### D4 Einsturz-Staub (fertig, in dx11 0cdc8cce4)
+- Nur 12 zivile Hochhäuser (CivilianBuilding.ini) haben einen echten Einsturz-Ablauf (StructureCollapseUpdate), 6 Türme kippen (StructureToppleUpdate). Alle Fraktionsgebäude explodieren und werden sofort Trümmer — in keinem der Prüf-Replays stürzt etwas über den Ablauf ein.
+- Deshalb: `Object::onDie` ruft für jedes Gebäude mit Radius ≥ 10 ohne Einsturz-Ablauf `spawnStructureDeathDust` (StructureCollapseUpdate.cpp): Staubwalze `JGCollapseDustWall` sofort (hohler Ring, rollt nach außen), Staubwolke `JGCollapseDustSettle` 40 Frames später. Größe/Menge nach Gebäuderadius (Ring-Radius per setEmissionVolumeCylinderRadius).
+- Hochhäuser mit Einsturz: dieselbe Walze beim Fallbeginn, Wolke wenn unten; dazu kippen sie 4–8 Grad beim Versinken (Seite aus Hash der Objekt-ID, in der Drawable-Instanzmatrix, die der Einsturz ohnehin für Zittern/Versinken nutzt); der Trümmerhaufen steht wieder gerade.
+- Nur Client-Partikel und Client-Zustand. Schalter `CollapseFX` / `-collapseFX` / `-noCollapseFX`.
+- Staub erst zu hell (auf hellem Boden unsichtbar) → dunkler (160/148/128), dichter (Alpha 0,7), größer.
+- Geprüft (D3+B5+D4 zusammen gegen d99f75251): Pixelsatz mit `-noSmolder -noCollapseFX` 8/8 gleich, pruef-replays 10/10, CRC mit Grafik acht-farben-2 107/107 und emp-patriot 108/108. Nutzer: „sieht gut aus übernehmen“.
+- **In Arbeit (Zweig haupt/glut, nicht committet): Einsturz für zivile Gebäude ohne eigenen Ablauf** (Nutzer: „nur zivile gebäude nicht von fraktion“). Zivil = Vorlage ohne Side oder Side Civilian (alle Fraktionsgebäude haben eine Side). Beim Tod wechselt das Gebäude sofort auf Trümmer; darüber steht 75 Frames ein Client-Double (Drawable ohne Objekt, NO_SAVE, REALLY_DAMAGED-Modell), das zittert, kippt und versinkt (`updateCollapseGhosts` aus GameClient::update, `resetCollapseGhosts` aus GameClient::reset). Klicks auf ein Drawable ohne Objekt zählen überall wie Boden (alle pickDrawable-Aufrufer geprüft). Karten mit vielen zivilen Hochhäusern: Tournament City, Tournament Urban, Victory Valley, Bear Town Beatdown, Rocky Rampage, Homeland Alliance.
 
 ## Leuchtspuren mit Glow (fertig 2026-12-16, in `dx11` `d99f75251`)
 **Wunsch des Nutzers:** Gattling-Stellung, Quad-Kanone, Soldaten mit Gewehr, Humvees, Gattling-Panzer: etwa jeder fünfte Schuss eine Leuchtspur, dazu „Glow-Effekt, dass sie hell erscheinen“.
