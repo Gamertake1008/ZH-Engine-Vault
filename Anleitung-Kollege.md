@@ -44,6 +44,8 @@ Wir haben **keine Spieldateien verändert** — alle Änderungen stecken im Code
 - **Neue Aufgaben** für den Kollegen stehen hier, sobald sie mit dem Nutzer abgesprochen sind. Eigene Arbeit nur auf `kollege/<thema>`; nach `dx11` erst, wenn die Prüfungen der Aufgabe bestanden sind und der Haupt-PC Bescheid weiß.
 
 ## Aufgabe 44 — HD-Effekttexturen (vom Nutzer freigegeben 2026-12-16)
+**Stand (Kollege, 2026-12-16):** fertig auf `kollege/effekte-hd` `ca9a690b20`, nicht gemergt. Alle 74 vorhandenen Texturen (7 Namen ohne Datei), dazu scharfe Partikel (Mip-Bias −1, Nutzer-Wahl). Zwei Zeilen in `pointgr.cpp`/`sortingrenderer.cpp` (eigenes Feld neben den weichen Partikeln). Prüfungen und Zahlen: [[Plan/Grafik-3b]] Aufgabe 44. `EffectsHDZH.big` muss in jeden Release-Ordner.
+
 **Ziel:** Explosionen, Feuer, Rauch und Funken weniger matschig: die Partikeltexturen in doppelter Auflösung ([[Plan/Grafik-Gesamtplan]] A2, letzter offener Teil von „Explosionen schöner“). Gleiche Methode wie beim HD-Boden ([[Plan/Grafik-3b]] Schritt 4/5): Original vergrößert + nur feine Zusatzdetails von Real-ESRGAN (Detailübertragung), nie flauer als das Original.
 
 **Umfang:** 81 verschiedene Partikeltexturen (aus `ParticleSystem.ini`, Feld `ParticleName`). **Zuerst die 12 häufigsten** (`EXexplo03` 159×, `EXCloud01` 155×, `EXLnzFlar2` 99× …, Liste mit Zählung neu erstellen), Bilder vorher/nachher zeigen, dann der Rest.
