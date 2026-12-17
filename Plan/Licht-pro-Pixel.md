@@ -50,7 +50,7 @@ Kacheln/Cluster nötig sind).
 | Stufe | Inhalt | Stand |
 |---|---|---|
 | 1 | Lichtliste + Boden pro Pixel (Gelände, Straßen), CPU-Weg aus | **fertig, `haupt/licht` `93a9d1726`** (noch nicht in `dx11`) |
-| 2 | Einheiten und Gebäude pro Pixel | offen |
+| 2 | Einheiten und Gebäude pro Pixel | **fertig, `haupt/licht` `c717d5cd0`** (noch nicht in `dx11`) |
 | 3 | B6: Explosionslichter kräftiger/mehr (Daten), Nutzer entscheidet am Bild | offen |
 
 ## Stufe 1 Stand (2026-12-17, `haupt/licht` `93a9d1726`)
@@ -61,7 +61,7 @@ Kacheln/Cluster nötig sind).
   `Shaders/PixelLights.hlsli` (b5 Lichter, t6 Normalen); `Terrain.hlsl`/`Road.hlsl` haben eine Variante `PIXEL_LIGHTS` (`_Lit`),
   genommen nur, wenn es in diesem Bild Lichter gibt → ohne Lichter derselbe Shader wie vorher.
 - **Farben ohne Intensität**, wie `doTheDynamicLight` (`Get_Diffuse`/`Get_Ambient` allein); die Einheiten (`LightEnvironment`)
-  nehmen die Intensität dazu — bei Stufe 2 beachten.
+  nehmen die Intensität dazu (bei dynamischen Lichtern immer 1, also gleich).
 - **Alter Fehler nebenbei behoben:** Straßen und die Bodenkacheln mit drei Texturen (über den Straßen-Shader gezeichnet) bekamen
   im Original **nie** Explosionslicht (`W3DRoadBuffer`, Licht-Code unter `#if 0`). Im Lichtfleck standen sie als dunkle Vierecke
   heraus (Tag: emp-patriot 6740, Nacht: lights-out 1200, Fahrspuren). Jetzt werden sie mit beleuchtet.
@@ -73,3 +73,23 @@ Kacheln/Cluster nötig sind).
   Der CPU-Weg kostete also ~6,7 ms je Bild, pro Pixel ~0,1 ms (20) bis ~0,3 ms (64). Bei 4K mit 64 Lichtern im Bild grob ×6 —
   falls das je stört: Lichter je Bildkachel vorsortieren (erst messen).
 - **Offen in Stufe 1:** flacher Boden (`FlatHeightMap`, nur bei niedriger Detailstufe) rechnet weiter auf der CPU.
+
+## Stufe 2 Stand (2026-12-17, `haupt/licht` `c717d5cd0`)
+- **Vorher:** Jedes Licht gab dem ganzen Modell seinen Umgebungsanteil, gerechnet in der Modellmitte (linear, in
+  `OutputAmbient`). Nur die stärksten ein bis zwei Lichter (MAX_LIGHTS 4, davon meist 3 globale Lichter der Karte)
+  leuchteten zusätzlich als Direct3D-Punktlicht auf die Ecken: Abschwächung `1/(1+0.1/innen·d+8/außen²·d²)`, N·L.
+- **Jetzt:** dieselbe Formel pro Pixel und für **alle** Lichter des Bildes (bis 64): Mittelanteil (linear, ohne
+  `FAR_ATTENUATION` voll) + Eckenanteil, mal Umgebungs- und Streufarbe des Materials. Fast schwarze Lichter
+  (alle Farbteile < 0,05) bleiben draußen wie bei `Add_Light`. **Erst war die Boden-Formel probiert:** Modelle
+  wurden dunkler als vorher (Bulldozer rot 142→132), deshalb die eigene Formel der Modelle.
+- **Weg:** `renderOneObject` lässt Punktlichter aus der Licht-Umgebung und setzt `LightEnvironmentClass::Set_Pixel_Lights`
+  (Kopie wandert mit dem Mesh bis `Renderer::Set_Light_Environment`). Backend: Variante `W3DMaterialLit` nur für
+  Zeichnungen mit Beleuchtung; Shader-Varianten normal, Glow-Block, Glow-Emissive (je ±Alpha-Test); Glow-Premultiplied
+  ohne Licht-Variante (Partikel sind unbeleuchtet). b5 Lichter, b6 Kamera→Welt aus der Sicht der Zeichnung
+  (Spiegelung im Wasser stimmt so mit).
+- **Geprüft:** aus 8/8 und an ohne Lichter 8/8 pixelgleich mit `dx11`, Replays 10/10; Weltposition mit Streifenmuster
+  auf Boden und Modellen (läuft durch); Bulldozer neben 3 Testlichtern höchstens 10 vom alten Bild weg, Panzer etwas
+  heller (Lichter, die vorher nicht hineinpassten). Zeit mit 64 Lichtern: kein Unterschied zu Stufe 1 über dem Rauschen
+  (an diesem Abend schwankten ganze Läufe zwischen 19 und 30 s, nur Runden direkt nebeneinander vergleichbar).
+- **Offen:** mehr als 64 Lichter im Bild → die übrigen fehlen (Auswahl nach Nähe zur Kamera, falls es je vorkommt);
+  Stufe 3 (B6) mit dem Nutzer am Bild.
