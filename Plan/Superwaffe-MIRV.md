@@ -20,7 +20,7 @@ Wunsch des Nutzers 2026-12-16: Die Atomrakete des Nuklear-Generals (Tsing Shi Ta
 | EMP | beim Aufprall, Ring bis **1,5× Explosionsradius**, lähmt **gegnerische Fahrzeuge und Verteidigung/Gebäude** 4 s (Infanterie und Flugzeuge nicht) |
 | Strahlung | alle vier Einschläge ergeben eine zusammenhängende Zone, **1,5× so lange** wie heute; **nur eigene Einheiten** sind abgeschirmt (Verbündete nehmen Schaden) |
 | Spuren | Krater + Brandflecken an allen vier Punkten (Hauptkopf groß wie heute, Nebenköpfe kleiner), dazu Glut/Brocken |
-| Ton | eigene Ansage als **Computerstimme** (Sprachsynthese mit Funkfilter, offline, z. B. Windows SAPI), dazu eigene Startgeräusche; vier hörbare Einschläge |
+| Ton | **nur der Standard** beim Abschuss (Sirene am Ziel, übliche Meldung); die eigene Computer-Ansage ist raus (Nutzer 2026-12-17, „nur die standard will ich behalten“); vier hörbare Einschläge |
 | KI | nutzt die Waffe; Hauptziel wie bisher, **Nebenziele automatisch** auf die wertvollsten Gebäude im Umkreis |
 
 ## Umsetzung (Entwurf Kollege, noch nicht begonnen)
@@ -40,7 +40,7 @@ Wunsch des Nutzers 2026-12-16: Die Atomrakete des Nuklear-Generals (Tsing Shi Ta
 - **Geprüft (Prüfszene `werkzeuge/mirv-szene-apply.py`, TEST-ONLY):** automatische Nebenziele treffen die teuersten Gebäude (Scud Storm, Waffenhändler, Schwarzmarkt), Hauptkopf das Ziel; zu weit geklicktes Nebenziel genau auf 210 begrenzt; EMP lähmt feindliche Fahrzeuge ~4 s, eigener Laster frei; im Strahlungsfeld überlebt der eigene Laster mit voller Gesundheit, verbündeter und feindlicher sterben; ohne MIRV-Daten alle 10 Prüf-Replays CRC-gleich Build 30. Mit den neuen Daten weichen Replays ab (andere INI-Prüfsumme) — alle brauchen dieselbe Version.
 - Nebenbefund Prüfszene: ein direkt erzeugter Overlord stürzte beim ersten Schuss in `W3DModelDraw::handleWeaponFireFX` (Rückstoß-Liste leer, `W3DModelDraw.cpp:3767`, headless). Nur in der Szene gesehen, nicht im normalen Spiel; Werkzeug `werkzeuge/dump-stelle.py` liest Crash-Dumps mit Symbolen (dbghelp aus den Windows Kits).
 - **Stand 3:** Beim Zielen bleiben die schon geklickten Punkte markiert (nur beim Schützen, `InGameUI::handleRadiusCursor`, Hauptziel volle Größe, Nebenziele 0,47). Texte DE/EN über neuen Baustein `GameData/Judgement/Texte/Mirv.txt` → `Data\German|English\generals.csf` in `JudgementDaten.big` (`csf.py` liest/schreibt CSF, Rundweg byte-gleich geprüft): Timer „Skyfire Protocol“, Gebäude „Thermonuklearer MIRV-Silokomplex“, Abschuss-Knopf, Bau-Knopf, Tooltips; im Spiel geprüft (englische Texte, Label-Abfrage in der Prüfszene).
-- **Stand 4:** Computerstimme beim Abschuss: `GameData/Judgement/audio_mirv.py` erzeugt mit der Windows-Sprachausgabe (Hedda deutsch, Zira englisch) drei Warntöne + Grollen + Stimme mit Funkfilter, Dateien liegen im Repo (`Audio/jskyfire.wav`, `Audio/German/jskyfire.wav`; das Spiel nimmt zuerst `Sounds\<Sprache>\`). AudioEvent `JudgementSkyfireAnsage` (`Type = ui everyone`) als `InitiateSound` der Fähigkeit, die Sirene am Ziel bleibt. Im Spiel geprüft: Ereignis und Datei werden gefunden. Einschläge: jeder Kopf hat den normalen Atom-Effekt mit Knall (vier hörbare Einschläge).
+- **Stand 4:** Eigene Computer-Ansage beim Abschuss **wieder entfernt** (Nutzer 2026-12-17: zweite Stimme stört), `dx11` `9a0c8f815`: kein `InitiateSound` mehr, `SoundEffects/Mirv.ini`, `Audio/jskyfire.wav` und `audio_mirv.py` gelöscht. Geprüft mit dem MIRV-Replay des Nutzers: Bilder bis zum Ende pixelgleich mit den alten Daten. Einschläge: jeder Kopf hat den normalen Atom-Effekt mit Knall (vier hörbare Einschläge).
 - **Offen:** im echten Spiel prüfen: Zielen mit 4 Klicks, Markierung, Texte, Ton (Nutzer); Test im Gefecht. Teilung und Modell sind erledigt (siehe unten).
 
 ## Übergabe an den Haupt-PC (Kollege 2026-12-16)
@@ -53,7 +53,7 @@ Der Nutzer will, dass der Haupt-PC ab hier weiterarbeitet.
   - Markierung: `InGameUI::handleRadiusCursor`;
   - `EMPUpdate`: `OnlyAffectEnemies`, `DoesNotAffectAirborne`;
   - Waffen-Flag `NOT_OWN`.
-- **Daten:** `GameData/Judgement/Ableitungen/Mirv.txt`, `ObjectCreationList/Mirv.ini`, `SoundEffects/Mirv.ini`, `Texte/Mirv.txt`, `Audio/` (Ansage neu erzeugen: `python -I GameData/Judgement/audio_mirv.py`, braucht die Windows-Stimmen Hedda und Zira). `judgement_big.py` kann jetzt „Kopie“/„Aendere“, Texte (CSF) und Audio. Die `JudgementDaten.big` wird damit rund 2 MB größer (beide `generals.csf`).
+- **Daten:** `GameData/Judgement/Ableitungen/Mirv.txt`, `ObjectCreationList/Mirv.ini`, `Texte/Mirv.txt`. `judgement_big.py` kann „Kopie“/„Aendere“, Texte (CSF) und Audio (`Audio/**.wav`, derzeit keine). Die `JudgementDaten.big` ist rund 2 MB größer als ohne Texte (beide `generals.csf`).
 - **Prüfen:**
   - `Werkzeuge/mirv-szene-apply.py` (TEST-ONLY, nie committen: anwenden, bauen, `git checkout -- .`).
   - Start: `ZH_FAHR_KARTE=Maps\Winding River\Winding River.map`, `ZH_MIRV_SZENE=<log>`, optional `ZH_MIRV_KLICKS=1`; dann `generalszh.exe -setCwd <Spiel> -headless -mute -mod <Ordner mit der neuen JudgementDaten.big>`.
