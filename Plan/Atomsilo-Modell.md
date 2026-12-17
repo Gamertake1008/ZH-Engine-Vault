@@ -31,3 +31,24 @@ Quelle: `C:\Users\tanki\Downloads\MIRV_Silo_Complex.glb` (three.js-Export, 451 K
   in Data\INI\Object\NukeGeneral.ini erweitern; GLB dauerhaft ablegen (liegt nur in Downloads);
   INI-Block (Modelle, Knochen, Hitbox, Effekte, Luken-Ton); erster Test im Spiel.
 - Im Spiel ist noch nichts davon, dx11 bleibt fe96be034.
+
+## Stand 2026-12-17: im Spiel, zusammen mit dem MIRV auf `haupt/mirv` `292f9a0b1` (gepusht, noch nicht in `dx11`)
+
+- Nutzer nach dem Probespielen: „sieht verdammt geil aus“.
+- **Daten über den Weg des Kollegen** (Ableitungen, wie [[Plan/Superwaffe-MIRV]]), nicht mehr über einen eigenen
+  `Objekte/`-Ordner: Beide schrieben sonst `Data\INI\Object\NukeGeneral.ini`, die spätere hätte gewonnen.
+  - `GameData/Judgement/Ableitungen/Atomsilo.txt`: `Aendere Object Nuke_ChinaNuclearMissileLauncher` mit
+    `Entferne ModuleTag_01` (altes Modell), `Entferne ModuleTag_05` (alte Blinklichter),
+    `Anhaengen Atomsilo-Zeichnen.ini` (neues Zeichen-Modul `ModuleTag_JG01`), Luken-Ton, Geometrie 38,5 / 64,5 / 30.
+  - Neue Befehle im Daten-Bauer: „Entferne <ModuleTag>“, „Anhaengen <Datei>“. Mehrere Aendere derselben
+    Definition wirken nacheinander (Dateinamen-Reihenfolge, `Atomsilo.txt` vor `Mirv.txt`); Kopie liest das Original.
+  - `Modelle/MIRV_Silo_Complex.glb` → `Art\W3D\JGMIRV*.w3d` und `Art\Textures\JGMirv*.tga` (`scripts/models/mirv_silo.py`;
+    die alte Rakete kommt aus `NBNMissle_A2.W3D` in `ZH_Generals\W3D.big`), Luken-Ton `jgsilo*.wav` (`mirv_sound.py`).
+  - Effekte: `ParticleSystem/Atomsilo.ini` (Blinklicht, grünes Leuchten), `FXList/Atomsilo.ini`, `SoundEffects/Atomsilo.ini`.
+- **Im Spiel geprüft** (acht-farben-2, Test-Patch): geschlossen, Luken auf mit grünem Leuchten und Dampf, alte Rakete fährt hoch,
+  Abschuss, Schließen, Stufen D (Ruß) und E (Rauch), Teamfarbe auf den Lukenbalken, Blinklichter.
+- **Logik:** Die exe allein ist gleich (Prüf-Replays 10/10 mit nur `EffectsHDZH.big`). Mit den neuen Daten weichen alte
+  Replays ab, auch solche ohne Atom-General ([[Technik-Fallen]] „Neuer Name in den Daten“). Zwei Läufe mit denselben
+  Daten sind gleich (10/10 dieselben Kennzahlen) → alle Spieler brauchen dieselbe `JudgementDaten.big`.
+- **Offen:** eigene Rakete (Nutzer: „später eigene Rakete“); Trümmerstufe mit fehlenden Teilen; Schacht-Darstellung mit
+  Einheiten davor ansehen.

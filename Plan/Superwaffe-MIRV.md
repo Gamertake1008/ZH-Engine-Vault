@@ -63,3 +63,19 @@ Der Nutzer will, dass der Haupt-PC ab hier weiterarbeitet.
   1. 3D-Modell einsetzen (W3D-Name und Animationen im Silo-`Draw` über `Aendere Object Nuke_ChinaNuclearMissileLauncher`).
   2. Sichtbare Teilung (nur der Träger startet, über dem Ziel Blitz und Abwurf der Nebenköpfe; Flugsteuerung `NeutronMissileUpdate`, etwa 1–2 h; günstige Alternative: versetzter Start + Lichtblitz am Scheitelpunkt).
   3. Test im echten Spiel: 4 Klicks, Markierung, deutsche Texte, Ton.
+
+## Haupt-PC übernimmt (2026-12-17): Zweig `haupt/mirv` `292f9a0b1` (gepusht, Basis `dx11` `fe96be034`)
+
+Geprüft am Code des Kollegen, vier Befunde, alle behoben:
+1. **Die KI feuerte nicht mehr.** Die Gefechts-KI (`SkirmishScripts.scb`) und Karten-Skripte rufen die Fähigkeit über den Namen
+   `SuperweaponNeutronMissile`, das Silo hatte nur noch `JudgementSkyfireProtocol` (`ScriptActions.cpp` sucht das Modul per Vorlage).
+   Neu: Feld `ScriptAlias` in `SpecialPower` und `Object::getSpecialPowerModuleForScript` (erst genau, dann Alias); 6 Stellen in
+   `ScriptActions.cpp`, 1 in `ScriptConditions.cpp`. `Mirv.txt`: `ScriptAlias = SuperweaponNeutronMissile`. Geprüft: ein
+   Computer-Atom-General mit fertigem Silo feuert sofort (Bereit-Frame springt auf die nächste Ladezeit); ohne Alias findet die
+   Skript-Suche das Modul nicht.
+2. **Zweig enthielt die halbe Fahr-KI.** Die 9 MIRV-Commits sauber auf `dx11` übernommen (cherry-pick, ohne Konflikt).
+3. **Überschneidung mit dem Silo-Modell:** auf die Ableitungen umgestellt ([[Plan/Atomsilo-Modell]]), beide Änderungen im Block geprüft.
+4. **Replays:** exe allein 10/10 gleich; neue Daten verändern alte Replays (erwartet, auch ohne Atom-General, siehe [[Technik-Fallen]]).
+   Daten-Bauer: fehlt `GermanZH.big` (englische Installation), gibt es nur einen Hinweis statt Abbruch.
+
+Nächste Schritte: sichtbare Teilung der Rakete; Test im echten Spiel (4 Klicks, Markierung, Texte, Ton); später eigene Rakete.
