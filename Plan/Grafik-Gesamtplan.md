@@ -22,7 +22,7 @@ Textur-Präfixe in `Art/Textures` (Hinweis auf Inhalt, ungeprüft): `cb` 3302 (Z
 ## Teil A — Texturen und Modelle (Daten)
 | # | Vorhaben | Nutzen | Aufwand / Risiko |
 |---|---|---|---|
-| A1 | **Modelltexturen HD** (Gebäude, Fahrzeuge, Infanterie; 256er → 512er), Detailübertragung wie beim Boden, als eigene `TexturesHDZH.big` | Gebäude und Einheiten schärfer, vor allem 4K und Zoom | mittel. DXT neu komprimieren (Werkzeug nötig, Download-OK). Speicher ×4 für diese Texturen. Prüfen, ob die Engine größere Texturen ohne UV-Änderung nimmt (Modelle nutzen normierte UVs, also wahrscheinlich ja) |
+| A1 | **Modelltexturen HD** (Gebäude, Fahrzeuge, Infanterie; 256er → 512er), Detailübertragung wie beim Boden. **Begonnen 2026-12-17: China-Bulldozer in `ModelleHDZH.big`, verteilt Build 38/39** (unten „A1 Stand“) | Gebäude und Einheiten schärfer, vor allem 4K und Zoom | mittel. DXT neu komprimieren (Werkzeug nötig, Download-OK). Speicher ×4 für diese Texturen. Prüfen, ob die Engine größere Texturen ohne UV-Änderung nimmt (Modelle nutzen normierte UVs, also wahrscheinlich ja) |
 | A2 | **Effekttexturen HD** (die 81 Partikeltexturen, zuerst die 12 häufigsten) | Explosionen, Rauch, Feuer weniger matschig | klein, wenige Dateien, große Wirkung |
 | A3 | **Normal-/Glanzkarten** für Gebäude und Fahrzeuge, aus den Farbtexturen abgeleitet | Licht und Tiefe auf Oberflächen | groß: braucht Material-Shader-Erweiterung + Licht pro Pixel (C1) |
 | A4 | **Emissiv-Karten** (Fenster, Lampen) statt des additiven Nachtdurchgangs | sauberes Glühen bei Nacht | mittel, hängt an A3/Shader |
@@ -177,3 +177,12 @@ Textur-Präfixe in `Art/Textures` (Hinweis auf Inhalt, ungeprüft): `cb` 3302 (Z
 - Jeder Effekt einzeln abschaltbar; alles aus = pixelgleich mit `dx11`.
 - Neue Daten als eigene `.big` neben den Originalen; fehlen sie, gilt das Original.
 - Jeder Download nur mit OK des Nutzers (Datei, Quelle, Größe, SHA256).
+
+## A1 Stand: HD-Modelltexturen (2026-12-17, Haupt-PC)
+- **Anlass:** Nutzer: der Bulldozer sehe nah herangezoomt „extrem kaki“ aus. Der China-Bulldozer (`nvconstdoz.W3D`) hat **eine** Textur mit 256×256 (DXT1, `Textures.big` des Grundspiels) für das ganze Fahrzeug; nah oder in 4K weich und verwaschen.
+- **Weg:** wie die Superwaffen-Gebäude des Kollegen: `effecthd.py prep` → Real-ESRGAN `realesrgan-x4plus` → `effecthd.py finish` (512er-Stufe aus Original + nur Feindetail) → `aufwerten_dds.py … =building_strong` (mehr Struktur, Warnfarben kräftiger; alle Stufen aus der neuen obersten, damit wirkt es auch aus normaler Entfernung weniger verwaschen) → `bigpack.py` → **`ModelleHDZH.big`** (`Art/EffectsHD/nvconstdoz.dds`, `nvconstdoz_d.dds`; SHA256 `c0983a5e…`). Das Spiel nimmt `Art/EffectsHD/<name>.dds` für jede Textur (`W3DFileSystem`, Schalter `HdEffects`), kein Code nötig. Liste: `scripts/renderer/effecthd/modelle.txt`.
+- **Draußen gelassen:** `NVTreads` (kachelnde Kette, von allen China-Fahrzeugen geteilt), `Housecolor2` (geteilt).
+- **Werkzeug:** Real-ESRGAN ncnn-vulkan (GitHub xinntao/Real-ESRGAN v0.2.5.0, `realesrgan-ncnn-vulkan-20220424-windows.zip`, SHA256 `abc02804…`) liegt in `C:\Users\tanki\Tools\realesrgan` (Nutzer-OK 2026-12-17). Ausgabe ist PNG; für `finish` nach 24-Bit-BMP (`x4bmp`) umwandeln.
+- **Verglichen:** nah (Test-Patch `zoom-test-apply.py` im Scratchpad `dozer\`, nie committen: `ZH_TEST_ZOOM=0.35`, `ZH_TEST_FOLLOW=ChinaVehicleDozer`, MIRV-Replay Bild 9000, 2560×1440): Original / nur HD / `building` / `building_strong`. Nur HD fast unsichtbar; gewählt `building_strong`. Bilder `Plan/dozer-nah-drei.png` (links Original, Mitte `building`, rechts `building_strong`), `Plan/dozer-4k-original.png`.
+- **Weiter (offen):** andere Bulldozer (USA, GLA-Arbeiter), dann Fahrzeuge der Fraktionen; Modell selbst (wenige Polygone) wäre A5.
+

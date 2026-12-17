@@ -22,7 +22,7 @@ Verworfen: Modelle ein zweites Mal durch die W3D-Zeichenkette schicken (Spiegelu
 ## Stufen
 | Stufe | Inhalt | Stand |
 |---|---|---|
-| 1 | Karte der Volumen-Werfer, Auflösen mit PCF, Schalter, aus pixelgleich | **fertig** `haupt/schatten` `90f0b760b` (nicht in `dx11`, nicht verteilt) |
+| 1 | Karte der Volumen-Werfer, Auflösen mit PCF, Schalter, aus pixelgleich | **fertig**, in `dx11` `90f0b760b`, verteilt Build 38/39 |
 | 2 | weichere Kanten je nach Abstand zum Werfer (PCSS: am Fuß scharf, weit weg weich), Feinschliff Versatz | offen |
 | 3 | Bäume und Gelände als Werfer (Hügel werfen Schatten) — nur nach Bild-Absprache mit dem Nutzer | offen |
 
