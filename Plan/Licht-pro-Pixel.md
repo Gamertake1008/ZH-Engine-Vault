@@ -49,6 +49,27 @@ Kacheln/Cluster nötig sind).
 ## Stufen
 | Stufe | Inhalt | Stand |
 |---|---|---|
-| 1 | Lichtliste + Boden pro Pixel (Gelände, flach, Straßen), CPU-Weg aus | offen |
+| 1 | Lichtliste + Boden pro Pixel (Gelände, Straßen), CPU-Weg aus | **fertig, `haupt/licht` `93a9d1726`** (noch nicht in `dx11`) |
 | 2 | Einheiten und Gebäude pro Pixel | offen |
 | 3 | B6: Explosionslichter kräftiger/mehr (Daten), Nutzer entscheidet am Bild | offen |
+
+## Stufe 1 Stand (2026-12-17, `haupt/licht` `93a9d1726`)
+- **Code:** `RTS3DScene::Render` sammelt je Bild bis 64 eingeschaltete Punktlichter → `Renderer::Set_Pixel_Lights`.
+  `HeightMapRenderObjClass::updatePixelLightNormals` baut die Normalen der ganzen Karte (Rand eingeschlossen, gleiche Rechnung
+  wie die CPU) beim Laden und nach `updateBlock` → `Renderer::Set_Terrain_Normals` (R32G32B32A32-Textur, im Backend auch auf der
+  CPU gehalten, nach einem Reset neu gemacht). Bei eingeschaltetem Schalter überspringt `On_Frame_Update` den CPU-Weg.
+  `Shaders/PixelLights.hlsli` (b5 Lichter, t6 Normalen); `Terrain.hlsl`/`Road.hlsl` haben eine Variante `PIXEL_LIGHTS` (`_Lit`),
+  genommen nur, wenn es in diesem Bild Lichter gibt → ohne Lichter derselbe Shader wie vorher.
+- **Farben ohne Intensität**, wie `doTheDynamicLight` (`Get_Diffuse`/`Get_Ambient` allein); die Einheiten (`LightEnvironment`)
+  nehmen die Intensität dazu — bei Stufe 2 beachten.
+- **Alter Fehler nebenbei behoben:** Straßen und die Bodenkacheln mit drei Texturen (über den Straßen-Shader gezeichnet) bekamen
+  im Original **nie** Explosionslicht (`W3DRoadBuffer`, Licht-Code unter `#if 0`). Im Lichtfleck standen sie als dunkle Vierecke
+  heraus (Tag: emp-patriot 6740, Nacht: lights-out 1200, Fahrspuren). Jetzt werden sie mit beleuchtet.
+- **Geprüft:** `-noPixelLights` 8/8 pixelgleich mit `dx11` `4a8143afe` (`pixelsatz.ps1`), an ohne Lichter 8/8 gleich,
+  Prüf-Replays 10/10. Test-Patch `licht-test-apply.py` (Scratchpad, nie committen): `ZH_TEST_LIGHT=<Frame>`,
+  `ZH_TEST_LIGHT_COUNT`, `ZH_TEST_LIGHT_FOLLOW=1`, `ZH_TEST_LIGHT_SIZE`.
+- **Gemessen** (emp-patriot ganz, jedes Bild gezeichnet, 1280×720, Lichter folgen der Bildmitte, je 2 Läufe):
+  ohne Lichter 22,9/23,0 s; **20 Lichter: CPU-Weg 81,8/81,7 s, pro Pixel 23,7/23,7 s**; 64 Lichter pro Pixel 25,6/24,8 s.
+  Der CPU-Weg kostete also ~6,7 ms je Bild, pro Pixel ~0,1 ms (20) bis ~0,3 ms (64). Bei 4K mit 64 Lichtern im Bild grob ×6 —
+  falls das je stört: Lichter je Bildkachel vorsortieren (erst messen).
+- **Offen in Stufe 1:** flacher Boden (`FlatHeightMap`, nur bei niedriger Detailstufe) rechnet weiter auf der CPU.
