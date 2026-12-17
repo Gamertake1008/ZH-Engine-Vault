@@ -16,7 +16,7 @@ Zweig `kollege/grafik-3b` (von `dx11` `9768fd094`, `dx11` `8e1b2eb823` eingemisc
 | 2 | **Glühen (Bloom):** Explosionen, Mündungsfeuer, Laser, Partikelkanone strahlen | erste Fassung (`5e73b39f8a`), Feinschliff offen |
 | 3 | Weiche Partikel (kein harter Schnitt in Boden/Gebäude), Hitzeflimmern, Druckwellen | weiche Partikel fertig (`a5ada09d5f`), Druckwellen fertig (`8a7fc858bd`), Hitzeflimmern fertig (Schritt 7) |
 | 4 | Dynamisches Licht pro Pixel (Explosionen und Feuer beleuchten Boden und Einheiten) | geplant |
-| 5 | Schattenkarten (weiche Schatten für Einheiten, Gebäude, Bäume) | geplant |
+| 5 | Schattenkarten (weiche Schatten für Einheiten, Gebäude, Bäume) | Stufe 1 fertig (`haupt/schatten`), [[Plan/Schattenkarten]] |
 | 6 | Umgebungsverdeckung (SSAO), Farbgebung, Schärfe | geplant |
 | 7 | Wasser: Spiegelung, Brechung, Schaum | geplant |
 | 8 | Grafikmenü wie in AAA-Spielen (alle Schalter dieser Etappe, Glättung, Aniso, VSync, Bildrate) | geplant |
