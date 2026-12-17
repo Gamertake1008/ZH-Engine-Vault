@@ -162,3 +162,6 @@ Gelesen im Code von `dx11` `39d7c3abe` und in `INIZH.big`, gemessen auf dem zwei
   Inhalt mit einem vorhandenen Namen bleibt gleich. Vermutlich verschieben neue Namen die Nummern im `NameKeyGenerator`, und irgendwo
   hängt eine Reihenfolge daran. Mit denselben Daten bleibt alles gleich (zwei Läufe, 10/10). Folge: Jede Datenänderung mit neuen Namen
   braucht eine neue Referenz und dieselbe `JudgementDaten.big` bei allen; „Logik gleich“ nur mit der exe allein (ohne neue Daten) melden.
+- **Spielstand aus einem Mehrspieler-Replay lässt sich nicht laden (2026-12-17):** Gespeichert wird, beim Laden stürzt
+  `MultiPlayerLoadScreen::init` ab (`LoadScreen.cpp`, `game->getSlot(getLocalSlotNum())` ist im Replay leer). Gemessen mit
+  `acht-farben-2`. Speicher-Tests darum mit einem Gefechts-Replay (`blitze`, `messung1`).

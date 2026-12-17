@@ -41,7 +41,7 @@ Wunsch des Nutzers 2026-12-16: Die Atomrakete des Nuklear-Generals (Tsing Shi Ta
 - Nebenbefund Prüfszene: ein direkt erzeugter Overlord stürzte beim ersten Schuss in `W3DModelDraw::handleWeaponFireFX` (Rückstoß-Liste leer, `W3DModelDraw.cpp:3767`, headless). Nur in der Szene gesehen, nicht im normalen Spiel; Werkzeug `werkzeuge/dump-stelle.py` liest Crash-Dumps mit Symbolen (dbghelp aus den Windows Kits).
 - **Stand 3:** Beim Zielen bleiben die schon geklickten Punkte markiert (nur beim Schützen, `InGameUI::handleRadiusCursor`, Hauptziel volle Größe, Nebenziele 0,47). Texte DE/EN über neuen Baustein `GameData/Judgement/Texte/Mirv.txt` → `Data\German|English\generals.csf` in `JudgementDaten.big` (`csf.py` liest/schreibt CSF, Rundweg byte-gleich geprüft): Timer „Skyfire Protocol“, Gebäude „Thermonuklearer MIRV-Silokomplex“, Abschuss-Knopf, Bau-Knopf, Tooltips; im Spiel geprüft (englische Texte, Label-Abfrage in der Prüfszene).
 - **Stand 4:** Computerstimme beim Abschuss: `GameData/Judgement/audio_mirv.py` erzeugt mit der Windows-Sprachausgabe (Hedda deutsch, Zira englisch) drei Warntöne + Grollen + Stimme mit Funkfilter, Dateien liegen im Repo (`Audio/jskyfire.wav`, `Audio/German/jskyfire.wav`; das Spiel nimmt zuerst `Sounds\<Sprache>\`). AudioEvent `JudgementSkyfireAnsage` (`Type = ui everyone`) als `InitiateSound` der Fähigkeit, die Sirene am Ziel bleibt. Im Spiel geprüft: Ereignis und Datei werden gefunden. Einschläge: jeder Kopf hat den normalen Atom-Effekt mit Knall (vier hörbare Einschläge).
-- **Offen (Reihenfolge):** sichtbare Teilung der Rakete (heute starten vier Raketen aus dem Silo, Plan: nur der Träger startet, über dem Ziel Blitz und drei Köpfe lösen sich); Modell vom Kollegen einsetzen; im echten Spiel prüfen: Zielen mit 4 Klicks, Markierung, Texte, Ton (Nutzer); Test im Gefecht.
+- **Offen:** im echten Spiel prüfen: Zielen mit 4 Klicks, Markierung, Texte, Ton (Nutzer); Test im Gefecht. Teilung und Modell sind erledigt (siehe unten).
 
 ## Übergabe an den Haupt-PC (Kollege 2026-12-16)
 Der Nutzer will, dass der Haupt-PC ab hier weiterarbeitet.
@@ -78,19 +78,33 @@ Geprüft am Code des Kollegen, vier Befunde, alle behoben:
 4. **Replays:** exe allein 10/10 gleich; neue Daten verändern alte Replays (erwartet, auch ohne Atom-General, siehe [[Technik-Fallen]]).
    Daten-Bauer: fehlt `GermanZH.big` (englische Installation), gibt es nur einen Hinweis statt Abbruch.
 
-Nächste Schritte: sichtbare Teilung der Rakete; Test im echten Spiel (4 Klicks, Markierung, Texte, Ton); später eigene Rakete.
+Nächste Schritte: Test im echten Spiel (4 Klicks, Markierung, Texte, Ton, Teilung); später eigene, kleinere Rakete für die Nebenköpfe (heute dasselbe Modell wie die alte Atomrakete).
 
-## Zeitablauf und Zielkreise (Haupt-PC 2026-12-17, `haupt/mirv` `07dd7ff01`)
-Nutzer: „die secondären zuerst einschlagen lassen und 3sekunden später erst die große“, „die sekundären zielekreise kleiner machen“.
-- **Neues Feld `LaunchDelay` in `NeutronMissileUpdate`** (Standard 0 = wie bisher): Die Rakete wartet unsichtbar im Silo; Startzeit
-  ist das schon gespeicherte `m_stateTimestamp`, kein neues Spielstand-Feld. Hauptkopf `LaunchDelay = 3300`, gleich schnell wie die
-  Nebenköpfe (`RelativeSpeed 2.2`). Gemessen (Ziel 900 vom Silo, Nebenziele nah/fern/weit gestreut): Nebenköpfe fliegen 132–151
-  Bilder, landen innerhalb von 0,6 s; Hauptkopf 2,7–3,3 s nach ihrem Mittel (mit 3000 ms waren es 2,4–3,0 s).
-- **Luke 5 s statt 2 s offen** (`DoorWaitOpenTime = 5000`): beim Schließen hat das Modell keinen Startpunkt (`RockPos`), der späte
-  Hauptkopf lag sonst quer am Silo-Rand. Im Bild geprüft: startet senkrecht aus dem offenen Schacht.
-- **Zielkreise:** Nach dem Klick aufs Hauptziel war der Kreis am Mauszeiger weiter so groß wie der Hauptkopf (262). Jetzt schrumpft
-  er auf die Wirkung eines Nebenkopfs (neues Feld `MirvMarkRadius = 122` im Silo, auch für die Markierungen). Im echten Spiel
-  noch nicht gesehen (Nutzer testet).
+## Sichtbare Teilung, Zeitablauf und Zielkreise (Haupt-PC 2026-12-17, `haupt/mirv` `3ac44d999`)
+Nutzer: „die secondären zuerst einschlagen lassen und 3sekunden später erst die große“, „die sekundären zielekreise kleiner
+machen“, danach „passt alles, weiter machen“ → sichtbare Teilung gebaut.
+- **Nur der Träger (Hauptkopf) startet.** Er stürzt wie die alte Atomrakete aus 500 senkrecht aufs Hauptziel und teilt sich
+  **180 über dem Boden**: Blitz (`FXList/Mirv.ini` `JudgementMirvTeilung`: Licht, `FlashBangNormal`, Feuerring, leichtes
+  Wackeln, Knall `NukeCannonWeapon`), je Nebenziel ein Nebenkopf, der seitlich herausgeworfen wird und **0,8 s** später
+  einschlägt; der Hauptkopf sinkt gebremst weiter und schlägt **3,0 s nach ihnen** ein.
+- **Code:** `NeutronMissileUpdate` neue Felder `SplitWarhead`, `SplitHeight`, `SplitFX`, `SplitWarheadTime`, `SplitMainTime`,
+  `SplitEndHeight`, `SplitDecalRadius`. `OCLSpecialPower` `MirvSplit = Yes`: gibt die Nebenziele über
+  `NeutronMissileUpdate::setPendingSplitTargets` an den Träger, den es im selben Aufruf abfeuert (kein `MirvOCL` mehr).
+  Die Bahn nach der Teilung hängt nur an der Bildnummer (seitlich 1−(1−s)², abwärts gleichmäßiger Anteil mit der
+  Sturzgeschwindigkeit plus beschleunigter Anteil s²) → auf allen Rechnern und nach dem Laden gleich. Spielstand-Version 2
+  speichert Nebenziele, ihre Zielkreise (nur der Besitzer sieht sie) und die Bahn. `LaunchDelay` und die 5-s-Luke sind
+  wieder weg (überholt).
+- **Kamera:** Mit dem Ziel in der Bildmitte sieht man bei normaler Höhe nur die untersten ~150 über dem Boden. Darum Teilung
+  bei 180 und Explosion schon 30 über dem Boden ausgelöst (`HeightDieUpdate TargetHeight`, Original 100; die Explosion sitzt
+  wie immer am Boden). Nebenköpfe ohne die 1-s-Sperre (`InitialDelay 0`), sie sind nach 0,8 s unten.
+- **Zielkreise:** Nach dem Klick aufs Hauptziel schrumpft der Kreis am Mauszeiger auf die Wirkung eines Nebenkopfs
+  (`MirvMarkRadius = 122` im Silo, auch für die Markierungen). Im echten Spiel noch nicht gesehen (Nutzer testet).
 - Nebenköpfe sind **keine** vollen Atomraketen: je ⅓ Schaden, Radius × 0,58 (122 statt 210), Strahlung und kleiner EMP-Ring.
-- Testfalle: Atomraketen sterben 100 über dem Boden über `HeightDieUpdate` (nicht über `detonate()`) und bleiben danach 3,5 s
-  im Explosionsablauf bestehen. Wer Einschläge protokolliert, nimmt `onDie`. Im Test-Patch die Zielhöhe auf den Boden setzen.
+- **Geprüft:** Teilung 3593, Nebenköpfe 3616/3617, Hauptkopf 3706 (Ziel 900 vom Silo, Nebenziele gestreut); Bilder der
+  Teilung angesehen. Speichern mitten im Flug (3600) → laden → sofort speichern: Raketen byte-gleich; geladenes Spiel schlägt
+  in denselben Bildern ein. Prüf-Replays mit der exe allein 10/10.
+- **Testfallen:** Atomraketen sterben über `HeightDieUpdate` (nicht `detonate()`), danach 3,5 s Explosionsablauf; Einschläge
+  über `onDie` protokollieren. `onCollide` mit dem Boden bewirkt bei ihnen nichts (kein Collide-Modul), darum ruft das Ende
+  der festen Bahn `detonate()`. Im Test-Patch Zielhöhe auf den Boden setzen; Kamera aufs Ziel: `ZH_TEST_SILO_LOOK` im
+  Scratchpad-Patch. Spielstand aus einem **Mehrspieler-Replay** lässt sich nicht laden ([[Technik-Fallen]]), Speichertests
+  mit `blitze`.
