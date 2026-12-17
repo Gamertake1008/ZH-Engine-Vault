@@ -30,6 +30,7 @@ Lockstep: Jeder PC rechnet **bitgleich**. Jeder Schritt muss die Logik-Kennzahle
 
 
 ## Fahr-KI überarbeiten (Nutzer 2026-12-16: „Die gesamte Fahr ki (Pathfinding) muss definitiv optimiert werden“)
+**Stand Verteilung (2026-12-17):** Die Vorschau (Build 28–31, `kollege/fahr-ki`) ist seit Build 32/33 **nicht mehr im Launcher**; der Zweig ist unfertig (WIP) und noch nicht in `dx11`. Für die nächste Vorschau: `kollege/fahr-ki` mit aktuellem `dx11` zusammenführen.
 Anlass: Panzergruppen fahren als Schlange und werden einzeln von 3 Raketenwerfern abgeschossen. Verhalten darf sich ändern (wie „1 mit 3“, [[Entscheidungen]]), alles hinter Schaltern `PRESERVE_RETAIL_…` in `GameDefines.h`, Schalter auf 1 = bitgleicher Vergleichsbau. Aufbauen auf `kollege/spitzen`.
 
 **Befund (Kollege, Code-Lesen):**

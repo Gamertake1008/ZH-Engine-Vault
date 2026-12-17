@@ -32,7 +32,7 @@ Quelle: `C:\Users\tanki\Downloads\MIRV_Silo_Complex.glb` (three.js-Export, 451 K
   INI-Block (Modelle, Knochen, Hitbox, Effekte, Luken-Ton); erster Test im Spiel.
 - Im Spiel ist noch nichts davon, dx11 bleibt fe96be034.
 
-## Stand 2026-12-17: im Spiel, zusammen mit dem MIRV in `dx11` `1cc7255bd` (noch nicht verteilt)
+## Stand 2026-12-17: im Spiel, zusammen mit dem MIRV in `dx11` `1cc7255bd`, verteilt in Build 32/33
 
 - Nutzer nach dem Probespielen: „sieht verdammt geil aus“.
 - **Daten über den Weg des Kollegen** (Ableitungen, wie [[Plan/Superwaffe-MIRV]]), nicht mehr über einen eigenen
