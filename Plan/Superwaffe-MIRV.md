@@ -80,7 +80,7 @@ Geprüft am Code des Kollegen, vier Befunde, alle behoben:
 
 Nächste Schritte: Test im echten Spiel (4 Klicks, Markierung, Texte, Ton, Teilung); später eigene, kleinere Rakete für die Nebenköpfe (heute dasselbe Modell wie die alte Atomrakete).
 
-## Sichtbare Teilung, Zeitablauf und Zielkreise (Haupt-PC 2026-12-17, `haupt/mirv` `3ac44d999`, Zeiten/Schaden danach geändert)
+## Sichtbare Teilung, Zeitablauf und Zielkreise (Haupt-PC 2026-12-17, in `dx11` `1cc7255bd`, noch nicht verteilt)
 Nutzer: „die secondären zuerst einschlagen lassen und 3sekunden später erst die große“, „die sekundären zielekreise kleiner
 machen“, danach „passt alles, weiter machen“ → sichtbare Teilung gebaut.
 - **Nur der Träger (Hauptkopf) startet.** Er stürzt wie die alte Atomrakete aus 500 senkrecht aufs Hauptziel und teilt sich
