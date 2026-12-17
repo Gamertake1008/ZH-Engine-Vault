@@ -50,7 +50,7 @@ Kacheln/Cluster nötig sind).
 | Stufe | Inhalt | Stand |
 |---|---|---|
 | 1 | Lichtliste + Boden pro Pixel (Gelände, Straßen), CPU-Weg aus | **fertig, `93a9d1726`, in `dx11`** |
-| 2 | Einheiten und Gebäude pro Pixel | **fertig, `c717d5cd0`, in `dx11` (2026-12-17)** |
+| 2 | Einheiten und Gebäude pro Pixel | **fertig, `c717d5cd0`, in `dx11`, verteilt Build 34/35** |
 | 3 | B6: Explosionslichter kräftiger/mehr (Daten), Nutzer entscheidet am Bild | offen |
 
 ## Stufe 1 Stand (2026-12-17, `haupt/licht` `93a9d1726`)

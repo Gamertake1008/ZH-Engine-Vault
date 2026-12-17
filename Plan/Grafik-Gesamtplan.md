@@ -45,7 +45,7 @@ Textur-Präfixe in `Art/Textures` (Hinweis auf Inhalt, ungeprüft): `cb` 3302 (Z
 ## Teil C — Licht, Schatten, Bild
 | # | Vorhaben | aus Grafik-3b |
 |---|---|---|
-| C1 | Dynamisches Licht pro Pixel | **Haupt-PC, `haupt/licht`: Stufe 1 (Boden, Straßen) `93a9d1726` + Stufe 2 (Einheiten, Gebäude) `c717d5cd0` fertig, in `dx11` (nicht verteilt); Stufe 3 (B6) mit Nutzer; [[Plan/Licht-pro-Pixel]]** |
+| C1 | Dynamisches Licht pro Pixel | **Haupt-PC, `haupt/licht`: Stufe 1 (Boden, Straßen) `93a9d1726` + Stufe 2 (Einheiten, Gebäude) `c717d5cd0` fertig, verteilt Build 34/35; Stufe 3 (B6) mit Nutzer; [[Plan/Licht-pro-Pixel]]** |
 | C2 | Schattenkarten (weiche Schatten) | Schritt 5 (geplant) |
 | C3 | Umgebungsverdeckung (SSAO), Farbgebung, Schärfe | Schritt 6 (geplant) |
 | C4 | Wasser: Spiegelung, Brechung, Schaum | Schritt 7 (geplant) |
