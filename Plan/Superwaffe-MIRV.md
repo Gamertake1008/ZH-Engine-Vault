@@ -16,7 +16,7 @@ Wunsch des Nutzers 2026-12-16: Die Atomrakete des Nuklear-Generals (Tsing Shi Ta
 | Flug | Rakete teilt sich kurz vor dem Boden **sichtbar** (Blitz, vier Köpfe fliegen auseinander) |
 | Reihenfolge | **Nebenköpfe zuerst**, dann der Hauptkopf |
 | Hauptkopf | **~125 %** der heutigen Atomrakete des Nuklear-Generals (Schaden und Radius) |
-| Nebenköpfe | je **ein Drittel** der heutigen Atomrakete |
+| Nebenköpfe | je **die Hälfte** des Schadens der heutigen Atomrakete (Nutzer 2026-12-17, vorher ein Drittel), Radius ×0,58 |
 | EMP | beim Aufprall, Ring bis **1,5× Explosionsradius**, lähmt **gegnerische Fahrzeuge und Verteidigung/Gebäude** 4 s (Infanterie und Flugzeuge nicht) |
 | Strahlung | alle vier Einschläge ergeben eine zusammenhängende Zone, **1,5× so lange** wie heute; **nur eigene Einheiten** sind abgeschirmt (Verbündete nehmen Schaden) |
 | Spuren | Krater + Brandflecken an allen vier Punkten (Hauptkopf groß wie heute, Nebenköpfe kleiner), dazu Glut/Brocken |
@@ -80,13 +80,14 @@ Geprüft am Code des Kollegen, vier Befunde, alle behoben:
 
 Nächste Schritte: Test im echten Spiel (4 Klicks, Markierung, Texte, Ton, Teilung); später eigene, kleinere Rakete für die Nebenköpfe (heute dasselbe Modell wie die alte Atomrakete).
 
-## Sichtbare Teilung, Zeitablauf und Zielkreise (Haupt-PC 2026-12-17, `haupt/mirv` `3ac44d999`)
+## Sichtbare Teilung, Zeitablauf und Zielkreise (Haupt-PC 2026-12-17, `haupt/mirv` `3ac44d999`, Zeiten/Schaden danach geändert)
 Nutzer: „die secondären zuerst einschlagen lassen und 3sekunden später erst die große“, „die sekundären zielekreise kleiner
 machen“, danach „passt alles, weiter machen“ → sichtbare Teilung gebaut.
 - **Nur der Träger (Hauptkopf) startet.** Er stürzt wie die alte Atomrakete aus 500 senkrecht aufs Hauptziel und teilt sich
   **180 über dem Boden**: Blitz (`FXList/Mirv.ini` `JudgementMirvTeilung`: Licht, `FlashBangNormal`, Feuerring, leichtes
   Wackeln, Knall `NukeCannonWeapon`), je Nebenziel ein Nebenkopf, der seitlich herausgeworfen wird und **0,8 s** später
-  einschlägt; der Hauptkopf sinkt gebremst weiter und schlägt **3,0 s nach ihnen** ein.
+  einschlägt; der Hauptkopf sinkt gebremst weiter und schlägt **5,0 s nach ihnen** ein (Nutzer: „2 sekunden länger delay bis
+  zum dicken“, `SplitMainTime 6200`, gemessen 150 Bilder).
 - **Code:** `NeutronMissileUpdate` neue Felder `SplitWarhead`, `SplitHeight`, `SplitFX`, `SplitWarheadTime`, `SplitMainTime`,
   `SplitEndHeight`, `SplitDecalRadius`. `OCLSpecialPower` `MirvSplit = Yes`: gibt die Nebenziele über
   `NeutronMissileUpdate::setPendingSplitTargets` an den Träger, den es im selben Aufruf abfeuert (kein `MirvOCL` mehr).
@@ -99,8 +100,9 @@ machen“, danach „passt alles, weiter machen“ → sichtbare Teilung gebaut.
   wie immer am Boden). Nebenköpfe ohne die 1-s-Sperre (`InitialDelay 0`), sie sind nach 0,8 s unten.
 - **Zielkreise:** Nach dem Klick aufs Hauptziel schrumpft der Kreis am Mauszeiger auf die Wirkung eines Nebenkopfs
   (`MirvMarkRadius = 122` im Silo, auch für die Markierungen). Im echten Spiel noch nicht gesehen (Nutzer testet).
-- Nebenköpfe sind **keine** vollen Atomraketen: je ⅓ Schaden, Radius × 0,58 (122 statt 210), Strahlung und kleiner EMP-Ring.
-- **Geprüft:** Teilung 3593, Nebenköpfe 3616/3617, Hauptkopf 3706 (Ziel 900 vom Silo, Nebenziele gestreut); Bilder der
+- Nebenköpfe sind **keine** vollen Atomraketen: je **½ Schaden** (Nutzer „die nebenköpfe stärker machen“, vorher ⅓; innen 1750),
+  Radius × 0,58 (122 statt 210, Kreise sollen klein bleiben), Strahlung und kleiner EMP-Ring.
+- **Geprüft:** Teilung 3593, Nebenköpfe 3616/3617, Hauptkopf 3706 bei 3 s bzw. 3767 bei 5 s (Ziel 900 vom Silo, Nebenziele gestreut); Bilder der
   Teilung angesehen. Speichern mitten im Flug (3600) → laden → sofort speichern: Raketen byte-gleich; geladenes Spiel schlägt
   in denselben Bildern ein. Prüf-Replays mit der exe allein 10/10.
 - **Testfallen:** Atomraketen sterben über `HeightDieUpdate` (nicht `detonate()`), danach 3,5 s Explosionsablauf; Einschläge
