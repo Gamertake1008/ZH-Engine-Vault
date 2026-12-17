@@ -45,7 +45,7 @@ Textur-Präfixe in `Art/Textures` (Hinweis auf Inhalt, ungeprüft): `cb` 3302 (Z
 ## Teil C — Licht, Schatten, Bild
 | # | Vorhaben | aus Grafik-3b |
 |---|---|---|
-| C1 | Dynamisches Licht pro Pixel | Schritt 4 (geplant) |
+| C1 | Dynamisches Licht pro Pixel | **Haupt-PC ab 2026-12-17, Zweig `haupt/licht`, Plan [[Plan/Licht-pro-Pixel]]** |
 | C2 | Schattenkarten (weiche Schatten) | Schritt 5 (geplant) |
 | C3 | Umgebungsverdeckung (SSAO), Farbgebung, Schärfe | Schritt 6 (geplant) |
 | C4 | Wasser: Spiegelung, Brechung, Schaum | Schritt 7 (geplant) |
