@@ -79,3 +79,18 @@ Geprüft am Code des Kollegen, vier Befunde, alle behoben:
    Daten-Bauer: fehlt `GermanZH.big` (englische Installation), gibt es nur einen Hinweis statt Abbruch.
 
 Nächste Schritte: sichtbare Teilung der Rakete; Test im echten Spiel (4 Klicks, Markierung, Texte, Ton); später eigene Rakete.
+
+## Zeitablauf und Zielkreise (Haupt-PC 2026-12-17, `haupt/mirv` `07dd7ff01`)
+Nutzer: „die secondären zuerst einschlagen lassen und 3sekunden später erst die große“, „die sekundären zielekreise kleiner machen“.
+- **Neues Feld `LaunchDelay` in `NeutronMissileUpdate`** (Standard 0 = wie bisher): Die Rakete wartet unsichtbar im Silo; Startzeit
+  ist das schon gespeicherte `m_stateTimestamp`, kein neues Spielstand-Feld. Hauptkopf `LaunchDelay = 3300`, gleich schnell wie die
+  Nebenköpfe (`RelativeSpeed 2.2`). Gemessen (Ziel 900 vom Silo, Nebenziele nah/fern/weit gestreut): Nebenköpfe fliegen 132–151
+  Bilder, landen innerhalb von 0,6 s; Hauptkopf 2,7–3,3 s nach ihrem Mittel (mit 3000 ms waren es 2,4–3,0 s).
+- **Luke 5 s statt 2 s offen** (`DoorWaitOpenTime = 5000`): beim Schließen hat das Modell keinen Startpunkt (`RockPos`), der späte
+  Hauptkopf lag sonst quer am Silo-Rand. Im Bild geprüft: startet senkrecht aus dem offenen Schacht.
+- **Zielkreise:** Nach dem Klick aufs Hauptziel war der Kreis am Mauszeiger weiter so groß wie der Hauptkopf (262). Jetzt schrumpft
+  er auf die Wirkung eines Nebenkopfs (neues Feld `MirvMarkRadius = 122` im Silo, auch für die Markierungen). Im echten Spiel
+  noch nicht gesehen (Nutzer testet).
+- Nebenköpfe sind **keine** vollen Atomraketen: je ⅓ Schaden, Radius × 0,58 (122 statt 210), Strahlung und kleiner EMP-Ring.
+- Testfalle: Atomraketen sterben 100 über dem Boden über `HeightDieUpdate` (nicht über `detonate()`) und bleiben danach 3,5 s
+  im Explosionsablauf bestehen. Wer Einschläge protokolliert, nimmt `onDie`. Im Test-Patch die Zielhöhe auf den Boden setzen.
