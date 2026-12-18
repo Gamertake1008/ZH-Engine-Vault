@@ -22,7 +22,7 @@ Wunsch des Nutzers: „Ich will nun die UI anpassen, welche Ingame gezeigt wird.
 5. **Optionsseite** „Oberfläche“: Stil-Auswahl mit Vorschau, Farbrad, Liste aller Knöpfe nach Fraktion → Gebäude/Einheit/Fähigkeit, Klick + Taste drücken, „zurücksetzen“.
 - Nur Darstellung und Eingabe: Hotkeys erzeugen dieselben Befehle wie ein Klick, die Logik und Replays bleiben gleich (prüfen: Prüf-Replays 10/10).
 
-## Stand (2026-12-18, Zweig `kollege/ingame-ui` von dx11 2b12631167, gepusht bis ee4a6bdb90)
+## Stand (2026-12-18, Zweig `kollege/ingame-ui` von dx11 2b12631167, gepusht bis b248283465)
 - Nutzer: Entwurf 3 „Passt, fang an“. Stile: 0 Original, 1 Kommandozentrale, 2 Nachtsicht, 3 Arktis, 4 Carbon, 5 Röhrenmonitor, 6 Hologramm.
 - Commits b355bd0554 (Stile, Farbe, Hotkeys im Spiel), 8290791d84 (Optionsseite), 4cf46c8a17 (Seite ohne FunctionLexicon).
 - **Gespeichert:** `Options.ini` `UIStil = 0..6`, `UIFarbe = R G B` (fehlt = Stilfarbe); `Hotkeys.ini` im Benutzer-Datenordner, `<CommandButton-Name> = <taste>`.
@@ -41,7 +41,8 @@ Wunsch des Nutzers: „Ich will nun die UI anpassen, welche Ingame gezeigt wird.
 - Prüf-Replays nach beiden Schritten 10/10; blitze im Fenster mit Stil 3 alt = neu (59 Prüfpunkte).
 - Werkzeuge: `D:\ZH-Messung\werkzeuge\ein-replay.ps1` (jetzt auch `-Fenster`), `pngles.py` (PNG lesen ohne PIL).
 
+- **Erfahrungsleiste** (53f729bc42, cbb82562b4, b248283465): Rahmen je Stil mit Stern (`ui_stile.py` ERFAHRUNG, Textur x 802–823 Punkte, neben der Leiste; die Fläche wird vorher geleert, sonst reicht der Stil-Hintergrund hinein), Rand in der Spielerfarbe. Falle: GeneralsExp liegt UNTER dem Stilbild der Steuerleiste – darum zeichnet mit Stil das Rahmenfenster ExpBarForeground (eigene DrawFunc in ControlBarScheme.cpp) Mulde und Füllung selbst; `W3DCommandBarGenExpDraw` zeichnet dann nichts. In der ui-szene gibt es keinen betrachteten Spieler: Füllung dort nur mit TEST-ONLY `ZH_UI_EXP`. Replays 10/10.
+
 ## Offen
-- Erfahrungsleiste rechts (EA-Bild `m_expBarForeground`) noch im EA-Aussehen.
 - Die kleinen EA-Knöpfe auf der Leiste (Optionen, Chat, Minimieren, General, Angriff) zeigen noch das EA-Aussehen.
 - Push + Freigabe durch Nutzer.
