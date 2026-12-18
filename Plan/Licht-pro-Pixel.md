@@ -92,4 +92,4 @@ Kacheln/Cluster nötig sind).
   heller (Lichter, die vorher nicht hineinpassten). Zeit mit 64 Lichtern: kein Unterschied zu Stufe 1 über dem Rauschen
   (an diesem Abend schwankten ganze Läufe zwischen 19 und 30 s, nur Runden direkt nebeneinander vergleichbar).
 - **Offen:** mehr als 64 Lichter im Bild → die übrigen fehlen (Auswahl nach Nähe zur Kamera, falls es je vorkommt);
-  Stufe 3 (B6 Explosionslicht) gebaut auf `haupt/explosionslicht` `2b1263116`, siehe [[Plan/Grafik-Gesamtplan]] „B6 Stand“.
+  Stufe 3 (B6 Explosionslicht) fertig, in `dx11` `2b1263116`, siehe [[Plan/Grafik-Gesamtplan]] „B6 Stand“.
