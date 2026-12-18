@@ -171,6 +171,22 @@ Nutzer 2026-12-08: „Ja, vorziehen“ ([[Entscheidungen]]). Erst wenn Etappe 3 
   - [ ] 6. Wasser, Oberfläche (UI) in HD, Grafikmenü
   - [ ] 7. Modelle überarbeiten, nur gezielt nach Absprache
 
+## Etappe 3c — Leistung (Nutzerwunsch 2026-12-18)
+Die Engine ist von 2003: fast alles läuft auf einem Kern, gezeichnet wird Stück für Stück. Regeln: erst messen, jede Änderung mit Zahlen vorher und nachher (Bildzeit, Logik-Tick, Ladezeit) auf demselben Replay; Prüf-Replays 10/10; Grafikänderungen bleiben abschaltbar.
+- [ ] **0. Messen zuerst:** Profiler (zum Beispiel Tracy, Download nur mit OK) einbauen, nur als Messschalter. Großes Schlacht-Replay durchmessen. Ergebnis: wie viel Zeit Logik, Wegsuche, Partikel, Zeichnen und Schatten je Bild brauchen. Erst danach die Reihenfolge der Punkte unten festlegen und hier eintragen.
+- Nur Grafik (Logik unberührt):
+  - [ ] 1. Partikel auf der Grafikkarte (Compute-Shader in DX11): Bewegung und Zeichnen der Partikel dort, damit auch zehntausende fast nichts kosten. Hängt mit dem Funken-Punkt und dem Partikel-Limit in Etappe 3b zusammen.
+  - [ ] 2. Instanzen für Modelle: gleiche Einheiten, Bäume und Gebäudeteile in einem Rutsch zeichnen (für Punkt-Partikel schon gemacht, 6g7).
+  - [ ] 3. Animationen (Skinning) auf der Grafikkarte.
+  - [ ] 4. Verdecktes und Fernes weglassen (Verdeckungsprüfung, weniger Detail in der Ferne).
+  - [ ] 5. Schatten von Unbewegtem zwischenspeichern statt jedes Bild neu.
+- Großer Gewinn, aber heikel wegen der Logik (Determinismus):
+  - [ ] 6. Zeichnen auf eigenem Kern, Bildrate von der Logik gelöst, Bewegung dazwischen weich überblendet. Die Logik darf nichts davon merken.
+  - [ ] 7. Wegsuchen parallel auf mehreren Kernen. Vorarbeit: das Overlay der Pfadsuche (Suchen schreiben das Gitter nicht mehr direkt). Die Reihenfolge der Ergebnisse muss streng gleich bleiben.
+  - [ ] 8. 64 Bit fertig machen (Etappe 4, Kollege).
+- Ladezeiten:
+  - [ ] 9. `.big` und Texturen parallel laden, Texturen in moderne komprimierte Formate (BC7), Shader und Modelle zwischenspeichern.
+
 ## Etappe 4 — 64 Bit
 **Vorarbeit macht der Kollege** auf `kollege/x64`, parallel zu DirectX 11 (Nutzer 2026-12-08): erst Ton (Ersatz für Miles), dann Videos (FFmpeg), Code 64-Bit-fest, x64-Build vorbereiten. Die 64-Bit-exe selbst erst nach Etappe 3.
 Plan: [[Plan/64-Bit]]. Braucht Etappe 3 fertig + Ersatz für Miles (Audio) und Bink (Video).
