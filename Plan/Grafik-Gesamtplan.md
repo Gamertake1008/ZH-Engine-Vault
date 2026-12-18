@@ -39,12 +39,12 @@ Textur-Präfixe in `Art/Textures` (Hinweis auf Inhalt, ungeprüft): `cb` 3302 (Z
 | B4 | **Hitzeflimmern** über Feuer, Abgasen, Explosionen | fertig (Grafik-3b Schritt 7): Maske aus dem Glühen statt Auslöser-Liste, Urteil im Spiel offen |
 | B5 | **Schuss-Rauch** (Nutzerwunsch 2026-12-15) | fertig für MGs und Maschinenkanonen (`0b49159b7`, [[Plan/Judgement-Daten]]); **Panzer/Artillerie gebaut 2026-12-17** (`haupt/glut`): Das Original hat nur 2 Wölkchen für 1,7 s, dazu jetzt eine nachziehende dunkelgraue Wolke (`JG_MuzzleSmokeTank` leichte Panzer, `JG_MuzzleSmokeLarge` schwere Kanonen inkl. Atomkanone), startet 3–5 Frames nach dem Schuss, damit der Mündungsblitz hell bleibt. Hellgrau war auf hellem Boden unsichtbar. Gute Szene: acht-farben-2 10853 (Panzer oben rechts), Test-Patch `b5-test-apply.py` (`ZH_TEST_B5`) |
 | B6 | **Licht von Explosionen** (LightPulse 65× → echtes Punktlicht pro Pixel auf Boden und Einheiten) | **fertig 2026-12-18, in `dx11` `2b1263116` (Nutzer „Passt, übernehmen“), verteilt Build 44/45**, Einzelheiten unten „B6 Stand“ |
-| B7 | **Funken/Trümmer mit Glühen**, längere Glut nach Explosionen | **gebaut 2026-12-18 auf `haupt/fx2` `1dc717149`**, Einzelheiten unten „B7, B9–B12 Stand“ |
+| B7 | **Funken/Trümmer mit Glühen**, längere Glut nach Explosionen | **in `dx11` 2026-12-18, gebaut auf `haupt/fx2` `1dc717149`**, Einzelheiten unten „B7, B9–B12 Stand“ |
 | B8 | **Bessere Brand-/Einschlagspuren** (TerrainScorch 47×, `EXScorch01.tga`) | **fertig 2026-12-18, in `dx11` `1b9a69c8e`, verteilt Build 42/43**, Einzelheiten unten „B8 Stand“ |
-| B9 | **Mündungslicht** bei schweren Schüssen (Panzer, Artillerie) | **gebaut 2026-12-18 auf `haupt/fx2` `784230b4c`**, unten „B7, B9–B12 Stand“ |
-| B10 | **Querschläger-Funken** an Fahrzeugen (MG, Gatling, Vulcan) | **gebaut 2026-12-18 auf `haupt/fx2` `b8dc95185`** (Nutzer „So lassen“) |
-| B11 | **Staubfahnen** hinter fahrenden Fahrzeugen, Farbe vom Boden | **gebaut 2026-12-18 auf `haupt/fx2` `604985775`** |
-| B12 | **Krater** unter Explosionen (nur Optik, Gelände bleibt) | **gebaut 2026-12-18 auf `haupt/fx2` `10d7a0972`**, braucht neue `EffectsHDZH.big` |
+| B9 | **Mündungslicht** bei schweren Schüssen (Panzer, Artillerie) | **in `dx11` 2026-12-18, gebaut auf `haupt/fx2` `784230b4c`**, unten „B7, B9–B12 Stand“ |
+| B10 | **Querschläger-Funken** an Fahrzeugen (MG, Gatling, Vulcan) | **in `dx11` 2026-12-18, gebaut auf `haupt/fx2` `b8dc95185`** (Nutzer „So lassen“) |
+| B11 | **Staubfahnen** hinter fahrenden Fahrzeugen, Farbe vom Boden | **in `dx11` 2026-12-18, gebaut auf `haupt/fx2` `604985775`** |
+| B12 | **Krater** unter Explosionen (nur Optik, Gelände bleibt) | **in `dx11` 2026-12-18, gebaut auf `haupt/fx2` `10d7a0972`**, braucht neue `EffectsHDZH.big` |
 
 ## Teil C — Licht, Schatten, Bild
 | # | Vorhaben | aus Grafik-3b |
@@ -212,7 +212,7 @@ Textur-Präfixe in `Art/Textures` (Hinweis auf Inhalt, ungeprüft): `cb` 3302 (Z
 - **Bilder** (oben aus, unten an; von links: Panzergranate, Panzertod, Giftrakete, EMP, Fass): ![[explosionslicht-nacht.png]] ![[explosionslicht-tag.png]]
 - **Stärke** vom Nutzer am Bild abgenommen („Passt“).
 
-## B7, B9–B12 Stand: fünf neue Effekte (2026-12-18, Haupt-PC, Zweig `haupt/fx2`, gepusht, noch nicht in `dx11`)
+## B7, B9–B12 Stand: fünf neue Effekte (2026-12-18, Haupt-PC, in `dx11` `10d7a0972`, Nutzer „Ja, übernehmen“)
 Nutzer wählte aus 9 Vorschlägen „1. 4. 5. 6. 8 (optik)“. Alles nur Darstellung, jeder einzeln abschaltbar (Options.ini / Befehlszeile `-x` / `-noX`), Standard an.
 - **B9 Mündungslicht** (`784230b4c`, Schalter `MuzzleLights`): `W3DModelDraw::doMuzzleLight` am Ende von `handleWeaponFireFX`, am fxBone sonst muzzleFlashBone. Nur schwere Schüsse: Schaden ≥ 40, oder ≥ 20 bei Nachladezeit ≥ ½ s; Radius/Dauer nach Schaden (45/0,2 s … 110/0,5 s); Farbe aus dem Feuer der FXList (`getMuzzleLightColor`). **Falle:** `WeaponTemplate::getDelayBetweenShots` zieht Logik-Zufall, wenn min ≠ max — nie aus Zeichencode; neu `getMinDelayBetweenShots()`. **Falle:** Die Mündungs-FX der Panzer haben einen eigenen LightPulse Radius 15, den `W3DDisplay::createLightPulse` als zu klein verwirft (< 2·PATHFIND_CELL_SIZE+1); deshalb zählt ein eigener Puls nicht als „schon beleuchtet“. Bild `Plan/fx-muendungslicht.png` (links aus, rechts an).
 - **B7 Funken und Glut** (`1dc717149`, Schalter `ExplosionSparks`): Feuer-Explosionen (nicht Gift, EMP) mit additiven Partikeln und (Brandfleck oder Explosionsname oder Wackeln ohne eigenen Lichtpuls). Immer `JGBlastSparks`; am Boden (< 6) dazu `JGBlastGroundEmbers`, `JGBlastGroundGlow`, `JGBlastRisingEmbers`. Größe nach Wackelstufe 0,6…2,8. Bild `Plan/fx-funken-nacht.png` (oben aus, unten an).
