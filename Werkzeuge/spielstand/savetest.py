@@ -1,5 +1,6 @@
 import sys
 # Local test patch, never committed. apply / revert.
+# ZH_TEST_SAVE_AT/_NAME: save at that frame and quit (ZH_TEST_SAVE_NOQUIT: go on, to check that saving changes nothing).
 mode = sys.argv[1]
 edits = [
  ('GeneralsMD/Code/GameEngine/Source/GameLogic/System/GameLogic.cpp',
@@ -13,7 +14,7 @@ edits = [
 			if (at && nm && (UnsignedInt)atoi(at) == m_frame) {
 				SaveResult r = TheGameState->saveGame(AsciiString(nm), UnicodeString(L"savetest"), SAVE_FILE_TYPE_NORMAL);
 				FILE *f = fopen("savetest.log", "a"); if (f) { fprintf(f, "save at %u -> %d\\n", m_frame, (int)r.saveCode); fclose(f); }
-				TheGameEngine->setQuitting(TRUE);
+				if (!getenv("ZH_TEST_SAVE_NOQUIT")) TheGameEngine->setQuitting(TRUE);
 			}
 		} // SAVETEST
 '''),
