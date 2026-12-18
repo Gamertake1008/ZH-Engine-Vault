@@ -22,7 +22,7 @@ Wunsch des Nutzers: „Ich will nun die UI anpassen, welche Ingame gezeigt wird.
 5. **Optionsseite** „Oberfläche“: Stil-Auswahl mit Vorschau, Farbrad, Liste aller Knöpfe nach Fraktion → Gebäude/Einheit/Fähigkeit, Klick + Taste drücken, „zurücksetzen“.
 - Nur Darstellung und Eingabe: Hotkeys erzeugen dieselben Befehle wie ein Klick, die Logik und Replays bleiben gleich (prüfen: Prüf-Replays 10/10).
 
-## Stand (2026-12-18, Zweig `kollege/ingame-ui` von dx11 2b12631167, gepusht bis 4cf46c8a17)
+## Stand (2026-12-18, Zweig `kollege/ingame-ui` von dx11 2b12631167, gepusht bis ee4a6bdb90)
 - Nutzer: Entwurf 3 „Passt, fang an“. Stile: 0 Original, 1 Kommandozentrale, 2 Nachtsicht, 3 Arktis, 4 Carbon, 5 Röhrenmonitor, 6 Hologramm.
 - Commits b355bd0554 (Stile, Farbe, Hotkeys im Spiel), 8290791d84 (Optionsseite), 4cf46c8a17 (Seite ohne FunctionLexicon).
 - **Gespeichert:** `Options.ini` `UIStil = 0..6`, `UIFarbe = R G B` (fehlt = Stilfarbe); `Hotkeys.ini` im Benutzer-Datenordner, `<CommandButton-Name> = <taste>`.
@@ -36,6 +36,12 @@ Wunsch des Nutzers: „Ich will nun die UI anpassen, welche Ingame gezeigt wird.
 - **Falle (gefunden 2026-12-18): neue Namen im `FunctionLexicon` ändern die Spiellogik.** Jeder Name bekommt seine `NameKeyType`-Nummer beim ersten Gebrauch; die Lexikon-Tabellen werden beim Start vor den Spieldaten durchnummeriert, also verschieben neue Einträge die Nummern aller INI-Namen, und die Logik hängt an dieser Reihenfolge (blitze kippte ab Bild 1500, messung1 ab 22100; per Halbierung und Test-Bau ohne die 5 Einträge bewiesen). Neue Menüs deshalb ihre Funktionen per `winSetSystemFunc`/`winSetInputFunc` beim Öffnen setzen lassen, in der .wnd `[None]`.
 - Falle beim Prüfen: 64-Bit-exe im Ordner `D:\ZH-Engine-Test-x64-3b` hat dort keine Spieldaten → `sync-pruef.ps1` (ohne `-setCwd`) stürzt beim Start ab; für 64-Bit `fahr-laeufe.ps1` bzw. `D:\ZH-Messung\werkzeuge\ein-replay.ps1` (ein Replay, headless, `-setCwd`) nehmen.
 
+- **Kleine Knöpfe** (dc7f53b4bd, Nutzer „Ja, umfärben“): Optionen, Arbeiter, Chat, Signal, General, Minimieren, Angriffsanzeige haben je Stil eigene Bilder (`ui_stile.py` KNOEPFE, im freien Streifen y 384–512 der Stil-Texturen, MappedImage `JGStil<N>K<Knopf><Zustand>`); `ControlBarScheme::applyUIStyleButtons` tauscht die Schema-Bilder (eigene bleiben gesichert). Der Rand liegt als Overlay darüber, gezeichnet in der Spielerfarbe: neues `PushButtonData::overlayColor` + `GadgetButtonSetOverlayColor` (Standard weiß = unverändert). Die Angriffsanzeige ist kein Knopf: Rand und Symbol fest in der Stilfarbe.
+- **Minimap** (ee4a6bdb90, Nutzer wählte „Rahmen passt sich an“): `W3DRadar::draw` zeichnet keine schwarzen Balken mehr, sondern einen Rahmen eng um die Karte (Spielerfarbe, ohne Stil EA-Grau); das feste Minimap-Feld der Stilbilder entfällt. Geprüft auf Iron Dragon (1,96:1) und Killing Fields (0,56:1). Klicks stimmen weiter (`findDrawPositions` unverändert).
+- Prüf-Replays nach beiden Schritten 10/10; blitze im Fenster mit Stil 3 alt = neu (59 Prüfpunkte).
+- Werkzeuge: `D:\ZH-Messung\werkzeuge\ein-replay.ps1` (jetzt auch `-Fenster`), `pngles.py` (PNG lesen ohne PIL).
+
 ## Offen
+- Erfahrungsleiste rechts (EA-Bild `m_expBarForeground`) noch im EA-Aussehen.
 - Die kleinen EA-Knöpfe auf der Leiste (Optionen, Chat, Minimieren, General, Angriff) zeigen noch das EA-Aussehen.
 - Push + Freigabe durch Nutzer.
