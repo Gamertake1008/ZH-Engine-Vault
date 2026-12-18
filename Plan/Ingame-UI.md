@@ -6,7 +6,7 @@ Wunsch des Nutzers: „Ich will nun die UI anpassen, welche Ingame gezeigt wird.
 | Punkt | Entscheidung |
 |---|---|
 | Wo einstellen | **im Spiel, Optionsmenü** (neue Seite), gespeichert je Spieler, gilt in jeder Partie; nicht im Launcher |
-| 6 Stile | **Kollege schlägt vor**, Nutzer wählt/ändert (Entwurf 1 Klassisch, 2 Dunkel-minimal, 3 Militär, 4 Stahl, 5 Glas, 6 Taktik-Linie) |
+| 6 Stile | **Kollege schlägt vor**, Nutzer wählt/ändert. Entwurf 1 (Klassisch, Dunkel-minimal, Militär, Stahl, Glas, Taktik-Linie): Nutzer „nimm bitte andere stille“. Entwurf 2: 1 Kommandozentrale, 2 Wüstenfestung, 3 Arktis, 4 Carbon, 5 Röhrenmonitor, 6 Paradeuniform |
 | Farbe färbt | Leiste und Rahmen, Knopf-Ränder, Schrift und Anzeigen (Geld, Strom, Timer, Tooltips) — **freie Farbe (Farbrad)** |
 | Hotkeys | **pro Knopf frei** (Bau, Einheiten, Fähigkeiten, Upgrades), Doppelbelegung in derselben Knopfleiste wird angezeigt |
 
@@ -23,4 +23,4 @@ Wunsch des Nutzers: „Ich will nun die UI anpassen, welche Ingame gezeigt wird.
 - Nur Darstellung und Eingabe: Hotkeys erzeugen dieselben Befehle wie ein Klick, die Logik und Replays bleiben gleich (prüfen: Prüf-Replays 10/10).
 
 ## Offen
-- Nutzer wählt die 6 Stile anhand des Entwurfs (Bild im Chat 2026-12-18).
+- Nutzer wählt die 6 Stile anhand von Entwurf 2 (Bild im Chat 2026-12-18).
