@@ -182,7 +182,7 @@ Die Engine ist von 2003: fast alles läuft auf einem Kern, gezeichnet wird Stüc
   - [ ] 5. Schatten von Unbewegtem zwischenspeichern statt jedes Bild neu.
 - Großer Gewinn, aber heikel wegen der Logik (Determinismus):
   - [ ] 6. Grafik auf eigenem Thread = **L5** in [[Plan/Logik]] (Bildrate ist schon frei, `-noFPSLimit`; Vorschlag dort: erst L5a Einheiten weich zwischen den Takten, L5b Thread erst danach).
-  - [ ] 7. Mehrkern in der Logik: **L4** Partition-Update ([[Plan/Logik]], ~4 %). Wegsuchen auf mehreren Kernen (L3) ist schon gemessen und verworfen (lohnt nicht, die Spitzen kommen von einzelnen großen Suchen; Nutzer 2026-12-14: stattdessen die große Suche beschleunigt).
+  - [ ] 7. Mehrkern in der Logik: **L4** Partition-Update ([[Plan/Logik]], ~4 %). Wegsuchen auf mehreren Kernen (L3) ist nur zurückgestellt, nicht verworfen: Messung des Kollegen 2026-12-14 brachte so wie geplant 1,01× mit 8 Kernen (die Spitzen kommen von einzelnen großen Suchen); laut Eintrag in [[Plan/Logik]] „Entscheidung Nutzer 2026-12-14“ wurde stattdessen die große Suche beschleunigt. Kann jederzeit wieder aufgenommen werden, zum Beispiel mit einem anderen Ansatz (eine große Suche selbst aufteilen).
   - [ ] 8. 64 Bit fertig machen (Etappe 4, Kollege).
 - Ladezeiten:
   - [ ] 9. `.big` und Texturen parallel laden, Texturen in moderne komprimierte Formate (BC7), Shader und Modelle zwischenspeichern.
