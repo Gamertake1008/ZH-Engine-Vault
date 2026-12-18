@@ -22,5 +22,17 @@ Wunsch des Nutzers: „Ich will nun die UI anpassen, welche Ingame gezeigt wird.
 5. **Optionsseite** „Oberfläche“: Stil-Auswahl mit Vorschau, Farbrad, Liste aller Knöpfe nach Fraktion → Gebäude/Einheit/Fähigkeit, Klick + Taste drücken, „zurücksetzen“.
 - Nur Darstellung und Eingabe: Hotkeys erzeugen dieselben Befehle wie ein Klick, die Logik und Replays bleiben gleich (prüfen: Prüf-Replays 10/10).
 
+## Stand (2026-12-18, Zweig `kollege/ingame-ui` von dx11 2b12631167, noch nicht gepusht)
+- Nutzer: Entwurf 3 „Passt, fang an“. Stile: 0 Original, 1 Kommandozentrale, 2 Nachtsicht, 3 Arktis, 4 Carbon, 5 Röhrenmonitor, 6 Hologramm.
+- Commits b355bd0554 (Stile, Farbe, Hotkeys im Spiel) und 8290791d84 (Optionsseite).
+- **Gespeichert:** `Options.ini` `UIStil = 0..6`, `UIFarbe = R G B` (fehlt = Stilfarbe); `Hotkeys.ini` im Benutzer-Datenordner, `<CommandButton-Name> = <taste>`.
+- **Code:** `Core/.../GUI/UIStyle.{h,cpp}` (Einstellungen, Farben); `ControlBarScheme.cpp` (Stilbild + getönter Akzent, bei aktivem Stil für alle Fraktionen die Amerika-Positionen); `ControlBar.cpp` (eigene Taste vor `&`, Hologramm = volle 3D-Sicht); `ControlBarPopupDescription.cpp` (Tooltip „Name  [K]“); `GeneralsMD/.../Menus/UIStyleMenu.cpp` (Seite).
+- **Daten** (`JudgementDaten.big`): `ui_stile.py` → `Art\Textures\JGStil<N>{Basis,Akzent}.tga` + `MappedImages\HandCreated\JudgementStile.ini`; `ui_menue.py` → `Window\Menus\JudgementOberflaeche.wnd`, geändertes `OptionsMenu.wnd` (der ungenutzte Knopf `ButtonKeyboardOptions` wird „Oberfläche/Interface“ oben rechts), `JGFarbrad.tga`; Texte `Texte/Oberflaeche.txt`.
+- **Im Spiel geprüft** (1280×720, Englisch): Seite aus Hauptmenü und laufender Partie; Stil-Liste, Farbrad, Helligkeit, Taste ändern/zurücksetzen/alle; Doppelbelegung rot + Hinweis; Accept schreibt beide Dateien; im Spiel sofort wirksam (Dozer auf K: K baut, D nicht mehr, Tooltip „[K]“); Hologramm ohne schwarzen Streifen.
+- **Fallen:** In einer .wnd darf `TEXT = ""` nicht stehen (`parseText` stürzt ab). Die Seite braucht ein eigenes deckendes Feld (im Optionsmenü decken schwarze Unterfelder, das Rahmenfeld hat Alpha 175). Tasten folgen der **Spielsprache** (`Keyboard.cpp` ~490: Deutsch tauscht Y/Z), nicht der Windows-Tastatur.
+- **Werkzeuge:** `D:\ZH-Messung\werkzeuge\ui-foto.ps1` (Foto je Stil, sichert Options.ini), `ui-szene-apply.py` (TEST-ONLY: Karte über `ZH_UI_KARTE` starten, nie committen).
+
 ## Offen
-- Nutzer wählt die 6 Stile anhand von Entwurf 3 (Bild im Chat 2026-12-18).
+- Prüf-Replays mit Stil 6 (läuft).
+- Die kleinen EA-Knöpfe auf der Leiste (Optionen, Chat, Minimieren, General, Angriff) zeigen noch das EA-Aussehen.
+- Push + Freigabe durch Nutzer.
