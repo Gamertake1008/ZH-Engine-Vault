@@ -40,7 +40,7 @@ Textur-Präfixe in `Art/Textures` (Hinweis auf Inhalt, ungeprüft): `cb` 3302 (Z
 | B5 | **Schuss-Rauch** (Nutzerwunsch 2026-12-15) | fertig für MGs und Maschinenkanonen (`0b49159b7`, [[Plan/Judgement-Daten]]); **Panzer/Artillerie gebaut 2026-12-17** (`haupt/glut`): Das Original hat nur 2 Wölkchen für 1,7 s, dazu jetzt eine nachziehende dunkelgraue Wolke (`JG_MuzzleSmokeTank` leichte Panzer, `JG_MuzzleSmokeLarge` schwere Kanonen inkl. Atomkanone), startet 3–5 Frames nach dem Schuss, damit der Mündungsblitz hell bleibt. Hellgrau war auf hellem Boden unsichtbar. Gute Szene: acht-farben-2 10853 (Panzer oben rechts), Test-Patch `b5-test-apply.py` (`ZH_TEST_B5`) |
 | B6 | **Licht von Explosionen** (LightPulse 65× → echtes Punktlicht pro Pixel auf Boden und Einheiten) | hängt an C1 |
 | B7 | **Funken/Trümmer mit Glühen**, längere Glut nach Explosionen | Daten (ParticleSystem.ini) + B1 |
-| B8 | **Bessere Brand-/Einschlagspuren** (TerrainScorch 47×, `EXScorch01.tga`) | HD-Textur + weicher Rand |
+| B8 | **Bessere Brand-/Einschlagspuren** (TerrainScorch 47×, `EXScorch01.tga`) | **gebaut 2026-12-18** auf `haupt/brandflecken` `1b9a69c8e` (gepusht, nicht in `dx11`, nicht verteilt), Einzelheiten unten „B8 Stand“ |
 
 ## Teil C — Licht, Schatten, Bild
 | # | Vorhaben | aus Grafik-3b |
@@ -177,6 +177,15 @@ Textur-Präfixe in `Art/Textures` (Hinweis auf Inhalt, ungeprüft): `cb` 3302 (Z
 - Jeder Effekt einzeln abschaltbar; alles aus = pixelgleich mit `dx11`.
 - Neue Daten als eigene `.big` neben den Originalen; fehlen sie, gilt das Original.
 - Jeder Download nur mit OK des Nutzers (Datei, Quelle, Größe, SHA256).
+
+## B8 Stand: Brandflecken (2026-12-18, Haupt-PC, `haupt/brandflecken` `1b9a69c8e`)
+- **Wie das Spiel sie zeichnet:** `W3DScorch` legt geländetreue Gitter mit **einem** Atlas `EXScorch01` (Original 256², DXT5) über den Boden: Fleck k in der Zelle ab (k % 3, k / 3) · 1,5 Viertel, ein Viertel breit, geklemmt. Genutzt werden Fleck 0–3 (`TerrainScorch` `RANDOM`, Partikelkanone), Fleck 4 (`SHADOW_SCORCH`) nur per Name, Fleck 5 (Risse) nie. Farbe = Textur × (Gelände-Umgebung + -Licht)/2, Alpha aus der Textur. Höchstens 500 Flecken.
+- **Falle:** In `EffectsHDZH.big` lag schon `Art/EffectsHD/EXScorch01.dds` vom Kollegen (512², nur doppelt). Eine zweite `.big` mit derselben Datei gewinnt **nicht**; die Datei muss **in** `EffectsHDZH.big` ersetzt werden (entpacken, ersetzen, `bigpack.py`).
+- **Neu:** `scripts/renderer/effecthd/brandflecken.py` (`prep` → Real-ESRGAN auf das Alpha → `finish`): 1024², Form aus dem Alpha des Originals, viermal so scharf (Spritzer, Krümel, körnige Kante); Ruß höchstens ~88 % deckend mit Körnung, sodass der Boden durchscheint; brauner Saum; Kruste aus leicht helleren/dunkleren Platten mit stellenweise feinen Rissen (verbogenes Voronoi). Erste Versuche verworfen: ganz selbst gezeichnete Flecken (zu weich, zu künstlich), sichtbares Pflaster mit grauen Ascheplatten, undurchsichtiger schwarzer Klecks.
+- **Filter:** `Begin_Scorches` nimmt mit dem anisotropen Texturfilter (Option, Standard) jetzt auch anisotrop, wie die Bodenkacheln (`e53546910`). Wirkung klein (höchstens 43 Stufen), weil die Kamera die Flecken etwa dreifach gestaucht sieht.
+- **Geprüft:** `-textureFilter Bilinear` 8/8 pixelgleich mit `dx11` `950a8fad6`; mit anisotropem Filter nur tournament-city 9000 an einem Fleck (1633 Pixel, höchstens 20); Prüf-Replays 10/10 (`hdfx\modd4`). Im Spiel nah: Test-Patch `scorch-test-apply.py` (Scratchpad `scorch\`, nie committen: `ZH_TEST_SCORCH=<Frame>` setzt 8 Flecken um die Kamera; Kamera bewegt sich im Replay, also Frame knapp vor dem Aufnahme-Frame, z. B. messung1 11995/12000) + `zoom-test-apply.py`. Bilder `Plan/brandflecken-nah.png` (links alt, rechts neu, 1:1 aus 2560×1440), `Plan/brandflecken-textur.png` (oben Kollege 512, unten neu, auf Boden aus der Aufnahme).
+- **Für eine Verteilung:** neue `EffectsHDZH.big` (312 Dateien, nur `EXScorch01.dds` getauscht, SHA256 `0a4a0bf3…`, Scratchpad `scorch\mod-neu`) + exe ab `1b9a69c8e`.
+- **Ehrliche Einschätzung:** besser (körnig, Boden scheint durch, statt verwaschen), aber nah gestaucht kein riesiger Sprung; mehr ginge nur mit einer Detail-Textur im Shader.
 
 ## A1 Stand: HD-Modelltexturen (2026-12-17, Haupt-PC)
 - **Anlass:** Nutzer: der Bulldozer sehe nah herangezoomt „extrem kaki“ aus. Der China-Bulldozer (`nvconstdoz.W3D`) hat **eine** Textur mit 256×256 (DXT1, `Textures.big` des Grundspiels) für das ganze Fahrzeug; nah oder in 4K weich und verwaschen.
