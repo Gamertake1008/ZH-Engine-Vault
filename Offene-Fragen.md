@@ -8,6 +8,13 @@ Beantwortete Fragen stehen nicht mehr hier, sondern in [[Entscheidungen]] bzw. [
 3. **Name** für das Projekt? (Der Fenstertitel zeigt heute den Autor des letzten Commits, siehe [[Technik-Fallen]].)
 
 ## Technisch (von Claude zu klären, wenn die Etappe dran ist)
+- **Hänger beim Nutzer in Build 48 und 50 (2026-12-18, 18:53 und 21:58), Ursache offen.**
+  - Was passiert ist: kein Absturz, sondern ein Hänger. Das Spiel reagierte nicht mehr, Windows zeigte „generalszh.exe reagiert nicht“, der Nutzer hat es geschlossen. Beide Male gleiche Hänger-Kennung `1b83` (Windows-Bericht `AppHangB1`), also wohl dieselbe Ursache. Build 50 = `0.1.24-7d939391b` stable, Build 48 eine frühere Version, beide vom Zweig `kollege/ingame-ui`.
+  - Partie 21:58: Gefecht gegen die KI, Karte „aod 2 player we against the world“, 1.000.000 Startgeld, 2560×1440, Kantenglättung 8, 20.671 Logik-Frames (~11½ min), letzter Befehl Frame 20.603. Replay: [[Replays/haenger-build50.rep]].
+  - **Die Spiellogik ist es nicht:** Das Replay läuft mit genau dieser Engine-Version (`7d939391b`, entsperrt mit Symbolen gebaut, Daten aus `versions\50`) im Schnelldurchlauf ohne Hänger bis zum Ende (418 s, sauber beendet). Eine Endlosschleife oder riesige Wegsuche in der Logik wäre an derselben Stelle wieder stehen geblieben.
+  - **Hinweis auf die Art:** Windows ordnet den Hänger als `AppHangXProcB1` ein, also als Warten auf einen anderen Prozess. In Frage kommen Dinge, die über Windows-Dienste laufen: Ton (OpenAL → Windows-Audiodienst; Bluetooth-Kopfhörer), Grafiktreiber/Darstellung, Eingabe/Texteingabe (MSCTF). Mit dem Launcher spricht das Spiel nach dem Start nicht mehr (nur Zugangsschein beim Start). Im System-Protokoll gibt es um beide Zeiten keine Einträge (keine Treiber-Neustarts, kein Bluetooth-Ereignis).
+  - **Warum nicht genauer:** Bei einem Hänger legt Windows keinen Speicherabzug an, und das Spiel schreibt nur bei Abstürzen einen (`CrashDumps`, MiniDumper). Ohne Abzug sieht man nicht, wo das Spiel stand.
+  - **Nächster Schritt:** Wächter-Thread im Spiel: Wenn die Hauptschleife länger als ~8 s nicht weiterkommt, schreibt er über den vorhandenen MiniDumper einen Abzug mit allen Threads nach `CrashDumps`. Damit zeigt der nächste Hänger genau die Stelle. Dazu den Nutzer fragen, was er im Moment des Hängers gemacht hat (Alt+Tab, Esc-Menü, Kopfhörer an/aus).
 - **Seltenes Flackern in den Prüfbildern, auch im Original (gefunden 2026-12-08).** Drei Stellen, bisher je genau zwei Bildvarianten:
   - `lights-out` Frame 300: 70 Pixel ganz oben (x 966–975, y 1–15). In der seltenen Variante fehlt die obere linke Ecke eines dunklen Objekts am Bildrand, man sieht den Boden.
   - `messung1` Frame 1800: ein Bildpunkt (725, 376), Farbwert um 1–2 anders.
