@@ -22,9 +22,9 @@ Wunsch des Nutzers: „Ich will nun die UI anpassen, welche Ingame gezeigt wird.
 5. **Optionsseite** „Oberfläche“: Stil-Auswahl mit Vorschau, Farbrad, Liste aller Knöpfe nach Fraktion → Gebäude/Einheit/Fähigkeit, Klick + Taste drücken, „zurücksetzen“.
 - Nur Darstellung und Eingabe: Hotkeys erzeugen dieselben Befehle wie ein Klick, die Logik und Replays bleiben gleich (prüfen: Prüf-Replays 10/10).
 
-## Stand (2026-12-18, Zweig `kollege/ingame-ui` von dx11 2b12631167, noch nicht gepusht)
+## Stand (2026-12-18, Zweig `kollege/ingame-ui` von dx11 2b12631167, gepusht bis 4cf46c8a17)
 - Nutzer: Entwurf 3 „Passt, fang an“. Stile: 0 Original, 1 Kommandozentrale, 2 Nachtsicht, 3 Arktis, 4 Carbon, 5 Röhrenmonitor, 6 Hologramm.
-- Commits b355bd0554 (Stile, Farbe, Hotkeys im Spiel) und 8290791d84 (Optionsseite).
+- Commits b355bd0554 (Stile, Farbe, Hotkeys im Spiel), 8290791d84 (Optionsseite), 4cf46c8a17 (Seite ohne FunctionLexicon).
 - **Gespeichert:** `Options.ini` `UIStil = 0..6`, `UIFarbe = R G B` (fehlt = Stilfarbe); `Hotkeys.ini` im Benutzer-Datenordner, `<CommandButton-Name> = <taste>`.
 - **Code:** `Core/.../GUI/UIStyle.{h,cpp}` (Einstellungen, Farben); `ControlBarScheme.cpp` (Stilbild + getönter Akzent, bei aktivem Stil für alle Fraktionen die Amerika-Positionen); `ControlBar.cpp` (eigene Taste vor `&`, Hologramm = volle 3D-Sicht); `ControlBarPopupDescription.cpp` (Tooltip „Name  [K]“); `GeneralsMD/.../Menus/UIStyleMenu.cpp` (Seite).
 - **Daten** (`JudgementDaten.big`): `ui_stile.py` → `Art\Textures\JGStil<N>{Basis,Akzent}.tga` + `MappedImages\HandCreated\JudgementStile.ini`; `ui_menue.py` → `Window\Menus\JudgementOberflaeche.wnd`, geändertes `OptionsMenu.wnd` (der ungenutzte Knopf `ButtonKeyboardOptions` wird „Oberfläche/Interface“ oben rechts), `JGFarbrad.tga`; Texte `Texte/Oberflaeche.txt`.
@@ -32,7 +32,10 @@ Wunsch des Nutzers: „Ich will nun die UI anpassen, welche Ingame gezeigt wird.
 - **Fallen:** In einer .wnd darf `TEXT = ""` nicht stehen (`parseText` stürzt ab). Die Seite braucht ein eigenes deckendes Feld (im Optionsmenü decken schwarze Unterfelder, das Rahmenfeld hat Alpha 175). Tasten folgen der **Spielsprache** (`Keyboard.cpp` ~490: Deutsch tauscht Y/Z), nicht der Windows-Tastatur.
 - **Werkzeuge:** `D:\ZH-Messung\werkzeuge\ui-foto.ps1` (Foto je Stil, sichert Options.ini), `ui-szene-apply.py` (TEST-ONLY: Karte über `ZH_UI_KARTE` starten, nie committen).
 
+- **Determinismus:** 10/10 Prüf-Replays synchron (`fahr-laeufe.ps1`, Referenzschlüssel), mit Stil 6 und ohne; blitze und messung1 mit und ohne die 17 UI-Dateien in JudgementDaten.big gleich.
+- **Falle (gefunden 2026-12-18): neue Namen im `FunctionLexicon` ändern die Spiellogik.** Jeder Name bekommt seine `NameKeyType`-Nummer beim ersten Gebrauch; die Lexikon-Tabellen werden beim Start vor den Spieldaten durchnummeriert, also verschieben neue Einträge die Nummern aller INI-Namen, und die Logik hängt an dieser Reihenfolge (blitze kippte ab Bild 1500, messung1 ab 22100; per Halbierung und Test-Bau ohne die 5 Einträge bewiesen). Neue Menüs deshalb ihre Funktionen per `winSetSystemFunc`/`winSetInputFunc` beim Öffnen setzen lassen, in der .wnd `[None]`.
+- Falle beim Prüfen: 64-Bit-exe im Ordner `D:\ZH-Engine-Test-x64-3b` hat dort keine Spieldaten → `sync-pruef.ps1` (ohne `-setCwd`) stürzt beim Start ab; für 64-Bit `fahr-laeufe.ps1` bzw. `D:\ZH-Messung\werkzeuge\ein-replay.ps1` (ein Replay, headless, `-setCwd`) nehmen.
+
 ## Offen
-- Prüf-Replays mit Stil 6 (läuft).
 - Die kleinen EA-Knöpfe auf der Leiste (Optionen, Chat, Minimieren, General, Angriff) zeigen noch das EA-Aussehen.
 - Push + Freigabe durch Nutzer.
