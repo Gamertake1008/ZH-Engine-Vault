@@ -58,6 +58,23 @@ Anlass: Panzergruppen fahren als Schlange und werden einzeln von 3 Raketenwerfer
 - **Prüflücke:** gemeinsamer Angriff ungeprüft — die 3 Tomahawk der Szene (`ZH_FAHR_ABWEHR`, Spieler SkirmishGLA gegen SkirmishAmerica, mit Wachbefehl) schießen beim Direktstart nicht (0 Verluste alt wie neu). Nutzer prüft im echten Gefecht.
 - Offen: Abnahme durch Nutzer; neue Referenzschlüssel der 5 Prüf-Replays mit Gruppenfahrten; WIP-Commits zusammenfassen; Engstellen/Gedränge (Plan 4).
 Danach: neue Referenzen der Prüf-Replays, Abnahme im Spiel, über den Launcher verteilen (alle brauchen dieselbe Version).
+**Stand 2026-12-19 abends (Kollege, Zweig `kollege/glatte-wege` auf Basis Build 58, gepusht, `557ebeee44`):** Nutzer „Glattere Wege“, dann „Stau und Gedränge“, dann „Erst Brücken-Stau“, dann „Vorschau bauen“.
+- Werkzeuge (nur Test): `fahr-spur-apply.py` (Spur je Fahrzeug, Karte, Wege in `ZH_FAHR_SPUR`), `fahr-spur-bild.py` (SVG + Kennzahlen), `fahr-stau-apply.py` (`ZH_FAHR_STAU`: Gruppe C fährt Gruppe A frontal entgegen, 4 Parker in der Mitte, `ZH_FAHR_KEINPARK` ohne), `fahr-stauzaehl-apply.py` (Ereignisse Festfahren/Ausweichen). `fahr-szene-laeufe.ps1 -Stau -KeinPark` — **Läufe nur einzeln (`-Parallel 1`), parallel beenden sie sich sofort.**
+- Glatte Wege auf freier Strecke: **kein Bedarf**. Wege sind schon gestrafft, Ecken werden schon vor der Ecke angefahren (`Path::computePointOnPath` tryAhead). Vorausschau-Versuch ohne messbare Wirkung, zurückgenommen.
+- Gedränge: Wendungen über 90° fast nur an Begegnungen (Ausweich-Weg = Kehrtwende). „Über 2 s blockiert → neuer Weg“ kommt nicht vor.
+- **Behalten: `PRESERVE_RETAIL_ONCOMING_VEHICLES` (0)**, `AIUpdateInterface::keepRightOfOncomingVehicle`: bis 5 Zellen voraus fahrendes Fahrzeug mit Gegenrichtung → nach rechts lenken (höchstens 2,5 Zellen, nur wenn befahrbar), nur vor dem ersten Kontakt. Sonst stehen beide schräg, `needToRotate` verhindert die Patt-Erkennung, Dauerstau.
+- Verworfen: untätige Fahrzeuge machen Platz (aiMoveAwayFromUnit beim Auffahren). Brücke danach schlechter.
+- Messung (je Karte 1 Lauf, heute → neu):
+
+| Fall | Wendungen über 90° | Weiteres |
+|---|---|---|
+| Winding River, 2 Gruppen frontal auf der Brücke | 79 → 57 | Rückfahrt 10/20 → 20/20 angekommen |
+| Tournament City | 41 → 32 | Knicke 86 → 71 |
+| Winding River mit Parkern im Brückenkopf | 63 → 73 | leicht schlechter, Parker stehen auf unbefahrbaren Zellen (Szenenfehler) |
+
+- Deterministisch (2 Läufe gleich). Prüf-Replays: 10/10 ohne Absturz, 8 laufen absichtlich auseinander (Begegnungen geändert).
+- Offen: Brücken-Engstelle mit Wartespur (eine Richtung wartet); mehr Karten messen; Abnahme durch Nutzer im echten Gefecht.
+
 ## Schritte
 **Entscheidung Nutzer 2026-12-14:** L1 nach zwei Teilen (−24 % Gesamtzeit, Spitzen halbiert) vorerst ruhen lassen und mit den nächsten Schritten weitermachen (L2, L3 …); **ganz am Ende weiter optimieren** (Rest von L1; eine nicht bitgleiche, deutlich schnellere Wegfindung wäre eine eigene Grundsatzentscheidung des Nutzers). Schätzung des Kollegen, bitgleich noch erreichbar: L1-Rest 10–20 %, Mehrkern 25–35 % weniger Logikzeit; nicht bitgleich 5–10× schnellere Wegfindung.
 
