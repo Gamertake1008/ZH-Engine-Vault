@@ -1,0 +1,1 @@
+& 'D:\ZH-Messung\werkzeuge\gpu-bildpaar.ps1' -Alt generalszh-staub1.exe -Neu generalszh-sort1.exe -NeuExtra '-particleThreads','0' -OutDir D:\ZH-Messung\sort-bild-0 -Mod D:\ZH-Messung\release-ae9416446 -Runs 'grafik-test-claudi=25200,26400'

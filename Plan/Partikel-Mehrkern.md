@@ -68,6 +68,15 @@ Auftrag des Nutzers (2026-12-19): „Bitte bau ein Plan für punkt 2“. Gemeint
 - Übrig: `f_particles` (~28 ms) hängt an den ~23.000 sichtbaren Partikeln (Sortieren, Kopieren, Zeichnen), nicht an der Zahl der Systeme. Der nächste Hebel ist der Sortier-Pool (Weg 1: Sortieren je Shader statt alles zusammen) oder Phase 4 (Sichtprüfung `Cull` 4,8 ms parallel).
 - Falle: Der Messlauf blieb einmal bei Bild ~27.800 im Schlaf hängen (Hauptthread in Sleep, 0 % CPU, Fenster hatte wohl den Fokus verloren). Die Daten bis dahin sind brauchbar.
 
+## Sortier-Pool auf mehreren Kernen (2026-12-19, lokaler WIP-Commit `b60a926709`, nicht gepusht)
+
+- Gebaut: großer Pool sortiert mit derselben Quicksort-Teilung, die Teile laufen dann auf den Arbeitern. Eine Nachbildung in Python zeigt die exakt gleiche Reihenfolge. Die Tiefenwerte je Knoten und das Kopieren laufen ebenfalls verteilt; Haken `SortingRendererClass::Set_Parallel_Run`, gesetzt in W3DDisplay.
+- **Gewinn klein:** f_particles 28,2 → 25,7 ms, Bild 61,9 → 57,3 ms an der schlimmsten Stelle. Das Sortieren ist also nicht der große Brocken im Partikel-Zeichnen.
+- **Bild nicht ganz gleich:** grafik-test-claudi 25200 weicht um 3.050 Pixel ab (meist 1 Farbstufe, höchstens 12, im Staub). Das passiert auch mit `-particleThreads 0`.
+  - Einzeln verteilt sind Tiefen, Sortieren und Kopieren jeweils gleich, Tiefen plus Sortieren auch. Nur alle drei zusammen weichen ab.
+  - Die alte exe ist mit sich selbst gleich. Ursache noch offen.
+- Folgerung: Die ~25 ms im Partikel-Zeichnen liegen woanders, vermutlich in den Zeichenaufrufen. Die sortierte Reihenfolge mischt Texturen, dadurch fällt das Bündeln weg. Das muss erst fein gemessen werden.
+
 ## Grundidee
 
 Die Partikel werden weiter in genau derselben Reihenfolge erzeugt, mit demselben Zufall und auf dem Hauptkern. Auf mehrere Kerne kommen nur die Schritte, die jedes Partikel für sich rechnen und keinen Zufall ziehen:

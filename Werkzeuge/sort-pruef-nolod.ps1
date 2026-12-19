@@ -1,0 +1,1 @@
+& 'D:\ZH-Messung\werkzeuge\gpu-bildpaar.ps1' -Alt generalszh-staub1.exe -Neu generalszh-sort1.exe -AltExtra '-noDynamicLOD' -NeuExtra '-noDynamicLOD' -OutDir D:\ZH-Messung\sort-bild-nolod -Mod D:\ZH-Messung\release-ae9416446 -Runs 'grafik-test-claudi=25200,26400'
