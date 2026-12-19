@@ -1,0 +1,118 @@
+---
+typ: plan
+stand: 2026-12-19
+von: Kollege
+zweig: kollege/partikel-mehrkern (noch nicht angelegt)
+---
+
+# Partikel auf mehrere CPU-Kerne verteilen (Weg 2)
+
+Auftrag des Nutzers (2026-12-19): „Bitte bau ein Plan für punkt 2“. Gemeint ist: Die Partikel sollen auf mehrere Prozessorkerne verteilt werden, Anzahl und Aussehen bleiben unverändert. So hat die Logik auf dem Hauptkern mehr Luft.
+
+## Ausgangslage (Messung „Grafik test claudi“, Build 54-Stand)
+
+- **Replay:** `Replays\pruefluecken\grafik-test-claudi.rep`, 35.147 Bilder, Karte „aod general & his army“.
+- **Messdaten:** `D:\ZH-Messung\zeitmess2\gtc-ganz*`.
+- **Schlimmste Stelle:** Minute 14–15 (Bild ~25.200–27.000), Hubschrauber-Schwarm gegen Panzer und dazu der Partikelstrahl.
+  - Bis zu 130.000 Partikel, davon bis zu 100.000 sichtbar.
+  - Im Mittel 54–100 ms je Bild, einzelne Bilder bis 274 ms.
+  - Die Grafikkarte war höchstens zu einem Drittel ausgelastet (gemessen im ersten Teil des Replays): Es bremst der Prozessor.
+- **Zeit je Bild an dieser Stelle:**
+  - Partikel bewegen (`Client: Particles`): 22–29 ms
+  - Partikel zeichnen (`Flush: Particles`): ~40 ms
+  - Logik: ~12 ms
+- **Summen über das ganze Replay (mit Messmarken):**
+
+| Messmarke | Summe | Was | Mehrkern? |
+|---|---|---|---|
+| `Sort: FlushPool` | 85,6 s | Sortier-Topf: z rechnen, sortieren, kopieren, zeichnen | nur teilweise (Phase 5) |
+| `Part: SysUpdate` | 37,6 s | `ParticleSystem::update` je System | ja, die Partikel-Schleife (Phase 2) |
+| …darin `Part: ParticleLoop` | 18,4 s | Schwerkraft + `Particle::update` | ja |
+| `Part: Cull` | 21,1 s | Sichtprüfung je Partikel in `doParticles` | ja (Phase 4) |
+| `Draw: ParticleDraw` | 16,6 s | `Particle::draw` = Bewegung je Bild integrieren | ja (Phase 3) |
+| `Part: PointGroup` + `Streak` + `Fill` | 13,4 s | Vierecke bauen, in Puffer schreiben | nein (Reihenfolge, gemeinsame Puffer) |
+| Rest in `Client: Particles` | ~37 s | ungeklärt (Löschen von Partikeln, Smudge, Messaufwand der 82 Mio. Marken?) | Phase 0 klärt das |
+
+## Grundidee
+
+Die Partikel werden weiter in genau derselben Reihenfolge erzeugt, mit demselben Zufall und auf dem Hauptkern. Auf mehrere Kerne kommen nur die Schritte, die jedes Partikel für sich rechnen und keinen Zufall ziehen:
+
+- Bewegung, Farbe und Größe je Logik-Takt (`Particle::update`)
+- Integration je Bild (`Particle::draw`)
+- Sichtprüfung (`Cull`)
+
+Jedes Partikel durchläuft dabei dieselben Rechenschritte wie bisher. Darum ist das Ergebnis **bitgleich**, egal welcher Kern rechnet. Damit gilt die strenge Prüfung (0 Pixel Unterschied) weiter.
+
+Die Logik wird nicht berührt:
+- Die Partikel sind reine Grafik (Client), die Logik liest sie nie.
+- Die Arbeiter laufen nur innerhalb des Client-Updates, solange die Logik steht.
+- Sie lesen Objekte und Drawables nur (Windbewegung: `findObjectByID`/`findDrawableByID`).
+- Prüf-Replays und Prüfsummen bleiben gleich.
+
+Was auf dem Hauptkern bleibt, weil es Zufall zieht, gemeinsame Listen ändert oder den Speicher-Pool benutzt (der Pool ist nicht threadsicher):
+- Ausstoß neuer Partikel (`generateParticleInfo`, `createParticle`, angehängte und Slave-Systeme)
+- Wind, Sichtbarkeit unter dem Nebel des Krieges, Lage des Systems
+- Lebenszeit der Systeme
+- Löschen von Partikeln und Systemen (`deleteInstance`, Listen von System und Manager)
+- Smudge (zieht `GameClientRandomValueReal`)
+- Füllen der Partikel-Stapel und Sortieren/Zeichnen (gemeinsame Puffer, Reihenfolge)
+
+## Phasen
+
+### Phase 0: genauer messen (1 Tag)
+- Messmarken ohne Marke je System und je Partikel. Die 82 Mio. Marken-Aufrufe verfälschen vermutlich die Summen und erklären den Großteil der ~37 s Rest.
+- Die Teile einzeln messen: Ausstoß, Partikel-Schleife, Löschen, Smudge, Integration, Cull.
+- Zählen, wie sich die Partikel auf die Systeme verteilen (größtes System, Anteil der 10 größten). Ein einzelnes Riesen-System lässt sich nicht nach Systemen aufteilen, Phase 2 braucht dann das Teilen innerhalb eines Systems.
+- Prüfstelle festlegen: `grafik-test-claudi` mit Kamera-Modus 2 (`-Dichte`), Bilder 24.000–27.600, dazu `messung1` und `tournament-city`.
+- Ergebnis: die Zahlen, gegen die Phase 2–4 gemessen werden, und eine ehrliche Schätzung des Gewinns.
+
+### Phase 1: Arbeiter-Pool und Schalter (1–2 Tage)
+- Kleiner fester Pool mit `std::thread`: Kernzahl − 1, höchstens 7. Dazu `parallelFor(anzahl, fn)` mit atomarem Zähler (dynamische Verteilung); der Hauptkern rechnet mit.
+- Schalter `-particleThreads N` (0 = alter Weg, ein Kern) und ein Eintrag in den Optionen. Damit lässt sich A/B messen und notfalls zurückschalten.
+- Kein Pool-Start im Headless-Betrieb, nur wenn Partikel gezeichnet werden.
+
+### Phase 2: Partikel-Schleife je System parallel (2–3 Tage)
+`ParticleSystem::update` wird in drei Teile geteilt, die nacheinander über alle Systeme laufen:
+1. **Seriell, wie bisher:** Verzögerung, Wind, Sichtbarkeit, Lage, Ausstoß. Der Zufall bleibt in genau derselben Reihenfolge.
+2. **Parallel über die Systeme:** Schwerkraft + `Particle::update` je Partikel. Tote Partikel werden nur in einer Liste des Systems vorgemerkt, nicht gelöscht.
+3. **Seriell in der alten Reihenfolge:** Vorgemerkte Partikel löschen, danach die Lebenszeit der Systeme.
+
+Worauf zu achten ist:
+- Löschen in derselben Reihenfolge wie bisher, damit Listen und Zeichenreihenfolge gleich bleiben.
+- Ein Partikel, das ein anderes System steuert (`m_systemUnderControl`), darf erst im seriellen Teil gelöscht werden, weil sein Destruktor jenes System zerstört.
+- `getElapsedFrames` liest nur den Client-Takt.
+- `computeAlphaRate`/`computeColorRate`/`isInvisible` rechnen nur am Partikel selbst.
+- Große Systeme (siehe Phase 0) beim Ausstoß in Stücke teilen, z. B. jedes 2.048. Partikel einen Einsprungpunkt merken. Erst dann bauen, wenn die Messung es verlangt.
+
+### Phase 3: Integration je Bild parallel (1 Tag)
+- `ParticleSystemManager::drawSystems` → `ParticleSystem::draw` → `Particle::draw` parallel über die Systeme.
+- Schreibt nur am eigenen Partikel. Liest System-Werte (Drift, Wind) und bei Windbewegung die Lage von Objekt oder Drawable, beides nur lesend.
+
+### Phase 4: Sichtprüfung parallel (1–2 Tage)
+- In `W3DParticleSystemManager::doParticles` zuerst für alle Systeme parallel die Cull-Markierung je Partikel setzen und die Anzahl im Bild je System zählen.
+- Danach seriell und in der alten Reihenfolge füllen, stapeln und zeichnen, wie bisher.
+- `m_onScreenParticleCount` und `m_fieldParticleCount` am Ende aus den Zählern der Systeme zusammenrechnen.
+
+### Phase 5 (wahlweise, Übergang zu Weg 1): Sortier-Topf
+- In `Flush_Sorting_Pool` lassen sich die z-Werte je Dreieck und das Kopieren der Ecken je Knoten parallel rechnen, beides bitgleich.
+- Das Sortieren selbst ist nur bitgleich, solange die Reihenfolge bei gleichem z gleich bleibt. Ein anderer (paralleler) Sortierer kann gleich weit entfernte Dreiecke anders ordnen. Das gehört zu Weg 1 und bekommt dort eine eigene Prüfung.
+
+### Phase 6: Prüfen und ausliefern (2 Tage)
+- **Bilder:** alle 11 Prüf-Replays und die Prüfstelle aus Phase 0, `-particleThreads 0` gegen `7`, **0 Pixel** Unterschied. Jeweils mehrfach laufen lassen (z. B. 5×), damit Wettläufe zwischen den Kernen auffallen.
+- **Stresstest:** `ZH_TEST_PMUL=200` auf `messung1` (TEST-ONLY), mit und ohne Threads, pixelgleich und ohne Absturz.
+- **Logik:** `sync-pruef-mod.ps1`, Mismatch-Folgen gleich Build 54.
+- **Messen:** `gtc-ganz` neu, Gewinn an der schlimmsten Stelle und im Mittel.
+- **Veröffentlichen:** erst nach Freigabe des Nutzers (Launcher, Build 56/57).
+
+## Erwarteter Gewinn (Schätzung, Phase 0 macht sie fest)
+
+- An der schlimmsten Stelle laufen grob 45–60 ms je Bild durch Phase 2–4. Mit 8 Kernen bleiben davon etwa 8–12 ms, das spart **etwa 35–45 ms je Bild**: ~100 ms → ~55–65 ms.
+- Zusammen mit Weg 1 (Sortieren) etwa 40–50 ms.
+- In ruhigen Abschnitten (~1.000 Partikel) bringt es fast nichts. Dort kosten die Partikel nur ~0,5 ms.
+
+## Risiken
+
+- **Wettläufe** (zwei Kerne schreiben dasselbe): Gegen bitgleiche Bilder bei mehrfachen Läufen prüfen; im Debug-Bau zusätzlich eine Prüfung, dass im parallelen Teil nichts gelöscht oder erzeugt wird.
+- **Lastverteilung:** Ein einzelnes Riesen-System bremst alle (Phase 0 misst das, Phase 2 teilt es).
+- **Kleine Bilder:** Bei wenigen Partikeln kostet das Verteilen mehr als es spart. Erst ab einer Mindestzahl (z. B. 2.000 Partikel) parallel rechnen.
+- **Code vom Hauptzweig:** `ParticleSys.cpp` ändert sich im `dx11` (Effekte). Vor Beginn und vor dem Release `origin/dx11` mergen.
