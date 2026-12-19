@@ -3,7 +3,8 @@
 param([string] $Alt, [string] $Neu, [string] $OutDir,
       [string] $ExeDir = 'D:\ZH-Engine-Test-x64-3b',
       [string] $Daten = 'C:\Users\leonh\Desktop\game', [string] $Mod = 'D:\ZH-Messung\release-7d939391b',
-      [string[]] $Runs = @('messung1=300,900,1800,3600', 'tournament-city=2100,5100,9900,12600'))
+      [string[]] $Runs = @('messung1=300,900,1800,3600', 'tournament-city=2100,5100,9900,12600'),
+      [string[]] $AltExtra = @(), [string[]] $NeuExtra = @())
 $ErrorActionPreference = 'Stop'
 if (Get-Process generalszh* -ErrorAction SilentlyContinue) { throw 'Es laeuft schon ein Spiel.' }
 $opt = 'C:\Users\leonh\OneDrive\Dokumente\Command and Conquer Generals Zero Hour Data'
@@ -17,6 +18,7 @@ foreach ($run in $Runs) {
         Remove-Item -Recurse -Force $dir -ErrorAction SilentlyContinue; New-Item -ItemType Directory -Force $dir | Out-Null
         $a = @('-setCwd', "`"$Daten`"", '-mod', "`"$Mod`"", '-win', '-xres', 1280, '-yres', 720, '-mute', '-noFPSLimit',
                '-replay', "pruefluecken\$name.rep", '-ignoreReplaySyncErrors', '-captureFrames', $frames, '-captureDir', $dir)
+        $a += $(if ($seite[0] -eq 'alt') { $AltExtra } else { $NeuExtra })
         $t = Get-Date
         $p = Start-Process -FilePath (Join-Path $ExeDir $seite[1]) -ArgumentList $a -WorkingDirectory $ExeDir -PassThru
         if (-not $p.WaitForExit(1800000)) { Stop-Process -Id $p.Id -Force; "$name $($seite[0]): ZEITUEBERSCHREITUNG" }

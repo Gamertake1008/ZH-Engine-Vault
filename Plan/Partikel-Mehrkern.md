@@ -50,6 +50,24 @@ Auftrag des Nutzers (2026-12-19): „Bitte bau ein Plan für punkt 2“. Gemeint
   - Gewinn an der schlimmsten Stelle: 73,3 → 69,8 ms. Nur die Integration wird schneller (5,8 → 2,7 ms), das Update bleibt bei ~19 ms, weil es je System kostet.
 - Folgerung: Der größte Hebel ist, `JGVehicleDust` mit einem festen System je Fahrzeug zu bauen statt mit einem neuen System je Staubwolke. Das ergibt dieselben Wolken mit ~15.000 Systemen weniger. Erst danach lohnt es, mehr auf die Kerne zu verteilen (Sichtprüfung, Teile des Systemupdates).
 
+## Staub-Umbau (2026-12-19, `kollege/partikel-mehrkern`)
+
+- Jedes Drawable hat jetzt **ein** `JGVehicleDust`-System (`m_dustSystemID`, nicht gespeichert). Es stößt nur auf Anfrage aus (`setEmitOnRequest`/`requestBurst`, neu in ParticleSystem) und bekommt dieselben Werte wie vorher (Lage, Größe, Menge, Bodenfarbe) je Wolke. Im Drawable-Destruktor wird es mit `destroy` beendet, die letzten Wolken verblassen normal.
+- Gemessen an der schlimmsten Stelle von grafik-test-claudi (Bild 25.200–27.000, `-Dichte`, `-noFPSLimit`, mit Threads):
+
+| | vorher | nachher |
+|---|---|---|
+| Systeme im Mittel (max) | 18.328 (37.215) | 4.707 (20.922) |
+| Partikel / sichtbar | 46.169 / 22.793 | 46.201 / 22.830 |
+| Partikel-Update (c_particles) | 19,1 ms | 11,1 ms |
+| Zeichnen (f_particles) | 28,8 ms | 28,2 ms |
+| Bild gesamt (engine) | 69,8 ms | 61,9 ms |
+
+- Gleiche Menge Staub (Partikelzahl gleich), Bilder sehen gleich aus. Pixelgleich sind 5 von 9 Prüfbildern, die anderen nicht, weil der Zufall anders gezogen wird.
+- Logik: 10/10 Prüf-Replays gleich den Referenzschlüsseln (`fahr-laeufe.ps1`).
+- Übrig: `f_particles` (~28 ms) hängt an den ~23.000 sichtbaren Partikeln (Sortieren, Kopieren, Zeichnen), nicht an der Zahl der Systeme. Der nächste Hebel ist der Sortier-Pool (Weg 1: Sortieren je Shader statt alles zusammen) oder Phase 4 (Sichtprüfung `Cull` 4,8 ms parallel).
+- Falle: Der Messlauf blieb einmal bei Bild ~27.800 im Schlaf hängen (Hauptthread in Sleep, 0 % CPU, Fenster hatte wohl den Fokus verloren). Die Daten bis dahin sind brauchbar.
+
 ## Grundidee
 
 Die Partikel werden weiter in genau derselben Reihenfolge erzeugt, mit demselben Zufall und auf dem Hauptkern. Auf mehrere Kerne kommen nur die Schritte, die jedes Partikel für sich rechnen und keinen Zufall ziehen:

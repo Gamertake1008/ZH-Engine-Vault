@@ -1,5 +1,5 @@
 """TEST-ONLY, nie einchecken. ZH_TEST_PZAEHL=<datei>: je gezeichnetem Bild eine Zeile
-partikel_gesamt, systeme, partikel_sichtbar, topf_max_ecken, topf_max_dreiecke, toepfe
+partikel_gesamt, systeme, partikel_sichtbar, topf_max_ecken, topf_max_dreiecke, toepfe, groesstes_system, systeme_ab_2048, partikel_darin
 (Werte des vorigen Bildes; Topf = SortingRendererClass-Pool). Auf zeitmess2-Stand aufsetzbar."""
 import sys
 root = sys.argv[1]
@@ -32,8 +32,10 @@ patch('Core/GameEngineDevice/Source/W3DDevice/GameClient/W3DParticleSys.cpp', [
      '\t\textern unsigned g_zhTestPoolVerts, g_zhTestPoolPolys, g_zhTestPools;\n'
      '\t\tstatic FILE* zhF = getenv("ZH_TEST_PZAEHL") ? fopen(getenv("ZH_TEST_PZAEHL"), "w") : nullptr;\n'
      '\t\tif (zhF) {\n'
-     '\t\t\tfprintf(zhF, "%u,%u,%d,%u,%u,%u\\n", TheParticleSystemManager->getParticleCount(), TheParticleSystemManager->getParticleSystemCount(),\n'
-     '\t\t\t\t(int)m_onScreenParticleCount, g_zhTestPoolVerts, g_zhTestPoolPolys, g_zhTestPools);\n'
+     '\t\t\tUnsignedInt zhMax = 0, zhGross = 0, zhGrossSumme = 0;\n'
+     '\t\t\tfor (ParticleSystem* zhS : TheParticleSystemManager->getAllParticleSystems()) { UnsignedInt c = zhS->getParticleCount(); if (c > zhMax) zhMax = c; if (c >= 2048) { ++zhGross; zhGrossSumme += c; } }\n'
+     '\t\t\tfprintf(zhF, "%u,%u,%d,%u,%u,%u,%u,%u,%u\\n", TheParticleSystemManager->getParticleCount(), TheParticleSystemManager->getParticleSystemCount(),\n'
+     '\t\t\t\t(int)m_onScreenParticleCount, g_zhTestPoolVerts, g_zhTestPoolPolys, g_zhTestPools, zhMax, zhGross, zhGrossSumme);\n'
      '\t\t\tfflush(zhF);\n'
      '\t\t}\n'
      '\t\tg_zhTestPoolVerts = g_zhTestPoolPolys = g_zhTestPools = 0;\n'
