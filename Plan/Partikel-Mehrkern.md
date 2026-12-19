@@ -33,6 +33,23 @@ Auftrag des Nutzers (2026-12-19): „Bitte bau ein Plan für punkt 2“. Gemeint
 | `Part: PointGroup` + `Streak` + `Fill` | 13,4 s | Vierecke bauen, in Puffer schreiben | nein (Reihenfolge, gemeinsame Puffer) |
 | Rest in `Client: Particles` | ~37 s | ungeklärt (Löschen von Partikeln, Smudge, Messaufwand der 82 Mio. Marken?) | Phase 0 klärt das |
 
+## Ergebnis Phase 0–3 (2026-12-19 nachts)
+
+**Wichtigster Befund: Die Zeit steckt in der Zahl der Systeme, nicht der Partikel.**
+- An der schlimmsten Stelle (Bild 25.200–27.000) laufen im Mittel 18.300 Systeme gleichzeitig, höchstens 37.215, mit je nur 2,5 Partikeln.
+- Das größte einzelne System hat nie mehr als 327 Partikel.
+- Davon sind **15.073 Systeme `JGVehicleDust`** (Grafik B11, `Drawable::updateVehicleDust`): Jedes fahrende Fahrzeug erzeugt alle 2–5 Logik-Bilder ein *neues* System (`SystemLifetime = 1`). Das System lebt so lange wie seine 1–2 Partikel, also 70–110 Bilder. Dieselben Staubwolken stehen hinter dem Eindruck „Rauch der Bulldozer extrem“.
+- Danach kommen `FallingShellsComanche` (1.173), `JG_MuzzleSmokeMedium` (643) und `TankStruckSmoke` (423).
+- Aufschlüsselung je Bild an der schlimmsten Stelle (`-particleThreads 0`, mit `__rdtsc` gemessen):
+  - ParticleSystem::update: Sichtbarkeit 1,7 ms, Lage 0,8, Wind 0,6, Ausstoß 0,8, Partikel-Schleife 1,5. Der Rest bis ~19 ms ist Aufwand je System (Liste, Aufrufe, Cache-Fehlgriffe).
+  - doParticles: Sichtprüfung 4,8 ms, Textur und Stapel je System 0,9 ms.
+  - Nur 476 der 18.300 Systeme stoßen je Bild aus.
+- **Phase 1–3 sind gebaut** (Zweig `kollege/partikel-mehrkern`, `51fd873a26`):
+  - Arbeiter-Pool, `-particleThreads`, Partikel-Update und Integration auf den Arbeitern.
+  - Bitgleich: 16/16 Bilder mit und ohne Threads, mehrfach wiederholt. Die 9 Pixel bei emp-patriot 7050 kommen auch ohne Threads vor (Ausreißer).
+  - Gewinn an der schlimmsten Stelle: 73,3 → 69,8 ms. Nur die Integration wird schneller (5,8 → 2,7 ms), das Update bleibt bei ~19 ms, weil es je System kostet.
+- Folgerung: Der größte Hebel ist, `JGVehicleDust` mit einem festen System je Fahrzeug zu bauen statt mit einem neuen System je Staubwolke. Das ergibt dieselben Wolken mit ~15.000 Systemen weniger. Erst danach lohnt es, mehr auf die Kerne zu verteilen (Sichtprüfung, Teile des Systemupdates).
+
 ## Grundidee
 
 Die Partikel werden weiter in genau derselben Reihenfolge erzeugt, mit demselben Zufall und auf dem Hauptkern. Auf mehrere Kerne kommen nur die Schritte, die jedes Partikel für sich rechnen und keinen Zufall ziehen:
