@@ -1,0 +1,1 @@
+& 'D:\ZH-Messung\werkzeuge\gpu-bildpaar.ps1' -Alt generalszh-staub1.exe -Neu generalszh-soft1.exe -OutDir D:\ZH-Messung\soft-bild -Mod D:\ZH-Messung\release-17b8b921b -Runs 'messung1=900,1800,3600','emp-patriot=3600,5850','neues-game-claudi=24000,27500,28800,29700,31000'

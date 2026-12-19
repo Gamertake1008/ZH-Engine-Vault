@@ -101,6 +101,34 @@ Kopie: `Replays\pruefluecken\neues-game-claudi.rep`, 37.206 Bilder (~20,7 min). 
     2. Die Sichtprüfung je Partikel auf die Kerne verteilen.
 - Werkzeuge: `zaehl-zeichnen-apply.py` (Z-Zeile: DoParticles, Flush, Liste, Sortieren, Zeichnen, Pool, Aufrufe), `ng-auswerten.py`.
 
+## Bündeln: weiche Partikel brachen die Stapel (2026-12-19 abends, `78182de31c`, gepusht)
+
+- Bruch-Zählung im Sortier-Pool (`zaehl-bruch-apply.py`, neues-game-claudi bis 30600, Bilder mit ≥2000 Aufrufen):
+  - Insgesamt ~30 Mio. Brüche.
+  - **12,4 Mio. nur wegen `soft_particles`**: Der Verblass-Abstand je Partikelgruppe (Mittel der Größe, `pointgr.cpp`, Etappe 3b) ist fast immer anders.
+  - 7,7 Mio. nur wegen Welt-Matrix, vor allem Comanche-Rotorscheiben `avcomanche_p.tga` (9,6 Mio. Aufrufe).
+  - 5,5 Mio. Shader+Soft+Textur.
+  - Kondensstreifen `excontrail.tga`: 3,6 Mio. Aufrufe.
+  - Atlas-Seite (2304²): 16,6 Mio. Aufrufe.
+- Lösung: `1/Abstand` steht jetzt in Normale x jeder Partikel-Ecke, der Zustand sagt nur „weich an“ (1). Der Shader nimmt den Wert `nointerpolation` (`W3DMaterial.hlsl` `softInverse`).
+- Geprüft:
+  - Bilder 9/10 pixelgleich zu Build 56, alle schweren Bilder von neues-game-claudi gleich. emp-patriot 5850 weicht um 9 px ab, vermutlich das bekannte Flackern dort (nicht neu nachgeprüft).
+  - Logik 10/10.
+- Gemessen (neues-game-claudi Bild 27.000–30.600):
+
+| | vorher | nachher |
+|---|---|---|
+| Zeichenaufrufe je Bild | 6.493 | 3.111 |
+| Pool zeichnen | 6,6 ms | 3,5 ms |
+| Minute 15 | 49,5 ms | 45,8 ms |
+| Minute 16 | 51,8 ms | 49,3 ms |
+| Ganzes Spiel | 15,9 ms | 15,5 ms |
+
+- Nächste Hebel:
+  1. Comanche-Rotoren: Jeder Hubschrauber hat seine eigene Matrix und bricht den Stapel. Abhilfe: vorab in Weltkoordinaten umrechnen.
+  2. Sichtprüfung (~5 ms).
+  3. Kondensstreifen.
+
 ## Grundidee
 
 Die Partikel werden weiter in genau derselben Reihenfolge erzeugt, mit demselben Zufall und auf dem Hauptkern. Auf mehrere Kerne kommen nur die Schritte, die jedes Partikel für sich rechnen und keinen Zufall ziehen:
