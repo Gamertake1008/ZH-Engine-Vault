@@ -77,6 +77,30 @@ Auftrag des Nutzers (2026-12-19): „Bitte bau ein Plan für punkt 2“. Gemeint
   - Die alte exe ist mit sich selbst gleich. Ursache noch offen.
 - Folgerung: Die ~25 ms im Partikel-Zeichnen liegen woanders, vermutlich in den Zeichenaufrufen. Die sortierte Reihenfolge mischt Texturen, dadurch fällt das Bündeln weg. Das muss erst fein gemessen werden.
 
+## Neues Replay „Neues Grafik test fur claudi“ (2026-12-19 abends, Build 56 gespielt)
+
+Kopie: `Replays\pruefluecken\neues-game-claudi.rep`, 37.206 Bilder (~20,7 min). Komplett gemessen mit `-Dichte -noFPSLimit`.
+- alt = Build-54-Stand (`generalszh-zm-grob.exe`)
+- neu = Build-56-Stand mit Zeichen-Marken (`generalszh-zm-zeichnen.exe`, etwas zusätzlicher Messaufwand)
+
+| Minute | alt ms/Bild (>33 ms) | neu ms/Bild (>33 ms) | Partikel-Update alt/neu | Systeme alt/neu |
+|---|---|---|---|---|
+| 14 | 26,1 (5 %) | 23,0 (2 %) | 4,6 / 3,3 | |
+| 15 | 56,7 (86 %) | 49,5 (71 %) | 13,8 / 8,6 | |
+| 16 | 60,0 (92 %) | 51,8 (80 %) | 21,1 / 12,4 | 20.988 / 4.322 |
+| 17 | 31,0 (36 %) | 31,5 (34 %) | 6,2 / 4,5 | |
+| Ganzes Spiel | 16,5 ms, 11,0 % >33 ms, 4,2 % >50 ms | 15,9 ms, 9,5 % >33 ms, 2,6 % >50 ms | | |
+
+- Bis Minute 13 sind beide gleich (wenige Partikel). Minuten 18–20 sind neu um 1–2 ms langsamer. Das ist vermutlich der Aufwand der Messmarken bzw. Schwankung, nicht nachgeprüft.
+- **Partikel-Zeichnen aufgeschlüsselt** (Minute 16, neu):
+  - DoParticles 7,4 ms, davon Sichtprüfung 5,0 ms.
+  - Pool 6,4 ms: Sortieren 0,7 ms, **Zeichnen 5,1 ms bei ~4.900 Zeichenaufrufen** für ~7.400 sichtbare Partikel, Kopieren 0,7 ms.
+  - In Minute 15–16: ~6.500 Zeichenaufrufe je Bild.
+  - → Die sortierte Reihenfolge mischt Texturen und Shader, das Bündeln greift kaum (fast 1 Aufruf je Partikel). Nächste Hebel:
+    1. Bündeln verbessern, z. B. mehrere Partikel-Texturen in einem Atlas, damit aufeinanderfolgende Partikel denselben Zustand haben.
+    2. Die Sichtprüfung je Partikel auf die Kerne verteilen.
+- Werkzeuge: `zaehl-zeichnen-apply.py` (Z-Zeile: DoParticles, Flush, Liste, Sortieren, Zeichnen, Pool, Aufrufe), `ng-auswerten.py`.
+
 ## Grundidee
 
 Die Partikel werden weiter in genau derselben Reihenfolge erzeugt, mit demselben Zufall und auf dem Hauptkern. Auf mehrere Kerne kommen nur die Schritte, die jedes Partikel für sich rechnen und keinen Zufall ziehen:
