@@ -32,6 +32,12 @@ Etappe 6 in [[Plan/Roadmap]]. Entscheidungen dazu: [[Entscheidungen]] („Eigene
 - Die Versionsanzeige „v0.0.1 Alpha“ in der Oberfläche ist Text des Nutzers (nicht geändert).
 - **Veröffentlichen einer Spielversion:** exe mit Geheimnis bauen → Ordner mit exe + DLLs → `judgement-release make <ordner> <aus> --version … --build N --channel stable --key …\release.key` → `node publish.mjs build <aus> stable` → `node publish.mjs deploy`. Launcher neu: `npx tauri build`, `node publish.mjs launcher <exe> <version>`, deploy (und als Datei in die Spielversion, dann tauscht er sich bei allen selbst).
 
+## Eigene Lobby im Launcher (Kollege 2026-12-20, noch nicht verteilt)
+- Ursache: Läuft das eigene Spiel, gibt der Launcher Port 8086 frei und zeigt keine LAN-Liste; der Gastgeber sah seine Lobby nie.
+- Spiel: Zweig `kollege/launcher-lobby` (`d7a905f00b`, auf `kollege/wiederbeitreten` `60034aa268`): `LANAPI::sendMessage` schickt jede Broadcast-Ankündigung zusätzlich an `m_localIP`, Port 8087. Nicht an 127.0.0.1: Windows lehnt das von einem an eine Adresse gebundenen Socket ab (WSAEADDRNOTAVAIL). Geprüft: Ankündigung kommt alle ~7 s an, Prüfsumme gut.
+- Launcher 0.0.6 (lokales Launcher-Git beim Kollegen `87aede9`, Patch `Desktop\judgement-launcher-0.0.6-eigene-lobby.patch` auf 0.0.5): hört immer auf 8087, nimmt nur Absender-Adressen dieses PCs an, zeigt „Deine Lobby“ oben, ohne Beitreten. Tests 4/4.
+- Offen: Probe Launcher-exe + Spiel zusammen; Verteilen nur mit Ja des Nutzers, Spiel-exe muss den Zweig enthalten.
+
 ## Wozu
 - **Mismatches verhindern:** Alle ~250 Spieler haben genau dieselbe exe, dieselben DLLs und dieselben Daten. Der Launcher prüft das vor jedem Start; das Spiel selbst prüft es vor jedem Mehrspieler-Spiel.
 - **Updates ohne Handarbeit:** Eine neue Version kommt mit einem Klick (oder von selbst) bei allen an. Unsere Verhaltensänderungen (z. B. Wegfindung, [[Plan/Logik]]) sind nur dann unbedenklich, wenn wirklich alle dieselbe Version haben.
