@@ -5,16 +5,16 @@ Wunsch des Nutzers 2026-12-22: „nicht mehr mit Rang systemen sondern mit quasi
 **Stand 2026-12-22 nachts: spielbar, noch nicht verteilt.** Zweig `kollege/forschung` (baut auf `kollege/gla-panzer` auf; **Engine und Spieldaten geändert**). China und USA behalten bis auf Weiteres die Ränge; verteilt werden soll erst, wenn alle drei Fraktionen fertig sind.
 
 **Regeln**
-- Start mit 1 Punkt, dazu 28 Punkte aus Meilensteinen (Geld verdient, Einheiten und Gebäude zerstört, Gebäude eingenommen, Waffenhändler, Palast, Schwarzmarkt).
-- 90 Felder je General: Grundlagen, danach **eine** Doktrin: Offensiv, Defensiv oder Passiv. Wählbar ab 3 ausgegebenen Punkten, kostenlos, zweiter Klick bestätigt. Die beiden anderen Wege und die Grundlagen sind danach zu.
-- Jeder Weg kostet rund 40 Punkte, man bekommt also nie alles.
+- Start mit 1 Punkt, dazu 44 Punkte aus 40 Meilensteinen (Geld verdient, Einheiten und Gebäude zerstört, Gebäude eingenommen, Einheiten gebaut, neun Bauziele) und **alle 120 s ein Punkt von selbst** (`PointInterval`; Felder mit `POINT_SPEED` beschleunigen das). Wunsch des Nutzers nach dem ersten Test.
+- 122 Felder je General: Grundlagen, danach **eine** Doktrin: Offensiv, Defensiv oder Passiv. Wählbar ab 3 ausgegebenen Punkten, kostenlos, zweiter Klick bestätigt. Die beiden anderen Wege verschwinden danach aus dem Fenster, die übrigen Grundlagen bleiben grau stehen.
+- Jeder Weg kostet rund 57 Punkte, die Grundlagen 24. In der KI-Partie hatten die Computergegner nach knapp 10 Minuten 26 bis 28 Punkte ausgegeben.
 - Kommandoeinheit, Supereinheit und Spezialflugzeug werden über den Baum frei.
 - Kampagne und Generals-Herausforderung behalten die Ränge (dort gilt `FallbackSciences`).
 - Kein Strombonus: Die GLA braucht keinen Strom, das kommt mit China und USA.
 
 **Technik**
 - Datengetrieben: Block `ResearchTree` plus `Research*`-Felder an `Science`. Ohne den Block ändert sich nichts.
-- Engine: `Science.h/.cpp`, `Player.cpp` (Meilensteine, Boni, Spielstand Version 9), Fenster `ResearchWindow.cpp`, kleine Stellen in `ThingTemplate`, `Upgrade`, `Weapon`, `ActiveBody`, `SupplyCenterDockUpdate`, `AutoDepositUpdate`, `W3DRadar` (Schrott auf dem Radar), `GrantStealthBehavior` (`StealthTime`), `MAX_AI_UPGRADES` 64.
+- Engine: `Science.h/.cpp`, `Player.cpp` (Meilensteine, Boni, Spielstand Version 10), Fenster `ResearchWindow.cpp`, kleine Stellen in `ThingTemplate`, `Upgrade`, `Weapon`, `ActiveBody`, `SupplyCenterDockUpdate`, `AutoDepositUpdate`, `W3DRadar` (Schrott auf dem Radar), `GrantStealthBehavior` (`StealthTime`), `MAX_AI_UPGRADES` 64.
 - Daten: `GameData/Judgement/gla_forschung_baum.py` (der Baum, hier wird geändert), `gla_forschung.py` (macht INI und Texte), Bilder `scripts/models/gla_forschung/bilder.py` → liegen in `GlaPanzerZH.big`. Es bleibt bei zehn `.big`.
 
 **Geprüft**
@@ -26,7 +26,7 @@ Wunsch des Nutzers 2026-12-22: „nicht mehr mit Rang systemen sondern mit quasi
 
 **Offen:** Klicken, Mausrad und Ziehen mit der echten Maus, Mehrspieler, Balance, Aussehen einzelner Fähigkeiten im Gefecht, China und USA.
 
-**Testen:** `D:\ZH-Messung\werkzeuge\gla-fs-apply.py` (TEST-ONLY), `D:\ZH-Messung\forschung\neubau.sh`, `bilder.sh`, `kopflos.py`, `ki.py`, `altneu.py`, `sichern.sh`. Spielbar in `D:\ZH-Messung\gla-test\Starten.bat`.
+**Testen:** `D:\ZH-Messung\werkzeuge\gla-fs-apply.py` (TEST-ONLY), `D:\ZH-Messung\forschung\neubau.sh`, `alles.py` (jeder General kauft jedes Feld), `bilder.sh`, `kopflos.py`, `ki.py`, `altneu.py`, `sichern.sh`. Spielbar in `D:\ZH-Messung\gla-test\Starten.bat`.
 
 ## Felder (allgemeine GLA; die drei Unterfraktionen haben eigene Spezialfelder)
 
@@ -38,12 +38,20 @@ Wunsch des Nutzers 2026-12-22: „nicht mehr mit Rang systemen sondern mit quasi
 | 1 | Mörserschlag 1 | 1 | Fähigkeit: ein kleiner Mörserschlag auf ein Ziel. |
 | 1 | Bautrupp | 1 | Gebäude stehen 10 % schneller. |
 | 1 | Fleißige Arbeiter | 1 | +5 % Geld aus jeder Lieferung. |
+| 1 | Wachposten | 1 | Stellungen stehen 10 % schneller. |
 | 2 | Hinterhalt-Späher | 1 | Fähigkeit: tarnt eine kleine Gruppe Infanterie für 40 Sekunden. |
 | 2 | Infanterieausbildung | 1 | Infanterie kostet 10 % weniger. |
 | 2 | Technical-Training | 1 | Technicals kommen als Veteranen aus der Fabrik. |
 | 2 | Günstige Bauten | 1 | Gebäude kosten 5 % weniger. |
 | 2 | Werkstatt | 1 | Fahrzeuge werden 10 % schneller gebaut. |
 | 2 | Schrott-Ortung | 1 | Zeigt Wrackteile auf der Minikarte. |
+| 2 | Gemeinsame Kasse | 1 | 25 $ alle 10 Sekunden. |
+| 3 | Nachtmarsch | 2 | Infanterie nimmt 5 % weniger Schaden. |
+| 3 | Schießübungen | 2 | Infanterie macht 5 % mehr Schaden. |
+| 3 | Mechaniker | 2 | Fahrzeuge reparieren sich ganz langsam selbst. |
+| 3 | Baupläne | 2 | Aufrüstungen kosten 5 % weniger. |
+| 3 | Altmetall | 2 | Fahrzeuge kosten 5 % weniger. |
+| 3 | Gelehrte | 2 | Der Forschungspunkt von selbst kommt 25 % schneller. |
 
 **Offensiv**
 
@@ -55,6 +63,7 @@ Wunsch des Nutzers 2026-12-22: „nicht mehr mit Rang systemen sondern mit quasi
 | 1 | Größeres Kaliber | 1 | Fahrzeuge machen 10 % mehr Schaden. |
 | 1 | Kopfgeld 1 | 1 | Geld für jeden zerstörten Gegner. |
 | 2 | Zulauf | 1 | Infanterie wird 20 % schneller ausgebildet. |
+| 2 | Handgranaten | 1 | Infanterie macht 10 % mehr Schaden. |
 | 2 | Freiwillige | 1 | Infanterie kostet 10 % weniger. |
 | 2 | AP-Geschosse | 1 | Die Aufrüstung AP-Geschosse gratis. |
 | 2 | Richtschützen | 1 | Fahrzeuge schießen 10 % weiter. |
@@ -62,16 +71,23 @@ Wunsch des Nutzers 2026-12-22: „nicht mehr mit Rang systemen sondern mit quasi
 | 2 | AP-Raketen | 1 | Die Aufrüstung AP-Raketen gratis, Flugzeuge +15 % Schaden. |
 | 2 | Kopfgeld 2 | 1 | Mehr Geld für jeden zerstörten Gegner. |
 | 3 | Rebellen-Hinterhalt 3 | 2 | Die größte Gruppe beim Hinterhalt. |
+| 3 | Weitschuss | 2 | Infanterie schießt 10 % weiter. |
 | 3 | Kampferprobt | 2 | Neue Infanterie beginnt als Veteran. |
 | 3 | Blitzüberfall | 2 | Infanterie feuert 20 % schneller. |
 | 3 | Mörserschlag 3 | 2 | Der größte Mörserschlag. |
 | 3 | Nachtschicht | 2 | Fahrzeuge werden 15 % schneller gebaut. |
+| 3 | Jagdflieger | 2 | Flugzeuge feuern 20 % schneller. |
 | 3 | Gyrokopter | 2 | Spezialflugzeug: schaltet Gyrokopter zum Bauen frei. |
+| 3 | Kopfgeld 3 | 2 | Das höchste Kopfgeld. |
 | 4 | Tunnelangriff | 2 | Fähigkeit: ein Tunnel bricht an beliebiger Stelle auf. |
 | 4 | Wüstenlöwe | 2 | Kommando-Einheit: schaltet Wüstenlöwe zum Bauen frei. |
+| 4 | Sturmtrupp | 2 | Infanterie nimmt 10 % weniger Schaden. |
 | 4 | Schnelle Lader | 2 | Fahrzeuge feuern 15 % schneller. |
 | 4 | Erfahrene Fahrer | 2 | Neue Fahrzeuge beginnen als Veteran. |
+| 4 | Bomberstaffel | 2 | Flugzeuge machen 20 % mehr Schaden. |
+| 4 | Beutezug | 2 | +10 % Geld aus jeder Lieferung. |
 | 5 | Todesmut | 3 | Infanterie: +15 % Schaden und 15 % weniger Treffer-Schaden. |
+| 5 | Elitetruppe | 3 | Neue Infanterie beginnt einen Rang höher. |
 | 5 | Scud-Salve | 3 | Fähigkeit: mehrere Scud-Raketen auf ein Ziel. |
 | 5 | Koloss | 3 | Supereinheit: schaltet Koloss zum Bauen frei. |
 
@@ -91,18 +107,26 @@ Wunsch des Nutzers 2026-12-22: „nicht mehr mit Rang systemen sondern mit quasi
 | 2 | Fallenfeld 1 | 1 | Fähigkeit: verlegt mehrere Sprengfallen auf einmal. |
 | 2 | Deckung | 1 | Infanterie nimmt 10 % weniger Schaden. |
 | 2 | Dicke Mauern | 1 | Gebäude nehmen 15 % weniger Schaden. |
+| 2 | Baustellen | 1 | Gebäude stehen 15 % schneller. |
 | 3 | Notreparatur 3 | 2 | Die stärkste Notreparatur. |
 | 3 | Bordschrauber | 2 | Fahrzeuge reparieren sich langsam selbst. |
+| 3 | Feldlazarett | 2 | Infanterie heilt sich langsam selbst. |
 | 3 | Ausguck | 2 | Stellungen schießen 10 % weiter. |
+| 3 | Feldbauweise | 2 | Stellungen kosten 20 % weniger. |
 | 3 | Stärkere Ladung | 2 | Sprengfallen machen 25 % mehr Schaden. |
 | 3 | Fallenfeld 2 | 2 | Mehr Sprengfallen auf einmal. |
 | 3 | Tarnfeld | 2 | Fähigkeit: macht Einheiten in einem Gebiet unsichtbar. |
 | 3 | Entführer | 2 | Schaltet den Entführer frei. |
+| 3 | Wiederaufbau | 2 | Gebäude reparieren sich langsam selbst. |
 | 4 | Panzerplatten | 2 | Fahrzeuge nehmen 10 % weniger Schaden. |
+| 4 | Zähigkeit | 2 | Infanterie nimmt 10 % weniger Schaden. |
 | 4 | Befestigte Bauten | 2 | Die Aufrüstung Befestigte Struktur gratis. |
+| 4 | Dauerfeuer | 2 | Stellungen feuern 15 % schneller. |
+| 4 | Kettenzündung | 2 | Sprengfallen machen weitere 25 % mehr Schaden. |
 | 4 | Fallenfeld 3 | 2 | Das größte Fallenfeld. |
 | 4 | Gyrokopter | 2 | Spezialflugzeug: schaltet Gyrokopter zum Bauen frei. |
 | 4 | Wüstenlöwe | 2 | Kommando-Einheit: schaltet Wüstenlöwe zum Bauen frei. |
+| 4 | Bunkerbau | 2 | Gebäude nehmen 10 % weniger Schaden. |
 | 5 | Koloss | 3 | Supereinheit: schaltet Koloss zum Bauen frei. |
 | 5 | Stammesfestung | 3 | Stellungen: 20 % weniger Schaden und Selbstreparatur. |
 
@@ -125,14 +149,22 @@ Wunsch des Nutzers 2026-12-22: „nicht mehr mit Rang systemen sondern mit quasi
 | 2 | Schnellausbildung | 1 | Infanterie wird 15 % schneller ausgebildet. |
 | 2 | Funknetz | 1 | Die Aufrüstung Radarscan gratis. |
 | 3 | Schwarze Kassen | 2 | Weitere 100 $ alle 10 Sekunden. |
+| 3 | Großer Basar | 2 | +10 % Geld aus jeder Lieferung. |
 | 3 | Kopfgeld 3 | 2 | Das höchste Kopfgeld. |
+| 3 | Geheime Schule | 2 | Der Forschungspunkt von selbst kommt 50 % schneller. |
 | 3 | Ersatzteillager | 2 | Fahrzeuge und Flugzeuge kosten 10 % weniger. |
+| 3 | Gebrauchte Flugzeuge | 2 | Flugzeuge kosten 10 % weniger. |
 | 3 | Flugzeugbauer | 2 | Flugzeuge werden 20 % schneller gebaut. |
+| 3 | Großbaustelle | 2 | Gebäude stehen 15 % schneller. |
 | 3 | Wüstenlöwe | 2 | Kommando-Einheit: schaltet Wüstenlöwe zum Bauen frei. |
 | 4 | Zinsgeschäfte | 2 | +10 % Geld aus jeder Lieferung. |
+| 4 | Monopol | 2 | +15 % Geld aus jeder Lieferung. |
 | 4 | Schrottverwerter | 2 | Die Aufrüstung Schrottreparatur gratis. |
+| 4 | Akademie | 2 | Der Forschungspunkt von selbst kommt weitere 50 % schneller. |
 | 4 | Großeinkauf | 2 | Alles kostet weitere 10 % weniger. |
+| 4 | Waffenschieber | 2 | Aufrüstungen kosten 15 % weniger. |
 | 4 | Rund um die Uhr | 2 | Alles wird weitere 15 % schneller gebaut. |
+| 4 | Massenproduktion | 2 | Infanterie und Fahrzeuge werden 10 % schneller gebaut. |
 | 4 | Gyrokopter | 2 | Spezialflugzeug: schaltet Gyrokopter zum Bauen frei. |
 | 5 | Ölbarone | 3 | 250 $ alle 10 Sekunden. |
 | 5 | Koloss | 3 | Supereinheit: schaltet Koloss zum Bauen frei. |
