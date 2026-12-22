@@ -66,14 +66,15 @@ Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird erse
 | 5 | Freischaltung des Super-Mechs |
 
 ## Technik
-### Energieschild (fertig, `haupt/mercer` 772b83436)
+### Energieschild (fertig, `haupt/mercer` 3e11864f7)
 - **Body:** `ShieldPercent`, `ShieldRechargeDelay`, `ShieldRechargeTime`, `ShieldNeedsUpgrade = Yes`. **Modul** `ShieldUpgrade` mit `TriggeredBy = Upgrade_JudgementMercerSchild`. **Waffe:** `IgnoresShield = Yes`.
 - **Jede Einheit braucht zusätzlich ein `ProductionUpdate`**, sonst kann sie nichts kaufen (Infanterie und Hubschrauber haben von Haus aus keins), und den Knopf `Command_JudgementMercerSchild` im CommandSet.
 - **Am Schild vorbei:** Atomrakete, MIRV und Partikelkanone im Code; SCUD-Sturm, Daisy Cutter und MOAB über `Ableitungen/MercerSchild.txt`. **Nicht** A10, Artillerie, Bombenteppich, Gift- und Strahlenfelder. Neue Superwaffen brauchen `IgnoresShield`.
 - **Effekt:** `W3DShieldFx.cpp`, `Shield.hlsl`. **Falle:** Helligkeit nie über die Farbe hinaus, sonst holt Rot auf und das Lila wird Magenta.
 - **Knopfbild:** `scripts/models/mercer/schild_icon.py` (Blender, eigener Panzer). PNG nach `GameData/Judgement/Bilder/`, der Datenbau macht TGA und Eintrag daraus. Neuer Bildstatus `MIPMAPPED`: ohne ihn wird ein großes Knopfbild beim Verkleinern körnig.
 - **Datenbau braucht Python mit numpy** (`py -3.14`).
-- **Geprüft** mit `Werkzeuge/schild-szene-apply.py`: Kauf und Abbuchung, Knopf in der Leiste, Treffer, Bruch, Stromausfall, EMP, Speichern und Laden mitten im Aufladen gleich. SCUD, Partikelkanone und Atomrakete töten einen Panzer mit Schild im selben Bild wie einen ohne. 100 getroffene Schilde kosten 0,06 ms je Bild (4,36 → 4,42). REPLAYZEILE
+- **Geprüft** mit `Werkzeuge/schild-szene-apply.py`: Kauf und Abbuchung, Knopf in der Leiste, Treffer, Bruch, Stromausfall, EMP, Speichern und Laden mitten im Aufladen gleich. SCUD, Partikelkanone und Atomrakete töten einen Panzer mit Schild im selben Bild wie einen ohne. 100 getroffene Schilde kosten 0,06 ms je Bild (4,36 → 4,42). Alle 10 Prüf-Replays gleich wie ohne den Schild (Basis 2de02799a).
+- **Neue Module für Mercer** in `ModuleFactory::init` immer in den Block mit `OwnNameKeys` am Ende eintragen, sonst ändern sich alte Replays ([[Technik-Fallen]], „Neuer Name in den Daten“).
 
 ### Übrige Technik
 - **Neu zu bauen (Logik, muss deterministisch sein):** Durchschlag in einer Linie, Aegis-Kuppel und Schildkuppel, Türme und Fahrzeuge auf Zeit übernehmen, Geld aus Strom.

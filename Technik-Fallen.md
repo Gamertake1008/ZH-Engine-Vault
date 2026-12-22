@@ -159,8 +159,12 @@ Gelesen im Code von `dx11` `39d7c3abe` und in `INIZH.big`, gemessen auf dem zwei
 - **Bildrate kurzer Effekte nicht mit `-fps 999` im Replay messen:** Das Replay läuft dann mit etwa 750 Logik-Frames pro Sekunde, ein Effekt von 10 s Spielzeit ist nach gut einer Sekunde vorbei, das Sekundenmittel der FPS sieht ihn kaum. Stattdessen die Zeit direkt am Zeichenaufruf messen (QueryPerformanceCounter im Test-Patch, Mittel und Maximum je 100 Aufrufe), so gemessen bei `W3DGroundGlow` (2026-12-16).
 - **Neuer Name in den Daten verändert alte Replays (2026-12-17):** Schon ein einziger neuer Name in einer INI (gemessen: Zeichen-Modul
   `ModuleTag_JG01` im Atomsilo, sogar mit altem Modell) lässt ein Replay ohne dieses Gebäude ab Frame 1500 abweichen (`blitze`); derselbe
-  Inhalt mit einem vorhandenen Namen bleibt gleich. Vermutlich verschieben neue Namen die Nummern im `NameKeyGenerator`, und irgendwo
-  hängt eine Reihenfolge daran. Mit denselben Daten bleibt alles gleich (zwei Läufe, 10/10). Folge: Jede Datenänderung mit neuen Namen
+  Inhalt mit einem vorhandenen Namen bleibt gleich. Ursache: Jeder Name bekommt beim ersten Gebrauch die nächste Nummer im
+  `NameKeyGenerator`. Ein neuer Name verschiebt alle späteren, und die Computergegner entscheiden dann anders (gemessen 2026-12-22 in
+  `messung1`: Ein Gegner kaufte die Blendgranaten nicht, seine Ranger hatten eine Waffe weniger). **Für Namen aus dem Code gelöst**
+  (`3e11864f7`): Solange ein `OwnNameKeys`-Objekt lebt, zählen neue Namen in einem eigenen Bereich ab `1<<22`. Neue Module in
+  `ModuleFactory::init` in diesen Block eintragen. Für Namen aus den **Daten** gilt die Falle weiter.
+  Mit denselben Daten bleibt alles gleich (zwei Läufe, 10/10). Folge: Jede Datenänderung mit neuen Namen
   braucht eine neue Referenz und dieselbe `JudgementDaten.big` bei allen; „Logik gleich“ nur mit der exe allein (ohne neue Daten) melden.
 - **Spielstand aus einem Mehrspieler-Replay lässt sich nicht laden (2026-12-17):** Gespeichert wird, beim Laden stürzt
   `MultiPlayerLoadScreen::init` ab (`LoadScreen.cpp`, `game->getSlot(getLocalSlotNum())` ist im Replay leer). Gemessen mit
