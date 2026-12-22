@@ -1,13 +1,15 @@
 r"""Zwei bis acht Spiele spielen auf diesem PC ueber ein Relay gegeneinander (Testfassung aus netztest-apply.py).
-   python netztest.py <exe> <Spielordner> <Mod-Ordner> <relay.secret> <ip:port|lokal[:Verlust in %]|lan> <Logikbilder> [--spieler n] [--alt] [--direkt] [--aus <ordner>]
+   python netztest.py <exe> <Spielordner> <Mod-Ordner> <relay.secret> <ip:port|lokal[:Verlust in %]|lan|online|ws://...> <Logikbilder> [--spieler n] [--alt] [--direkt] [--rueck] [--heim] [--aus <ordner>]
 Die Spiele laufen stumm auf einem eigenen, unsichtbaren Desktop und nehmen dem Nutzer nicht den Vordergrund.
-lokal:3 = eigenes Relay auf diesem PC, das 3 % der Pakete wegwirft. --direkt = Eroeffnen mit -hostLAN und Beitritt mit -joinLAN statt ueber die Lobby."""
-import argparse, ctypes as C, ctypes.wintypes as W, os, random, re, subprocess, sys, tempfile, threading, time
+lokal:3 = eigenes Relay auf diesem PC, das 3 % der Pakete wegwirft. --direkt = Beitritt mit -joinLAN statt ueber die Lobby.
+online = ueber den Online-Knopf und die Online-Lobby, mit ws://127.0.0.1:8787/v1/lobby an einem Lobby-Server auf diesem PC (Launcher-Ordner lobby/).
+--rueck = der Mitspieler verlaesst den Raum einmal und tritt noch einmal bei. --heim = nach der Partie zurueck in die Lobby und eine zweite spielen. Verteilbare Fassungen brauchen game.secret neben relay.secret."""
+import argparse, ctypes as C, ctypes.wintypes as W, hashlib, hmac, os, random, re, subprocess, sys, tempfile, threading, time
 from karte import karte
 A = argparse.ArgumentParser(); [A.add_argument(x) for x in 'exe spiel mod secret relay'.split()]; A.add_argument('bilder', type=int)
-A.add_argument('--spieler', type=int, default=2); A.add_argument('--alt', action='store_true'); A.add_argument('--direkt', action='store_true'); A.add_argument('--foto', type=int, default=0, help='alle n Sekunden ein Bild jedes Fensters'); A.add_argument('--zeit', type=int, default=0); A.add_argument('--aus', default=tempfile.mkdtemp())
+A.add_argument('--spieler', type=int, default=2); A.add_argument('--alt', action='store_true'); A.add_argument('--direkt', action='store_true'); A.add_argument('--rueck', action='store_true'); A.add_argument('--heim', action='store_true'); A.add_argument('--foto', type=int, default=0, help='alle n Sekunden ein Bild jedes Fensters'); A.add_argument('--zeit', type=int, default=0); A.add_argument('--aus', default=tempfile.mkdtemp())
 a = A.parse_args(); os.makedirs(a.aus, exist_ok=True); key = bytes.fromhex(open(a.secret).read().strip())
-ziel = a.relay
+ziel = a.relay; online = ziel.startswith(('online', 'ws')); spielkey = os.path.join(os.path.dirname(a.secret), 'game.secret')
 if a.relay.startswith('lokal'):
     import asyncio, relay
     verlust = float(a.relay[6:] or 0) / 100; ziel = '127.0.0.1:8098'
@@ -49,8 +51,8 @@ def fotos(n):
         t, c, pid, rc = C.create_unicode_buffer(200), C.create_unicode_buffer(100), W.DWORD(), W.RECT()
         u.GetWindowTextW(h, t, 200); u.GetClassNameW(h, c, 100); u.GetWindowThreadProcessId(h, C.byref(pid)); u.GetClientRect(h, C.byref(rc)); b, hh = rc.right, rc.bottom
         nr = [p.pid for p in P].index(pid.value) if pid.value in [p.pid for p in P] else -1
-        print(f'  Foto {n}: Spieler {nr} Fenster "{t.value}" ({c.value}) {b}x{hh}', flush=True)
-        if b < 50 or hh < 50: return True
+        if nr >= 0 and b > 99: print(f'  Foto {n}: Spieler {nr} Fenster "{t.value}" ({c.value}) {b}x{hh}', flush=True)
+        if b < 100 or hh < 100: return True
         dc = u.GetDC(h); m = g.CreateCompatibleDC(dc); bm = g.CreateCompatibleBitmap(dc, b, hh); g.SelectObject(m, bm); u.PrintWindow(h, m, 3)
         kopf = struct.pack('<IiiHHIIiiII', 40, b, -hh, 1, 32, 0, b * hh * 4, 0, 0, 0, 0); bi = C.create_string_buffer(kopf, 64); px = C.create_string_buffer(b * hh * 4)
         g.GetDIBits(m, bm, 0, hh, px, bi, 0); g.DeleteDC(m); g.DeleteObject(bm); u.ReleaseDC(h, dc)
@@ -62,7 +64,10 @@ def fotos(n):
         return True
     u.EnumDesktopWindows(desk, CB(je), 0)
 room, P, logs = os.urandom(8), [], []
-os.environ.update(ZH_NETZTEST_BILDER=str(a.bilder), ZH_NETZTEST_SPIELER=str(a.spieler)); [os.environ.pop(x, None) for x in ('ZH_NETZTEST_ALT', 'ZH_NETZTEST_DIREKT')]
+os.environ.update(ZH_NETZTEST_BILDER=str(a.bilder), ZH_NETZTEST_SPIELER=str(a.spieler)); [os.environ.pop(x, None) for x in ('ZH_NETZTEST_ALT', 'ZH_NETZTEST_DIREKT', 'ZH_NETZTEST_ONLINE', 'ZH_NETZTEST_RUECK', 'ZH_NETZTEST_HEIM')]
+if online: os.environ['ZH_NETZTEST_ONLINE'] = '1'
+if a.rueck: os.environ['ZH_NETZTEST_RUECK'] = '1'
+if a.heim: os.environ['ZH_NETZTEST_HEIM'] = '1'
 if a.direkt: os.environ['ZH_NETZTEST_DIREKT'] = '1'
 if a.alt: os.environ['ZH_NETZTEST_ALT'] = '1'
 try:
@@ -73,14 +78,16 @@ try:
         os.environ.pop('ZH_NETZTEST_IP', None)
         if ziel == 'lan': os.environ['ZH_NETZTEST_IP'] = f'127.0.0.{i + 1}'
         cmd = f'"{a.exe}" -setCwd "{a.spiel}" -mod "{a.mod}" -win -xres 800 -yres 600 -mute -quickstart -fps 60'
-        if ziel != 'lan': cmd += f' -relay {ziel} {karte(key, room, i, 1).hex()}'
-        if a.direkt and not i: cmd += ' -hostLAN'
+        if ziel.startswith('ws'): cmd += f' -lobby {ziel}'
+        if ziel != 'lan' and not online: cmd += f' -relay {ziel} {karte(key, room, i, 1).hex()}'
         if a.direkt and i: cmd += ' -joinLAN ' + ('127.0.0.1' if ziel == 'lan' else '100.64.77.1')
+        if os.path.exists(spielkey):  # der Ausweis, den sonst der Launcher ausstellt
+            jetzt = str(int(time.time())); os.environ['JUDGEMENT_TICKET'] = jetzt + '.' + hmac.new(bytes.fromhex(open(spielkey).read().strip()), f'{jetzt}\n{os.getpid()}'.encode(), hashlib.sha256).hexdigest()
         si, pi = SI(), PI(); si.cb = C.sizeof(SI); si.desk = 'zhnetztest'
         assert k.CreateProcessW(None, C.create_unicode_buffer(cmd), None, None, False, 0x4000, None, os.path.dirname(a.exe), C.byref(si), C.byref(pi)), C.get_last_error()
         P.append(pi); time.sleep(3)
     t0, ende, foto = time.time(), time.time() + (a.zeit or 150 + a.bilder / 20), 0
-    while time.time() < ende and not all(os.path.exists(l) and 'ENDE' in open(l).read() for l in logs):
+    while time.time() < ende and not all(os.path.exists(l) and open(l).read().count('ENDE') > a.heim for l in logs):
         if any(k.WaitForSingleObject(p.p, 0) == 0 for p in P): print('Ein Spiel hat sich beendet'); break
         time.sleep(1)
         if a.foto and time.time() - t0 > (foto + 1) * a.foto: foto += 1; th = threading.Thread(target=fotos, args=(foto,)); th.start(); th.join()
@@ -88,8 +95,8 @@ finally:
     for p in P: k.TerminateProcess(p.p, 1); k.WaitForSingleObject(p.p, 10000)
     aufraeumen()
 T = [open(l).read() if os.path.exists(l) else '' for l in logs]
-crc = [dict(re.findall(r'Bild (\d+) CRC (\w+)', t)) for t in T]
+crc = [{(r, b): c for r, runde in enumerate(t.split('Spiel begonnen')) for b, c in re.findall(r'Bild (\d+) CRC (\w+)', runde)} for t in T]
 gem = set.intersection(*[set(c) for c in crc]); gleich = sum(len({c[b] for c in crc}) == 1 for b in gem)
 for i, t in enumerate(T): print(f'Spieler {i}:', (t.strip().splitlines() or ['kein Spiel zustande gekommen'])[-1])
 print(f'Spielstand-Pruefsummen gleich: {gleich} von {len(gem)}', f'| Relay: {server.packets} Pakete, {server.bytes // 1024} KiB, absichtlich verworfen {getattr(server, "weg", 0)}' if a.relay.startswith('lokal') else '')
-gut = gem and gleich == len(gem) and all('ENDE' in t and 'Mismatch 0' in t.splitlines()[-1] for t in T); print('OK' if gut else 'FEHLER'); sys.exit(not gut)
+gut = gem and gleich == len(gem) and all(t.count('ENDE') > a.heim and 'Mismatch 0' in t.splitlines()[-1] for t in T); print('OK' if gut else 'FEHLER'); sys.exit(not gut)
