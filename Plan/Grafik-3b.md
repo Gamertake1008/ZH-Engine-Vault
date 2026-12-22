@@ -189,3 +189,19 @@ Der Atlas ist doppelt so groß und 32 Bit statt 16 Bit (A1R5G5B5), mit einer Mip
 **Weitere 9 Feuertexturen (`ca5129e6c6`, Nutzer „Ja, weitere“):** volle Fassung `EXexplo01`, `EXfthrower01/02`; nur Struktur (sonst weiß ausgebrannt) `EXFireball03/04`; Struktur und Kern, Farbton bleibt `EXFireRing`, `EXFireEmbr`, `EXexplo05`, `EXfthrower06`. Dunkle Stellen bleiben unangetastet (beim Flammenwerfer wurde der fast schwarze Grund braun → additiv ein Viereck). Alles aus den unüberarbeiteten HD-Texturen geschrieben, Archiv SHA256 `9f19cbc0…`. In den Prüf-Replays kaum zu sehen (nur tournament-city 11400, ein überstrahlter Feuerball); Flammenwerfer kommen dort nicht vor.
 **Flammenpanzer (`8c533d3349`, Build 24/25):** Replay des Nutzers `pruefluecken\flammenpanzer.rep` (5:32, Kamera folgt dem Dragon-Panzer; Strahl 3750/7200, lila Napalm 9450). Der Strahl besteht aus vielen additiven `EXexplo03`/`EXfthrower01`-Teilchen übereinander und brannte mit dem helleren Kern plus Glühen weiß aus. Jetzt `EXexplo03` nur Struktur, `EXfthrower01` Feuerfarben, beide auf **45 % Helligkeit** (`ZH_FIRE_DARK`, Nutzer-Wahl). Folge: auch andere Feuer und brennende Wracks (emp-patriot 8700) dunkler als im Original. Flammenkörper `EXfthrower05` (ALPHA/MULTIPLY) unverändert.
 - **Für Bildprüfungen mit Effekten an immer `-noHeatShimmer`** (sonst nicht wiederholbar, vor `6619a1c35`).
+
+## Kantenglättung als Standard (Kollege 2026-12-22, fertig geprüft, nicht verteilt)
+- Zweig `kollege/kantenglaettung` `5758d0457` auf `dx11` `10d7a0972`, nur lokal beim Kollegen (nicht gepusht).
+- **Was:** Ohne Wahl des Spielers gilt 4×. Das Optionsmenü schrieb bisher bei jedem „Annehmen“ `AntiAliasing = 0`; eine 0 zählt deshalb nur noch zusammen mit `AntiAliasingChosen = yes`. Bildschirmfilter (Schwarz-Weiß, Unschärfe) gehen jetzt auch mit Kantenglättung.
+- **Neuer Schalter `-antiAliasing 0|2|4|8`** übergeht die Optionsdatei. **Bildvergleiche gegen alte Stände brauchen ab diesem Zweig `-antiAliasing 0`**, sonst läuft 4×.
+- **Geprüft:** `-antiAliasing 0` gegen die alte exe 8/8 Bilder gleich; Filter mit 4× sichtbar; 10/10 Prüf-Replays gut.
+- **Bildrate** ([[Werkzeuge/aa-bildrate.ps1]], RTX 3060 + Ryzen 7 3800X, 1920×1080, `emp-patriot` Bild 1200 bis 9000 ohne Bildlimit, je 3 Läufe im Wechsel, Streuung höchstens 2,3 %):
+
+| Stufe | Bilder/s | ms je Bild | gegen aus | GPU-Last (Median) |
+|---|---|---|---|---|
+| aus | 302 | 3,31 | – | 45–48 % |
+| 4× | 249 | 4,01 | +0,70 ms (−17 %) | 87–96 % |
+| 8× | 163 | 6,13 | +2,82 ms (−46 %) | 97 % |
+
+- Heißt: Ohne Glättung bremst die CPU, mit 4× und 8× die Grafikkarte. Nur eine Karte und eine Auflösung gemessen; 2560×1440 und schwächere Karten (Haupt-PC, AMD) fehlen.
+- Grenze: MSAA glättet keine Alpha-Test-Kanten (Zäune, Laub).
