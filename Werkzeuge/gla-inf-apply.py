@@ -79,6 +79,10 @@ static void zhInf()
 		if (b == 1610 && i == 11) o->doSpecialPowerAtObject(TheSpecialPowerStore->findSpecialPowerTemplate("Demo_SpecialAbilityDemoKellTimedCharges"), q, COMMAND_FIRED_BY_SCRIPT);
 		else o->getAI()->aiAttackObject(q, NO_MAX_SHOTS_LIMIT, CMD_FROM_PLAYER);
 	}
+	static ObjectID haus = INVALID_ID, hw = INVALID_ID; // Kanister raeumen besetzte Gebaeude
+	if (b == 1950) { Object *h = zhNeu("AmericanShop01", g, 980.f, 1850.f, 0.f), *w = zhNeu("Chem_JudgementGlaInfGiftwerfer", p, 980.f, 1730.f, 1.57f); if (h && w) { haus = h->getID(); hw = w->getID(); for (Int i = 0; i < 5; ++i) if (Object *q = zhNeu("GLAInfantryRebel", g, 960.f + 10.f * i, 1800.f, 0.f)) if (h->getContain()->isValidContainerFor(q, TRUE)) h->getContain()->addToContain(q); } }
+	if (b == 1960) { Object *h = TheGameLogic->findObjectByID(haus), *w = TheGameLogic->findObjectByID(hw); if (h && w) w->getAI()->aiAttackObject(h, NO_MAX_SHOTS_LIMIT, CMD_FROM_PLAYER); }
+	if (b >= 1960 && b < 2500 && b % 60 == 0) { Object *h = TheGameLogic->findObjectByID(haus), *w = TheGameLogic->findObjectByID(hw); fprintf(f, "%u HAUS Besatzung %d Werfer %s\n", b, h ? (int)h->getContain()->getContainCount() : -1, w ? "lebt" : "weg"); }
 	if (b == 1900) if (Object *o = TheGameLogic->findObjectByID(u[8])) { Object *q = zhNeu("AmericaBarracks", g, 480.f + 125.f * 8, 1650.f, 0.f); if (q) { z[8] = q->getID(); o->doSpecialPowerAtObject(TheSpecialPowerStore->findSpecialPowerTemplate("Demo_SpecialAbilityKellRemoteCharges"), q, COMMAND_FIRED_BY_SCRIPT); } }
 	if (b == 2250) if (Object *o = TheGameLogic->findObjectByID(u[8])) o->doSpecialPower(TheSpecialPowerStore->findSpecialPowerTemplate("Demo_SpecialAbilityKellRemoteCharges"), COMMAND_FIRED_BY_SCRIPT);
 	if (b == 2300) { static const char *U[] = { "Upgrade_GLAAPBullets", "Upgrade_GLAAPRockets", "Chem_Upgrade_GLAAnthraxGamma", "Demo_Upgrade_SuicideBomb", "Upgrade_GLACamouflage" }; for (Int i = 0; i < 5; ++i) if (const UpgradeTemplate *t = TheUpgradeCenter->findUpgrade(U[i])) p->addUpgrade(t, UPGRADE_STATUS_COMPLETE); else fprintf(f, "FEHLT %s\n", U[i]); }
@@ -103,5 +107,27 @@ r('	if (b == 1) for (Int i = 0; i < ThePlayerList->getPlayerCount(); ++i) { Play
 	}
 	if (b == 1) for (Int i = 0; i < ThePlayerList->getPlayerCount(); ++i) { Player *q''')
 r('	zhGla(); // TEST-ONLY\n', '	zhGla(); // TEST-ONLY\n	zhInf(); // TEST-ONLY\n')
+open(p, 'wb').write(s.replace('\n', nl).encode('latin-1'))
+# Zeit fuer die Figuren (Skins) je Bild: ZH_INF_ZEIT=<Datei>
+p = repo + '/Core/Libraries/Source/WWVegas/WW3D2/meshrenderer.cpp'
+s = open(p, 'rb').read().decode('latin-1'); nl = '\r\n' if '\r\n' in s else '\n'; s = s.replace('\r\n', '\n')
+r('/** Deforms a skin and writes', """// TEST-ONLY
+#include <windows.h>
+#include <stdlib.h>
+static double zhT() { static LARGE_INTEGER f; if (!f.QuadPart) QueryPerformanceFrequency(&f); LARGE_INTEGER t; QueryPerformanceCounter(&t); return t.QuadPart * 1000.0 / f.QuadPart; }
+static double zhSchreib = 0, zhGanz = 0; static unsigned zhEcken = 0, zhNetze = 0, zhAufrufe = 0;
+static void zhZeit()
+{
+	static const char *d = getenv("ZH_INF_ZEIT"); static FILE *f = nullptr; static unsigned bild = 0, bilder = 0; static double start = 0; if (!d) return;
+	if (WW3D::Get_Frame_Count() == bild) return; bild = WW3D::Get_Frame_Count(); if (++bilder % 100) return; if (!f) f = fopen(d, "w"); const double t = zhT();
+	fprintf(f, "Bild %.2f ms, Skins ganz %.2f, davon schreiben %.2f, Ecken %u, Netze %u, Aufrufe %u\\n", (t - start) / 100, zhGanz / 100, zhSchreib / 100, zhEcken / 100, zhNetze / 100, zhAufrufe / 100); fflush(f);
+	start = t; zhGanz = zhSchreib = 0; zhEcken = zhNetze = zhAufrufe = 0;
+}
+struct ZhGanz { double t = zhT(); ~ZhGanz() { zhGanz += zhT() - t; ++zhAufrufe; zhZeit(); } };
+
+/** Deforms a skin and writes""")
+r('	AnythingToRender=false;\n\n	Renderer::Set_Vertex_Buffer(nullptr);	// Free up the reference to the current vertex buffer\n														// (in case it is the dynamic, which may have to be resized)\n\n	//', '	AnythingToRender=false;\n	ZhGanz zhGanzesRendern;\n\n	Renderer::Set_Vertex_Buffer(nullptr);	// Free up the reference to the current vertex buffer\n														// (in case it is the dynamic, which may have to be resized)\n\n	//')
+r('				Write_Deformed_Skin(dest_verts+vertex_offset,', '				const double zht = zhT(); zhEcken += mesh_vertex_count; ++zhNetze;\n				Write_Deformed_Skin(dest_verts+vertex_offset,')
+r('mesh_vertex_count, mesh->Get_Container()->Get_HTree());\n\n', 'mesh_vertex_count, mesh->Get_Container()->Get_HTree());\n				zhSchreib += zhT() - zht;\n\n')
 open(p, 'wb').write(s.replace('\n', nl).encode('latin-1'))
 print('GLA-Infanterie-Test eingespielt')
