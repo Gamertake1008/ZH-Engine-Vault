@@ -2,7 +2,7 @@
 
 Wunsch des Nutzers 2026-12-22: „nicht mehr mit Rang systemen sondern mit quasi Forschungspunkte, welche man bei bestimmten meilensteinen erhält“, großer Baum mit Einkommen, Bautempo, Kosten, Freischaltungen, Aufbau wie ein Technologiebaum (Reiter oben, Äste von links nach rechts).
 
-**Stand 2026-12-22 nachts: spielbar, noch nicht verteilt.** Zweig `kollege/forschung` (baut auf `kollege/gla-panzer` auf; **Engine und Spieldaten geändert**). China und USA behalten bis auf Weiteres die Ränge; verteilt werden soll erst, wenn alle drei Fraktionen fertig sind.
+**Stand 2026-12-22 nachts: spielbar, verteilt als Build 72/73.** Zweig `kollege/forschung` (baut auf `kollege/gla-panzer` auf; **Engine und Spieldaten geändert**). China und USA behalten bis auf Weiteres die Ränge. Eigentlich sollte erst verteilt werden, wenn alle drei Fraktionen fertig sind; der Nutzer hat die Testversion am 2026-12-22 trotzdem freigegeben.
 
 **Regeln**
 - Start mit 1 Punkt, dazu 44 Punkte aus 40 Meilensteinen (Geld verdient, Einheiten und Gebäude zerstört, Gebäude eingenommen, Einheiten gebaut, neun Bauziele) und **alle 180 s ein Punkt von selbst** (`PointInterval`; Felder mit `POINT_SPEED` beschleunigen das). Wunsch des Nutzers nach dem ersten Test.

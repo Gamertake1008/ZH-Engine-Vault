@@ -35,7 +35,7 @@ Etappe 6 in [[Plan/Roadmap]]. Entscheidungen dazu: [[Entscheidungen]] („Eigene
 ## Eigene Lobby im Launcher (Kollege 2026-12-20, noch nicht verteilt)
 - Ursache: Läuft das eigene Spiel, gibt der Launcher Port 8086 frei und zeigt keine LAN-Liste; der Gastgeber sah seine Lobby nie.
 - Spiel: Zweig `kollege/launcher-lobby` (`d7a905f00b`, auf `kollege/wiederbeitreten` `60034aa268`): `LANAPI::sendMessage` schickt jede Broadcast-Ankündigung zusätzlich an `m_localIP`, Port 8087. Nicht an 127.0.0.1: Windows lehnt das von einem an eine Adresse gebundenen Socket ab (WSAEADDRNOTAVAIL). Geprüft: Ankündigung kommt alle ~7 s an, Prüfsumme gut.
-- Launcher 0.0.6 (lokales Launcher-Git beim Kollegen `87aede9`, Patch `Desktop\judgement-launcher-0.0.6-eigene-lobby.patch` auf 0.0.5): hört immer auf 8087, nimmt nur Absender-Adressen dieses PCs an, zeigt „Deine Lobby“ oben, ohne Beitreten. Tests 4/4.
+- Launcher 0.0.6 (lokales Launcher-Git beim Kollegen `87aede9`, Patch `Desktop\judgement-launcher-0.0.6-eigene-lobby.patch` auf 0.0.5; am 2026-12-22 dem Nutzer für den Haupt-PC geschickt, SHA256 `904d71c5…431c`): hört immer auf 8087, nimmt nur Absender-Adressen dieses PCs an, zeigt „Deine Lobby“ oben, ohne Beitreten. Tests 4/4.
 - Offen: Probe Launcher-exe + Spiel zusammen; Verteilen nur mit Ja des Nutzers, Spiel-exe muss den Zweig enthalten.
 
 ## Online-Lobby (Haupt-PC 2026-12-22, Zweig `online-lobby`, nicht verteilt)

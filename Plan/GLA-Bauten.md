@@ -1,6 +1,6 @@
 # GLA-Gebäude (Kollege)
 
-Stand 2026-12-22. Wunsch des Nutzers: Der Stil von Flugplatz und Panzerschmiede soll für alle GLA-Gebäude gelten, und jeder General soll seine Gebäude aufrüsten können. Zweig `kollege/gla-bauten` (auf `kollege/forschung` aufgesetzt), **noch nicht verteilt**.
+Stand 2026-12-22. Wunsch des Nutzers: Der Stil von Flugplatz und Panzerschmiede soll für alle GLA-Gebäude gelten, und jeder General soll seine Gebäude aufrüsten können. Zweig `kollege/gla-bauten` (auf `kollege/forschung` aufgesetzt), verteilt als Build 72/73.
 
 ## Was drin ist
 
@@ -30,4 +30,4 @@ Stand 2026-12-22. Wunsch des Nutzers: Der Stil von Flugplatz und Panzerschmiede 
 
 Im versteckten Fenster: alle 44 Gebäude ohne und mit Aufrüstung, beschädigt, zerstört, bei Nacht und Schnee, Bauen und Verkaufen, Scud-Start, Produktion, Speichern und Laden. KI-Partie zweimal: 181 Prüfsummen gleich.
 
-**Offen:** Test durch den Nutzer, Mehrspieler, Balance. Der nächste Release braucht elf .big: `GlaPanzerZH.big` und `GlaBautenZH.big` kommen dazu.
+**Offen:** Test durch den Nutzer, Mehrspieler, Balance. Verteilt in zwei Teilen (`GlaBautenZH.big`, `GlaBauten2ZH.big`), weil der Launcher abgebrochene Dateien nicht fortsetzt.

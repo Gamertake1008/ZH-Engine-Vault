@@ -2,7 +2,7 @@
 
 Wunsch des Nutzers 2026-12-22: neue Panzer für alle GLA-Fraktionen, „alle komplett anders“, vier je Fraktion, dazu je eine Supereinheit, die man nur einmal bauen kann.
 
-**Stand 2026-12-22 nachts: spielbar, noch nicht verteilt.** Zweig `kollege/gla-panzer` (`2de02799ab`, baut auf `kollege/gla-infanterie` auf; an der Engine ist nichts geändert). Modelle: `scripts/models/gla_panzer` → `GlaPanzerZH.big` (158 MB, 192 Dateien; braucht `GlaLuftwaffeZH.big`). Spieldaten: `GameData/Judgement/gla_panzer.py`, `gla_luft_ki.py`, `Texte/GlaPanzer.txt`, `Ableitungen/GlaPanzer.txt` → `JudgementDaten.big`. **Beim nächsten Release sind es damit zehn `.big`.**
+**Stand 2026-12-22 nachts: spielbar, verteilt als Build 72/73.** Zweig `kollege/gla-panzer` (`2de02799ab`, baut auf `kollege/gla-infanterie` auf; an der Engine ist nichts geändert). Modelle: `scripts/models/gla_panzer` → `GlaPanzerZH.big` (158 MB, 192 Dateien; braucht `GlaLuftwaffeZH.big`). Spieldaten: `GameData/Judgement/gla_panzer.py`, `gla_luft_ki.py`, `Texte/GlaPanzer.txt`, `Ableitungen/GlaPanzer.txt` → `JudgementDaten.big`. **Beim nächsten Release sind es damit zehn `.big`.**
 
 | Fraktion | Einheit | Kosten | Bauzeit | Leben | Wirkung |
 |---|---|---|---|---|---|
