@@ -1,6 +1,7 @@
 r"""Testpatch (nie einchecken): zwei Spiele eroeffnen, treten bei, starten und spielen von selbst.
    python netztest-apply.py <Engine-Ordner>   ; bauen mit -DRTS_DEBUG_MULTI_INSTANCE=ON ; danach git checkout -- GeneralsMD Core
 Umgebung: ZH_NETZTEST=host|join, ZH_NETZTEST_LOG=<datei>, ZH_NETZTEST_BILDER=<Logikbilder bis Ende>, ZH_NETZTEST_SPIELER=<n>,
+          ZH_NETZTEST_DIREKT=1: Eroeffnen und Beitreten uebernehmen -hostLAN und -joinLAN
           ZH_NETZTEST_ALT=1: Nachschicken fest nach 2 s wie frueher"""
 import os, sys
 R = sys.argv[1]; G = 'GeneralsMD/Code/GameEngine/Source/GameClient/'; M = G + 'GUI/GUICallbacks/Menus/'
@@ -9,9 +10,9 @@ def patch(rel, *paare):
     for a, b in paare:
         assert t.count(a) == 1, (rel, a[:70], t.count(a)); t = t.replace(a, b)
     open(p, 'w', encoding='latin-1', newline='').write(t.replace('\n', nl))
-patch(M + 'MainMenu.cpp', ('	if (TheGlobalData->m_joinLANAddress.isNotEmpty() && !buttonPushed', '	static Bool zhOnce = FALSE;\n	if ((TheGlobalData->m_joinLANAddress.isNotEmpty() || (getenv("ZH_NETZTEST") && !zhOnce)) && !buttonPushed'),
+patch(M + 'MainMenu.cpp', ('	if ((TheGlobalData->m_joinLANAddress.isNotEmpty() || TheGlobalData->m_hostLAN) && !buttonPushed', '	static Bool zhOnce = FALSE;\n	if ((TheGlobalData->m_joinLANAddress.isNotEmpty() || TheGlobalData->m_hostLAN || (getenv("ZH_NETZTEST") && !getenv("ZH_NETZTEST_DIREKT") && !zhOnce)) && !buttonPushed'),
  ('		buttonPushed = TRUE;\n		TheShell->push( "Menus/LanLobbyMenu.wnd" );\n	}\n\n	// We', '		buttonPushed = TRUE;\n		zhOnce = TRUE;\n		TheShell->push( "Menus/LanLobbyMenu.wnd" );\n	}\n\n	// We'))
-patch(M + 'LanLobbyMenu.cpp', ('	if (LANSocketErrorDetected == TRUE) {\n		LANSocketErrorDetected = FALSE;', '''	if (const char *zh = getenv("ZH_NETZTEST"))
+patch(M + 'LanLobbyMenu.cpp', ('	if (LANSocketErrorDetected == TRUE) {\n		LANSocketErrorDetected = FALSE;', '''	if (const char *zh = getenv("ZH_NETZTEST_DIREKT") ? nullptr : getenv("ZH_NETZTEST"))
 	{
 		static UnsignedInt zhNext = 0;
 		if (TheLAN && !TheLAN->GetMyGame() && !justEntered && !LANbuttonPushed && !LANisShuttingDown && TheGlobalData->m_joinLANAddress.isEmpty() && !joinLANStarted

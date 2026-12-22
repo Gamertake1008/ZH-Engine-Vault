@@ -1,6 +1,6 @@
 # Relay (Online-Spiel ohne VPN, Teil 1)
 
-Weiterleitung für Spielpakete auf einem kostenlosen Oracle-Server (Haupt-PC, 2026-12-22). **Server und Spiel-Anbindung sind fertig und geprüft (Zweig `haupt/relay`, auf Build 70 aufgesetzt, nicht verteilt, nicht in `dx11`).** Es fehlt die Lobby, die Eintrittskarten ausgibt; bis dahin weiter Radmin.
+Weiterleitung für Spielpakete auf einem kostenlosen Oracle-Server (Haupt-PC, 2026-12-22). **Server und Spiel-Anbindung sind fertig und geprüft (Zweig `haupt/relay`, auf Build 70 aufgesetzt, nicht verteilt, nicht in `dx11`).** Die Lobby, die Eintrittskarten ausgibt, ist gebaut und auf einem PC geprüft (unten), aber noch nicht live; bis dahin weiter Radmin.
 
 - **Server:** Oracle Cloud Always Free, Frankfurt, `VM.Standard.E2.1.Micro` (1 GB), Ubuntu 24.04. Offen nur TCP 22 (nur Schlüssel) und UDP 8090. Sicherheitsupdates automatisch, Neustart bei Bedarf 04:00 UTC.
 - **Nicht hier (Vault ist öffentlich):** Adresse, SSH-Schlüssel und `relay.secret` liegen nur auf dem Haupt-PC in `C:\Users\tanki\judgement-schluessel`.
@@ -38,8 +38,17 @@ Weiterleitung für Spielpakete auf einem kostenlosen Oracle-Server (Haupt-PC, 20
 - **Nachstellen:** `netztest-apply.py` (Testpatch, nie einchecken) anwenden, mit `-DRTS_DEBUG_MULTI_INSTANCE=ON` bauen, dann `netztest.py`. Es startet die Spiele unsichtbar und stumm und stellt `Network.ini` und letztes Replay danach wieder her. Keine anderen Spiele gleichzeitig laufen lassen, sonst ruckelt es und das Ergebnis täuscht.
 - **Noch nicht getestet:** verschiedene PCs an verschiedenen Anschlüssen, 7 und 8 Spieler, lange Partien.
 
+## Online-Lobby (2026-12-22, Launcher-Repo Zweig `online-lobby` `b5ab9d0`, Spiel `haupt/relay` `b74d33fef`, nicht verteilt)
+- **Für den Spieler:** Launcher → Netzwerk → „Online“: „Eröffnen“ startet das Spiel, das die Partie selbst öffnet; andere sehen sie in der Liste und klicken „Beitreten“.
+- **Server:** eigener Cloudflare Worker `judgement-lobby` (`lobby/worker.js` im Launcher-Repo, Protokoll oben in der Datei), getrennt vom Download-Server. Ein Durable Object, WebSocket, Zugang mit derselben Signatur wie der Download. Geheimnisse: `CLIENT_SECRET`, `RELAY_SECRET`, `RELAY_ADDRESS` (neue Relay-Adresse nur dort ändern, kein Launcher-Update nötig).
+- **Regeln:** Der Gastgeber hat Platz 0. Beitritt erst, wenn sein Spiel die Partie meldet, nicht mehr nach dem Start, nur mit gleichen Spieldateien (Fingerabdruck aus dem Manifest ohne Launcher, Build-Nummer und Kanal). Der Raum steht in der Liste, solange der Launcher des Gastgebers offen ist; die laufende Partie hängt nicht daran. Nach einem Abbruch holt sich der Launcher seinen Platz zurück; sonst bleibt der Platz 1 h reserviert, weil zwei Spieler mit demselben Platz sich am Relay stören würden.
+- **Spiel:** `-hostLAN` öffnet eine Netzwerk-Partie, sobald das Menü steht. Mit Relay geht die Ankündigung an `127.0.0.1:8087` (die eigene Relay-Adresse gibt es in Windows nicht).
+- **Prüfen:** `lobby/test.mjs` gegen `npx wrangler@4 dev` (Regeln, Rechte, Karten); `lobby/ablauf.py` spielt den ganzen Weg mit zwei echten Launchern und zwei echten Spielen. Falle: `cargo test` überschreibt die Launcher-exe mit einer, die den Vite-Server braucht; danach `npx tauri build --debug --no-bundle`.
+- **Geprüft:** ganzer Weg über den Oracle-Server auf einem PC, mit Verbindungsabbruch beider Launcher mitten in der Partie, 600 Bilder, Prüfsummen gleich, kein Mismatch. Lobby-Server dabei nur lokal.
+- **Vor dem Verteilen:** Launcher 0.0.6 des Kollegen („Deine Lobby“, hört ebenfalls auf 8087) zusammenführen; Worker hochladen; Spielversion mit `haupt/relay` und Launcher zusammen verteilen, eine ältere exe kennt `-relay` nicht und bliebe im Hauptmenü.
+
 ## Offen
-1. Lobby (Cloudflare-Worker + Launcher): Partien listen, Raum und Karte vergeben (Format in `karte.py`), Spiel mit `-relay` starten.
+1. Lobby live schalten und verteilen (nur mit Ja des Nutzers).
 2. Echter Test zwischen zwei Haushalten.
 3. **Oracle darf Gratis-Server abschalten, die 7 Tage kaum genutzt werden** (Prozessor und Netz unter 20 %); das trifft auf uns wahrscheinlich zu. Dann neu anlegen und `einrichten.sh` laufen lassen, die Adresse ändert sich dabei: Das Spiel soll sie deshalb von der Lobby bekommen, nicht fest eingebaut.
 4. Erst wenn der Verkehr echter Partien nahe an die gemessene Grenze kommt (dafür müssten sehr viele zugleich laufen): der größere Gratis-Typ `VM.Standard.A1.Flex` (nicht probiert).

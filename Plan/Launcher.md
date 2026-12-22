@@ -38,6 +38,9 @@ Etappe 6 in [[Plan/Roadmap]]. Entscheidungen dazu: [[Entscheidungen]] („Eigene
 - Launcher 0.0.6 (lokales Launcher-Git beim Kollegen `87aede9`, Patch `Desktop\judgement-launcher-0.0.6-eigene-lobby.patch` auf 0.0.5): hört immer auf 8087, nimmt nur Absender-Adressen dieses PCs an, zeigt „Deine Lobby“ oben, ohne Beitreten. Tests 4/4.
 - Offen: Probe Launcher-exe + Spiel zusammen; Verteilen nur mit Ja des Nutzers, Spiel-exe muss den Zweig enthalten.
 
+## Online-Lobby (Haupt-PC 2026-12-22, Zweig `online-lobby`, nicht verteilt)
+- Netzwerk-Fenster mit „Online“ und „Lokales Netz“, Server in `lobby/`. Beschreibung und offene Punkte: [[Plan/Relay]].
+
 ## Wozu
 - **Mismatches verhindern:** Alle ~250 Spieler haben genau dieselbe exe, dieselben DLLs und dieselben Daten. Der Launcher prüft das vor jedem Start; das Spiel selbst prüft es vor jedem Mehrspieler-Spiel.
 - **Updates ohne Handarbeit:** Eine neue Version kommt mit einem Klick (oder von selbst) bei allen an. Unsere Verhaltensänderungen (z. B. Wegfindung, [[Plan/Logik]]) sind nur dann unbedenklich, wenn wirklich alle dieselbe Version haben.

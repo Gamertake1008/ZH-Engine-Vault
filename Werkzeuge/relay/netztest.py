@@ -1,7 +1,7 @@
 r"""Zwei bis acht Spiele spielen auf diesem PC ueber ein Relay gegeneinander (Testfassung aus netztest-apply.py).
    python netztest.py <exe> <Spielordner> <Mod-Ordner> <relay.secret> <ip:port|lokal[:Verlust in %]|lan> <Logikbilder> [--spieler n] [--alt] [--direkt] [--aus <ordner>]
 Die Spiele laufen stumm auf einem eigenen, unsichtbaren Desktop und nehmen dem Nutzer nicht den Vordergrund.
-lokal:3 = eigenes Relay auf diesem PC, das 3 % der Pakete wegwirft. --direkt = Beitritt mit -joinLAN statt ueber die Lobby."""
+lokal:3 = eigenes Relay auf diesem PC, das 3 % der Pakete wegwirft. --direkt = Eroeffnen mit -hostLAN und Beitritt mit -joinLAN statt ueber die Lobby."""
 import argparse, ctypes as C, ctypes.wintypes as W, os, random, re, subprocess, sys, tempfile, threading, time
 from karte import karte
 A = argparse.ArgumentParser(); [A.add_argument(x) for x in 'exe spiel mod secret relay'.split()]; A.add_argument('bilder', type=int)
@@ -62,7 +62,8 @@ def fotos(n):
         return True
     u.EnumDesktopWindows(desk, CB(je), 0)
 room, P, logs = os.urandom(8), [], []
-os.environ.update(ZH_NETZTEST_BILDER=str(a.bilder), ZH_NETZTEST_SPIELER=str(a.spieler)); os.environ.pop('ZH_NETZTEST_ALT', None)
+os.environ.update(ZH_NETZTEST_BILDER=str(a.bilder), ZH_NETZTEST_SPIELER=str(a.spieler)); [os.environ.pop(x, None) for x in ('ZH_NETZTEST_ALT', 'ZH_NETZTEST_DIREKT')]
+if a.direkt: os.environ['ZH_NETZTEST_DIREKT'] = '1'
 if a.alt: os.environ['ZH_NETZTEST_ALT'] = '1'
 try:
     for i in range(a.spieler):
@@ -73,6 +74,7 @@ try:
         if ziel == 'lan': os.environ['ZH_NETZTEST_IP'] = f'127.0.0.{i + 1}'
         cmd = f'"{a.exe}" -setCwd "{a.spiel}" -mod "{a.mod}" -win -xres 800 -yres 600 -mute -quickstart -fps 60'
         if ziel != 'lan': cmd += f' -relay {ziel} {karte(key, room, i, 1).hex()}'
+        if a.direkt and not i: cmd += ' -hostLAN'
         if a.direkt and i: cmd += ' -joinLAN ' + ('127.0.0.1' if ziel == 'lan' else '100.64.77.1')
         si, pi = SI(), PI(); si.cb = C.sizeof(SI); si.desk = 'zhnetztest'
         assert k.CreateProcessW(None, C.create_unicode_buffer(cmd), None, None, False, 0x4000, None, os.path.dirname(a.exe), C.byref(si), C.byref(pi)), C.get_last_error()
