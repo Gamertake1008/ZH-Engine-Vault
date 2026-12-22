@@ -49,6 +49,8 @@ Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird erse
 - Nur Mercer und Verbündete schießen hinaus; **gegnerische Schüsse prallen ab**.
 - Gegner können von außen nichts tun außer abwarten und kommen nicht hinein. Wer beim Erscheinen schon drin steht, bleibt drin und kämpft normal.
 - **Eine gegnerische Superwaffe wird abgefangen, die Kuppel zerbricht dabei.**
+- **Nur auf aufgedecktem Gebiet auslösbar** (Nutzer 2026-12-22).
+- **Sperrzone nur um gegnerische Kommandozentralen**; die von Verbündeten zählen nicht, andere Gebäude auch nicht (Nutzer 2026-12-22). Größe der Zone noch festzulegen.
 
 ## Generalspunkte
 | Rang | Fähigkeit |
@@ -73,7 +75,6 @@ Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird erse
 
 ## Offen
 - Preise oben mit „offen“, Leben, Schaden, Bauzeiten, Stromverbrauch; Wartezeit und Tempo beim Aufladen der Schilde.
-- Rang 3 hat nur eine Fähigkeit: dabei lassen oder eine zweite dazu?
-- Kann die Aegis-Kuppel auf eine gegnerische Basis gesetzt werden?
+- Rang 3 bekommt eine zweite Fähigkeit (Nutzer: „machen wir danach“).
 - Name des Super-Mechs.
 - Engine-Zweig: Die GLA-Zweige des Kollegen sind noch nicht in `dx11`. Vor dem Start klären, worauf Mercer aufbaut.
