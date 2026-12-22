@@ -61,3 +61,5 @@ Jeder Platz hat zwei Pisten, vier Hangars und einen Hubschrauber-Landeplatz. Die
 - `GlaLuftwaffeZH.big` wird die **achte** Pflicht-`.big` im Release-Ordner. Sie gehört mit `JudgementDaten.big` und der exe zusammen.
 - Alle Spieler brauchen dieselbe Version. Alte Replays passen dann nicht mehr.
 - Vorher `origin/dx11` einmischen. Hochladen nur mit Ja des Nutzers.
+
+**Fliegende Bombe abgeschwächt (2026-12-22, Wunsch des Nutzers nach dem Testspiel):** Kern 1200 Schaden im Umkreis 22 (vorher 38), Rand 200 bis 65 (vorher 500 bis 85). Szene aus `gla-luft-inf.rep`: 2 statt 14 Battlemaster zerstört, die Kaserne fällt weiter. Commit `7c81d2546b` auf `kollege/gla-infanterie` (nicht auf `kollege/gla-luft`).

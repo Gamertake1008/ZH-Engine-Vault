@@ -2,7 +2,7 @@
 
 Wunsch des Nutzers 2026-12-22: neue Infanterie für alle vier GLA-Fraktionen, dazu je ein eigenes Kommando; die vorhandenen Figuren angepasst und größer, „damit man die besser erkennt“.
 
-**Stand 2026-12-22 abends: spielbar, aber nicht verteilt.** Zweig `kollege/gla-infanterie` (`55ba9ef093`, baut auf `kollege/gla-luft` auf). Modelle: `scripts/models/gla_inf` → `GlaInfanterieZH.big` (95 MB, 146 Dateien; braucht auch `GlaLuftwaffeZH.big`). Spieldaten: `GameData/Judgement/gla_infanterie.py`, `gla_luft_ki.py`, `Texte/GlaInfanterie.txt` → `JudgementDaten.big`.
+**Stand 2026-12-22 abends: spielbar, aber nicht verteilt.** Zweig `kollege/gla-infanterie` (`7c81d2546b`, baut auf `kollege/gla-luft` auf). Modelle: `scripts/models/gla_inf` → `GlaInfanterieZH.big` (95 MB, 146 Dateien; braucht auch `GlaLuftwaffeZH.big`). Spieldaten: `GameData/Judgement/gla_infanterie.py`, `gla_luft_ki.py`, `Texte/GlaInfanterie.txt` → `JudgementDaten.big`.
 
 | Fraktion | Einheit | Kosten | Bauzeit | Leben | Wirkung |
 |---|---|---|---|---|---|
