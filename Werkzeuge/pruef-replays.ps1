@@ -6,12 +6,13 @@
 # -Mod <ordner>: laedt die .big dieses Ordners zusaetzlich (wie der Launcher, z. B. JudgementDaten.big).
 param([Parameter(Mandatory)] [string] $Exe, [Parameter(Mandatory)] [string] $Daten, [int] $Parallel = 4, [string] $Ausgabe = $env:TEMP, [string] $Mod = '')
 $ErrorActionPreference = 'Stop'
+$null = New-Item -ItemType Directory -Force $Ausgabe
 # Referenz je PC (die Kennzahlen haengen an den Spieldaten; Ursache des Unterschieds nicht geklaert, vermutlich
 # deutsche gegen englische Daten). Gemessen mit -Daten = Spielordner des Judgement-Launchers (englische Steam-Daten).
 #   Haupt-PC 2026-12-15: dx11 422f0ab57 (vor dem Merge) x86 = dx11 2aaed0846 (nach x64 + logik-3) x86 = x64, 10/10 gleich.
 #   Kollege (Plan/64-Bit.md): messung1 39d8993d, messung-wasser b85c762e, bitter-winter 0faf1d16 ... (anderer Spielordner)
 #   Seit Build 70 (7c81d2546, x64, ohne -Mod) gelten neue Spielregeln und die Schluessel unten; gleich bei 2de02799a
-#   (kollege/gla-panzer) und 3e11864f7 (haupt/mercer), Haupt-PC 2026-12-22. Davor (dx11, gemessen bis 2aaed0846) galten:
+#   (kollege/gla-panzer) 3e11864f7 und 24afc9b2d (haupt/mercer), Haupt-PC 2026-12-23. Davor (dx11, gemessen bis 2aaed0846) galten:
 #   messung1 9a4a180f, bitter-winter b196b50a, blitze caf9fe4c, emp-patriot 6a46e9dc, lights-out 6f9b3528,
 #   tournament-city c5f4484a, textur-schatten 0f847018, acht-farben-2 167a8541 (messung-wasser, winding-river gleich)
 $referenz = [ordered]@{
