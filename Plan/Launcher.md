@@ -32,14 +32,12 @@ Etappe 6 in [[Plan/Roadmap]]. Entscheidungen dazu: [[Entscheidungen]] („Eigene
 - Die Versionsanzeige „v0.0.1 Alpha“ in der Oberfläche ist Text des Nutzers (nicht geändert).
 - **Veröffentlichen einer Spielversion:** exe mit Geheimnis bauen → Ordner mit exe + DLLs → `judgement-release make <ordner> <aus> --version … --build N --channel stable --key …\release.key` → `node publish.mjs build <aus> stable` → `node publish.mjs deploy`. Launcher neu: `npx tauri build`, `node publish.mjs launcher <exe> <version>`, deploy (und als Datei in die Spielversion, dann tauscht er sich bei allen selbst).
 
-## Eigene Lobby im Launcher (Kollege 2026-12-20, noch nicht verteilt)
+## „Deine Lobby“ (Launcher 0.0.7, Zweig `online-lobby` im Launcher-Repo auf dem Haupt-PC, noch nicht verteilt)
 - Ursache: Läuft das eigene Spiel, gibt der Launcher Port 8086 frei und zeigt keine LAN-Liste; der Gastgeber sah seine Lobby nie.
-- Spiel: Zweig `kollege/launcher-lobby` (`d7a905f00b`, auf `kollege/wiederbeitreten` `60034aa268`): `LANAPI::sendMessage` schickt jede Broadcast-Ankündigung zusätzlich an `m_localIP`, Port 8087. Nicht an 127.0.0.1: Windows lehnt das von einem an eine Adresse gebundenen Socket ab (WSAEADDRNOTAVAIL). Geprüft: Ankündigung kommt alle ~7 s an, Prüfsumme gut.
-- Launcher 0.0.6 (lokales Launcher-Git beim Kollegen `87aede9`, Patch `Desktop\judgement-launcher-0.0.6-eigene-lobby.patch` auf 0.0.5; am 2026-12-22 dem Nutzer für den Haupt-PC geschickt, SHA256 `904d71c5…431c`): hört immer auf 8087, nimmt nur Absender-Adressen dieses PCs an, zeigt „Deine Lobby“ oben, ohne Beitreten. Tests 4/4.
-- Offen: Probe Launcher-exe + Spiel zusammen; Verteilen nur mit Ja des Nutzers, Spiel-exe muss den Zweig enthalten.
-
-## Online-Lobby (Haupt-PC 2026-12-22, Zweig `online-lobby`, nicht verteilt)
-- Netzwerk-Fenster mit „Online“ und „Lokales Netz“, Server in `lobby/`. Beschreibung und offene Punkte: [[Plan/Relay]].
+- Spiel: `LANAPI::sendMessage` schickt jede Ankündigung zusätzlich an `m_localIP`, Port 8087 (in `haupt/relay` enthalten). Nicht an 127.0.0.1: Windows lehnt das von einem an eine Adresse gebundenen Socket ab (WSAEADDRNOTAVAIL).
+- Launcher: hört auf 8087, nimmt nur Absender-Adressen dieses PCs an, zeigt „Deine Lobby“ oben, ohne Beitreten; sie verschwindet, sobald das Spiel zu ist. Baut auf 0.0.6 des Kollegen auf.
+- Eine Online-Partie meldet das Spiel dem Launcher nicht, die Online-Liste gibt es nur im Spiel: [[Plan/Relay]].
+- Prüfen: `test/ablauf.py` im Launcher-Repo (echte Launcher und echte Spiele, lokales Netz und online). Falle: `cargo test` überschreibt die Launcher-exe mit einer, die den Vite-Server braucht; danach `npx tauri build --debug --no-bundle`.
 
 ## Wozu
 - **Mismatches verhindern:** Alle ~250 Spieler haben genau dieselbe exe, dieselben DLLs und dieselben Daten. Der Launcher prüft das vor jedem Start; das Spiel selbst prüft es vor jedem Mehrspieler-Spiel.
@@ -79,7 +77,7 @@ Etappe 6 in [[Plan/Roadmap]]. Entscheidungen dazu: [[Entscheidungen]] („Eigene
 
 ## Soll / Kann
 - Soll: Einstellungen vor dem Start (Auflösung, Fenster, Bildrate, später die Grafik-Optionen aus Etappe 3b), Kanal „Test“ neben „Stabil“, Mismatch-Hilfe (Replay und Log als ZIP, nur der Spieler gibt es weiter), Deinstallation nur unserer Dateien.
-- Kann: Liste der Netzwerk-Spiele mit „Beitreten“ (`-joinLAN`), Online-Lobby, Neuigkeiten aus dem Changelog.
+- Kann: Liste der Netzwerk-Spiele mit „Beitreten“ (`-joinLAN`), Neuigkeiten aus dem Changelog.
 
 ## Kriterien
 - **Sicherheit:** Updates nur signiert (privater Schlüssel nur beim Nutzer), nur HTTPS, jede Datei per SHA-256 geprüft, bevor sie benutzt wird.

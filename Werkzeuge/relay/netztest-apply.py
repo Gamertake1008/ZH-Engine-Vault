@@ -4,6 +4,9 @@ Umgebung: ZH_NETZTEST=host|join, ZH_NETZTEST_LOG=<datei>, ZH_NETZTEST_BILDER=<Lo
           ZH_NETZTEST_DIREKT=1: den Beitritt uebernimmt -joinLAN
           ZH_NETZTEST_ONLINE=1: ueber den Online-Knopf im Hauptmenue und die Knoepfe der Online-Lobby
           ZH_NETZTEST_HEIM=1: nach der Partie zurueck in die Lobby und eine zweite Partie spielen
+          ZH_NETZTEST_WECHSEL=1: der Gastgeber verlaesst den vollen Raum, ein Gast uebernimmt ihn, der alte Gastgeber kommt ueber die Liste zurueck
+          ZH_NETZTEST_MENUE=1: vorher Online-Lobby auf und zu, dann lokales Netz auf und zu, erst dann richtig (Nummer = Runde)
+          ZH_NETZTEST_KLICK=1: nur die Online-Liste durchgehen, jede Partie anklicken und Beitreten druecken
           ZH_NETZTEST_RUECK=1: der Mitspieler verlaesst den Spielraum einmal und tritt ein zweites Mal bei
           ZH_NETZTEST_ALT=1: Nachschicken fest nach 2 s wie frueher"""
 import os, sys
@@ -13,24 +16,47 @@ def patch(rel, *paare):
     for a, b in paare:
         assert t.count(a) == 1, (rel, a[:70], t.count(a)); t = t.replace(a, b)
     open(p, 'w', encoding='latin-1', newline='').write(t.replace('\n', nl))
-patch(M + 'MainMenu.cpp', ('	if (TheGlobalData->m_joinLANAddress.isNotEmpty() && !buttonPushed', '''	static Bool zhOnce = FALSE; static UnsignedInt zhClicks = 0, zhNextClick = 0;
+patch(M + 'MainMenu.cpp', ('	if (TheGlobalData->m_joinLANAddress.isNotEmpty() && !buttonPushed', '''	static Bool zhOnce = FALSE; static UnsignedInt zhClicks = 0, zhNextClick = 0; static Int zhRound = 0;
+	const Int zhRoundNow = getenv("ZH_NETZTEST_MENUE") ? atoi(getenv("ZH_NETZTEST_MENUE")) : 0;
+	if (zhRoundNow != zhRound) { zhRound = zhRoundNow; zhClicks = 0; }
 	if (getenv("ZH_NETZTEST_ONLINE") && zhClicks < 2 && !buttonPushed && !isShuttingDown && !dontAllowTransitions && !showLogo && TheShell->isAnimFinished() && TheTransitionHandler->isFinished() && timeGetTime() > zhNextClick)
 	{
 		zhNextClick = timeGetTime() + 2000;
-		GameWindow *zhButton = zhClicks++ ? buttonOnline : buttonMultiPlayer;
+		GameWindow *zhButton = zhClicks++ ? (zhRound == 2 ? buttonNetwork : buttonOnline) : buttonMultiPlayer;
 		TheWindowManager->winSendSystemMsg(parentMainMenu, GBM_SELECTED, (WindowMsgData)zhButton, zhButton->winGetWindowId());
 	}
 	if ((TheGlobalData->m_joinLANAddress.isNotEmpty() || (getenv("ZH_NETZTEST") && !getenv("ZH_NETZTEST_ONLINE") && !(getenv("ZH_NETZTEST_DIREKT") && strcmp(getenv("ZH_NETZTEST"), "host")) && !zhOnce)) && !buttonPushed'''),
  ('		buttonPushed = TRUE;\n		TheShell->push( "Menus/LanLobbyMenu.wnd" );\n	}\n\n	// We', '		buttonPushed = TRUE;\n		zhOnce = TRUE;\n		TheShell->push( "Menus/LanLobbyMenu.wnd" );\n	}\n\n	// We'))
-patch(M + 'LanLobbyMenu.cpp', ('	if (LANSocketErrorDetected == TRUE) {\n		LANSocketErrorDetected = FALSE;', '''	if (OnlineLobby::isOpen() && getenv("ZH_NETZTEST_ONLINE"))
+patch(M + 'LanLobbyMenu.cpp', ('	if (LANSocketErrorDetected == TRUE) {\n		LANSocketErrorDetected = FALSE;', '''	const Int zhRound = getenv("ZH_NETZTEST_MENUE") ? atoi(getenv("ZH_NETZTEST_MENUE")) : 3;
+	if (zhRound < 3)
 	{
-		static UnsignedInt zhNext = 0; static Bool zhSelected = FALSE;
+		static UnsignedInt zhLeave = 0;
+		if (TheLAN && !justEntered && !LANbuttonPushed && !LANisShuttingDown && TheShell->isAnimFinished() && TheTransitionHandler->isFinished())
+		{
+			if (zhLeave == 0) zhLeave = timeGetTime() + 2500;
+			else if (timeGetTime() > zhLeave)
+			{
+				zhLeave = 0; _putenv(zhRound == 1 ? "ZH_NETZTEST_MENUE=2" : "ZH_NETZTEST_MENUE=3");
+				TheWindowManager->winSendSystemMsg(parentLanLobby, GBM_SELECTED, (WindowMsgData)buttonBack, buttonBackID);
+			}
+		}
+	}
+	else if (OnlineLobby::isOpen() && getenv("ZH_NETZTEST_ONLINE"))
+	{
+		static UnsignedInt zhNext = 0, zhClick = 0; static Bool zhSelected = FALSE;
 		const Bool zhHost = !strcmp(getenv("ZH_NETZTEST"), "host");
 		if (TheLAN && TheLAN->isIdle() && !OnlineLobby::hasSeat() && !justEntered && !LANbuttonPushed && !LANisShuttingDown && TheTransitionHandler->isFinished()
 			&& OnlineLobby::getStatus() == OnlineLobby::STATUS_CONNECTED && timeGetTime() > zhNext && (zhHost || !OnlineLobby::getGames().empty()))
 		{
 			zhNext = timeGetTime() + 5000;
-			if (zhHost) TheWindowManager->winSendSystemMsg(parentLanLobby, GBM_SELECTED, (WindowMsgData)buttonHost, buttonHostID);
+			if (getenv("ZH_NETZTEST_KLICK"))
+			{
+				zhNext = timeGetTime() + 2000;
+				if (OnlineLobby::getGames().empty()) {}
+				else if (zhClick++ % 2 == 0) GadgetListBoxSetSelected(listboxGames, (zhClick / 2) % OnlineLobby::getGames().size());
+				else TheWindowManager->winSendSystemMsg(parentLanLobby, GBM_SELECTED, (WindowMsgData)buttonJoin, buttonJoinID);
+			}
+			else if (zhHost) TheWindowManager->winSendSystemMsg(parentLanLobby, GBM_SELECTED, (WindowMsgData)buttonHost, buttonHostID);
 			else if (!zhSelected || !getSelectedOnlineGame()) { GadgetListBoxSetSelected(listboxGames, 0); zhSelected = TRUE; }
 			else TheWindowManager->winSendSystemMsg(parentLanLobby, GBM_SELECTED, (WindowMsgData)buttonJoin, buttonJoinID);
 		}
@@ -57,11 +83,15 @@ patch(M + 'LanGameOptionsMenu.cpp', ('	//TheLAN->update(); // this is handled in
 		{
 			zhNext = timeGetTime() + 1000;
 			Int humans = 0, ready = 0;
-			for (Int i = 0; i < MAX_SLOTS; ++i) if (g->getSlot(i)->isHuman()) { ++humans; if (i == 0 || g->getSlot(i)->isAccepted()) ++ready; }
+			for (Int i = 0; i < MAX_SLOTS; ++i) if (g->getSlot(i)->isHuman()) { ++humans; if (i == g->getLocalSlotNum() || g->getSlot(i)->isAccepted()) ++ready; }
 			const Int want = getenv("ZH_NETZTEST_SPIELER") ? atoi(getenv("ZH_NETZTEST_SPIELER")) : 2;
 			static UnsignedInt zhBack = getenv("ZH_NETZTEST_RUECK") && strcmp(zh, "host") ? 3 : 0;
 			if (zhBack) { if (--zhBack == 0) TheWindowManager->winSendSystemMsg(parentLanGameOptions, GBM_SELECTED, (WindowMsgData)buttonBack, buttonBackID); }
-			else if (strcmp(zh, "host")) { if (g->getLocalSlotNum() >= 0 && !g->getSlot(g->getLocalSlotNum())->isAccepted()) TheLAN->RequestAccept(); }
+			else if (TheLAN->AmIHost() && !strcmp(zh, "host") && getenv("ZH_NETZTEST_WECHSEL"))
+			{
+				if (humans >= want) { _putenv("ZH_NETZTEST=gast"); TheWindowManager->winSendSystemMsg(parentLanGameOptions, GBM_SELECTED, (WindowMsgData)buttonBack, buttonBackID); }
+			}
+			else if (!TheLAN->AmIHost()) { if (g->getLocalSlotNum() >= 0 && !g->getSlot(g->getLocalSlotNum())->isAccepted()) TheLAN->RequestAccept(); }
 			else if (humans >= want && ready == humans) { zhStarted = TRUE; StartPressed(); }
 		}
 	}

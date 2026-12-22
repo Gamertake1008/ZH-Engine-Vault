@@ -1,6 +1,6 @@
 # Relay (Online-Spiel ohne VPN, Teil 1)
 
-Weiterleitung für Spielpakete auf einem kostenlosen Oracle-Server (Haupt-PC, 2026-12-22). **Server und Spiel-Anbindung sind fertig und geprüft (Zweig `haupt/relay`, auf Build 70 aufgesetzt, nicht verteilt, nicht in `dx11`).** Die Lobby, die Eintrittskarten ausgibt, läuft seit 2026-12-22 live bei Cloudflare (unten). Spiel und Launcher dazu sind noch nicht verteilt; bis dahin weiter Radmin.
+Weiterleitung für Spielpakete auf einem kostenlosen Oracle-Server (Haupt-PC, 2026-12-22). **Server, Spiel-Anbindung und Online-Lobby im Spiel sind fertig und auf einem PC geprüft (Zweig `haupt/relay`, mit Build 72/73, nicht verteilt, nicht in `dx11`).** Bis zum Verteilen weiter Radmin.
 
 - **Server:** Oracle Cloud Always Free, Frankfurt, `VM.Standard.E2.1.Micro` (1 GB), Ubuntu 24.04. Offen nur TCP 22 (nur Schlüssel) und UDP 8090. Sicherheitsupdates automatisch, Neustart bei Bedarf 04:00 UTC.
 - **Nicht hier (Vault ist öffentlich):** Adresse, SSH-Schlüssel und `relay.secret` liegen nur auf dem Haupt-PC in `C:\Users\tanki\judgement-schluessel`.
@@ -22,7 +22,7 @@ Weiterleitung für Spielpakete auf einem kostenlosen Oracle-Server (Haupt-PC, 20
 - Der Test ist **viel** härter als das Spiel: Eine echte Partie braucht rund 85 Pakete/s und 0,2 Mbit/s vom Server (6 Spieler, gemessen über eine ganze Partie samt Lobby und Laden, wenige Befehle).
 
 ## Anbindung im Spiel (Zweig `haupt/relay`)
-- Start: `generalszh.exe -relay <ip:port> <Karte>`; die LAN-Lobby zeigt dann die Spieler des Raums. Zusammen mit `-joinLAN 100.64.77.1` (Platz 0) geht es direkt in die Partie.
+- Im Spiel schaltet die Online-Lobby das Relay selbst ein. Für Tests ohne Lobby: `generalszh.exe -relay <ip:port> <Karte>`, zusammen mit `-joinLAN 100.64.77.1` (Platz 0) geht es direkt in die Partie.
 - `NetRelay.h/.cpp`, eingehängt in `udp.cpp`: Jeder Spieler hat im Raum die erfundene Adresse `100.64.77.<Platz + 1>`, Lobby und Spiel merken nichts davon. Alle 5 s neuer JOIN, damit überlebt eine Partie auch einen Neustart des Relays.
 - **Nachschicken (`Connection.cpp`, gilt auch im LAN):** Wartezeit richtet sich nach der gemessenen Laufzeit (200 ms bis 2 s, verdoppelt sich bei jedem weiteren Versuch), vorher fest 2 s.
 
@@ -38,17 +38,32 @@ Weiterleitung für Spielpakete auf einem kostenlosen Oracle-Server (Haupt-PC, 20
 - **Nachstellen:** `netztest-apply.py` (Testpatch, nie einchecken) anwenden, mit `-DRTS_DEBUG_MULTI_INSTANCE=ON` bauen, dann `netztest.py`. Es startet die Spiele unsichtbar und stumm und stellt `Network.ini` und letztes Replay danach wieder her. Keine anderen Spiele gleichzeitig laufen lassen, sonst ruckelt es und das Ergebnis täuscht.
 - **Noch nicht getestet:** verschiedene PCs an verschiedenen Anschlüssen, 7 und 8 Spieler, lange Partien.
 
-## Online-Lobby (2026-12-22, Launcher-Repo Zweig `online-lobby` `b5ab9d0`, Spiel `haupt/relay` `b74d33fef`, nicht verteilt)
-- **Für den Spieler:** Launcher → Netzwerk → „Online“: „Eröffnen“ startet das Spiel, das die Partie selbst öffnet; andere sehen sie in der Liste und klicken „Beitreten“.
-- **Server:** eigener Cloudflare Worker `judgement-lobby` (`lobby/worker.js` im Launcher-Repo, Protokoll oben in der Datei), getrennt vom Download-Server. Ein Durable Object, WebSocket, Zugang mit derselben Signatur wie der Download. Geheimnisse: `CLIENT_SECRET`, `RELAY_SECRET`, `RELAY_ADDRESS` (neue Relay-Adresse nur dort ändern, kein Launcher-Update nötig).
-- **Regeln:** Der Gastgeber hat Platz 0. Beitritt erst, wenn sein Spiel die Partie meldet, nicht mehr nach dem Start, nur mit gleichen Spieldateien (Fingerabdruck aus dem Manifest ohne Launcher, Build-Nummer und Kanal). Der Raum steht in der Liste, solange der Launcher des Gastgebers offen ist; die laufende Partie hängt nicht daran. Nach einem Abbruch holt sich der Launcher seinen Platz zurück; sonst bleibt der Platz 1 h reserviert, weil zwei Spieler mit demselben Platz sich am Relay stören würden.
-- **Spiel:** `-hostLAN` öffnet eine Netzwerk-Partie, sobald das Menü steht. Mit Relay geht die Ankündigung an `127.0.0.1:8087` (die eigene Relay-Adresse gibt es in Windows nicht).
-- **Prüfen:** `lobby/test.mjs` gegen `npx wrangler@4 dev` (Regeln, Rechte, Karten); `lobby/ablauf.py` spielt den ganzen Weg mit zwei echten Launchern und zwei echten Spielen. Falle: `cargo test` überschreibt die Launcher-exe mit einer, die den Vite-Server braucht; danach `npx tauri build --debug --no-bundle`.
-- **Geprüft:** ganzer Weg über den Oracle-Server auf einem PC, mit Verbindungsabbruch beider Launcher mitten in der Partie, 600 Bilder, Prüfsummen gleich, kein Mismatch. Erst mit lokalem, dann mit dem Live-Server (`wss://judgement-lobby.orbit-launcher.workers.dev/v1/lobby`, im Launcher eingebaut).
-- **Vor dem Verteilen:** Launcher 0.0.6 des Kollegen („Deine Lobby“, hört ebenfalls auf 8087) zusammenführen; Spielversion mit `haupt/relay` und Launcher zusammen verteilen, eine ältere exe kennt `-relay` nicht und bliebe im Hauptmenü.
+## Online-Lobby im Spiel (2026-12-23, Zweig `haupt/relay`, enthält Build 72/73, nicht verteilt)
+- **Für den Spieler:** Mehrspieler → „Online“ öffnet die Netzwerk-Lobby mit der Überschrift „Online-Lobby“: Liste der Partien aus dem Internet, rechts Karte und freie Plätze, „Eröffnen“ und „Beitreten“. Nach der Partie geht es dorthin zurück. Der Launcher hat damit nichts zu tun (Wunsch des Nutzers: der Online-Knopf im Spiel, nicht der Launcher). Der alte GameSpy-Weg (`StartPatchCheck`) hängt nicht mehr am Knopf.
+- **Spiel:** `GameNetwork/OnlineLobby.h/.cpp` (Liste, Platz, Meldung der eigenen Partie), `Core/Libraries/Source/LobbyConnection` (WebSocket über WinHTTP in eigenem Thread, eigene Bibliothek, weil sich `winhttp.h` und `wininet.h` nicht vertragen), Oberfläche in `LanLobbyMenu.cpp`. Mit einem Platz schaltet `NetRelay` auf das Relay um, ab da läuft alles über den gewohnten LAN-Weg. `-lobby <ws://…>` nimmt für Tests einen anderen Server. `-hostLAN` gibt es nicht mehr.
+- **Server:** eigener Cloudflare Worker `judgement-lobby` (`lobby/worker.js` im Launcher-Repo, Protokoll und Regeln oben in der Datei), getrennt vom Download-Server. Geheimnisse: `GAME_SECRET`, `RELAY_SECRET`, `RELAY_ADDRESS` (neue Relay-Adresse nur dort ändern, kein Update nötig). `GAME_SECRET` ist dasselbe Geheimnis wie das der Startsperre: nur eine Verteil-exe kommt hinein. **Live läuft noch die alte Fassung für den Launcher, sie weist das Spiel ab.**
+- **Regeln:** Beitreten nur mit gleicher Version (exe- und INI-Prüfsumme) und vor dem Start. Eine Partie steht in der Liste, solange ein verbundener Spieler sie als Gastgeber meldet, auch nach einem Gastgeber-Wechsel. Bricht die Verbindung ab, läuft die Partie weiter und das Spiel holt sich seinen Platz zurück; der Platz bleibt 1 h reserviert, weil zwei Spieler mit demselben Platz sich am Relay stören würden.
+- **Prüfen:** `lobby/test.mjs` gegen `npx wrangler@4 dev` (28 Regeln). Ganzer Weg mit echten Spielen: `netztest.py … ws://127.0.0.1:8787/v1/lobby 600`, dazu `--rueck` (Raum verlassen und wieder rein), `--heim` (zurück in die Lobby und zweite Partie), `--foto 5` (Bilder); weitere Schalter (Gastgeber-Wechsel, Menü-Wechsel, Liste durchklicken) stehen oben in `netztest-apply.py`. Mit echten Launchern: `test/ablauf.py` im Launcher-Repo.
+- **Falle im Test:** Knöpfe nie aus einer Menü-Update-Funktion drücken. Nach einer Partie schließen sich Abrechnung und Spielraum zusammen, das verträgt die Schleife in `Shell::update` nicht (Absturz, nur im Test; echte Klicks kommen außerhalb an).
+
+| Test 2026-12-23 (alle Spiele auf einem PC, Lobby-Server lokal, Relay bei Oracle, Regeln von Build 72) | Ergebnis |
+|---|---|
+| 2, 4 und 6 Spieler über den Online-Knopf | kein Mismatch, Prüfsummen gleich, 54 bis 60 Bilder/s |
+| 2 Spieler, 9000 Bilder am Stück | 30 von 30 Prüfsummen gleich, längste Pause 83 ms |
+| Raum verlassen und wieder beitreten; nach der Partie zurück in die Lobby und zweite Partie | in Ordnung |
+| Gastgeber verlässt den Raum (2 und 3 Spieler) | ein anderer übernimmt, Partie bleibt in der Liste, der alte Gastgeber kommt über die Liste zurück |
+| Lobby-Server mitten in der Partie 10 s weg | Partie läuft ohne Pause weiter, beide verbinden sich neu, danach zweite Partie |
+| Andere Version, volle, laufende Partie, Gastgeber antwortet nicht | jeweils passende Meldung, kein Beitritt |
+| Online-Lobby auf und zu, lokales Netz auf und zu, wieder online | in Ordnung |
+| Zwei echte Launcher starten zwei Spiele, die online zusammen spielen | in Ordnung, der Launcher zeigt davon nichts als „Deine Lobby“ |
+| Lokales Netz mit 2 Spielern, auch zweite Partie; Relay mit 3 % Verlust | wie vorher |
+| 10 Prüf-Replays | 10 von 10 gleich der Referenz |
+
+- **Bei diesen Tests fehlten** die drei neuen Modellpakete aus Build 72 (`GlaPanzerZH`, `GlaBautenZH`, `GlaBauten2ZH`), sie liegen nicht auf dem Haupt-PC. Für Netz und Spielregeln spielt das keine Rolle (die Regeln stammen aus `judgement_big.py`), nur fürs Aussehen.
+- **Deutsche Texte** der Online-Lobby sind eingebaut, gesehen wurden nur die englischen (englische Spieldaten auf dem Haupt-PC).
 
 ## Offen
-1. Spielversion und Launcher verteilen (nur mit Ja des Nutzers).
+1. Mit Ja des Nutzers, in dieser Reihenfolge: neue Fassung des Lobby-Servers hochladen (`npx wrangler@4 secret put GAME_SECRET`, dann `deploy`, in `lobby/`), danach Spielversion und Launcher 0.0.7 verteilen.
 2. Echter Test zwischen zwei Haushalten.
 3. **Oracle darf Gratis-Server abschalten, die 7 Tage kaum genutzt werden** (Prozessor und Netz unter 20 %); das trifft auf uns wahrscheinlich zu. Dann neu anlegen und `einrichten.sh` laufen lassen, die Adresse ändert sich dabei: Das Spiel soll sie deshalb von der Lobby bekommen, nicht fest eingebaut.
 4. Erst wenn der Verkehr echter Partien nahe an die gemessene Grenze kommt (dafür müssten sehr viele zugleich laufen): der größere Gratis-Typ `VM.Standard.A1.Flex` (nicht probiert).
