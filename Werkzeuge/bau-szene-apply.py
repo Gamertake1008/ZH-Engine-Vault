@@ -1,0 +1,55 @@
+"""TEST-ONLY, NIE einchecken (Kollege 2026-12-22). Alle Gebaeude der drei Fraktionen nacheinander vor der Kamera.
+   python bau-szene-apply.py <repo>     danach bauen, Zuruecksetzen: git checkout -- .
+Start: ZH_BAU_SZENE=1 [ZH_BAU_SCHADEN=0.8] [ZH_BAU_ZOOM=0.6] ... -replay pruefluecken\\superwaffen-nah.rep -captureFrames 108,118,...
+Bild 30 stellt die Gebaeude auf; ab Bild 100 schaut die Kamera je 10 Bilder auf das naechste (Nr = (Bild-100)/10)."""
+import sys, subprocess
+repo = sys.argv[1]
+subprocess.check_call([sys.executable, 'D:/ZH-Messung/werkzeuge/kamera-fest-apply.py', repo])
+N = ['AmericaCommandCenter','AmericaPowerPlant','AmericaBarracks','AmericaWarFactory','AmericaAirfield','AmericaSupplyCenter','AmericaSupplyDropZone','AmericaStrategyCenter','AmericaPatriotBattery','AmericaFireBase','AmericaDetentionCamp','AmericaParticleCannonUplink',
+     'ChinaCommandCenter','ChinaPowerPlant','ChinaBarracks','ChinaWarFactory','ChinaAirfield','ChinaSupplyCenter','ChinaPropagandaCenter','ChinaInternetCenter','ChinaBunker','ChinaGattlingCannon','ChinaSpeakerTower','ChinaNuclearMissileLauncher',
+     'GLACommandCenter','GLABarracks','GLAArmsDealer','GLASupplyStash','GLAPalace','GLABlackMarket','GLATunnelNetwork','GLAStingerSite','GLADemoTrap','GLAScudStorm']
+def ed(p, reps):
+    s = open(repo + '/' + p, 'rb').read().decode('latin-1'); nl = '\r\n' if '\r\n' in s else '\n'; s = s.replace('\r\n', '\n')
+    for a, b in reps:
+        assert s.count(a) == 1, (p, a[:50], s.count(a)); s = s.replace(a, b)
+    open(repo + '/' + p, 'wb').write(s.replace('\n', nl).encode('latin-1'))
+ed('GeneralsMD/Code/GameEngine/Source/GameLogic/System/GameLogic.cpp', [('void GameLogic::update()\n{\n', '''// TEST-ONLY Gebaeude-Szene
+#include "GameLogic/TerrainLogic.h"
+#include "GameLogic/Module/BodyModule.h"
+#include <cstdlib>
+static void zhBauSzene()
+{
+	if (!getenv("ZH_BAU_SZENE") || TheGameLogic->getFrame() != 30 || !TheGameLogic->isInGame()) return;
+	static const char *namen[] = { ''' + ', '.join('"%s"' % n for n in N) + ''' };
+	Player *p = nullptr;
+	for (Int i = 0; i < ThePlayerList->getPlayerCount(); ++i)
+		if (ThePlayerList->getNthPlayer(i)->getPlayerType() == PLAYER_HUMAN && ThePlayerList->getNthPlayer(i)->getDefaultTeam()) { p = ThePlayerList->getNthPlayer(i); if (p->getPlayerTemplate() && p->getSide().compareNoCase("Observer") != 0) break; }
+	if (!p) return;
+	for (Int i = 0; i < ARRAY_SIZE(namen); ++i)
+	{
+		const ThingTemplate *t = TheThingFactory->findTemplate(namen[i]);
+		if (!t) continue;
+		Object *o = TheThingFactory->newObject(t, p->getDefaultTeam());
+		if (!o) continue;
+		Coord3D pos; pos.x = 700.0f + 300.0f * (i % 6); pos.y = 800.0f + 300.0f * (i / 6);
+		pos.z = TheTerrainLogic->getGroundHeight(pos.x, pos.y);
+		o->setOrientation(-0.8f); o->setPosition(&pos);
+		if (const char *s = getenv("ZH_BAU_SCHADEN")) { BodyModuleInterface *b = o->getBodyModule(); b->internalChangeHealth(-b->getMaxHealth() * (Real)atof(s)); }
+	}
+}
+void GameLogic::update()
+{
+	zhBauSzene(); // TEST-ONLY
+''')])
+ed('GeneralsMD/Code/GameEngine/Source/GameClient/GameClient.cpp', [('	static const char *pos = getenv("ZH_TEST_KAMERA_POS");\n', '''	if (getenv("ZH_BAU_SZENE") && TheTacticalView != nullptr && TheGameLogic->isInGame() && TheGameLogic->getFrame() >= 40)
+	{
+		Int nr = TheGameLogic->getFrame() < 100 ? 0 : (Int)(TheGameLogic->getFrame() - 100) / 10;
+		const char *z = getenv("ZH_BAU_ZOOM");
+		TheTacticalView->setZoom(z ? (Real)atof(z) : 0.6f);
+		Coord3D k; k.x = 700.0f + 300.0f * (nr % 6); k.y = 800.0f + 300.0f * (nr / 6); k.z = 0;
+		TheTacticalView->lookAt(&k);
+		return;
+	}
+	static const char *pos = getenv("ZH_TEST_KAMERA_POS");
+''')])
+print(len(N), 'Gebaeude')

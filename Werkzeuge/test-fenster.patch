@@ -1,0 +1,124 @@
+From c924b591d863d20e023425d5d7cc66f1c4ec55f8 Mon Sep 17 00:00:00 2001
+From: leonholfeld <leonholfeld@gmail.com>
+Date: Tue, 22 Dec 2026 13:49:50 +0100
+Subject: [PATCH] Test runs: -background opens the window on the second monitor
+ and never activates it
+
+With -win. The window is created with WS_EX_NOACTIVATE and shown without activation, so a
+full screen game the user plays meanwhile stays in front (checked with World of Tanks:
+1553 of 1553 samples in front).
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ Core/GameEngine/Source/Common/CommandLine.cpp |  7 ++++
+ .../Source/WWVegas/WW3D2/renderwindow.cpp     |  4 +-
+ GeneralsMD/Code/Main/WinMain.cpp              | 39 ++++++++++++++++++-
+ 3 files changed, 48 insertions(+), 2 deletions(-)
+
+diff --git a/Core/GameEngine/Source/Common/CommandLine.cpp b/Core/GameEngine/Source/Common/CommandLine.cpp
+index 49f781a126..8b59f7b2ee 100644
+--- a/Core/GameEngine/Source/Common/CommandLine.cpp
++++ b/Core/GameEngine/Source/Common/CommandLine.cpp
+@@ -173,6 +173,12 @@ Int parseTextureFilter(char *args[], int num)
+ 	return 2;
+ }
+ 
++// -background : with -win, open the window on the second monitor without activating it (WinMain.cpp reads it)
++Int parseBackground(char *args[], int num)
++{
++	return 1;
++}
++
+ Int parseAntiAliasing(char *args[], int num)
+ {
+ 	if (num > 1)
+@@ -1704,6 +1710,7 @@ static CommandLineParam paramsForEngineInit[] =
+ 	{ "-textureFilter", parseTextureFilter },
+ 	{ "-anisotropy", parseAnisotropy },
+ 	{ "-antiAliasing", parseAntiAliasing },
++	{ "-background", parseBackground },
+ 	{ "-groundDetail", parseGroundDetail },
+ 	{ "-noGroundDetail", parseNoGroundDetail },
+ 	{ "-pixelLights", parsePixelLights },
+diff --git a/Core/Libraries/Source/WWVegas/WW3D2/renderwindow.cpp b/Core/Libraries/Source/WWVegas/WW3D2/renderwindow.cpp
+index 64474871c1..fa9985cf2b 100644
+--- a/Core/Libraries/Source/WWVegas/WW3D2/renderwindow.cpp
++++ b/Core/Libraries/Source/WWVegas/WW3D2/renderwindow.cpp
+@@ -95,7 +95,9 @@ void Fit_Render_Window(void * window, int ResolutionWidth, int ResolutionHeight,
+ 			rectClient.bottom = rectClient.top + ResolutionHeight;
+ 			MoveRectIntoOtherRect(rectClient, mi.rcMonitor, &left, &top);
+ 
+-			::SetWindowPos (_Hwnd, nullptr, left, top, width, height, SWP_NOZORDER);
++			// A window that must not become active (-background) stays so when it is resized.
++			const UINT noActivate = (::GetWindowLong(_Hwnd, GWL_EXSTYLE) & WS_EX_NOACTIVATE) ? SWP_NOACTIVATE : 0;
++			::SetWindowPos (_Hwnd, nullptr, left, top, width, height, SWP_NOZORDER | noActivate);
+ 
+ 			WWDEBUG_SAY(("Window positioned to x:%d y:%d, resized to w:%d h:%d", left, top, width, height));
+ 		}
+diff --git a/GeneralsMD/Code/Main/WinMain.cpp b/GeneralsMD/Code/Main/WinMain.cpp
+index c5880330f2..c612967bb2 100644
+--- a/GeneralsMD/Code/Main/WinMain.cpp
++++ b/GeneralsMD/Code/Main/WinMain.cpp
+@@ -694,6 +694,27 @@ LRESULT CALLBACK WndProc( HWND hWnd, UINT message,
+ 
+ }
+ 
++// TheSuperHackers @feature Kollege 22/12/2026 -background: for test runs beside someone who uses the
++// computer. The game window opens on the second monitor (if there is one) and never becomes the active
++// window, so it cannot take a full screen game to the desktop. Read from the command line itself, the
++// parsed data is about the game and not about this window.
++static Bool isBackgroundWindow()
++{
++	const char *arg = strstr(GetCommandLineA(), " -background");
++	return arg != nullptr && (arg[12] == '\0' || arg[12] == ' ');
++}
++
++static BOOL CALLBACK findSecondMonitor( HMONITOR monitor, HDC, LPRECT, LPARAM result )
++{
++	MONITORINFO info = { sizeof(MONITORINFO) };
++	if (GetMonitorInfo(monitor, &info) && !(info.dwFlags & MONITORINFOF_PRIMARY))
++	{
++		*reinterpret_cast<RECT *>(result) = info.rcWork;
++		return FALSE;
++	}
++	return TRUE;
++}
++
+ // initializeAppWindows =======================================================
+ /** Register windows class and create application windows. */
+ //=============================================================================
+@@ -733,7 +754,12 @@ static Bool initializeAppWindows( HINSTANCE hInstance, Int nCmdShow, Bool runWin
+ 
+ 	gInitializing = true;
+ 
+-  HWND hWnd = CreateWindow( TEXT("Game Window"),
++	const Bool background = runWindowed && isBackgroundWindow();
++	if (background)
++		windowStyle &= ~WS_VISIBLE; // shown below, without activating it
++
++  HWND hWnd = CreateWindowEx( background ? WS_EX_NOACTIVATE : 0,
++                            TEXT("Game Window"),
+                             TEXT("Command and Conquer Generals"),
+                             windowStyle,
+ 														(GetSystemMetrics( SM_CXSCREEN ) / 2) - (startWidth / 2), // original position X
+@@ -751,6 +777,17 @@ static Bool initializeAppWindows( HINSTANCE hInstance, Int nCmdShow, Bool runWin
+ 														nullptr );
+ 
+ 
++	if (background)
++	{
++		RECT area = { 0, 0, 0, 0 };
++		EnumDisplayMonitors(nullptr, nullptr, findSecondMonitor, reinterpret_cast<LPARAM>(&area));
++		SetWindowPos(hWnd, HWND_TOP, area.left, area.top, 0, 0, SWP_NOSIZE | SWP_NOACTIVATE | SWP_SHOWWINDOW);
++		UpdateWindow( hWnd );
++		ApplicationHWnd = hWnd;
++		gInitializing = false;
++		return true;
++	}
++
+ 	if (!runWindowed)
+ 	{	SetWindowPos(hWnd, HWND_TOPMOST, 0, 0, 0, 0,SWP_NOSIZE |SWP_NOMOVE);
+ 	}
+-- 
+2.45.1.windows.1
+
