@@ -48,11 +48,11 @@ static Object *zhNeu(const char *n, Player *p, Real x, Real y, Real w)
 }
 static void zhGla()
 {
-	static const char *log = getenv("ZH_GLA_LOG"); static FILE *f = nullptr; static ObjectID platz[5], ziel[4][4]; static std::map<ObjectID, Int> bekannt;
+	static const char *log = getenv("ZH_GLA_LOG"); static FILE *f = nullptr; static ObjectID platz[5], ziel[4][6]; static std::map<ObjectID, Int> bekannt;
 	if (!log || !TheGameLogic->isInGame()) return;
 	if (!f) { f = fopen(log, "w"); if (!f) return; setvbuf(f, nullptr, _IONBF, 0); }
 	const UnsignedInt b = TheGameLogic->getFrame();
-	static const char *V[] = { "", "Chem_", "Slth_", "Demo_" }; static const char *E[] = { "Jaeger", "Jaeger", "Bomber", "Bomber", "Drohne", "Heli" };
+	static const char *V[] = { "", "Chem_", "Slth_", "Demo_" }; static const char *E[] = { "Jaeger", "Bomber", "S", "S", "Drohne", "Heli", "Quadro" }; static const char *SP[] = { "Gyro", "Sprueher", "Segler", "Fliegbombe" };
 	if (b == 1) for (Int i = 0; i < ThePlayerList->getPlayerCount(); ++i) { Player *q = ThePlayerList->getNthPlayer(i); fprintf(f, "SPIELER %d %s typ%d\n", i, q->getSide().str(), (int)q->getPlayerType()); }
 	if (getenv("ZH_GLA_SZENE"))
 	{
@@ -77,7 +77,7 @@ static void zhGla()
 		if (b == 40 && p) for (Int v = 0; v < 4; ++v)
 		{
 			Object *o = TheGameLogic->findObjectByID(platz[v]); if (!o) continue; ProductionUpdateInterface *pu = o->getProductionUpdateInterface(); AsciiString n;
-			for (Int e = 0; e < 6; ++e) { n.format("%sJudgementGla%s", V[v], E[e]); const ThingTemplate *t = TheThingFactory->findTemplate(n); fprintf(f, "%u Auftrag %s %d\n", b, n.str(), t ? (int)pu->queueCreateUnit(t, pu->requestUniqueUnitID()) : -1); }
+			for (Int e = 0; e < 7; ++e) { n.format("%sJudgementGla%s", V[v], E[e][1] ? E[e] : SP[v]); const ThingTemplate *t = TheThingFactory->findTemplate(n); fprintf(f, "%u Auftrag %s %d\n", b, n.str(), t ? (int)pu->queueCreateUnit(t, pu->requestUniqueUnitID()) : -1); }
 		}
 		if (b == 50 && p) zhNeu("GLAArmsDealer", p, 420.f, 1300.f, 0.f);
 		if (b == 60 && p)
@@ -92,10 +92,26 @@ static void zhGla()
 			{
 				const char *n = o->getTemplate()->getName().str(), *m = strstr(n, "JudgementGla"); if (!m || !o->isKindOf(KINDOF_AIRCRAFT) || !o->getAI()) continue;
 				Int v = 0; for (Int k = 1; k < 4; ++k) if (!strncmp(n, V[k], 5)) v = k; m += 12;
-				const Int z = !strcmp(m, "Jaeger") ? (o->getID() % 2 ? 0 : 2) : !strcmp(m, "Bomber") ? 1 : !strcmp(m, "Drohne") ? 2 : 3;
+				const Int z = !strcmp(m, "Jaeger") ? (o->getID() % 2 ? 0 : 2) : !strcmp(m, "Bomber") || !strcmp(m, "Segler") || !strcmp(m, "Fliegbombe") ? 1 : !strcmp(m, "Drohne") ? 2 : 3;
 				Object *q = TheGameLogic->findObjectByID(ziel[v][z]); if (b == 3000 && q) { o->getAI()->aiAttackObject(q, NO_MAX_SHOTS_LIMIT, CMD_FROM_PLAYER); fprintf(f, "%u Angriff %s %d -> %s\n", b, n, (int)o->getID(), q->getTemplate()->getName().str()); }
 			}
-		if (b % 100 == 0 && b >= 3000) for (Int v = 0; v < 4; ++v) { fprintf(f, "%u ZIEL %d", b, v); for (Int z = 0; z < 4; ++z) { Object *q = TheGameLogic->findObjectByID(ziel[v][z]); fprintf(f, " %.0f", q ? q->getBodyModule()->getHealth() : -1.f); } fprintf(f, "\n"); }
+		if (b == 6500 && p && g) for (Int v = 0; v < 4; ++v)	// zweite Welle: frische Ziele fuer die Spezialgeraete
+		{
+			static const char *Z[] = { "AmericaVehicleChinook", "AmericaBarracks", "AmericaVehicleDozer", "AmericaVehicleDozer", "AmericaInfantryPilot", "Slth_GLAInfantryRebel" };
+			for (Int z = 0; z < 6; ++z) { if (Object *q = TheGameLogic->findObjectByID(ziel[v][z])) TheGameLogic->destroyObject(q); Object *q = zhNeu(Z[z], g, 580.f + 400.f * v + 80.f * (z % 4), 1700.f + 60.f * z, 0.f); ziel[v][z] = q ? q->getID() : INVALID_ID; if (q && z != 1 && z != 5) q->setDisabled(DISABLED_HELD); }
+		}
+		if ((b == 6510 || b == 7300) && p)
+			for (Object *o = TheGameLogic->getFirstObject(); o; o = o->getNextObject())
+			{
+				const char *n = o->getTemplate()->getName().str(), *m = strstr(n, "JudgementGla"); if (!m || o->getControllingPlayer() != p || !o->isKindOf(KINDOF_AIRCRAFT) || !o->getAI()) continue;
+				Int v = 0; for (Int k = 1; k < 4; ++k) if (!strncmp(n, V[k], 5)) v = k; m += 12;
+				const Int z = !strcmp(m, "Segler") || !strcmp(m, "Fliegbombe") ? 1 : !strcmp(m, "Sprueher") ? 3 : !strcmp(m, "Gyro") ? 2 : !strcmp(m, "Quadro") ? (v == 1 ? 4 : v == 2 ? 5 : 3) : -1; if (z < 0 || (!strcmp(m, "Fliegbombe")) != (b == 7300)) continue;
+				Object *q = TheGameLogic->findObjectByID(ziel[v][z]); if (!q) continue;
+				if (z == 5) o->getAI()->aiMoveToPosition(q->getPosition(), CMD_FROM_PLAYER); else o->getAI()->aiAttackObject(q, NO_MAX_SHOTS_LIMIT, CMD_FROM_PLAYER);
+				fprintf(f, "%u Angriff %s %d -> %s\n", b, n, (int)o->getID(), q->getTemplate()->getName().str());
+			}
+		if (b >= 6500 && b % 100 == 0) if (Object *q = TheGameLogic->findObjectByID(ziel[2][5])) fprintf(f, "%u REBELL getarnt %d entdeckt %d\n", b, (int)q->testStatus(OBJECT_STATUS_STEALTHED), (int)q->testStatus(OBJECT_STATUS_DETECTED));
+		if (b % 100 == 0 && b >= 3000) for (Int v = 0; v < 4; ++v) { fprintf(f, "%u ZIEL %d", b, v); for (Int z = 0; z < 6; ++z) { Object *q = TheGameLogic->findObjectByID(ziel[v][z]); fprintf(f, " %.0f", q ? q->getBodyModule()->getHealth() : -1.f); } fprintf(f, "\n"); }
 	}
 	if (b % 10 == 0)
 	{
@@ -105,7 +121,7 @@ static void zhGla()
 			const char *n = o->getTemplate()->getName().str(); if (!strstr(n, "JudgementGla") || strstr(n, "Fass") && !strstr(n, "bomber") && !strstr(n, "Bomber")) continue;
 			jetzt[o->getID()] = 1; Player *q = o->getControllingPlayer(); const Coord3D *c = o->getPosition();
 			if (!bekannt.count(o->getID())) fprintf(f, "%u NEU %s %d Spieler %d bei %.0f,%.0f\n", b, n, (int)o->getID(), q ? q->getPlayerIndex() : -1, c->x, c->y);
-			if (getenv("ZH_GLA_SZENE") || b % 300 == 0) { Weapon *w = o->getCurrentWeapon(); fprintf(f, "%u %s %d %.0f %.0f %.1f w%.2f L%.0f M%d H%.1f%s\n", b, n, (int)o->getID(), c->x, c->y, c->z, o->getOrientation(), o->getBodyModule() ? o->getBodyModule()->getHealth() : 0.f, w ? (int)w->getRemainingAmmo() : -1, o->getHeightAboveTerrain(), o->testStatus(OBJECT_STATUS_UNDER_CONSTRUCTION) ? " IM_BAU" : ""); }
+			if (getenv("ZH_GLA_SZENE") || b % 300 == 0) { Weapon *w = o->getCurrentWeapon(); fprintf(f, "%u %s %d %.0f %.0f %.1f w%.2f L%.0f M%d H%.1f%s\n", b, n, (int)o->getID(), c->x, c->y, c->z, o->getOrientation(), o->getBodyModule() ? o->getBodyModule()->getHealth() : 0.f, w ? (int)w->getRemainingAmmo() : -1, o->getHeightAboveTerrain(), o->testStatus(OBJECT_STATUS_UNDER_CONSTRUCTION) ? " IM_BAU" : o->testStatus(OBJECT_STATUS_STEALTHED) ? " getarnt" : ""); }
 		}
 		for (auto &k : bekannt) if (!jetzt.count(k.first)) fprintf(f, "%u WEG %d\n", b, (int)k.first);
 		bekannt = jetzt; if (b % 100 == 0) fflush(f);
