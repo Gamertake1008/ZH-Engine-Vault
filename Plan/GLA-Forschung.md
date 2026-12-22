@@ -5,9 +5,9 @@ Wunsch des Nutzers 2026-12-22: „nicht mehr mit Rang systemen sondern mit quasi
 **Stand 2026-12-22 nachts: spielbar, noch nicht verteilt.** Zweig `kollege/forschung` (baut auf `kollege/gla-panzer` auf; **Engine und Spieldaten geändert**). China und USA behalten bis auf Weiteres die Ränge; verteilt werden soll erst, wenn alle drei Fraktionen fertig sind.
 
 **Regeln**
-- Start mit 1 Punkt, dazu 44 Punkte aus 40 Meilensteinen (Geld verdient, Einheiten und Gebäude zerstört, Gebäude eingenommen, Einheiten gebaut, neun Bauziele) und **alle 120 s ein Punkt von selbst** (`PointInterval`; Felder mit `POINT_SPEED` beschleunigen das). Wunsch des Nutzers nach dem ersten Test.
+- Start mit 1 Punkt, dazu 44 Punkte aus 40 Meilensteinen (Geld verdient, Einheiten und Gebäude zerstört, Gebäude eingenommen, Einheiten gebaut, neun Bauziele) und **alle 180 s ein Punkt von selbst** (`PointInterval`; Felder mit `POINT_SPEED` beschleunigen das). Wunsch des Nutzers nach dem ersten Test.
 - 122 Felder je General: Grundlagen, danach **eine** Doktrin: Offensiv, Defensiv oder Passiv. Wählbar ab 3 ausgegebenen Punkten, kostenlos, zweiter Klick bestätigt. Die beiden anderen Wege verschwinden danach aus dem Fenster, die übrigen Grundlagen bleiben grau stehen.
-- Jeder Weg kostet rund 57 Punkte, die Grundlagen 24. In der KI-Partie hatten die Computergegner nach knapp 10 Minuten 26 bis 28 Punkte ausgegeben.
+- Jeder Weg kostet rund 57 Punkte, die Grundlagen 24. In der KI-Partie hatten die Computergegner nach knapp 10 Minuten 26 bis 28 Punkte ausgegeben (noch mit 120 s je Punkt).
 - Kommandoeinheit, Supereinheit und Spezialflugzeug werden über den Baum frei.
 - Kampagne und Generals-Herausforderung behalten die Ränge (dort gilt `FallbackSciences`).
 - Kein Strombonus: Die GLA braucht keinen Strom, das kommt mit China und USA.
