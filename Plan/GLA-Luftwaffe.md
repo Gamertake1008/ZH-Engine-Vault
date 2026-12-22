@@ -2,7 +2,7 @@
 
 Wunsch des Nutzers 2026-12-22: Flugzeuge für die GLA im Stil ihrer Fahrzeuge (Luftkampf, Bomber, Selbstmord-Drohne, Hubschrauber), dazu ein Flughafen und **für jede Unterfraktion (Toxin, Stealth, Demolition) ein eigenes Modell**.
 
-**Stand 2026-12-22 abends: spielbar, aber nicht verteilt.** Zweig `kollege/gla-luft`. Modelle: `scripts/models/gla_luft` → `GlaLuftwaffeZH.big` (125 MB, 193 Dateien). Spieldaten: `GameData/Judgement/gla_luft.py`, `gla_luft_ki.py`, `Texte/GlaLuft.txt`, `Ableitungen/GlaLuft.txt` → `JudgementDaten.big`. Alles aus Code erzeugt, keine Teile aus fremden Mods.
+**Stand 2026-12-22 abends: spielbar, verteilt als Build 70/71.** Zweig `kollege/gla-luft`. Modelle: `scripts/models/gla_luft` → `GlaLuftwaffeZH.big` (125 MB, 193 Dateien). Spieldaten: `GameData/Judgement/gla_luft.py`, `gla_luft_ki.py`, `Texte/GlaLuft.txt`, `Ableitungen/GlaLuft.txt` → `JudgementDaten.big`. Alles aus Code erzeugt, keine Teile aus fremden Mods.
 
 | Einheit | Kosten | Bauzeit | Leben | Bewaffnung |
 |---|---|---|---|---|

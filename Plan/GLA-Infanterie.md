@@ -2,7 +2,7 @@
 
 Wunsch des Nutzers 2026-12-22: neue Infanterie für alle vier GLA-Fraktionen, dazu je ein eigenes Kommando; die vorhandenen Figuren angepasst und größer, „damit man die besser erkennt“.
 
-**Stand 2026-12-22 abends: spielbar, aber nicht verteilt.** Zweig `kollege/gla-infanterie` (`7c81d2546b`, baut auf `kollege/gla-luft` auf). Modelle: `scripts/models/gla_inf` → `GlaInfanterieZH.big` (95 MB, 146 Dateien; braucht auch `GlaLuftwaffeZH.big`). Spieldaten: `GameData/Judgement/gla_infanterie.py`, `gla_luft_ki.py`, `Texte/GlaInfanterie.txt` → `JudgementDaten.big`.
+**Stand 2026-12-22 abends: spielbar, verteilt als Build 70/71.** Zweig `kollege/gla-infanterie` (`7c81d2546b`, baut auf `kollege/gla-luft` auf). Modelle: `scripts/models/gla_inf` → `GlaInfanterieZH.big` (95 MB, 146 Dateien; braucht auch `GlaLuftwaffeZH.big`). Spieldaten: `GameData/Judgement/gla_infanterie.py`, `gla_luft_ki.py`, `Texte/GlaInfanterie.txt` → `JudgementDaten.big`.
 
 | Fraktion | Einheit | Kosten | Bauzeit | Leben | Wirkung |
 |---|---|---|---|---|---|
@@ -31,4 +31,4 @@ Fett = Kommando: braucht den Palast, nur eines zugleich. Mörserschütze, Giftwe
 
 **Bildrate neu:** etwa 2900 statt 1500 Eckpunkte je Figur. Die Engine biegt sie jetzt mit SSE direkt in den Grafikpuffer (Bild gleich bis auf 10 Punkte um 1 Stufe). 400 Kämpfer: 54 → 33 Bilder/s gegen die Originalfiguren, je einmal gemessen, während World of Tanks lief; Figuren kosten rund 8 ms mehr Rechenzeit je Bild. In Ruhe nachmessen. Der nächste Schritt wären gröbere Modelle in der Ferne.
 
-**Offen:** Balance gegen Menschen, Mehrspieler, Bedienung mit der Maus, Raketen gegen Flugzeuge, eigene Stimmen (bisher die vorhandenen), Verteilen.
+**Offen:** Balance gegen Menschen, Mehrspieler, Bedienung mit der Maus, Raketen gegen Flugzeuge, eigene Stimmen (bisher die vorhandenen).
