@@ -1,10 +1,12 @@
 # General „Cortex“ Mercer (USA, Cybernetik)
 
-Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird ersetzt. Festgelegt mit dem Nutzer am 2026-12-22 (Fragerunde). **Stand: nur Konzept, nichts gebaut.** Baut: **Haupt-PC allein**. Contra ist nur Vorbild, keine Dateien daraus ([[Entscheidungen]]).
+Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird ersetzt. Festgelegt mit dem Nutzer am 2026-12-22 (Fragerunde). **Stand: Schild-Technik gebaut** (Engine-Zweig `haupt/mercer`, nicht verteilt), Einheiten und Gebäude noch nicht. Baut: **Haupt-PC allein**. Contra ist nur Vorbild, keine Dateien daraus ([[Entscheidungen]]).
 
 ## Grundregeln
 - **Nur eigene Einheiten**, nichts aus dem normalen USA-Programm. Wenige, teure, bemannte Einheiten.
 - **Alle Einheiten haben einen Energieschild**: zweiter Lebensbalken, **überall +50 % des Lebens**. Fängt zuerst allen Schaden ab, lädt nach einigen Sekunden ohne Treffer wieder auf.
+- **Der Schild wird je Einheit gekauft: 100 $** (Nutzer 2026-12-22). Vorher hat sie keinen und zeigt auch keinen Balken. Frisch gekauft ist er leer und lädt sofort, aber nicht unter Beschuss: kein Soforthelfer mitten im Kampf.
+- **Der Schild ist kein Extra-Leben:** Superwaffen gehen an ihm vorbei direkt aufs Leben und töten wie ohne Schild (Nutzer 2026-12-22).
 - **Zu wenig Strom: alle Schilde auf der ganzen Karte sofort aus.**
 - **EMP setzt Schilde sofort auf null.** Sonst bricht nichts Schilde besonders gut. Die GLA hat kaum EMP; ihr Konter ist der Angriff auf die Kraftwerke (Nutzer: reicht, nach Testspielen neu entscheiden).
 - **Anfang der Partie: richtig schwach**, braucht in den ersten rund 6 Minuten Mitspieler.
@@ -13,7 +15,8 @@ Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird erse
 ## Aussehen und Ton
 - Glatte Science-Fiction, helle runde Formen. **Alle Gebäude und Einheiten neue eigene Modelle.**
 - Schilde, Railgun, Plasma: **schönes Neon-Lila**, sorgfältig gemacht. Klar anders als das Magenta der Partikelkanone des Superwaffen-Generals (`R:255 G:0 B:255`).
-- Schild **nur bei Treffern** sichtbar: Sechsecke an der Trefferstelle, Splitter beim Zerbrechen.
+- Schild **nur bei Treffern** sichtbar und **nur vor der Einheit** (gewölbte Wand aus Sechsecken), nicht rundherum; der Schutz gilt trotzdem von allen Seiten (Nutzer 2026-12-22). Splitter beim Zerbrechen.
+- Knopfbilder im C&C-Stil: eigenes, detailreiches Fahrzeug im Gelände, große Fassung in FHD. Das Wappen-Bild ohne Panzer hat der Nutzer abgelehnt. Vorlage: ![[Mercer-Schild-Icon.png]]
 - Stimmen: Original-USA-Stimmen, robotischer bearbeitet; muss gut klingen.
 
 ## Einheiten
@@ -63,12 +66,22 @@ Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird erse
 | 5 | Freischaltung des Super-Mechs |
 
 ## Technik
-- **Neu zu bauen (Logik, muss deterministisch sein):** Energieschild, Kopplung an den Strom, Durchschlag in einer Linie, Aegis-Kuppel und Schildkuppel, Türme und Fahrzeuge auf Zeit übernehmen, Geld aus Strom.
+### Energieschild (fertig, `haupt/mercer` 772b83436)
+- **Body:** `ShieldPercent`, `ShieldRechargeDelay`, `ShieldRechargeTime`, `ShieldNeedsUpgrade = Yes`. **Modul** `ShieldUpgrade` mit `TriggeredBy = Upgrade_JudgementMercerSchild`. **Waffe:** `IgnoresShield = Yes`.
+- **Jede Einheit braucht zusätzlich ein `ProductionUpdate`**, sonst kann sie nichts kaufen (Infanterie und Hubschrauber haben von Haus aus keins), und den Knopf `Command_JudgementMercerSchild` im CommandSet.
+- **Am Schild vorbei:** Atomrakete, MIRV und Partikelkanone im Code; SCUD-Sturm, Daisy Cutter und MOAB über `Ableitungen/MercerSchild.txt`. **Nicht** A10, Artillerie, Bombenteppich, Gift- und Strahlenfelder. Neue Superwaffen brauchen `IgnoresShield`.
+- **Effekt:** `W3DShieldFx.cpp`, `Shield.hlsl`. **Falle:** Helligkeit nie über die Farbe hinaus, sonst holt Rot auf und das Lila wird Magenta.
+- **Knopfbild:** `scripts/models/mercer/schild_icon.py` (Blender, eigener Panzer). PNG nach `GameData/Judgement/Bilder/`, der Datenbau macht TGA und Eintrag daraus. Neuer Bildstatus `MIPMAPPED`: ohne ihn wird ein großes Knopfbild beim Verkleinern körnig.
+- **Datenbau braucht Python mit numpy** (`py -3.14`).
+- **Geprüft** mit `Werkzeuge/schild-szene-apply.py`: Kauf und Abbuchung, Knopf in der Leiste, Treffer, Bruch, Stromausfall, EMP, Speichern und Laden mitten im Aufladen gleich. SCUD, Partikelkanone und Atomrakete töten einen Panzer mit Schild im selben Bild wie einen ohne. 100 getroffene Schilde kosten 0,06 ms je Bild (4,36 → 4,42). REPLAYZEILE
+
+### Übrige Technik
+- **Neu zu bauen (Logik, muss deterministisch sein):** Durchschlag in einer Linie, Aegis-Kuppel und Schildkuppel, Türme und Fahrzeuge auf Zeit übernehmen, Geld aus Strom.
 - **Schon in der Engine:** Lähmung (`EMPUpdate`, `SubdualDamageHelper`), Laser gegen Raketen (`PointDefenseLaserUpdate`), Tarnung, Grenze je Einheit (`MaxSimultaneousOfType`).
 - Neue exe und neue Daten, alte Replays passen danach nicht mehr.
 
 ## Reihenfolge
-1. **Schild-Technik** an einem vorhandenen Panzer: Verhalten, Strom, EMP, Treffer-Effekt in Lila. Nutzer nimmt ab.
+1. **Schild-Technik** an einem vorhandenen Panzer: gebaut, der Nutzer hat sie noch nicht im Spiel gesehen.
 2. Danach die übrige Technik, Einheiten, Gebäude, Luftwaffe, Superwaffe, Generalspunkte (Reihenfolge noch nicht besprochen).
 3. Zuletzt der Computergegner.
 4. Verteilt wird **erst, wenn alles komplett ist**.
@@ -77,4 +90,5 @@ Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird erse
 - Preise oben mit „offen“, Leben, Schaden, Bauzeiten, Stromverbrauch; Wartezeit und Tempo beim Aufladen der Schilde.
 - Rang 3 bekommt eine zweite Fähigkeit (Nutzer: „machen wir danach“).
 - Name des Super-Mechs.
-- Engine-Zweig: Die GLA-Zweige des Kollegen sind noch nicht in `dx11`. Vor dem Start klären, worauf Mercer aufbaut.
+- Engine-Zweig: `haupt/mercer` baut auf `kollege/gla-panzer` (2de02799a) auf; muss nach dessen Merge in `dx11` nachgezogen werden.
+- Schild: eigener Ton für Treffer und Bruch; der Computergegner kauft noch keine Schilde; jeder Kauf meldet sich einzeln oben links, bei vielen Einheiten stört das vielleicht.
