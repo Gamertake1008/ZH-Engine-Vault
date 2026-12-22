@@ -1,6 +1,7 @@
 """Testet das Relay ueber das Internet: relay-test.py <ip> <relay.secret> [Sekunden]
 8 Spieler schicken je 30 Pakete/s an alle, daneben Pakete, die abgelehnt werden muessen."""
-import hashlib, hmac, os, socket, struct, sys, threading, time
+import os, socket, struct, sys, threading, time
+from karte import karte
 HOST = (sys.argv[1], int(os.environ.get("RELAY_PORT", "8090")))
 KEY = bytes.fromhex(open(sys.argv[2]).read().strip())
 SEC = float(sys.argv[3]) if len(sys.argv) > 3 else 20
@@ -14,9 +15,8 @@ def parts(d):
         n = struct.unpack(">H", d[i + 1:i + 3])[0]; out.append(d[i + 3:i + 3 + n]); i += 3 + n
     return out
 
-def join(room, slot, t=None, key=KEY):
-    b = M + b"\x01" + struct.pack(">I8sB", int(time.time() if t is None else t), room, slot)
-    return b + hmac.new(key, b, hashlib.sha256).digest()[:16]
+def join(room, slot, stunden=12, key=KEY, kanal=0):
+    return M + b"\x01" + karte(key, room, slot, stunden) + bytes((kanal,))
 
 def sock():
     s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
@@ -40,7 +40,11 @@ def negative():
     check("zweiter Spieler sieht beide", ask(b, join(r, 1)) == M + bytes((2, 1, 3)))
     check("anderer Raum getrennt", ask(c, join(r2, 1)) == M + bytes((2, 1, 2)))
     check("falscher Schluessel ohne Antwort", ask(x, join(r, 2, key=b"x" * 32)) is None)
-    check("alte Zeit ohne Antwort", ask(x, join(r, 2, time.time() - 300)) is None)
+    check("abgelaufene Karte ohne Antwort", ask(x, join(r, 2, -0.01)) is None)
+    check("Karte ueber 24 h ohne Antwort", ask(x, join(r, 2, 25)) is None)
+    f = bytearray(join(r, 2)); f[16] = 3
+    check("Karte mit geaendertem Platz ohne Antwort", ask(x, bytes(f)) is None)
+    check("zweiter Kanal ist ein eigener Raum", ask(sock(), join(r, 0, kanal=1)) == M + bytes((2, 0, 1)))
     check("Platz 8 ohne Antwort", ask(x, join(r, 8)) is None)
     check("Muell ohne Antwort", ask(x, b"\x00" * 40) is None)
     x.sendto(M + b"\x03\xfffremd", HOST)

@@ -2,34 +2,38 @@
 """Judgement-Relay: reicht UDP-Pakete zwischen den Spielern eines Raums weiter.
 
 Alle Zahlen big-endian. Jedes Paket beginnt mit b"JR1" + Typ (1 Byte).
-  1 JOIN  Spieler->Server: Zeit u32, Raum 8 Byte, Platz u8 (0-7), MAC 16 Byte
-          MAC = HMAC-SHA256(Geheimnis, alles davor)[:16], Zeit hoechstens 60 s daneben
+  1 JOIN  Spieler->Server: Karte, Kanal u8
+          Karte = Ablauf u32, Raum 8 Byte, Platz u8 (0-7), MAC 16 Byte
+          MAC = HMAC-SHA256(Geheimnis, b"JR1" + 1 + Ablauf + Raum + Platz)[:16]
+          Die Karte stellt nur aus, wer das Geheimnis kennt (karte.py, spaeter die Lobby), hoechstens
+          24 h gueltig. Jeder Kanal ist ein eigener Raum: das Spiel hat einen fuer die Lobby und einen
+          fuer die Partie, weil es dafuer zwei Anschluesse oeffnet.
   2 OK    Server->Spieler: Platz u8, Bitmaske der belegten Plaetze u8
   3 DATA  Spieler->Server: Zielplatz u8 (255 = alle anderen), Nutzdaten
           Server->Spieler: Absenderplatz u8, Nutzdaten
   5 BUND  Server->Spieler: mehrere DATA in einem Paket, je Absenderplatz u8, Laenge u16, Nutzdaten
           (alles, was innerhalb von 3 ms fuer denselben Spieler ankommt; spart Pakete, Reihenfolge bleibt)
   4 PING  beide Richtungen: 8 Byte, kommen unveraendert zurueck
-JOIN alle 10 s wiederholen: haelt Platz und Router-Freigabe offen.
+JOIN alle 5 s wiederholen: haelt Platz und Router-Freigabe offen.
 Unbekannte, falsche oder fremde Pakete werden ohne Antwort verworfen.
 """
 import asyncio, hashlib, hmac, os, socket, struct, sys, time
 
 MAGIC = b"JR1"
 JOIN, OK, DATA, PING, BUNDLE = 1, 2, 3, 4, 5
-SLOTS, MAX_ROOMS, TIMEOUT, SKEW = 8, 64, 45, 60
+SLOTS, MAX_ROOMS, TIMEOUT, MAX_VALID = 8, 128, 45, 24 * 3600
 MAX_PACKET = 1472
 BUNDLE_WAIT, BUNDLE_MAX = 0.003, 1400
 RATE, BURST = 1024 * 1024, 2048 * 1024   # Byte je Sekunde und Spieler (ausgehend gezaehlt)
 
 
 class Client:
-    __slots__ = ("addr", "room", "slot", "seen", "stamp", "tokens", "filled", "queue", "size")
+    __slots__ = ("addr", "room", "slot", "seen", "tokens", "filled", "queue", "size")
 
-    def __init__(self, addr, room, slot, now, stamp):
+    def __init__(self, addr, room, slot, now):
         self.addr, self.room, self.slot = addr, room, slot
         self.seen = self.filled = now
-        self.stamp, self.tokens = stamp, BURST
+        self.tokens = BURST
         self.queue, self.size = [], 4
 
 
@@ -71,14 +75,15 @@ class Relay(asyncio.DatagramProtocol):
             self.dropped += 1
 
     def join(self, data, addr):
-        if len(data) != 33:
+        if len(data) != 34:
             self.dropped += 1
             return
-        stamp, room, slot = struct.unpack(">I8sB", data[4:17])
+        expiry, room, slot = struct.unpack(">I8sB", data[4:17])
         mac = hmac.new(self.secret, data[:17], hashlib.sha256).digest()[:16]
-        if slot >= SLOTS or abs(time.time() - stamp) > SKEW or not hmac.compare_digest(mac, data[17:]):
+        if slot >= SLOTS or not 0 < expiry - time.time() <= MAX_VALID or not hmac.compare_digest(mac, data[17:33]):
             self.dropped += 1
             return
+        room += data[33:]
         now = time.monotonic()
         players = self.rooms.get(room)
         if players is None:
@@ -88,17 +93,14 @@ class Relay(asyncio.DatagramProtocol):
             players = self.rooms[room] = {}
         old = players.get(slot)
         if old is not None and old.addr == addr:
-            old.seen, old.stamp = now, max(old.stamp, stamp)
+            old.seen = now
         else:
-            # Neue Adresse fuer denselben Platz: nur mit neuerem Zeitstempel (kein Wiedereinspielen).
-            if old is not None and stamp <= old.stamp:
-                self.dropped += 1
-                return
+            # Neue Adresse fuer denselben Platz: Spiel neu gestartet oder Router hat gewechselt.
             if old is not None:
                 self.remove(old)
             if addr in self.clients:
                 self.remove(self.clients[addr])
-            c = Client(addr, room, slot, now, stamp)
+            c = Client(addr, room, slot, now)
             players = self.rooms.setdefault(room, {})
             players[slot] = self.clients[addr] = c
         mask = sum(1 << s for s in players)

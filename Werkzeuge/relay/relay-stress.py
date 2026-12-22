@@ -1,6 +1,7 @@
 """Stresstest: relay-stress.py <ip> <relay.secret> <Sekunden je Stufe> <Raeume>x<Byte>x<Pakete/s> ...
 Je Raum ein Prozess mit 8 Spielern, jedes Paket geht an alle 7 anderen. Zaehlt jedes einzelne Paket."""
-import hashlib, hmac, multiprocessing as mp, os, selectors, socket, struct, sys, time
+import multiprocessing as mp, os, selectors, socket, struct, sys, time
+from karte import karte
 M = b"JR1"
 
 def parts(d):
@@ -18,8 +19,7 @@ def room_proc(host, key, start, sec, size, pps, phase, q):
         s.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 8 << 20)
         s.bind(("0.0.0.0", 0)); s.settimeout(1)
         for _ in range(4):
-            b = M + b"\x01" + struct.pack(">I8sB", int(time.time()), room, i)
-            s.sendto(b + hmac.new(key, b, hashlib.sha256).digest()[:16], host)
+            s.sendto(M + b"\x01" + karte(key, room, i) + b"\0", host)
             try: s.recv(2048); break
             except OSError: pass
         s.setblocking(False); sel.register(s, selectors.EVENT_READ); S.append(s)

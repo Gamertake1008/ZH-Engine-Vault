@@ -1,0 +1,93 @@
+r"""Zwei bis acht Spiele spielen auf diesem PC ueber ein Relay gegeneinander (Testfassung aus netztest-apply.py).
+   python netztest.py <exe> <Spielordner> <Mod-Ordner> <relay.secret> <ip:port|lokal[:Verlust in %]|lan> <Logikbilder> [--spieler n] [--alt] [--direkt] [--aus <ordner>]
+Die Spiele laufen stumm auf einem eigenen, unsichtbaren Desktop und nehmen dem Nutzer nicht den Vordergrund.
+lokal:3 = eigenes Relay auf diesem PC, das 3 % der Pakete wegwirft. --direkt = Beitritt mit -joinLAN statt ueber die Lobby."""
+import argparse, ctypes as C, ctypes.wintypes as W, os, random, re, subprocess, sys, tempfile, threading, time
+from karte import karte
+A = argparse.ArgumentParser(); [A.add_argument(x) for x in 'exe spiel mod secret relay'.split()]; A.add_argument('bilder', type=int)
+A.add_argument('--spieler', type=int, default=2); A.add_argument('--alt', action='store_true'); A.add_argument('--direkt', action='store_true'); A.add_argument('--foto', type=int, default=0, help='alle n Sekunden ein Bild jedes Fensters'); A.add_argument('--zeit', type=int, default=0); A.add_argument('--aus', default=tempfile.mkdtemp())
+a = A.parse_args(); os.makedirs(a.aus, exist_ok=True); key = bytes.fromhex(open(a.secret).read().strip())
+ziel = a.relay
+if a.relay.startswith('lokal'):
+    import asyncio, relay
+    verlust = float(a.relay[6:] or 0) / 100; ziel = '127.0.0.1:8098'
+    class R(relay.Relay):
+        def datagram_received(self, d, addr):
+            if d[3:4] == b'\x03' and random.random() < verlust: self.weg = getattr(self, 'weg', 0) + 1; return
+            super().datagram_received(d, addr)
+    async def lauf():
+        global server
+        _, server = await asyncio.get_running_loop().create_datagram_endpoint(lambda: R(key), local_addr=('127.0.0.1', 8098)); await server.sweep()
+    threading.Thread(target=lambda: asyncio.SelectorEventLoop().run_until_complete(lauf()), daemon=True).start(); time.sleep(1)
+u = C.WinDLL('user32', use_last_error=True); k = C.WinDLL('kernel32', use_last_error=True)
+u.CreateDesktopW.restype = W.HANDLE; u.CreateDesktopW.argtypes = [W.LPCWSTR, W.LPCWSTR, C.c_void_p, W.DWORD, W.DWORD, C.c_void_p]
+class SI(C.Structure): _fields_ = [('cb', W.DWORD), ('r', W.LPWSTR), ('desk', W.LPWSTR), ('title', W.LPWSTR)] + [(n, W.DWORD) for n in 'x y xs ys xc yc fill flags'.split()] + [('show', W.WORD), ('cb2', W.WORD), ('r2', C.c_void_p), ('i', W.HANDLE), ('o', W.HANDLE), ('e', W.HANDLE)]
+class PI(C.Structure): _fields_ = [('p', W.HANDLE), ('t', W.HANDLE), ('pid', W.DWORD), ('tid', W.DWORD)]
+k.CreateProcessW.argtypes = [W.LPCWSTR, W.LPWSTR, C.c_void_p, C.c_void_p, W.BOOL, W.DWORD, C.c_void_p, W.LPCWSTR, C.POINTER(SI), C.POINTER(PI)]
+k.WaitForSingleObject.argtypes = [W.HANDLE, W.DWORD]; k.TerminateProcess.argtypes = [W.HANDLE, W.UINT]
+# Die Spiele schreiben in die Einstellungen und das letzte Replay des Nutzers: vorher merken, nachher wiederherstellen.
+import ctypes.wintypes, glob
+_b = C.create_unicode_buffer(260); C.windll.shell32.SHGetFolderPathW(None, 5, None, 0, _b); DOK = os.path.join(_b.value, 'Command and Conquer Generals Zero Hour Data')
+dateien = lambda: [f for m in ('Network*.ini', 'Options_Instance*.ini', 'Replays/00000000*.rep') for f in glob.glob(DOK + '/' + m)]  # nur was der Test selbst anfasst
+vorher = {f: (open(f, 'rb').read(), os.stat(f)) for f in dateien()}
+def aufraeumen():
+    for f in dateien():
+        if f not in vorher and '_Instance' in f: os.remove(f)
+    for f, (inhalt, st) in vorher.items():
+        if not os.path.exists(f) or open(f, 'rb').read() != inhalt: open(f, 'wb').write(inhalt); os.utime(f, ns=(st.st_atime_ns, st.st_mtime_ns))
+desk = u.CreateDesktopW('zhnetztest', None, None, 0, 0x10000000, None); assert desk, C.get_last_error()
+def fotos(n):
+    import struct
+    g = C.WinDLL('gdi32'); u.SetThreadDesktop.argtypes = [W.HANDLE]; u.SetThreadDesktop(desk)
+    for f in (g.CreateCompatibleDC, g.CreateCompatibleBitmap, g.SelectObject, u.GetDC): f.restype = W.HANDLE
+    g.CreateCompatibleDC.argtypes = [W.HANDLE]; g.CreateCompatibleBitmap.argtypes = [W.HANDLE, C.c_int, C.c_int]; g.SelectObject.argtypes = [W.HANDLE, W.HANDLE]
+    g.GetDIBits.argtypes = [W.HANDLE, W.HANDLE, W.UINT, W.UINT, C.c_void_p, C.c_void_p, W.UINT]; g.DeleteObject.argtypes = g.DeleteDC.argtypes = [W.HANDLE]
+    u.PrintWindow.argtypes = [W.HWND, W.HANDLE, W.UINT]; u.GetDC.argtypes = [W.HWND]; u.ReleaseDC.argtypes = [W.HWND, W.HANDLE]
+    CB = C.WINFUNCTYPE(W.BOOL, W.HWND, W.LPARAM); u.EnumDesktopWindows.argtypes = [W.HANDLE, CB, W.LPARAM]
+    def je(h, _):
+        if not u.IsWindowVisible(h): return True
+        t, c, pid, rc = C.create_unicode_buffer(200), C.create_unicode_buffer(100), W.DWORD(), W.RECT()
+        u.GetWindowTextW(h, t, 200); u.GetClassNameW(h, c, 100); u.GetWindowThreadProcessId(h, C.byref(pid)); u.GetClientRect(h, C.byref(rc)); b, hh = rc.right, rc.bottom
+        nr = [p.pid for p in P].index(pid.value) if pid.value in [p.pid for p in P] else -1
+        print(f'  Foto {n}: Spieler {nr} Fenster "{t.value}" ({c.value}) {b}x{hh}', flush=True)
+        if b < 50 or hh < 50: return True
+        dc = u.GetDC(h); m = g.CreateCompatibleDC(dc); bm = g.CreateCompatibleBitmap(dc, b, hh); g.SelectObject(m, bm); u.PrintWindow(h, m, 3)
+        kopf = struct.pack('<IiiHHIIiiII', 40, b, -hh, 1, 32, 0, b * hh * 4, 0, 0, 0, 0); bi = C.create_string_buffer(kopf, 64); px = C.create_string_buffer(b * hh * 4)
+        g.GetDIBits(m, bm, 0, hh, px, bi, 0); g.DeleteDC(m); g.DeleteObject(bm); u.ReleaseDC(h, dc)
+        import zlib
+        q = bytearray(px.raw); r = bytearray(b * hh * 3); r[0::3], r[1::3], r[2::3] = q[2::4], q[1::4], q[0::4]
+        ch = lambda k, d: struct.pack('>I', len(d)) + k + d + struct.pack('>I', zlib.crc32(k + d))
+        roh = b''.join(b'\0' + r[y * b * 3:(y + 1) * b * 3] for y in range(hh))
+        open(os.path.join(a.aus, f'foto{n}-spieler{nr}-{h}.png'), 'wb').write(b'\x89PNG\r\n\x1a\n' + ch(b'IHDR', struct.pack('>IIBBBBB', b, hh, 8, 2, 0, 0, 0)) + ch(b'IDAT', zlib.compress(roh, 3)) + ch(b'IEND', b''))
+        return True
+    u.EnumDesktopWindows(desk, CB(je), 0)
+room, P, logs = os.urandom(8), [], []
+os.environ.update(ZH_NETZTEST_BILDER=str(a.bilder), ZH_NETZTEST_SPIELER=str(a.spieler)); os.environ.pop('ZH_NETZTEST_ALT', None)
+if a.alt: os.environ['ZH_NETZTEST_ALT'] = '1'
+try:
+    for i in range(a.spieler):
+        log = os.path.abspath(os.path.join(a.aus, f'spieler{i}.txt')); logs.append(log)
+        if os.path.exists(log): os.remove(log)
+        os.environ.update(ZH_NETZTEST='join' if i else 'host', ZH_NETZTEST_LOG=log)
+        os.environ.pop('ZH_NETZTEST_IP', None)
+        if ziel == 'lan': os.environ['ZH_NETZTEST_IP'] = f'127.0.0.{i + 1}'
+        cmd = f'"{a.exe}" -setCwd "{a.spiel}" -mod "{a.mod}" -win -xres 800 -yres 600 -mute -quickstart -fps 60'
+        if ziel != 'lan': cmd += f' -relay {ziel} {karte(key, room, i, 1).hex()}'
+        if a.direkt and i: cmd += ' -joinLAN ' + ('127.0.0.1' if ziel == 'lan' else '100.64.77.1')
+        si, pi = SI(), PI(); si.cb = C.sizeof(SI); si.desk = 'zhnetztest'
+        assert k.CreateProcessW(None, C.create_unicode_buffer(cmd), None, None, False, 0x4000, None, os.path.dirname(a.exe), C.byref(si), C.byref(pi)), C.get_last_error()
+        P.append(pi); time.sleep(3)
+    t0, ende, foto = time.time(), time.time() + (a.zeit or 150 + a.bilder / 20), 0
+    while time.time() < ende and not all(os.path.exists(l) and 'ENDE' in open(l).read() for l in logs):
+        if any(k.WaitForSingleObject(p.p, 0) == 0 for p in P): print('Ein Spiel hat sich beendet'); break
+        time.sleep(1)
+        if a.foto and time.time() - t0 > (foto + 1) * a.foto: foto += 1; th = threading.Thread(target=fotos, args=(foto,)); th.start(); th.join()
+finally:
+    for p in P: k.TerminateProcess(p.p, 1); k.WaitForSingleObject(p.p, 10000)
+    aufraeumen()
+T = [open(l).read() if os.path.exists(l) else '' for l in logs]
+crc = [dict(re.findall(r'Bild (\d+) CRC (\w+)', t)) for t in T]
+gem = set.intersection(*[set(c) for c in crc]); gleich = sum(len({c[b] for c in crc}) == 1 for b in gem)
+for i, t in enumerate(T): print(f'Spieler {i}:', (t.strip().splitlines() or ['kein Spiel zustande gekommen'])[-1])
+print(f'Spielstand-Pruefsummen gleich: {gleich} von {len(gem)}', f'| Relay: {server.packets} Pakete, {server.bytes // 1024} KiB, absichtlich verworfen {getattr(server, "weg", 0)}' if a.relay.startswith('lokal') else '')
+gut = gem and gleich == len(gem) and all('ENDE' in t and 'Mismatch 0' in t.splitlines()[-1] for t in T); print('OK' if gut else 'FEHLER'); sys.exit(not gut)
