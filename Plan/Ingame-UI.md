@@ -44,6 +44,6 @@ Wunsch des Nutzers: „Ich will nun die UI anpassen, welche Ingame gezeigt wird.
 - **Erfahrungsleiste** (53f729bc42, cbb82562b4, b248283465): Rahmen je Stil mit Stern (`ui_stile.py` ERFAHRUNG, Textur x 802–823 Punkte, neben der Leiste; die Fläche wird vorher geleert, sonst reicht der Stil-Hintergrund hinein), Rand in der Spielerfarbe. Falle: GeneralsExp liegt UNTER dem Stilbild der Steuerleiste – darum zeichnet mit Stil das Rahmenfenster ExpBarForeground (eigene DrawFunc in ControlBarScheme.cpp) Mulde und Füllung selbst; `W3DCommandBarGenExpDraw` zeichnet dann nichts. In der ui-szene gibt es keinen betrachteten Spieler: Füllung dort nur mit TEST-ONLY `ZH_UI_EXP`. Replays 10/10.
 
 ## Offen
-- Hänger beim Nutzer in Build 48 und 50 (2026-12-18), Logik ausgeschlossen, Ursache offen: [[Offene-Fragen]] „Hänger beim Nutzer“.
+- „Reagiert nicht“ in Build 48 und 50 (2026-12-18) war ein Absturz beim Zeichnen, sehr wahrscheinlich seit Build 54 behoben: [[Offene-Fragen]].
 - Die kleinen EA-Knöpfe auf der Leiste (Optionen, Chat, Minimieren, General, Angriff) zeigen noch das EA-Aussehen.
 - Push + Freigabe durch Nutzer.
