@@ -1,6 +1,6 @@
 """TEST-ONLY, NIE einchecken (Kollege 2026-12-22). Alle Gebaeude der drei Fraktionen nacheinander vor der Kamera.
    python bau-szene-apply.py <repo>     danach bauen, Zuruecksetzen: git checkout -- .
-Start: ZH_BAU_SZENE=1 [ZH_BAU_SCHADEN=0.8] [ZH_BAU_ZOOM=0.6] ... -replay pruefluecken\\superwaffen-nah.rep -captureFrames 108,118,...
+Start: ZH_BAU_SZENE=1 [ZH_BAU_SCHADEN=0.8] [ZH_BAU_ZOOM=0.6] [ZH_BAU_SCHNEE=1] [ZH_BAU_NACHT=1] ... -replay pruefluecken\\superwaffen-nah.rep -captureFrames 108,118,...
 Bild 30 stellt die Gebaeude auf; ab Bild 100 schaut die Kamera je 10 Bilder auf das naechste (Nr = (Bild-100)/10)."""
 import sys, subprocess
 repo = sys.argv[1]
@@ -16,11 +16,15 @@ def ed(p, reps):
 ed('GeneralsMD/Code/GameEngine/Source/GameLogic/System/GameLogic.cpp', [('void GameLogic::update()\n{\n', '''// TEST-ONLY Gebaeude-Szene
 #include "GameLogic/TerrainLogic.h"
 #include "GameLogic/Module/BodyModule.h"
+#include "GameClient/GameClient.h"
+#include "Common/GlobalData.h"
 #include <cstdlib>
 static void zhBauSzene()
 {
 	if (!getenv("ZH_BAU_SZENE") || TheGameLogic->getFrame() != 30 || !TheGameLogic->isInGame()) return;
 	static const char *namen[] = { ''' + ', '.join('"%s"' % n for n in N) + ''' };
+	if (getenv("ZH_BAU_SCHNEE")) TheWritableGlobalData->m_weather = WEATHER_SNOWY;
+	if (getenv("ZH_BAU_NACHT")) { TheWritableGlobalData->setTimeOfDay(TIME_OF_DAY_NIGHT); TheGameClient->setTimeOfDay(TIME_OF_DAY_NIGHT); }
 	Player *p = nullptr;
 	for (Int i = 0; i < ThePlayerList->getPlayerCount(); ++i)
 		if (ThePlayerList->getNthPlayer(i)->getPlayerType() == PLAYER_HUMAN && ThePlayerList->getNthPlayer(i)->getDefaultTeam()) { p = ThePlayerList->getNthPlayer(i); if (p->getPlayerTemplate() && p->getSide().compareNoCase("Observer") != 0) break; }
@@ -43,7 +47,7 @@ void GameLogic::update()
 ''')])
 ed('GeneralsMD/Code/GameEngine/Source/GameClient/GameClient.cpp', [('	static const char *pos = getenv("ZH_TEST_KAMERA_POS");\n', '''	if (getenv("ZH_BAU_SZENE") && TheTacticalView != nullptr && TheGameLogic->isInGame() && TheGameLogic->getFrame() >= 40)
 	{
-		Int nr = TheGameLogic->getFrame() < 100 ? 0 : (Int)(TheGameLogic->getFrame() - 100) / 10;
+		Int nr = TheGameLogic->getFrame() < 100 ? 0 : ((Int)(TheGameLogic->getFrame() - 100) / 10) % 34;
 		const char *z = getenv("ZH_BAU_ZOOM");
 		TheTacticalView->setZoom(z ? (Real)atof(z) : 0.6f);
 		Coord3D k; k.x = 700.0f + 300.0f * (nr % 6); k.y = 800.0f + 300.0f * (nr / 6); k.z = 0;
