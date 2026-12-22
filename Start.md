@@ -22,6 +22,7 @@ Langzeitprojekt: die Zero-Hour-Engine (SAGE, Quellcode von EA, GPL-3) modernisie
 | Herkunft des Codes, fremde Projekte | [[Quellen]] |
 | Logik (Wegfindung, Spitzen, Mehrkern) | [[Plan/Logik]] |
 | Launcher (eigener Judgement-Launcher des Nutzers) | [[Plan/Launcher]] |
+| Relay-Server fürs Online-Spiel | [[Plan/Relay]] |
 | Vault und Code auf einem zweiten PC | [[Anleitung-Kollege]] |
 
 ## Wo der Code liegt
