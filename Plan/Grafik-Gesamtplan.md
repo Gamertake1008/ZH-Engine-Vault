@@ -212,7 +212,12 @@ Textur-Präfixe in `Art/Textures` (Hinweis auf Inhalt, ungeprüft): `cb` 3302 (Z
   - **Entschieden: vierfach (Nutzer 2026-12-22), zweite Fassung gilt:** `ModelleHDZH.big` 221,3 MB, 513 Dateien, SHA256 `ac474662…`, `D:\ZH-Messung\modelle-hd\mod-neu2`. Die erste (`087fb5ca…`) nicht verwenden: bei Nacht hatten Fenster der chinesischen Waffenfabrik erfundene Muster („Gesichter“). Jetzt bleiben 18 Nachtfenster-Texturen (`_n`, `_nd`, `_en`, `_fn`) wie bisher, und wo die Hochrechnung auf glatter Fläche Streifen erfindet, nimmt das Werkzeug das Original.
   - Geprüft, je 34 Gebäude: nah, Schnee, Nacht, schwer beschädigt. Schnee und Nacht in der Test-Szene nur an den Gebäuden, nicht auf einer echten Schneekarte.
   - Last (1920×1080, 3 Runden im Wechsel, [[Werkzeuge/gebaeude-last.ps1]]; nebenher lief das Spiel des Nutzers, deshalb nur der Vergleich gültig): Bildrate 63,9 → 63,1 (−1 %), Grafikspeicher 439 → 529 MB, RAM etwa 675 → 822 MB, Laden 5,6 → 5,8 s.
-- **Weiter (offen):** Fahrzeuge und Infanterie der Fraktionen; Modell selbst (wenige Polygone) wäre A5.
+- **Fahrzeuge, Flugzeuge, Infanterie vierfach (2026-12-22, Kollege, nicht verteilt), dritte Fassung gilt:** `ModelleHDZH.big` **518,3 MB**, 1102 Dateien, SHA256 `cc1f66ab…`, `D:\ZH-Messung\modelle-hd\mod-neu3`.
+  - **Berichtigung:** „alle Gebäude“ oben stimmte nicht. Das Suchskript hielt `Object = …` in den Bauvoraussetzungen für ein neues Objekt; Gebäude mit Voraussetzungen (Waffenfabriken, Flugplätze …) waren nur zum Teil erfasst. Jetzt nachgeholt, etwa 400 Texturen.
+  - Infanterie und Abzeichen: 34 `zhca_*` als TGA, Maske der Spielerfarbe unverändert (`tga4.py`). GLA-Arbeiter bleibt wie verteilt, `zhca_pmnflag2` (24 Bit) ausgelassen.
+  - Geprüft in der Test-Szene (`ZH_BAU_EINHEITEN=1`): 65 Einheiten nah, 34 Gebäude nah, Nacht, Schnee, beschädigt. **Offen:** Bildrate und Grafikspeicher mit dieser Fassung, beschädigte Einheiten, echte große Partie.
+  - Bilder (links vorher, rechts neu): ![[einheiten-4x-1.jpg]] ![[einheiten-4x-2.jpg]] ![[infanterie-4x.jpg]]
+- **Weiter (offen):** Modell selbst (wenige Polygone) wäre A5.
 
 ## B6 Stand: Explosionslicht (2026-12-18, Haupt-PC, in `dx11` `2b1263116`, verteilt Build 44/45)
 - **Ausgangslage:** Nur 18 der 431 FXLists haben einen eigenen `LightPulse` (Radius 15–30, gelblich, 0,5 s Abklingen); 148 explosionsartige Listen leuchten gar nicht.
