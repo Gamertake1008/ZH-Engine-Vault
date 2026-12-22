@@ -1,6 +1,6 @@
 # General „Cortex“ Mercer (USA, Cybernetik)
 
-Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird ersetzt. Festgelegt mit dem Nutzer am 2026-12-22 (Fragerunde). **Stand: Schild, Railgun-Durchschlag und Geld aus Strom gebaut** (Engine-Zweig `haupt/mercer`, nicht verteilt), Einheiten und Gebäude noch nicht. Baut: **Haupt-PC allein**. Contra ist nur Vorbild, keine Dateien daraus ([[Entscheidungen]]).
+Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird ersetzt. Festgelegt mit dem Nutzer am 2026-12-22 (Fragerunde). **Stand: Schild, Railgun-Durchschlag, Geld aus Strom und Übernahme auf Zeit gebaut** (Engine-Zweig `haupt/mercer`, nicht verteilt), Einheiten und Gebäude noch nicht. Baut: **Haupt-PC allein**. Contra ist nur Vorbild, keine Dateien daraus ([[Entscheidungen]]).
 
 ## Grundregeln
 - **Nur eigene Einheiten**, nichts aus dem normalen USA-Programm. Wenige, teure, bemannte Einheiten.
@@ -90,19 +90,42 @@ Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird erse
 - **Modul** `PowerIncomeUpdate` am Gebäude: `PayInterval`, `MaxPower` (so viel Überschuss nutzt eine Farm), `MoneyPerPower` (Geld je Stromeinheit und Auszahlung). Zählt nur Strom, den nichts verbraucht. Mehrere Farmen teilen ihn, die älteste zuerst; lahmgelegte, unfertige und verkaufte zahlen nichts. Ein Kraftwerk liefert 5 Einheiten.
 - **Geprüft** mit `Werkzeuge/farm-szene-apply.py`. Die Werte kommen mit dem Gebäude.
 
+### Übernahme auf Zeit (Logik fertig, Auslöser fehlt)
+- **Code:** `TheTakeovers` (`GameLogic/Takeover.h`): `canTakeOver`, `takeOver(Objekt, Spieler, Bilder)`, `endAllOf`. Für Ghost (10 s) und Overlord-Virus (15 s); deren Fähigkeit muss nur noch `takeOver` aufrufen.
+- **Übernehmbar:** gegnerische Verteidigungstürme und Bodenfahrzeuge. **Nicht:** Luftfahrzeuge, Bulldozer (sonst baut Mercer fremde Gebäude), Tunnel (nähme das ganze Netz mit), Fahrzeuge ohne Fahrer, alles mit `MaxSimultaneousOfType = 1` (Helden, Super-Mech), schon Übernommenes.
+- **Regeln:** Insassen steigen beim Wechsel aus. Drohnen, Stinger-Soldaten, Overlord-Aufbauten und der Motorradfahrer wechseln mit. Geliehenes kann man nicht verkaufen und nicht in einen Transporter stecken. Es kommt in seine alte Gruppe zurück. Wird es inzwischen entführt oder verliert den Fahrer, ist es für den alten Besitzer weg. Ein übernommener Turm verbraucht so lange den Strom von Mercer.
+- **Sieg und Niederlage:** Verliehenes zählt weiter für den alten Besitzer. Verliert einer der beiden, geht zuerst alles zurück.
+- **Computergegner** verkaufen Erobertes sonst sofort, auch ihren eigenen zurückgegebenen Turm; hier abgeschaltet.
+- **Geprüft** mit `Werkzeuge/uebernahme-szene-apply.py` (alle Fälle oben, Computergegner, Speichern und Laden mitten in der Übernahme, zwei Läufe gleich).
+
+### Kuppeln (Bauplan, noch nicht gebaut)
+Eine Verwaltung `TheDomes` für beide: Besitzer, Mitte, Radius, Ende (Aegis) oder zugehöriges Gebäude (Schildkuppel), Liste der Gegner, die beim Erscheinen schon drin standen („Drinnen-Liste“). Halbkugel auf dem Boden.
+- **Gegnerischer Schuss, der die Hülle kreuzt, prallt ab**, egal in welche Richtung. Schüsse von Mercer und Verbündeten gehen durch. Schüsse über die Kuppel hinweg treffen sie nur, wenn sie wirklich durch die Halbkugel fliegen.
+	- Geschosse mit eigenem Objekt (Granaten, Raketen, Bomben): beim Durchqueren der Hülle entfernen.
+	- Sofort-Treffer (Gewehre, Laser, Railgun): Strecke Schütze–Ziel prüfen; Strahl endet an der Hülle, kein Schaden.
+	- Flächenschaden: Explosion draußen verletzt drinnen niemanden und umgekehrt.
+- **Gegner, die später hineingeraten** (Flugzeuge, Fallschirme, Hinterhalt), stehen nicht auf der Drinnen-Liste: Ihre Schüsse zählen als von draußen, Bodeneinheiten werden hinausgeschoben. Was in einem Gebäude auf der Liste gebaut wird, kommt auf die Liste.
+- **Eintritt sperren (nur Aegis):** Wegsuche behandelt die Hülle für Gegner als Wand, dazu eine Schranke am Rand.
+- **Superwaffe** = Waffe mit `IgnoresShield`. Die erste wird ganz abgefangen (alle Raketen eines SCUD-Sturms, der ganze Strahl der Partikelkanone), danach zerbricht die Kuppel.
+- **Fähigkeiten auf Entfernung** (Schwarzer Lotus, Hacker) wirken nicht durch die Hülle. Gegner wählen von selbst keine Ziele hinter der Hülle aus.
+- **Schildkuppel-Gebäude** (Vorschlag, vom Nutzer noch nicht bestätigt): hat eigene Schildpunkte, bricht bei Dauerbeschuss und lädt sich wieder auf; ohne genug Strom aus; Gegner können hineinlaufen; Superwaffen gehen hindurch und brechen sie.
+- Reihenfolge: Logik mit Prüfszene, Schranke und Wegsuche, Zeichnung (Neon-Lila, Sechsecke, Wellen an den Treffern, Zerbrechen), Auslöser (Superwaffe, Gebäude).
+
 ### Übrige Technik
-- **Neu zu bauen (Logik, muss deterministisch sein):** Aegis-Kuppel und Schildkuppel, Türme und Fahrzeuge auf Zeit übernehmen.
+- **Prüfläufe:** Gleiche Läufe weichen ab, wenn das Spiel beim Start eine andere Detailstufe wählt (506 oder 607 Objekte). Erst den Startzustand vergleichen, dann den Rest.
 - **Schon in der Engine:** Lähmung (`EMPUpdate`, `SubdualDamageHelper`), Laser gegen Raketen (`PointDefenseLaserUpdate`), Tarnung, Grenze je Einheit (`MaxSimultaneousOfType`).
 - Neue exe und neue Daten, alte Replays passen danach nicht mehr.
 
 ## Reihenfolge
-1. **Schild, Railgun, Geld aus Strom:** gebaut, der Nutzer hat sie noch nicht im Spiel gesehen.
-2. Danach die übrige Technik (Übernahme auf Zeit, Kuppeln), Einheiten, Gebäude, Luftwaffe, Superwaffe, Generalspunkte (Reihenfolge noch nicht besprochen).
+1. **Schild, Railgun, Geld aus Strom, Übernahme auf Zeit:** gebaut, der Nutzer hat sie noch nicht im Spiel gesehen.
+2. Danach die Kuppeln, Einheiten, Gebäude, Luftwaffe, Superwaffe, Generalspunkte (Reihenfolge noch nicht besprochen).
 3. Zuletzt der Computergegner.
 4. Verteilt wird **erst, wenn alles komplett ist**.
 
 ## Offen
 - Preise oben mit „offen“, Leben, Schaden, Bauzeiten, Stromverbrauch; Wartezeit und Tempo beim Aufladen der Schilde.
+- Übernahme auf Zeit: sichtbares Zeichen am übernommenen Objekt (bisher nur die Spielerfarbe); 3 s Vorwarnung mit Gitter am Boden für das Virus.
+- Schildkuppel-Gebäude: Verhalten mit dem Nutzer bestätigen (Vorschlag unter „Kuppeln“).
 - Rang 3 bekommt eine zweite Fähigkeit (Nutzer: „machen wir danach“).
 - Name des Super-Mechs.
 - Engine-Zweig: `haupt/mercer` baut auf Build 72/73 (`kollege/gla-bauten` bae4c0287) auf; muss nach dessen Merge in `dx11` nachgezogen werden.
