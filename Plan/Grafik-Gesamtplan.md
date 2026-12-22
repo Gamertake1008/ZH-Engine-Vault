@@ -208,6 +208,7 @@ Textur-Präfixe in `Art/Textures` (Hinweis auf Inhalt, ungeprüft): `cb` 3302 (Z
   - Werkzeug und Liste: `kollege/hd-gebaeude`, `scripts/renderer/effecthd/modell4.py`, `modelle4.txt`. Archiv `ModelleHDZH.big` **230,6 MB** (vorher 1,1 MB), SHA256 `087fb5ca…`, `D:\ZH-Messung\modelle-hd\mod-neu`. Doppelte Namen in `EffectsHDZH.big` überdeckt es (später geladen); dort könnten sie beim nächsten Bau raus.
   - Geprüft: alle 34 Gebäude im Spiel nah, normal und stark beschädigt nebeneinander (Test-Szene [[Werkzeuge/bau-szene-apply.py]]): Farben, Spielerfarbe, Zäune und Flaggen richtig. **Noch nicht geprüft:** Schnee und Nacht im Spiel, Grafikspeicher und Bildrate in einer großen Partie.
   - Bilder (links Build 64, rechts neu): ![[gebaeude-4x-usa.jpg]] ![[gebaeude-4x-china.jpg]] ![[gebaeude-4x-gla.jpg]]
+  - **Achtfach probiert (2026-12-22, Nutzer „höher skallieren“):** zweiter Real-ESRGAN-Durchgang an 14 Texturen, im Spiel ganz nah (1600×900, Zoom 0.35): Unterschied zu vierfach im Mittel 0,3 von 255, mit dem Auge kaum zu sehen; alle Gebäude achtfach wären etwa 920 MB statt 230 MB. Entscheidung beim Nutzer. Schneller DXT-Packer `bcenc_fast.py` (C++, 30-mal schneller, gleiche Qualität) auf demselben Zweig.
 - **Weiter (offen):** Fahrzeuge und Infanterie der Fraktionen; Modell selbst (wenige Polygone) wäre A5.
 
 ## B6 Stand: Explosionslicht (2026-12-18, Haupt-PC, in `dx11` `2b1263116`, verteilt Build 44/45)
