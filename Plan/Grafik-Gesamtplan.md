@@ -215,7 +215,7 @@ Textur-Präfixe in `Art/Textures` (Hinweis auf Inhalt, ungeprüft): `cb` 3302 (Z
 - **Fahrzeuge, Flugzeuge, Infanterie vierfach (2026-12-22, Kollege, nicht verteilt), dritte Fassung gilt:** `ModelleHDZH.big` **518,3 MB**, 1102 Dateien, SHA256 `cc1f66ab…`, `D:\ZH-Messung\modelle-hd\mod-neu3`.
   - **Berichtigung:** „alle Gebäude“ oben stimmte nicht. Das Suchskript hielt `Object = …` in den Bauvoraussetzungen für ein neues Objekt; Gebäude mit Voraussetzungen (Waffenfabriken, Flugplätze …) waren nur zum Teil erfasst. Jetzt nachgeholt, etwa 400 Texturen.
   - Infanterie und Abzeichen: 34 `zhca_*` als TGA, Maske der Spielerfarbe unverändert (`tga4.py`). GLA-Arbeiter bleibt wie verteilt, `zhca_pmnflag2` (24 Bit) ausgelassen.
-  - Geprüft in der Test-Szene (`ZH_BAU_EINHEITEN=1`): 65 Einheiten nah, 34 Gebäude nah, Nacht, Schnee, beschädigt. **Offen:** Bildrate und Grafikspeicher mit dieser Fassung, beschädigte Einheiten, echte große Partie.
+  - Geprüft in der Test-Szene (`ZH_BAU_EINHEITEN=1`): 65 Einheiten nah, 34 Gebäude nah, Nacht, Schnee, beschädigt. **Offen:** beschädigte Einheiten, Last mit vielen Einheiten, echte große Partie. Last in der Gebäude-Szene (1920×1080, je 2 Runden, World of Tanks lief mit, nur der Vergleich gilt): Bildrate 62,9 → 63,6 (gleich), Grafikspeicher 435 → 601 MB, RAM 717 → 1011 MB, Laden 5,6 → 5,9 s. Gemessen mit [[Werkzeuge/spiel-versteckt.py]] (Test-Spiel auf eigenem, unsichtbarem Desktop).
   - Bilder (links vorher, rechts neu): ![[einheiten-4x-1.jpg]] ![[einheiten-4x-2.jpg]] ![[infanterie-4x.jpg]]
 - **Weiter (offen):** Modell selbst (wenige Polygone) wäre A5.
 
