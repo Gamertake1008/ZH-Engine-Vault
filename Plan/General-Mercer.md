@@ -151,23 +151,27 @@ Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird erse
 - **Geprüft** mit `kuppel-szene-apply.py` und `ZH_KUPPEL_OFFEN=1` (Art `offen`, `waffen`, Atomrakete, SCUD-Sturm, Partikelstrahl, Bombenteppich).
 - **Fremder Fehler, offen:** Panzer, die beim Speichern kämpfen, fahren nach dem Laden etwas anders weiter, auch ganz ohne Kuppel.
 
-### Eigene Modelle (Schildkuppel, Kommandozentrale, Kraftwerk, Kaserne, Waffenfabrik fertig; 7 Gebäude und 16 Einheiten offen)
+### Eigene Modelle (Schildkuppel, Kommandozentrale, Kraftwerk, Kaserne, Waffenfabrik, Nachschublager, Flugplatz fertig; 5 Gebäude und 16 Einheiten offen)
 ![[Mercer-Schildkuppel.png]]
 ![[Mercer-Zentrale-Kraftwerk.jpg]]
 ![[Mercer-Kaserne-Fabrik.jpg]]
+![[Mercer-Nachschub-Flugplatz.jpg]]
 - **Kommandozentrale** (`zentrale.py`, JGMZEN): Turm mit Lichtband und drehendem Radar, Halle mit Rolltor (eigenes Modell JGMZENT, damit es unabhängig öffnet), rund 43.600 Dreiecke. **Kraftwerk** (`kraftwerk.py`, JGMREA): Plasmaring, zwei dampfende Kühltürme, Steuerstäbe erscheinen erst mit dem Ausbau, rund 36.000 Dreiecke.
 - **Kaserne** (`kaserne.py`, JGMKAS): Halle mit offenem Tor, fünf Cyborg-Kammern, Übungsplatz, Heilstation, rund 31.600 Dreiecke. Geheilte Soldaten kommen durch das Tor (Knochen EXITSTART/EXITEND).
 - **Waffenfabrik** (`waffenfabrik.py`, JGMWAF): Montagehalle mit Rolltor (JGMWAFT), Reparaturplatz, zwei Schornsteine, rund 28.800 Dreiecke. Roboterarme (JGMWAFK) arbeiten beim Bauen schneller und mit Funken, Drehleuchten (JGMWAFW) blinken, wenn ein Fahrzeug fertig ist. **Die Knochen DOCK… müssen genau wie im Original stehen**, sonst klappt die Reparatur nicht.
-- **Gemeinsame Teile** (Lampe, Mauer, Rolltor, Kiste, Hallenquerschnitt) stehen in `teile.py`.
-- **Tempo:** 32 Kraftwerke auf einmal kosten rund 0,4 ms mehr je Bild als 32 der normalen USA (je 2.600 Bilder, zwei Läufe: 10,2/10,3 s gegen 9,1/9,3 s). Normale Basis: kein Unterschied (rund 270 Bilder/s).
+- **Nachschublager** (`nachschub.py`, JGMNAS): Halle mit Ladetoren, Landeplatz, Kran, Förderband mit laufenden Kisten, rund 32.400 Dreiecke. Transporter erscheinen auf dem Landeplatz (`UnitCreatePoint` 20,2/−16). Verdienst gemessen: 2.400 $ in 2.400 Logikbildern, genau wie das Lager der normalen USA.
+- **Flugplatz** (`flugplatz.py`, JGMFLU): vier Hangars mit eigenen Toren (JGMFLU1–4), zwei Startbahnen, Tower, Hubschrauberplatz, rund 46.000 Dreiecke. Torfolge 1–4 = R1P1, R2P1, R1P2, R2P2. **Alle Knochen für Bahnen, Parkplätze und Hangars müssen genau wie im Original stehen**; die Tore bleiben offen, solange ein Flugzeug den Platz belegt (wie im Original). Geprüft mit zwei Raptoren, Abfangjäger und Bomber: Start, Landung, Parken.
+- **Gemeinsame Teile** (Lampe, Mauer, Rolltor, Halle, Lüfter, Landeplatz, Kiste, Hallenquerschnitt) stehen in `teile.py`.
+- **Tempo:** 32 Kraftwerke auf einmal kosten rund 0,4 ms mehr je Bild als 32 der normalen USA (je 2.600 Bilder, zwei Läufe: 10,2/10,3 s gegen 9,1/9,3 s). Normale Basis: kein Unterschied (rund 270 Bilder/s). Acht Nachschublager oder Flugplätze samt Zuständen: kein messbarer Unterschied zur normalen USA.
 - **Baukasten** `scripts/models/mercer/baukasten.py` (Blender): Formen, Material mit Schmutz, Schäden und Schnee, Textur backen, W3D schreiben, Schaubild und Knopfbild. Je Modell eine Datei, Vorbild `schildkuppel.py`.
 - **Aussehen (Vorgabe des Nutzers, 2026-12-23):** realistisch und gebraucht, nicht glatt. Weiß und Neon-Lila bleiben, dazu Platten mit Fugen, Rostfahnen, abgeplatzte Kanten, Kratzer, Staub und Schlamm. Das macht `stoff()` im Baukasten für jedes Modell von selbst. Gebaut wird mit 2048er Textur und 24 Proben, rund 50 s je Zustand.
 - **Packen:** `py -3.14 paket.py <Ordner> MercerZH.big`. Das Paket liegt nicht in Git und **gehört mit `JudgementDaten.big` zusammen**.
 - **Einbau:** `eigenes_modell()` in `mercer_general.py` ersetzt die Zeichnung des geliehenen Gebäudes; Kran und Gerüst der Baustelle bleiben.
 - **Prüfen:** `Werkzeuge/modell-szene-apply.py` zeigt heil, beschädigt, fast zerstört und Baustelle nebeneinander, auch mit Schnee und Nacht. Mit `ZH_MODELL_BETRIEB=<Protokoll>` bauen Zentrale, Kaserne und Waffenfabrik wirklich, dazu Reparatur und Heilung; so geprüft: Alle fahren durch die Tore und werden voll repariert und geheilt.
+- **Prüfszene bei Lager und Flugplatz:** Der Bomber braucht ein Strategiezentrum. Ein hingestelltes Lager muss `onBuildComplete` bekommen, sonst kennt der Spieler es nicht und die Transporter liefern nie ab (kein Spielfehler). `ZH_MODELL_NURHEIL=1` zeigt nur das heile Gebäude, `ZH_MODELL_USA=1` nimmt das Lager der normalen USA zum Vergleich.
 - **Fallen:** Ein Netz mit über 16.384 Ecken nimmt dem ganzen Modell den Schatten (der Baukasten teilt auf). Texturkoordinaten zählen von unten wie in Blender. Teile, die das Spiel ein- und ausblendet, brauchen einen **eigenen Knochen**, sonst verschwindet das ganze Modell mit. In den Daten muss der Grundzustand (`NONE`) **vor** allen anderen stehen, sonst bricht das Spiel beim Start ab.
 - **Knopfbilder** sind 256 × 204 groß und liegen in `GameData/Judgement/Bilder/`. **Vorgabe des Nutzers (2026-12-23): nicht nach Blender aussehen, realistisch wie die Originale.** Darum immer auf der Bühne des Schild-Icons bauen (`schlachtfeld.py`: gealterte Lacke, Rauch, Feuer, Ruinen), nie glatte Flächen in leerer Wüste.
-- **Bilder der Fähigkeiten:** `knopfbilder.py` (Szenen) und danach `knopf_fertig.py` (Glühen, Kontrast, Korn, Verkleinern). Welches Bild zu welchem Gebäude gehört, steht in `EIGENE_BILDER` in `mercer_general.py` (gilt für Gebäude und Bauknopf). Fertig: Kommandozentrale, Kraftwerk, Kaserne, Waffenfabrik, Schildkuppel, Aegis-Kuppel, Kondensatoren, Schildverstärkung, Virus, System-Scan, Turm-Übernahme.
+- **Bilder der Fähigkeiten:** `knopfbilder.py` (Szenen) und danach `knopf_fertig.py` (Glühen, Kontrast, Korn, Verkleinern). Welches Bild zu welchem Gebäude gehört, steht in `EIGENE_BILDER` in `mercer_general.py` (gilt für Gebäude und Bauknopf). Fertig: Kommandozentrale, Kraftwerk, Kaserne, Waffenfabrik, Nachschublager, Flugplatz, Schildkuppel, Aegis-Kuppel, Kondensatoren, Schildverstärkung, Virus, System-Scan, Turm-Übernahme.
 
 ![[Mercer-Knopfbilder.jpg]]
 
@@ -191,7 +195,7 @@ Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird erse
 
 ## Reihenfolge
 1. **Technik** (siehe oben): alles Festgelegte ist gebaut, außer der Landekapsel des Abwurfs.
-2. Eigene Modelle und Knopfbilder (5 von 12 Gebäuden fertig), dann Stimmen.
+2. Eigene Modelle und Knopfbilder (7 von 12 Gebäuden fertig), dann Stimmen.
 3. Zuletzt der Computergegner.
 4. Verteilt wird **erst, wenn alles komplett ist**.
 

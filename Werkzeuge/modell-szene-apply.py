@@ -2,8 +2,9 @@
 #   python modell-szene-apply.py <repo>      Zuruecksetzen: git checkout -- GeneralsMD/Code/GameEngine/Source
 # Start: ZH_FAHR_KARTE=<Karte> ZH_MODELLE=<Objekt>[,<Objekt>...] generalszh.exe -mute -win -captureFrames 150,... -captureDir <Ordner>
 # Je Objekt eine Reihe nebeneinander: heil, beschaedigt (50 %), fast zerstoert (15 %), Baustelle bei 55 % (nur Gebaeude); fuer den ersten USA-Spieler.
-# [ZH_MODELL_SCHNEE=1] [ZH_MODELL_NACHT=1] [ZH_MODELL_ZOOM=0.5] [ZH_MODELL_WINKEL=<Bogenmass>] [ZH_MODELL_ABSTAND=70] [ZH_MODELL_BLICKX=<Kamera nach rechts>] [ZH_MODELL_ENDE=<Bild>] [ZH_MODELL_AUSBAU=1] ab Bild 150: Tor 1 geht auf, Kraftwerk ausgebaut
+# [ZH_MODELL_NURHEIL=1] [ZH_MODELL_USA=1: AmericaSupplyCenter zum Vergleich] [ZH_MODELL_SCHNEE=1] [ZH_MODELL_NACHT=1] [ZH_MODELL_ZOOM=0.5] [ZH_MODELL_WINKEL=<Bogenmass>] [ZH_MODELL_ABSTAND=70] [ZH_MODELL_BLICKX=<Kamera nach rechts>] [ZH_MODELL_ENDE=<Bild>] [ZH_MODELL_AUSBAU=1] ab Bild 150: Tor 1 geht auf, Kraftwerk ausgebaut
 # [ZH_MODELL_BETRIEB=<Protokoll>] Zentrale, Kaserne, Waffenfabrik bauen ab Bild 60 je eine Einheit, dazu Reparatur und Heilung; Orte im Mass des Gebaeudes (+x = Ausfahrt)
+#   Flugplatz: baut vier Flugzeuge (Bild 60 bis etwa 2300), schickt sie bei ZH_MODELL_START (2400) los, sie kommen allein zurueck; Nachschub: Transporter sammeln an einem Lager 420 entfernt
 import sys
 repo = sys.argv[1]
 
@@ -22,6 +23,8 @@ ed(L, 'void GameLogic::update()\n{\n', r'''// TEST-ONLY Schau-Szene
 #include "GameLogic/Module/BodyModule.h"
 #include "GameLogic/Module/ProductionUpdate.h"
 #include "GameLogic/Module/AIUpdate.h"
+#include "GameLogic/Module/CreateModule.h"
+#include "GameLogic/Module/SupplyTruckAIUpdate.h"
 #include "Common/BuildAssistant.h"
 #include "GameClient/Drawable.h"
 #include "GameClient/View.h"
@@ -56,10 +59,11 @@ static void moUpdate()
 			const size_t k = l.find(','); const std::string name = l.substr(0, k); l = k == std::string::npos ? "" : l.substr(k + 1);
 			const ThingTemplate *t = TheThingFactory->findTemplate(name.c_str());
 			if (!t) { fprintf(stderr, "FEHLT %s\n", name.c_str()); continue; }
-			for (Int s = 0; s < (t->isKindOf(KINDOF_STRUCTURE) ? 4 : 3); ++s)
+			for (Int s = 0; s < (getenv("ZH_MODELL_NURHEIL") ? 1 : t->isKindOf(KINDOF_STRUCTURE) ? 4 : 3); ++s)
 			{
 				Object *o = TheThingFactory->newObject(t, a->getDefaultTeam());
 				Coord3D p; p.set(mitte.x + (s - 1.5f) * d, mitte.y - zeile * d, 0); p.z = TheTerrainLogic->getGroundHeight(p.x, p.y); o->setPosition(&p); o->setOrientation(o->getTemplate()->getPlacementViewAngle());
+				if (s != 3) for (BehaviorModule **m = o->getBehaviorModules(); *m; ++m) if (CreateModuleInterface *c = (*m)->getCreate()) c->onBuildComplete();	// sonst kennt der Spieler das Lager nicht
 				BodyModuleInterface *k2 = o->getBodyModule();
 				if (s == 1 || s == 2)
 				{
@@ -82,7 +86,7 @@ static void moUpdate()
 	{
 		static FILE *f = fopen(lp, "w"); static ObjectID haus[3] = {}, gast[2] = {};
 		static const char *hn[] = { "Zentrale", "Kaserne", "Waffenfabrik" }, *en[] = { "Bulldozer", "Cyborg", "Vanguard" };
-		auto tt = [](const char *n) { return TheThingFactory->findTemplate((std::string("JudgementMercer") + n).c_str()); };
+		auto tt = [](const char *n) { if (getenv("ZH_MODELL_USA")) { if (!strcmp(n, "Nachschub")) return TheThingFactory->findTemplate("AmericaSupplyCenter"); if (!strcmp(n, "Transporter")) return TheThingFactory->findTemplate("AmericaVehicleChinook"); } return TheThingFactory->findTemplate((std::string("JudgementMercer") + n).c_str()); };
 		if (b == 60)
 		{
 			a->getMoney()->deposit(100000); a->setCanBuildUnits(TRUE); a->setCanBuildBase(TRUE);
@@ -104,6 +108,29 @@ static void moUpdate()
 			const Real w = h->getOrientation(), dx = o->getPosition()->x - h->getPosition()->x, dy = o->getPosition()->y - h->getPosition()->y;	// Ort im Mass des Gebaeudes
 			fprintf(f, "%u %s%s %.0f %.0f hoch %.1f Leben %.0f drin %d Tor %d%d%d\n", b, g ? "Gast " : "neu ", o->getTemplate()->getName().str(), dx * cos(w) + dy * sin(w), dy * cos(w) - dx * sin(w), o->getHeightAboveTerrain(), o->getBodyModule()->getHealth(), o->getContainedBy() ? 1 : 0,
 				(Int)h->getDrawable()->getModelConditionFlags().test(MODELCONDITION_DOOR_1_OPENING), (Int)h->getDrawable()->getModelConditionFlags().test(MODELCONDITION_DOOR_1_WAITING_OPEN), (Int)h->getDrawable()->getModelConditionFlags().test(MODELCONDITION_DOOR_1_CLOSING));
+		}
+		static ObjectID platz = INVALID_ID, lager = INVALID_ID; static UnsignedInt geldVorher = 0;
+		if (b == 60)
+		{
+			for (Object *o = TheGameLogic->getFirstObject(); o; o = o->getNextObject()) if (o->getBodyModule() && o->getBodyModule()->getHealth() == o->getBodyModule()->getMaxHealth() && !o->testStatus(OBJECT_STATUS_UNDER_CONSTRUCTION)) { if (o->getTemplate() == tt("Flugplatz")) platz = o->getID(); if (o->getTemplate() == tt("Nachschub")) lager = o->getID(); }
+			if (platz != INVALID_ID) { Object *o = TheThingFactory->newObject(tt("Strategiezentrum"), a->getDefaultTeam()); Coord3D p = mitte; p.x += 900; p.y += 1000; p.z = TheTerrainLogic->getGroundHeight(p.x, p.y); o->setPosition(&p); }	// der Bomber braucht es
+			if (Object *h = TheGameLogic->findObjectByID(platz)) { ProductionUpdateInterface *pu = h->getProductionUpdateInterface(); for (const char *n : { "Raptor", "Abfangjaeger", "Bomber", "Raptor" }) fprintf(f, "%u Flugplatz Auftrag %s %d\n", b, n, (Int)pu->queueCreateUnit(tt(n), pu->requestUniqueUnitID())); }
+			if (Object *h = TheGameLogic->findObjectByID(lager)) if (const ThingTemplate *t = TheThingFactory->findTemplate("SupplyWarehouse"))
+			{
+				Object *o = TheThingFactory->newObject(t, ThePlayerList->getNeutralPlayer()->getDefaultTeam()); Coord3D q = *h->getPosition(); const Real w = h->getOrientation(); q.x += 420 * cos(w); q.y += 420 * sin(w); q.z = TheTerrainLogic->getGroundHeight(q.x, q.y); o->setPosition(&q);
+				ProductionUpdateInterface *pu = h->getProductionUpdateInterface(); fprintf(f, "%u Nachschub Auftrag %d\n", b, (Int)pu->queueCreateUnit(tt("Transporter"), pu->requestUniqueUnitID()));
+			}
+			geldVorher = a->getMoney()->countMoney();
+		}
+		const Bool los = b == (UnsignedInt)zahl("ZH_MODELL_START", 2400);
+		if (b > 60 && (los || b % 15 == 0)) for (Object *o = TheGameLogic->getFirstObject(); o; o = o->getNextObject())
+		{
+			const Bool jet = o->getTemplate() == tt("Raptor") || o->getTemplate() == tt("Abfangjaeger") || o->getTemplate() == tt("Bomber"), sammler = o->getTemplate() == tt("Transporter");
+			Object *h = TheGameLogic->findObjectByID(jet ? platz : sammler ? lager : INVALID_ID); if (!h) continue;
+			const Real w = h->getOrientation(), dx = o->getPosition()->x - h->getPosition()->x, dy = o->getPosition()->y - h->getPosition()->y;
+			if (los && jet) { Coord3D q = *h->getPosition(); q.x += 500 * cos(w); q.y += 500 * sin(w); o->getAIUpdateInterface()->aiMoveToPosition(&q, CMD_FROM_PLAYER); }
+			Int tore = 0; for (Int i = 0; i < 4; ++i) { const auto &m = h->getDrawable()->getModelConditionFlags(); const Int z = i * (MODELCONDITION_DOOR_2_OPENING - MODELCONDITION_DOOR_1_OPENING); tore = tore * 10 + (m.test((ModelConditionFlagType)(MODELCONDITION_DOOR_1_OPENING + z)) ? 1 : m.test((ModelConditionFlagType)(MODELCONDITION_DOOR_1_WAITING_OPEN + z)) ? 2 : m.test((ModelConditionFlagType)(MODELCONDITION_DOOR_1_CLOSING + z)) ? 3 : 0); }
+			fprintf(f, "%u %s#%d %.0f %.0f hoch %.1f Tore %04d Geld %d Kisten %d\n", b, o->getTemplate()->getName().str() + 15, (Int)o->getID(), dx * cos(w) + dy * sin(w), dy * cos(w) - dx * sin(w), o->getHeightAboveTerrain(), tore, (Int)a->getMoney()->countMoney() - (Int)geldVorher, o->getAIUpdateInterface()->getSupplyTruckAIInterface() ? (Int)o->getAIUpdateInterface()->getSupplyTruckAIInterface()->getNumberBoxes() : -1);
 		}
 		fflush(f);
 	}
