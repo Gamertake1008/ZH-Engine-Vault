@@ -108,6 +108,12 @@ Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird erse
 - **Falle:** Bodenhöhen für ein großes Bild nicht jedes Mal neu abfragen. Gemerkt kostet der Scan 0,14 statt 2,7 ms je Bild.
 - **Geprüft** mit `virus-szene-apply.py`, Art scan. Nach dem Laden kommt eine Einheit 1 Bild früher aus der Kaserne: bekannte Reihenfolge der Update-Schlange, auf `haupt/beitritt` gelöst.
 
+### Störung, Haftangriff und Schild-Laden (fertig, Einheiten fehlen)
+- **Ionen-Raptor:** Waffe mit `JamTime` (so lange schießt getroffene gegnerische Artillerie nicht) und `JamMinRange`. **Artillerie** = Bodenfahrzeug mit einer Bodenwaffe ab dieser Reichweite; mit 290 sind das SCUD-Werfer, Raketenbuggy, Inferno, Atomkanone und Tomahawk, nicht Panzer und Vierling. Sie behalten Ziel und Befehl, fahren und zielen weiter und feuern danach sofort. Nachladen läuft währenddessen weiter. Zeichen: der blinkende Blitz über dem Fahrzeug.
+- **EMP-Zecke:** Waffe mit `LatchObject` (Objekt mit `StickyBombUpdate`, `LifetimeUpdate` und einer Waffe für die Explosion) und `LatchTime`. Trifft sie ein gegnerisches Bodenfahrzeug, verschwindet die Zecke, das Fahrzeug ist so lange gelähmt (der Schild bricht dabei zusammen), dann explodiert sie. Die Uhr über dem Fahrzeug zählt mit. Keine Gebäude, keine Flugzeuge, keine zweite Zecke auf ein schon gelähmtes Fahrzeug.
+- **Naniten-Drohne:** `AutoHealBehavior` mit `Radius` und `ShieldCharge` (Anteil des vollen Schildes je Schub). Wirkt auch bei Verbündeten und unter Beschuss. Mehrere Drohnen addieren sich nicht. Bei Stromausfall und EMP lädt sie nichts.
+- **Geprüft** mit `Werkzeuge/stoer-szene-apply.py` und `naniten-szene-apply.py` (Testdaten: `stoer-testdaten.py`): zwei Läufe gleich, Speichern und Laden mittendrin.
+
 ### Schild-Fähigkeiten (fertig)
 - `ResearchEffect` in einer Science wirkt jetzt auch bei normalen Generalspunkten: `SHIELD` (Schildleben) und `SHIELD_RECHARGE` (Tempo). Beim Kauf wird der Schild nicht geschenkt voll, er lädt den Zuwachs nach.
 - **Geprüft** mit `Werkzeuge/schildkraft-szene-apply.py` (Kauf, Besitzerwechsel, Stromausfall, Speichern und Laden bitgleich).
@@ -144,7 +150,7 @@ Hat eigene Schildpunkte, bricht bei Dauerbeschuss und lädt sich wieder auf; ohn
 
 ## Offen
 - Preise oben mit „offen“, Leben, Schaden, Bauzeiten, Stromverbrauch; Wartezeit und Tempo beim Aufladen der Schilde.
-- Von mir gewählte Werte, vom Nutzer zu bestätigen: Virus Radius 100 und 5 min; System-Scan Radius 300, 20 s, 2 min; Ghost 30 s Aufladen; alle Fähigkeiten je 1 Generalspunkt.
+- Von mir gewählte Werte, vom Nutzer zu bestätigen: Virus Radius 100 und 5 min; System-Scan Radius 300, 20 s, 2 min; Ghost 30 s Aufladen; alle Fähigkeiten je 1 Generalspunkt. Störung 8 s, Artillerie ab Reichweite 290; Schaden der Zecke; Schild-Laden der Drohne je Sekunde (bisher nur Testwerte: 150 und 10 %).
 - Knopfbilder für Aegis-Kuppel, Virus, Scan und die Schild-Fähigkeiten.
 - Aegis-Kuppel: Radius 150 und Abstand 100 zur gegnerischen Zentrale bestätigen; rote Kreise um die Sperrzonen beim Zielen (bisher nur der Verbots-Mauszeiger).
 - Schildkuppel-Gebäude: Verhalten mit dem Nutzer bestätigen (Vorschlag unter „Schildkuppel-Gebäude“).
