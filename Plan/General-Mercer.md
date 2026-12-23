@@ -228,20 +228,22 @@ Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird erse
 - **Auswahl:** `PlayerTemplateStore::getDisplayOrder()` ordnet nur die Anzeige; die Nummern der Generäle bleiben, sonst passen Einstellungen und Online-Spiel nicht mehr.
 - **Prüfen:** `ZH_MODELL_FARBEN=<RRGGBB>[,…]` gibt jeder Reihe der Prüfszene eine Farbe, `ZH_MODELL_SCHILD=1` kauft den Schild.
 
-## Zweite Waffenfabrik (Vorschläge, noch nicht entschieden)
-Wunsch des Nutzers (2026-12-23): eine zweite Fabrik voller neuer Panzer. Nichts bauen, bevor er ausgesucht hat. Platz für 12.
-- **Goliath** 2400 $: Belagerungspanzer, doppelte Schienenkanone, stark gegen Gebäude, langsam
-- **Bastion** 1800 $: breite Schildwand, schützt Verbündete dahinter
-- **Blackout** 1600 $: EMP-Kanone, lähmt Fahrzeuge kurz
-- **Schwarm** 2000 $: Träger mit vier Kampfdrohnen
-- **Viper** 1000 $: schneller Schwebe-Jagdpanzer, dünn gepanzert
-- **Tesla** 1400 $: Blitz springt auf bis zu 4 Ziele über
-- **Hagel** 1700 $: Raketensalve auf eine Fläche, lange Ladezeit
-- **Säure** 1300 $: Naniten zerfressen Fahrzeuge nach und nach
-- **Magnet** 1500 $: bremst gegnerische Fahrzeuge in der Nähe
-- **Nebel** 1800 $: tarnt Verbündete um sich, solange er steht
-- **Träger** 1200 $: 8 Cyborgs, die herausschießen
-- **Sonne** 2600 $: Dauerlaser, wird am selben Ziel immer stärker
+## Zweite Waffenfabrik (in Planung mit dem Nutzer)
+Wunsch (2026-12-23): eine zweite Fabrik voller neuer Panzer, Platz für 12. Nichts bauen, bevor die Liste steht.
+**Vom Nutzer gewünscht:**
+- **Träger**: 8 Cyborgs, die herausschießen (Vorschlag 1200 $)
+- **Sonne** als schwere Artillerie, Freischaltung auf Rang 3
+- **Schwerer Panzer** auf jeden Fall: extrem teuer, muss fair bleiben
+- **Schwere Flugabwehr**
+- **Säure**: Nutzer fragt „wie in RA3?“, Wirkung noch offen
+
+**Vorschläge dazu, noch nicht bestätigt:**
+- Goliath als schwerer Panzer: 5000 $, höchstens 2 zugleich, ab Strategiezentrum, langsam, Schild nur vorn, schießt nicht auf Flugzeuge
+- Sonne: 3500 $, große Mindestreichweite, muss sich aufstellen, Strahl kündigt sich an, kostet 1 Generalspunkt
+- Säure weicht Panzerung auf (mehr Schaden durch alle), statt nur selbst Schaden zu machen
+- Flugabwehr: Zenit (Flächen-Flak), Gewitter (Kettenblitz) oder Netz (holt Jets aus der Luft)
+
+**Weitere Ideen, noch nicht entschieden:** Bastion (Schildwand für Verbündete, 1800 $), Blackout (EMP, 1600 $), Schwarm (vier Kampfdrohnen, 2000 $), Viper (schneller Jagdpanzer, 1000 $), Tesla (Kettenblitz, 1400 $), Hagel (Raketensalve, 1700 $), Magnet (bremst Gegner, 1500 $), Nebel (tarnt Verbündete im Stand, 1800 $).
 
 ## Reihenfolge
 1. **Technik** (siehe oben): alles Festgelegte ist gebaut, außer der Landekapsel des Abwurfs.
