@@ -152,7 +152,7 @@ Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird erse
 - **Geprüft** mit `kuppel-szene-apply.py` und `ZH_KUPPEL_OFFEN=1` (Art `offen`, `waffen`, Atomrakete, SCUD-Sturm, Partikelstrahl, Bombenteppich).
 - **Fremder Fehler, offen:** Panzer, die beim Speichern kämpfen, fahren nach dem Laden etwas anders weiter, auch ganz ohne Kuppel.
 
-### Eigene Modelle (alle 12 Gebäude fertig; 16 Einheiten offen)
+### Eigene Modelle (alle 12 Gebäude und 8 Fahrzeuge fertig; 8 Einheiten offen)
 ![[Mercer-Schildkuppel.png]]
 ![[Mercer-Zentrale-Kraftwerk.jpg]]
 ![[Mercer-Kaserne-Fabrik.jpg]]
@@ -190,16 +190,31 @@ Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird erse
 
 ![[Mercer-Knopfbilder.jpg]]
 
+### Fahrzeuge (8 Stück mit eigenem Modell)
+- **Fertig:** Vanguard (JGMVAN), Phantom (JGMPHT), Laser-Fahrzeug (JGMLAS mit Aufbau JGMLAT), Naniten-Drohne (JGMNAN), Artillerie (JGMART), Atlas (JGMATL), Super-Mech (JGMSUP), Bulldozer (JGMDOZ), je heil, beschädigt (D) und Wrack (E).
+- **Vorgabe des Nutzers (2026-12-23):** keine einfachen Klötze („sieht aus wie Lego“), sondern echte, sehr feine Teile und sichtbar größer als die Originale. **Der dunkle Lack bleibt so, nicht aufhellen.** Lila nur sparsam, Hausfarbe als Akzent.
+- **Maßstab:** 11 Bauweiten sind 1 m, `MASS` 0,45 (`fahrwerk.py`). Vanguard 40 lang (Crusader 29). Atlas 0,42 und Super-Mech 0,41, damit sie durch das Tor der Waffenfabrik passen; dafür ist deren Halle jetzt höher (Tor 36 breit, 27 hoch).
+- **Aufbau eines Modells:** große Formen (`fahrwerk.py`) werfen den Schatten; feine Teile (Schrauben, Gitter, Griffe, Räder, Leitungen) kommen aus `detail.py` in Netze namens `DETAIL…`. **Die Engine lässt `DETAIL…` beim Schatten aus** (`W3DVolumetricShadow.cpp`). Fugen und kleine Schrauben zeichnet `feinheit.py`, sie werden nur in die Textur gebacken.
+- **Grenzen je Netz:** höchstens 21.845 Dreiecke (Zähler mit 16 Bit), mehr stürzt beim Laden ab; der Baukasten teilt bei 20.000. Netze mit Schatten höchstens 8.000 Ecken.
+- **Gemessen:** 60.000 bis 150.000 Dreiecke je Fahrzeug sind in Ordnung. 40 Vanguards (je 150.000) im Bild kosten 0,2 ms je Bild mehr als 40 Crusader.
+- **Läufer** (`laeufer.py`): Die Beine werden berechnet, der Fuß steht am Boden still. `SCHRITT` in `mercer_general.py` ist die Strecke eines Schrittzyklus im Spiel; ändert sich der Maßstab, muss sie mit. Anhalten: Schritt zu Ende, dann Ruhehaltung (zweite Bewegungsdatei `…H.W3D`).
+- **Falle beim Backen:** `use_clear=True` mit `margin=0` überschreibt in Blender das ganze Bild, feine Teile werden schwarz.
+- **Knopfbilder** zeigen dieselben Modelle (`knopfbilder.py`), Bauzeit je Modell und Zustand 1 bis 4 Minuten.
+
+- **Geprüft im Spiel:** alle drei Zustände, Wracks, Nacht, Ausfahrt von Atlas und Super-Mech durchs Tor, Reparatur, Artillerie aufbauen, schießen, einpacken, wegfahren; 10 Prüf-Replays unverändert, 140 Knöpfe ohne Fehler.
+
+![[Mercer-Fahrzeuge.jpg]]
+
 ### Übrige Technik
 - **Prüfläufe:** Gleiche Läufe weichen ab, wenn das Spiel beim Start eine andere Detailstufe wählt (506 oder 607 Objekte). Erst den Startzustand vergleichen, dann den Rest.
 - **Schon in der Engine:** Lähmung (`EMPUpdate`, `SubdualDamageHelper`), Laser gegen Raketen (`PointDefenseLaserUpdate`), Tarnung, Grenze je Einheit (`MaxSimultaneousOfType`).
 - Neue exe und neue Daten, alte Replays passen danach nicht mehr.
 
-### Der General in den Daten (fertig, vorläufige Modelle)
+### Der General in den Daten (fertig, 8 Einheiten mit geliehenem Modell)
 - **`GameData/Judgement/mercer_general.py`** erzeugt beim Datenbau alles aus den Original-Daten der USA: `FactionAmericaMercerGeneral` (Seite `AmericaMercerGeneral`), 12 Gebäude, 16 Einheiten, Waffen, Rüstungen, Knöpfe, Rangfenster, Ansagen, Verstärkungsfeld. Preise, Leben, Bauzeiten und Voraussetzungen stehen oben in Tabellen. Texte: `Texte/MercerGeneral.txt`. Das Spiel übergeht fehlende Namen stumm, darum bricht der Datenbau bei einem unbekannten Namen oder fehlenden Text ab.
 - **Computergegner bekommen ihn nicht** (`ComputerCanPlay = No` im PlayerTemplate): fehlt in ihrer Liste, kommt nicht zufällig. Beim Bau des Computergegners die Zeile entfernen.
 - **Wappen** für Ladebildschirm und Auswahl: `scripts/models/mercer/wappen.py`, bis es ein Porträt gibt.
-- **Geliehene Modelle:** Atlas und Super-Mech sind vergrößerte Paladine, die Zecke eine kleine Wachdrohne. Der Exosuit-Abwurf kommt vorerst mit Fallschirmen.
+- **Geliehene Modelle:** Cyborg, Titan, Ghost, Raptor, Abfangjäger, Bomber, Transporter und die Zecke (kleine Wachdrohne). Der Exosuit-Abwurf kommt vorerst mit Fallschirmen.
 - **Laser-Fahrzeug:** Infanterie beschießt das Fahrzeug selbst, Flugzeuge der Aufbau. Ein Aufbau, der beides macht, traf am Boden nichts.
 - **Falle:** Das KI-Modul muss vor der Zeile `Locomotor` stehen, sonst bricht das Spiel beim Start ab.
 - **Geprüft** mit `Werkzeuge/general-szene-apply.py`: Start über das Menü, Ladebildschirm, Leisten, alles baubar, Schildkauf, alle Fähigkeiten, Schaden jeder Waffe gegen vier Zielarten; 10 Prüf-Replays unverändert.
@@ -210,14 +225,14 @@ Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird erse
 
 ## Reihenfolge
 1. **Technik** (siehe oben): alles Festgelegte ist gebaut, außer der Landekapsel des Abwurfs.
-2. Eigene Modelle und Knopfbilder (alle 12 Gebäude fertig, 16 Einheiten offen), dann Stimmen.
+2. Eigene Modelle und Knopfbilder (12 Gebäude und 8 Fahrzeuge fertig, 8 Einheiten offen), dann Stimmen.
 3. Zuletzt der Computergegner.
 4. Verteilt wird **erst, wenn alles komplett ist**.
 
 ## Offen
 - Preise oben mit „offen“, Leben, Schaden, Bauzeiten, Stromverbrauch; Wartezeit und Tempo beim Aufladen der Schilde.
 - Von mir gewählte Werte bleiben vorerst, balanciert wird später (Nutzer 2026-12-23): Virus Radius 100 und 5 min; System-Scan Radius 300, 20 s, 2 min; Ghost 30 s Aufladen; alle Fähigkeiten je 1 Generalspunkt. Störung 8 s, Artillerie ab Reichweite 290; Schaden der Zecke; Schild-Laden der Drohne je Sekunde (bisher nur Testwerte: 150 und 10 %).
-- Knopfbilder für Exosuit-Abwurf und Super-Mech, zusammen mit deren Modellen.
+- Bilder für Exosuit-Abwurf und die Rangfähigkeit Super-Mech.
 - Aegis-Kuppel: Radius 150 und Abstand 100 zur gegnerischen Zentrale bleiben vorerst; rote Kreise um die Sperrzonen beim Zielen (bisher nur der Verbots-Mauszeiger).
 - Rang 3 bekommt eine zweite Fähigkeit (Nutzer: „machen wir danach“).
 - Name des Super-Mechs.

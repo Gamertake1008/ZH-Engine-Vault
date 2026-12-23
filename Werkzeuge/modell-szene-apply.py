@@ -3,11 +3,12 @@
 # Start: ZH_FAHR_KARTE=<Karte> ZH_MODELLE=<Objekt>[,<Objekt>...] generalszh.exe -mute -win -captureFrames 150,... -captureDir <Ordner>
 # Je Objekt eine Reihe nebeneinander: heil, beschaedigt (50 %), fast zerstoert (15 %), Baustelle bei 55 % (nur Gebaeude); fuer den ersten USA-Spieler.
 # [ZH_MODELL_NURHEIL=1] [ZH_MODELL_USA=1: AmericaSupplyCenter zum Vergleich] [ZH_MODELL_SCHNEE=1] [ZH_MODELL_NACHT=1] [ZH_MODELL_ZOOM=0.5] [ZH_MODELL_WINKEL=<Bogenmass>] [ZH_MODELL_ABSTAND=70] [ZH_MODELL_BLICKX=<Kamera nach rechts>] [ZH_MODELL_ENDE=<Bild>] [ZH_MODELL_AUSBAU=1] ab Bild 150: Tor 1 geht auf, Kraftwerk ausgebaut
-# [ZH_MODELL_BETRIEB=<Protokoll>] Zentrale, Kaserne, Waffenfabrik bauen ab Bild 60 je eine Einheit, dazu Reparatur und Heilung; Orte im Mass des Gebaeudes (+x = Ausfahrt)
+# [ZH_MODELL_BETRIEB=<Protokoll>] Zentrale, Kaserne, Waffenfabrik bauen ab Bild 60 je eine Einheit, dazu Reparatur und Heilung; Orte im Mass des Gebaeudes (+x = Ausfahrt); [ZH_MODELL_BAU=Atlas] was die Waffenfabrik baut (Atlas und SuperMech brauchen ein Strategiezentrum in ZH_MODELLE)
 #   Flugplatz: baut vier Flugzeuge (Bild 60 bis etwa 2300), schickt sie bei ZH_MODELL_START (2400) los, sie kommen allein zurueck; Nachschub: Transporter sammeln an einem Lager 420 entfernt
 # [ZH_MODELL_PLAN=1] Strategiezentrum: drei heile nebeneinander, ab Bild 60 je ein Schlachtplan (Bombardement, Stellung halten, Suchen); ZH_MODELL_WECHSEL=<Bild>: danach packt jedes ein und nimmt den naechsten
 # [ZH_MODELL_FEIND=<Objekt>:<Abstand>[,...]] je Reihe ein Feind vor jedem fertigen Gebaeude (Richtung +x des Gebaeudes); Protokoll in ZH_MODELL_BETRIEB: Leben und Turmwinkel
 # [ZH_MODELL_KUPPEL=<Bild>] jeder Kuppelgenerator ruft dann eine Kuppel 260 vor sich (45 s = 1350 Bilder); [ZH_MODELL_ABRISS=<Bild>] zerstoert alles Aufgestellte
+# [ZH_MODELL_DREH=<Bogenmass>] Ausrichtung aller Objekte; [ZH_MODELL_FAHR=<Bild>:<Strecke>[,...]] Fahrzeuge fahren ab diesem Bild so weit geradeaus (minus: wenden)
 import sys
 repo = sys.argv[1]
 
@@ -70,7 +71,7 @@ static void moUpdate()
 			for (Int s = 0; s < (getenv("ZH_MODELL_NURHEIL") ? 1 : getenv("ZH_MODELL_PLAN") ? 3 : t->isKindOf(KINDOF_STRUCTURE) ? 4 : 3); ++s)
 			{
 				Object *o = TheThingFactory->newObject(t, a->getDefaultTeam());
-				Coord3D p; p.set(mitte.x + (s - 1.5f) * d, mitte.y - zeile * d, 0); p.z = TheTerrainLogic->getGroundHeight(p.x, p.y); o->setPosition(&p); o->setOrientation(o->getTemplate()->getPlacementViewAngle());
+				Coord3D p; p.set(mitte.x + (s - 1.5f) * d, mitte.y - zeile * d, 0); p.z = TheTerrainLogic->getGroundHeight(p.x, p.y); o->setPosition(&p); o->setOrientation(zahl("ZH_MODELL_DREH", o->getTemplate()->getPlacementViewAngle()));
 				if (s != 3) for (BehaviorModule **m = o->getBehaviorModules(); *m; ++m) if (CreateModuleInterface *c = (*m)->getCreate()) c->onBuildComplete();	// sonst kennt der Spieler das Lager nicht
 				BodyModuleInterface *k2 = o->getBodyModule();
 				if (s != 3) eigene.push_back(o->getID());
@@ -107,6 +108,14 @@ static void moUpdate()
 				static const UnsignedInt wahl[] = { OPTION_ONE, OPTION_TWO, OPTION_THREE };
 				u->initiateIntentToDoSpecialPower(TheSpecialPowerStore->findSpecialPowerTemplate("SpecialAbilityChangeBattlePlans"), nullptr, o->getPosition(), nullptr, wahl[(i + (b == 60 ? 0 : 1)) % 3]);
 			}
+	if (const char *fa = getenv("ZH_MODELL_FAHR"))
+		for (std::string e = fa; !e.empty(); e = e.find(',') == std::string::npos ? "" : e.substr(e.find(',') + 1))
+			if (b == (UnsignedInt)atof(e.c_str()))
+				for (size_t i = 0; i < eigene.size(); ++i) if (Object *o = TheGameLogic->findObjectByID(eigene[i])) if (AIUpdateInterface *ai = o->getAIUpdateInterface())
+				{
+					const Real weit = (Real)atof(e.substr(e.find(':') + 1).c_str()), w = o->getOrientation();
+					Coord3D q = *o->getPosition(); q.x += weit * cos(w); q.y += weit * sin(w); q.z = TheTerrainLogic->getGroundHeight(q.x, q.y); ai->aiMoveToPosition(&q, CMD_FROM_PLAYER);
+				}
 	if (b == (UnsignedInt)zahl("ZH_MODELL_KUPPEL", 0) || b == (UnsignedInt)zahl("ZH_MODELL_ABRISS", 0))
 		for (size_t i = 0; i < eigene.size(); ++i) if (Object *o = TheGameLogic->findObjectByID(eigene[i]))
 		{
@@ -118,11 +127,11 @@ static void moUpdate()
 	static const char *lp = getenv("ZH_MODELL_BETRIEB"); if (lp)
 	{
 		static FILE *f = fopen(lp, "w"); static ObjectID haus[3] = {}, gast[2] = {};
-		static const char *hn[] = { "Zentrale", "Kaserne", "Waffenfabrik" }, *en[] = { "Bulldozer", "Cyborg", "Vanguard" };
+		static const char *hn[] = { "Zentrale", "Kaserne", "Waffenfabrik" }, *en[] = { "Bulldozer", "Cyborg", getenv("ZH_MODELL_BAU") ? getenv("ZH_MODELL_BAU") : "Vanguard" };
 		auto tt = [](const char *n) { if (getenv("ZH_MODELL_USA")) { if (!strcmp(n, "Nachschub")) return TheThingFactory->findTemplate("AmericaSupplyCenter"); if (!strcmp(n, "Transporter")) return TheThingFactory->findTemplate("AmericaVehicleChinook"); } return TheThingFactory->findTemplate((std::string("JudgementMercer") + n).c_str()); };
 		if (b == 60)
 		{
-			a->getMoney()->deposit(100000); a->setCanBuildUnits(TRUE); a->setCanBuildBase(TRUE);
+			a->getMoney()->deposit(100000); a->setCanBuildUnits(TRUE); a->setCanBuildBase(TRUE); a->grantScience(TheScienceStore->getScienceFromInternalName("SCIENCE_JudgementSuperMech"));
 			for (Int i = 0; i < 3; ++i) for (Object *o = TheGameLogic->getFirstObject(); o; o = o->getNextObject())
 				if (o->getTemplate() == tt(hn[i]) && o->getBodyModule()->getHealth() == o->getBodyModule()->getMaxHealth() && !o->testStatus(OBJECT_STATUS_UNDER_CONSTRUCTION)) haus[i] = o->getID();
 			for (Int i = 0; i < 3; ++i) if (Object *o = TheGameLogic->findObjectByID(haus[i])) { ProductionUpdateInterface *pu = o->getProductionUpdateInterface(); fprintf(f, "%u %s Auftrag %s kann %d, moeglich %d, Spieler %d: %d\n", b, hn[i], en[i], (Int)TheBuildAssistant->canMakeUnit(o, tt(en[i])), (Int)TheBuildAssistant->isPossibleToMakeUnit(o, tt(en[i])), (Int)a->canBuild(tt(en[i])), pu ? (Int)pu->queueCreateUnit(tt(en[i]), pu->requestUniqueUnitID()) : -1); }
