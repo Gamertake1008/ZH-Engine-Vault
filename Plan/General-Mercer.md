@@ -43,7 +43,7 @@ Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird erse
 ## Gebäude (Besonderheiten)
 - **Railgun-Turm:** gegen Panzer, durchschlägt.
 - **Phalanx-Turm:** gegen Flugzeuge **und bewusst auch gegen Infanterie**.
-- **Schildkuppel-Gebäude:** schützt alles darunter, braucht sehr viel Strom.
+- **Schildkuppel-Gebäude:** schützt alles darunter, braucht sehr viel Strom. Verhalten unter „Schildkuppel-Gebäude“ in der Technik.
 - **Serverfarm:** macht Geld aus überschüssigem Strom.
 - Fusionsreaktoren als Kraftwerke, Superwaffen-Gebäude.
 
@@ -53,7 +53,7 @@ Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird erse
 - Gegner können von außen nichts tun außer abwarten und kommen nicht hinein. Wer beim Erscheinen schon drin steht, bleibt drin und kämpft normal.
 - **Eine gegnerische Superwaffe wird abgefangen, die Kuppel zerbricht dabei.**
 - **Nur auf aufgedecktem Gebiet auslösbar** (Nutzer 2026-12-22).
-- **Sperrzone nur um gegnerische Kommandozentralen**; die von Verbündeten zählen nicht, andere Gebäude auch nicht (Nutzer 2026-12-22). Gebaut mit 100 Abstand zwischen Hülle und Zentrale, vom Nutzer noch nicht bestätigt.
+- **Sperrzone nur um gegnerische Kommandozentralen**; die von Verbündeten zählen nicht, andere Gebäude auch nicht (Nutzer 2026-12-22). Gebaut mit 100 Abstand zwischen Hülle und Zentrale.
 
 ## Generalspunkte
 | Rang | Fähigkeit |
@@ -116,7 +116,7 @@ Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird erse
 - **Geprüft** mit `Werkzeuge/stoer-szene-apply.py` und `naniten-szene-apply.py` (Testdaten: `stoer-testdaten.py`): zwei Läufe gleich, Speichern und Laden mittendrin.
 
 ### Überrollen, Minen, Wasser (fertig, Einheiten fehlen)
-- **Cyborg-Trooper:** `Behavior = SquishCollide` mit `OnlyTracksCrush = Yes`. **Leichte Fahrzeuge** = alles auf Rädern (Humvee, Technical, Buggy, Laster): Sie fahren um ihn herum und verlieren dabei kaum Zeit. Ketten (jeder Panzer, Bulldozer von China) und der Overlord überrollen ihn.
+- **Cyborg-Trooper:** `Behavior = SquishCollide` mit `OnlyTracksCrush = Yes`. **Leichte Fahrzeuge** = alles auf Rädern (Humvee, Technical, Buggy, Laster, auch Avenger, SCUD-Werfer und USA-Bulldozer; Nutzer 2026-12-23 bestätigt): Sie fahren um ihn herum und verlieren dabei kaum Zeit. Ketten (jeder Panzer, Bulldozer von China) und der Overlord überrollen ihn.
 - **Phantom-Schwebepanzer:** `ImmuneToMines = Yes` direkt im Objekt, dazu ein Antrieb wie `BasicAmphibiousLocomotor` (`Surfaces = GROUND WATER`, `Appearance = HOVER`). Damit fährt er übers Wasser, an Klippen hält er. **Falle:** Ohne `ImmuneToMines` bleibt er im Flachen heil, am Hang trifft ihn das Minenfeld aber voll.
 - **Geprüft** mit `Werkzeuge/fahrt-szene-apply.py`: zwei Läufe gleich; Hang auf 3 Karten, Wasser auf Silent River und Eastern Everglades.
 - **Nur Daten, keine Technik nötig:** Immunität gegen Gift und Strahlung, Schutz des Titans vor Scharfschützen (Rüstung), Selbstheilung (`AutoHealBehavior`), Zertreten von Fahrzeugen (`CrusherLevel = 3`).
@@ -141,7 +141,7 @@ Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird erse
 - **Geprüft** mit `Werkzeuge/kuppel-szene-apply.py` (Auslöser zusätzlich mit `kuppel-testgebaeude.py`): 21 Waffenarten ohne einen Treffer im Inneren, alle Superwaffen, Sperrzone, Speichern und Laden, gleiche Läufe bitgleich. Zeichnen kostet unter Dauerfeuer rund 0,3 ms je Bild.
 - **Falle:** Was für alle Waben gilt, einmal je Bild ausrechnen. Für jeden Treffer neu gerechnet kostete es 6 ms.
 
-### Schildkuppel-Gebäude (Vorschlag, vom Nutzer noch nicht bestätigt)
+### Schildkuppel-Gebäude (vom Nutzer bestätigt 2026-12-23, noch nicht gebaut)
 Hat eigene Schildpunkte, bricht bei Dauerbeschuss und lädt sich wieder auf; ohne genug Strom aus; Gegner können hineinlaufen; Superwaffen gehen hindurch und brechen sie.
 
 ### Übrige Technik
@@ -149,18 +149,23 @@ Hat eigene Schildpunkte, bricht bei Dauerbeschuss und lädt sich wieder auf; ohn
 - **Schon in der Engine:** Lähmung (`EMPUpdate`, `SubdualDamageHelper`), Laser gegen Raketen (`PointDefenseLaserUpdate`), Tarnung, Grenze je Einheit (`MaxSimultaneousOfType`).
 - Neue exe und neue Daten, alte Replays passen danach nicht mehr.
 
+### Probe-Version zum Selberspielen
+- **`Desktop\MercerProbe\Mercer-Probe starten.cmd`**: Im Gefecht die normale USA wählen, Gegner China oder GLA. Alle gebauten Fähigkeiten hängen dort an Modellen vorhandener Einheiten (obere Knopfreihe = Mercer). Nur zum Ausprobieren, nicht online, nicht verteilen.
+- **Erzeugt von** `Werkzeuge/mercer-probe.py` aus den Daten von `haupt/mercer`; nach Änderungen dort neu erzeugen und die exe mitkopieren. Aufladezeiten (60/45/30 s) und Bauzeiten sind darin absichtlich kurz, dazu alle Ränge und 9 Generalspunkte ab Beginn. Schaden des Raptors: 25 je Rakete, sonst ist die Artillerie tot statt gestört.
+- **Geprüft** mit `Werkzeuge/probe-szene-apply.py`: alle 8 Einheiten baubar, Schildkauf, Kuppel, Virus, Scan, Ghost, Zecke und Raptor wirken.
+- **Falle:** Fehlt eine Waffe oder ein Text in den Daten, sagt das Spiel nichts dazu (Einheit ohne Waffe, „MISSING“ in der Anzeige). Fähigkeiten mit `PublicTimer` brauchen einen Text `GUI:<Name der Fähigkeit>`.
+
 ## Reihenfolge
-1. **Technik** (siehe oben): alles Festgelegte ist gebaut, außer dem Exosuit-Abwurf (braucht Modell und Kapsel) und dem Schildkuppel-Gebäude (Verhalten noch nicht bestätigt). Der Nutzer hat nichts davon im Spiel gesehen und die Töne nicht gehört.
+1. **Technik** (siehe oben): alles Festgelegte ist gebaut, außer dem Exosuit-Abwurf (braucht Modell und Kapsel) und dem Schildkuppel-Gebäude. Der Nutzer hat nichts davon im Spiel gesehen und die Töne nicht gehört.
 2. Danach Einheiten, Gebäude (auch Schildkuppel und das Gebäude der Aegis-Kuppel), Luftwaffe, Knöpfe und Rangfenster (Reihenfolge noch nicht besprochen).
 3. Zuletzt der Computergegner.
 4. Verteilt wird **erst, wenn alles komplett ist**.
 
 ## Offen
 - Preise oben mit „offen“, Leben, Schaden, Bauzeiten, Stromverbrauch; Wartezeit und Tempo beim Aufladen der Schilde.
-- Von mir gewählte Werte, vom Nutzer zu bestätigen: Virus Radius 100 und 5 min; System-Scan Radius 300, 20 s, 2 min; Ghost 30 s Aufladen; alle Fähigkeiten je 1 Generalspunkt. Störung 8 s, Artillerie ab Reichweite 290; Schaden der Zecke; Schild-Laden der Drohne je Sekunde (bisher nur Testwerte: 150 und 10 %). „Leichte Fahrzeuge“ = alle auf Rädern (auch Avenger, SCUD-Werfer und USA-Bulldozer überrollen Cyborgs dann nicht).
+- Von mir gewählte Werte bleiben vorerst, balanciert wird später (Nutzer 2026-12-23): Virus Radius 100 und 5 min; System-Scan Radius 300, 20 s, 2 min; Ghost 30 s Aufladen; alle Fähigkeiten je 1 Generalspunkt. Störung 8 s, Artillerie ab Reichweite 290; Schaden der Zecke; Schild-Laden der Drohne je Sekunde (bisher nur Testwerte: 150 und 10 %).
 - Knopfbilder für Aegis-Kuppel, Virus, Scan und die Schild-Fähigkeiten.
-- Aegis-Kuppel: Radius 150 und Abstand 100 zur gegnerischen Zentrale bestätigen; rote Kreise um die Sperrzonen beim Zielen (bisher nur der Verbots-Mauszeiger).
-- Schildkuppel-Gebäude: Verhalten mit dem Nutzer bestätigen (Vorschlag unter „Schildkuppel-Gebäude“).
+- Aegis-Kuppel: Radius 150 und Abstand 100 zur gegnerischen Zentrale bleiben vorerst; rote Kreise um die Sperrzonen beim Zielen (bisher nur der Verbots-Mauszeiger).
 - Rang 3 bekommt eine zweite Fähigkeit (Nutzer: „machen wir danach“).
 - Name des Super-Mechs.
 - Engine-Zweig: `haupt/mercer` baut auf Build 72/73 (`kollege/gla-bauten` bae4c0287) auf; muss nach dessen Merge in `dx11` nachgezogen werden.
