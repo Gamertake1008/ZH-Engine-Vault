@@ -5,16 +5,21 @@ lokal:3 = eigenes Relay auf diesem PC, das 3 % der Pakete wegwirft; lokal:raum20
 lokal:warte80 = jedes Paket braucht 80 bis 120 ms und kann andere ueberholen, dazu 2 % Verlust;
 lokal:typ11 = nur das erste Paket mit dieser Raum-Nachricht (LANMessage::messageType: 3 Beitritt, 4 Zusage, 11 Spielstart, 15 Nachfrage). --direkt = Beitritt mit -joinLAN statt ueber die Lobby.
 online = ueber den Online-Knopf und die Online-Lobby, mit ws://127.0.0.1:8787/v1/lobby an einem Lobby-Server auf diesem PC (Launcher-Ordner lobby/).
+lokal:leitung1000 = jeder Spieler kann nur 1000 KB/s hochladen (20 ms Weg, Router puffert 200 ms, danach Verlust); lokal:doppelt30 = 30 % der Pakete kommen zweimal;
+lokal:aus10 = 15 s nach Beginn der Partie ist das Relay 10 s weg und hat danach alle Spieler vergessen.
+--toete 2:300 = Spieler 2 stuerzt nach Bild 300 ab, --toete 2:laden = waehrend er die Karte laedt (nur lokal); die anderen muessen zu Ende spielen.
+--karte <Ordner> = der Gastgeber spielt diese eigene Karte, die Mitspieler haben sie nicht und bekommen sie geschickt.
+--karte "twilight flame" = mitgelieferte Karte (8 Plaetze).
 --rueck = der Mitspieler verlaesst den Raum einmal und tritt noch einmal bei. --heim = nach der Partie zurueck in die Lobby und eine zweite spielen. Verteilbare Fassungen brauchen game.secret neben relay.secret."""
-import argparse, ctypes as C, ctypes.wintypes as W, hashlib, hmac, os, random, re, subprocess, sys, tempfile, threading, time
+import shutil, argparse, ctypes as C, ctypes.wintypes as W, hashlib, hmac, os, random, re, subprocess, sys, tempfile, threading, time
 from karte import karte
 A = argparse.ArgumentParser(); [A.add_argument(x) for x in 'exe spiel mod secret relay'.split()]; A.add_argument('bilder', type=int)
-A.add_argument('--spieler', type=int, default=2); A.add_argument('--alt', action='store_true'); A.add_argument('--direkt', action='store_true'); A.add_argument('--rueck', action='store_true'); A.add_argument('--heim', action='store_true'); A.add_argument('--foto', type=int, default=0, help='alle n Sekunden ein Bild jedes Fensters'); A.add_argument('--zeit', type=int, default=0); A.add_argument('--aus', default=tempfile.mkdtemp())
+A.add_argument('--spieler', type=int, default=2); A.add_argument('--alt', action='store_true'); A.add_argument('--direkt', action='store_true'); A.add_argument('--rueck', action='store_true'); A.add_argument('--heim', action='store_true'); A.add_argument('--foto', type=int, default=0, help='alle n Sekunden ein Bild jedes Fensters'); A.add_argument('--toete', default=''); A.add_argument('--karte', default=''); A.add_argument('--zeit', type=int, default=0); A.add_argument('--aus', default=tempfile.mkdtemp())
 a = A.parse_args(); os.makedirs(a.aus, exist_ok=True); key = bytes.fromhex(open(a.secret).read().strip())
 ziel = a.relay; online = ziel.startswith(('online', 'ws')); spielkey = os.path.join(os.path.dirname(a.secret), 'game.secret')
 if a.relay.startswith('lokal'):
     import asyncio, relay
-    m = re.fullmatch(r'lokal:?(raum|typ|warte)?([\d.]*)', a.relay); art, wert = m[1], float(m[2] or 0); ziel = '127.0.0.1:8098'; weg_typ = []
+    m = re.fullmatch(r'lokal:?(raum|typ|warte|leitung|doppelt|aus)?([\d.]*)', a.relay); art, wert = m[1], float(m[2] or 0); ziel = '127.0.0.1:8098'; weg_typ = []
     def nachricht(d):  # Transport.cpp verschluesselt wortweise; vor der LANMessage stehen 6 Byte Kopf
         b = d[5:5 + 12]; klar = b''.join(((int.from_bytes(b[i:i + 4], 'big')) ^ (0xFADE + 0x321 * (i // 4))).to_bytes(4, 'little') for i in range(0, 12, 4)) if len(b) == 12 else b''
         return int.from_bytes(klar[6:10], 'little') if klar else -1
@@ -23,9 +28,22 @@ if a.relay.startswith('lokal'):
         if art == 'typ':
             if raum and not weg_typ and nachricht(d) == wert: weg_typ.append(1); print('  weggeworfen: Raum-Nachricht', int(wert), flush=True); return True
             return False
+        if art in ('leitung', 'doppelt', 'aus'): return False
         return (raum or art != 'raum') and random.random() < (2 if art == 'warte' else wert) / 100
+    frei, partie, sperre = {}, {}, [0]  # Leitung: bis wann sie belegt ist; Platz -> Beginn des Ladens
     class R(relay.Relay):
         def datagram_received(self, d, addr):
+            jetzt = time.monotonic()
+            if d[3:4] == b'\x01' and d[-1] == 8088 & 0xff: partie.setdefault(d[16], jetzt)
+            if art == 'aus' and partie and not sperre[0] and all(os.path.exists(l) for l in logs): sperre[0] = jetzt + 15
+            if art == 'aus' and sperre[0] and sperre[0] < jetzt < sperre[0] + wert:
+                self.rooms.clear(); self.clients.clear(); self.weg = getattr(self, 'weg', 0) + 1; return
+            if art == 'leitung':
+                ab = max(jetzt, frei.get(addr, 0))
+                if ab - jetzt > .2: self.weg = getattr(self, 'weg', 0) + 1; return
+                frei[addr] = ab + (len(d) + 28) / (wert * 1024)
+                asyncio.get_running_loop().call_at(asyncio.get_running_loop().time() + frei[addr] - jetzt + .02, super().datagram_received, d, addr); return
+            if art == 'doppelt' and random.random() < wert / 100: asyncio.get_running_loop().call_later(random.uniform(0, .05), super().datagram_received, d, addr)
             if d[3:4] == b'\x03' and faellt_weg(self, d, addr): self.weg = getattr(self, 'weg', 0) + 1; return
             if art == 'warte': asyncio.get_running_loop().call_later(wert / 1000 * random.uniform(1, 1.5), super().datagram_received, d, addr); return
             super().datagram_received(d, addr)
@@ -89,6 +107,14 @@ try:
         os.environ.update(ZH_NETZTEST='join' if i else 'host', ZH_NETZTEST_LOG=log)
         os.environ.pop('ZH_NETZTEST_IP', None)
         if ziel == 'lan': os.environ['ZH_NETZTEST_IP'] = f'127.0.0.{i + 1}'
+        if a.karte:
+            dok = os.path.abspath(os.path.join(a.aus, f'dok{i}')); shutil.rmtree(dok, ignore_errors=True); os.makedirs(dok + '/Maps'); os.environ['ZH_NETZTEST_DOK'] = dok + os.sep
+            if i == 0:
+                n = os.path.basename(os.path.normpath(a.karte)); weg = f'maps\\{n}\\{n}.map'  # mitgelieferte Karte: nur der Name
+                if os.path.isdir(a.karte): shutil.copytree(a.karte, f'{dok}/Maps/{n}', copy_function=shutil.copyfile); weg = f'{dok}\\Maps\\{n}\\{n}.map'.lower()
+                karte_ini = 'Map = ' + ''.join(c if c.isalnum() else f'_{ord(c):02X}' for c in weg) + '\n'
+            # laengste Namen (12 Zeichen) aus Umlauten: die Raum-Nachricht wird damit so voll wie moeglich
+            name = f'Äöüßäöüßäöü{i}'.encode('utf-16-le'); open(dok + '/Network.ini', 'w').write((karte_ini if i == 0 else '') + 'UserName = ' + ''.join(chr(c) if chr(c).isalnum() and c < 128 else f'_{c:02X}' for c in name) + '\n')
         cmd = f'"{a.exe}" -setCwd "{a.spiel}" -mod "{a.mod}" -win -xres 800 -yres 600 -mute -quickstart -fps 60'
         if ziel.startswith('ws'): cmd += f' -lobby {ziel}'
         if ziel != 'lan' and not online: cmd += f' -relay {ziel} {karte(key, room, i, 1).hex()}'
@@ -99,13 +125,19 @@ try:
         assert k.CreateProcessW(None, C.create_unicode_buffer(cmd), None, None, False, 0x4000, None, os.path.dirname(a.exe), C.byref(si), C.byref(pi)), C.get_last_error()
         P.append(pi); time.sleep(3)
     t0, ende, foto = time.time(), time.time() + (a.zeit or 150 + a.bilder / 20), 0
-    while time.time() < ende and not all(os.path.exists(l) and open(l).read().count('ENDE') > a.heim for l in logs):
-        if any(k.WaitForSingleObject(p.p, 0) == 0 for p in P): print('Ein Spiel hat sich beendet'); break
+    opfer, wann = (a.toete.split(':') + [''])[:2] if a.toete else (-1, ''); opfer = int(opfer); tot = False
+    while time.time() < ende and not all(i == opfer or os.path.exists(l) and open(l).read().count('ENDE') > a.heim for i, l in enumerate(logs)):
+        if any(k.WaitForSingleObject(p.p, 0) == 0 for i, p in enumerate(P) if not (tot and i == opfer)): print('Ein Spiel hat sich beendet'); break
+        if a.toete and not tot:
+            if wann == 'laden': tot = opfer in partie and time.monotonic() > partie[opfer] + 1
+            else: tot = os.path.exists(logs[opfer]) and max([0] + [int(x) for x in re.findall(r'Bild (\d+) CRC', open(logs[opfer]).read())]) >= int(wann)
+            if tot: k.TerminateProcess(P[opfer].p, 1); print('  Spieler', opfer, 'abgestuerzt', flush=True)
         time.sleep(1)
         if a.foto and time.time() - t0 > (foto + 1) * a.foto: foto += 1; th = threading.Thread(target=fotos, args=(foto,)); th.start(); th.join()
 finally:
     for p in P: k.TerminateProcess(p.p, 1); k.WaitForSingleObject(p.p, 10000)
     aufraeumen()
+if a.toete: del logs[opfer]; assert tot, 'Absturz kam nicht zustande'
 T = [open(l).read() if os.path.exists(l) else '' for l in logs]
 crc = [{(r, b): c for r, runde in enumerate(t.split('Spiel begonnen')) for b, c in re.findall(r'Bild (\d+) CRC (\w+)', runde)} for t in T]
 gem = set.intersection(*[set(c) for c in crc]); gleich = sum(len({c[b] for c in crc}) == 1 for b in gem)

@@ -8,6 +8,7 @@ Umgebung: ZH_NETZTEST=host|join, ZH_NETZTEST_LOG=<datei>, ZH_NETZTEST_BILDER=<Lo
           ZH_NETZTEST_MENUE=1: vorher Online-Lobby auf und zu, dann lokales Netz auf und zu, erst dann richtig (Nummer = Runde)
           ZH_NETZTEST_KLICK=1: nur die Online-Liste durchgehen, jede Partie anklicken und Beitreten druecken
           ZH_NETZTEST_RUECK=1: der Mitspieler verlaesst den Spielraum einmal und tritt ein zweites Mal bei
+          ZH_NETZTEST_DOK=<Ordner\>: eigener Dokumente-Ordner (Karten, Einstellungen) fuer dieses Spiel
           ZH_NETZTEST_ALT=1: Nachschicken fest nach 2 s wie frueher"""
 import os, sys
 R = sys.argv[1]; G = 'GeneralsMD/Code/GameEngine/Source/GameClient/'; M = G + 'GUI/GUICallbacks/Menus/'
@@ -163,4 +164,5 @@ void GameClient::update()
 	zhNetTest();
 '''))
 patch('Core/GameEngine/Source/GameNetwork/Connection.cpp', ('	time_t retryTime = m_retryTime;\n', '	static const bool zhOld = getenv("ZH_NETZTEST_ALT") != nullptr;\n	if (zhOld) return MaxRetryTime;\n	time_t retryTime = m_retryTime;\n'))
+patch('GeneralsMD/Code/GameEngine/Source/Common/GlobalData.cpp', ('	m_userDataDir = BuildUserDataPathFromRegistry();\n', '	m_userDataDir = getenv("ZH_NETZTEST_DOK") ? AsciiString(getenv("ZH_NETZTEST_DOK")) : BuildUserDataPathFromRegistry();\n'))
 patch('Core/GameEngine/Source/GameNetwork/LANAPI.cpp', ('	m_localIP = localIP;\n', '	if (const char *zh = getenv("ZH_NETZTEST_IP")) localIP = ResolveIP(zh);\n	m_localIP = localIP;\n'))
