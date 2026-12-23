@@ -54,3 +54,10 @@ Jeder General hat statt der Atomrakete eine eigene Superwaffe. Der Atom-General 
 **Bauleiste:** Alle Bulldozer und Arbeiter (20 Leisten) haben 27 statt 14 Plätze in drei Reihen zu neun. `ExtraSlots = Yes` in der CommandSet, Lage in `ControlBar::layoutCommandWindows`, Daten in `bauleiste.py` (läuft als letztes). Plätze 15 bis 21 dritte Reihe, 22 bis 24 achte Spalte, 25 bis 27 neunte. Andere Einheiten behalten 14 Plätze. Die Seite Tastenbelegung zeigt sie auch, aber sie ist im Spiel noch nicht angesehen.
 
 Weitere Änderungen am selben Tag: Infanterie-Kraftwerk ist jetzt Wind und Sonne statt Staudamm, Hangartore richtig zugeordnet, Supernova feuert nicht mehr dauernd, die Nebensprengköpfe von Skyfire machen wieder Schaden.
+
+**Schwarzes Napalm und Lautsprecher (2026-12-23, `b2124adb7b`):**
+
+- Flammenwerfer, Drache, Salamander, Hagel und Napalm-Bomber wechseln mit der Aufrüstung auf eine zweite Waffe mit blauer Flamme oder Explosion und rund 25 % mehr Schaden (`china_napalm.py`, läuft nach den Bauten). Vorher stieg nur der Schaden; Bomber und Drachensalve hatten gar keine Wirkung.
+- Flammen aus der Hand flogen waagerecht über jedes Fahrzeug hinweg: 0 Schaden. `MissileAIUpdate: AimDownAtTarget = Yes` zielt nach unten; Originalflammen unverändert.
+- Lautsprecher: 4 % des Lebens pro Sekunde (vorher 4 Punkte), Radius 260, mit Schallwelle und grünen Funken (`AutoHealBehavior: HealingPercent`).
+- Gemessen: Panzer und Soldaten von 40 % auf voll in höchstens 15 s; KI-Partie zweimal mit 181 gleichen Prüfsummen.
