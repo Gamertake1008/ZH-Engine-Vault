@@ -154,6 +154,7 @@ Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird erse
 ### Eigene Modelle (Schildkuppel fertig, übrige offen)
 ![[Mercer-Schildkuppel.png]]
 - **Baukasten** `scripts/models/mercer/baukasten.py` (Blender): Formen, Material mit Schmutz, Schäden und Schnee, Textur backen, W3D schreiben, Schaubild und Knopfbild. Je Modell eine Datei, Vorbild `schildkuppel.py`.
+- **Aussehen (Vorgabe des Nutzers, 2026-12-23):** realistisch und gebraucht, nicht glatt. Weiß und Neon-Lila bleiben, dazu Platten mit Fugen, Rostfahnen, abgeplatzte Kanten, Kratzer, Staub und Schlamm. Das macht `stoff()` im Baukasten für jedes Modell von selbst. Gebaut wird mit 2048er Textur und 24 Proben, rund 50 s je Zustand.
 - **Packen:** `py -3.14 paket.py <Ordner> MercerZH.big`. Das Paket liegt nicht in Git und **gehört mit `JudgementDaten.big` zusammen**.
 - **Einbau:** `eigenes_modell()` in `mercer_general.py` ersetzt die Zeichnung des geliehenen Gebäudes; Kran und Gerüst der Baustelle bleiben.
 - **Prüfen:** `Werkzeuge/modell-szene-apply.py` zeigt heil, beschädigt, fast zerstört und Baustelle nebeneinander, auch mit Schnee und Nacht.
