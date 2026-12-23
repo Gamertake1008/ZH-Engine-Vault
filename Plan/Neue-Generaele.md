@@ -9,7 +9,7 @@ Zusätzliche Generäle, kein vorhandener wird ersetzt. Grundregeln festgelegt mi
 - Nach dem ersten Spielen des Nutzers: Schaden von Donner rund verdoppelt, Geschosse treffen auch erzwungen angegriffene eigene Ziele, Reichweite des Stromnetzes wird beim Bauen und Auswählen angezeigt (blau mit Strom, rot ohne).
 - Bagua-Spiegel als Wappen für Donner, Drachenwappen beim Infanterie-General.
 - Auswahl im echten Menü geprüft (2026-12-24): beide Generäle wählbar, Start mit dem Schrottbaron auf der mitgelieferten Karte klappt.
-- **Release vorbereitet, nicht hochgeladen:** Version `0.1.36-a3b07be18`, Ordner `D:\ZH-Messung\release-neu-352966ad6`, 26 .big (zwölf bisherige, sieben China, sieben neue Generäle). Ab diesem Release sind alle 26 Pflicht. Der Stand von `dx11` ist enthalten.
+- **Release vorbereitet, nicht hochgeladen:** Version `0.1.39-6c698b503`, Ordner `D:\ZH-Messung\release-neu-6c698b503`, 26 .big (zwölf bisherige, sieben China, sieben neue Generäle). Ab diesem Release sind alle 26 Pflicht. `dx11` und die Online-Lobby aus Build 77 (`haupt/relay`) sind enthalten.
 - **Mercer ist in diesem Release nicht wählbar:** Seine Modelle fehlen im Paket. `OHNE_MODELLE` in `judgement_big.py` nimmt ihm das Startgebäude, damit fehlt er in jeder Auswahl und beim Zufall. Sobald die Modelle da sind, den Eintrag entfernen.
 - Offen: Nachschub sammeln und Bauen durch Bauarbeiter, Speichern/Laden, Netzwerkspiel, Töne im Spiel, Anzeige des Schrottlagers, Stimmen, Forschungsbaum, Computergegner, der große Drache ragt aus der Flugplatzhalle.
 
