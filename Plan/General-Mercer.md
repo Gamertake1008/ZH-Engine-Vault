@@ -41,6 +41,7 @@ Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird erse
 | Goliath | 3500 $ | Schwerer Panzer aus der Titanwerft, unbegrenzt; Ausgleich ist der sehr langsame Turm (Nutzer 2026-12-23) |
 | Sonne | 3500 $ | Schwere Artillerie aus der Titanwerft, Rang 3 für 1 Generalspunkt; Strahl vom Himmel mit Vorwarnung |
 | Fressdrohne | 700 $ | Springt in feindliche Fahrzeuge und frisst sie von innen auf; Werkstatt und Naniten-Drohne werfen sie hinaus |
+| Träger | 1200 $ | Achtrad-Panzerwagen, acht Infanteristen schießen aus ihren Ständen heraus |
 
 **Railgun-Durchschlag:** nur Feinde; volle Wirkung am ersten Ziel, danach schwächer, höchstens etwa 4 Ziele.
 
@@ -256,7 +257,7 @@ Wo es ein Gegenstück bei der normalen USA gibt, gilt derselbe Buchstabe (Waffen
 
 ## Zweite Waffenfabrik: die Titanwerft
 ![[Mercer-Titanwerft-Zenit.jpg]]
-Wunsch (2026-12-23): eine zweite Fabrik voller neuer Panzer, Platz für 12. Gebäude, Zenit, Goliath, Sonne und Fressdrohne sind **fertig**, die übrigen Panzer folgen.
+Wunsch (2026-12-23): eine zweite Fabrik voller neuer Panzer, Platz für 12. Gebäude, Zenit, Goliath, Sonne, Fressdrohne und Träger sind **fertig**, die übrigen Panzer folgen.
 
 ### Titanwerft (fertig)
 - Objekt `JudgementMercerSchwerfabrik`, Modell `JGMSWF…` aus `schwerfabrik.py` (98.622 Dreiecke, sechs Zustände, bewegtes Tor, Portalkran mit Armen, Warnlicht). 2500 $, 25 s, Strom −2, braucht die Waffenfabrik; repariert Fahrzeuge wie diese.
@@ -304,10 +305,15 @@ Wunsch (2026-12-23): eine zweite Fabrik voller neuer Panzer, Platz für 12. Geb�
 - **Engine:** neues Modul `DevourUpdate` (alle Werte im INI), Waffe mit `LeapsAtTarget`, `ExpelsParasites` an `AutoHealBehavior`, `RepairDockUpdate` wirft sie ebenfalls hinaus. **Falle:** Wer mit `DISABLED_HELD` festgehalten ist, verwirft jeden Befehl außer Reichweite sofort. Deshalb merkt sich das Modul Befehle, die im Sprung kommen (`AIUpdateInterface::setWaiting`), und führt sie nach der Landung aus.
 - **Geprüft im Spiel:** stehendes und fahrendes Ziel, Infanterie, Schild, Naniten, Werkstatt, Befehl mitten im Sprung, Speichern und Laden im Sprung und beim Fressen, Bau in der Titanwerft, Knöpfe und Tasten, 10 Prüf-Replays.
 
-### Entscheidungen zu den übrigen Panzern
-**Vom Nutzer entschieden (2026-12-23):**
-- **Träger**: 8 Cyborgs, die herausschießen (Vorschlag 1200 $).
+### Träger (fertig, Werte noch unbalanciert)
+![[Mercer-Traeger.jpg]]
+- 1200 $ (leer, die Besatzung wird extra gebaut), 12 s, 600 Leben (Schild 405), Titanwerft Platz 2, Taste T, Tempo 42. Modell `traeger.py` (JGMTRA, 157.778 Dreiecke), acht drehende Räder.
+- **Waffe sind die Insassen:** acht Plätze, jeder schießt aus seinem Stand (`FIREPOINT01`–`08`), auch während der Fahrt. Angriffsbefehle nimmt er nur mit bewaffneter Besatzung an (`ArmedRidersUpgradeMyWeaponSet` mit einer Scheinwaffe wie beim Lauschposten).
+- **Gemessen mit acht Cyborgs:** Rotgardist 3 s, Technical 4 s, China-Kaserne 10 s, Battlemaster 17 s; gegen einen Overlord verliert er nach etwa 9 s. Er ist also stark gegen Infanterie, leichte Fahrzeuge und Gebäude und braucht Panzer gegen Panzer.
+- **Wird er zerstört,** kommt die Besatzung mit halbem Schaden heraus.
+- **Geprüft im Spiel:** Schießen, leer kein Schaden, Tod mit Besatzung, Ausfahrt aus der Titanwerft, Knöpfe und Tasten. Nach dem Laden drehen sich aussteigende Soldaten minimal anders; ein originaler Humvee mit Rangern weicht nach dem Laden ebenfalls ab.
 
+### Entscheidungen zu den übrigen Panzern
 **Weitere Ideen, noch nicht entschieden:** Bastion (Schildwand für Verbündete, 1800 $), Blackout (EMP, 1600 $), Schwarm (vier Kampfdrohnen, 2000 $), Viper (schneller Jagdpanzer, 1000 $), Tesla (Kettenblitz, 1400 $), Hagel (Raketensalve, 1700 $), Magnet (bremst Gegner, 1500 $), Nebel (tarnt Verbündete im Stand, 1800 $).
 
 **Vorschläge vom 2026-12-23, noch nicht entschieden** (zehn frühere, wie Spiegelkönig oder Puppenspieler, waren dem Nutzer „zu random“; neue Ideen müssen zu Cyborgs, Schienenkanonen, Schilden oder Hacken passen und eine Lücke füllen):
@@ -318,7 +324,7 @@ Wunsch (2026-12-23): eine zweite Fabrik voller neuer Panzer, Platz für 12. Geb�
 
 ## Reihenfolge
 1. **Technik** (siehe oben): alles Festgelegte ist gebaut, außer der Landekapsel des Abwurfs.
-2. Eigene Modelle und Knopfbilder (13 Gebäude, 12 Fahrzeuge, die Hornisse, 3 Soldaten fertig; offen: Träger, dann Zecke, Raptor, Abfangjäger, Bomber, Transporter), dann Stimmen.
+2. Eigene Modelle und Knopfbilder (13 Gebäude, 13 Fahrzeuge, die Hornisse, 3 Soldaten fertig; offen: Zecke, Raptor, Abfangjäger, Bomber, Transporter), dann Stimmen.
 3. Zuletzt der Computergegner.
 4. Verteilt wird **erst, wenn alles komplett ist**.
 

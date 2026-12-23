@@ -16,7 +16,7 @@
 # [ZH_MODELL_DREH=<Bogenmass>] Ausrichtung aller Objekte; [ZH_MODELL_FAHR=<Bild>:<Strecke>[,...]] Fahrzeuge fahren ab diesem Bild so weit geradeaus (minus: wenden)
 # [ZH_MODELL_ZIEL=<Bild>:<vor>:<seitlich>[,...]] die eigenen Einheiten beschiessen ab diesem Bild die Stelle am Boden; [ZH_MODELL_FEINDFAHR=<Bild>:<vor>:<seitlich>[,...]] die Feinde fahren; [ZH_MODELL_SICHT=1] ganze Karte aufgedeckt; [ZH_MODELL_FEINDSTROM=1] die Feinde haben Kraftwerke (Schildkuppel)
 # [ZH_MODELL_LISTE=<Datei>] alle 10 Bilder Leben und Ort von allem, zum Vergleich vor und nach dem Laden
-# [ZH_MODELL_FARBEN=<RRGGBB>[,...]] je Reihe eine Spielerfarbe; [ZH_MODELL_SCHILD=1] mit gekauftem Schild, [ZH_MODELL_FEINDSCHILD=1] auch der Feind; [ZH_MODELL_ANGRIFF=<Bild>] eigene warten und greifen erst dann auf Befehl an; [ZH_MODELL_FEINDHILFE=<Objekt>:<Bild>] ein Helfer des Feindes daneben, ein Gebaeude repariert ihn
+# [ZH_MODELL_FARBEN=<RRGGBB>[,...]] je Reihe eine Spielerfarbe; [ZH_MODELL_SCHILD=1] mit gekauftem Schild, [ZH_MODELL_FEINDSCHILD=1] auch der Feind; [ZH_MODELL_BESATZUNG=<Objekt>:<Zahl>] sitzt in den eigenen; [ZH_MODELL_ANGRIFF=<Bild>] eigene warten und greifen erst dann auf Befehl an; [ZH_MODELL_FEINDHILFE=<Objekt>:<Bild>] ein Helfer des Feindes daneben, ein Gebaeude repariert ihn
 import sys
 repo = sys.argv[1]
 
@@ -32,7 +32,7 @@ def ed(p, old, new):
 L = 'GeneralsMD/Code/GameEngine/Source/GameLogic/System/GameLogic.cpp'
 ed(L, 'void GameLogic::update()\n{\n', r'''// TEST-ONLY Schau-Szene
 #include "GameLogic/TerrainLogic.h"
-#include "GameLogic/Module/BodyModule.h"
+#include "GameLogic/Module/BodyModule.h"\n#include "GameLogic/Module/ContainModule.h"
 #include "GameLogic/Module/ProductionUpdate.h"
 #include "GameLogic/Module/AIUpdate.h"
 #include "GameLogic/Module/CreateModule.h"
@@ -89,6 +89,11 @@ static void moUpdate()
 				{
 					std::string e = fb; for (Int q = 0; q < zeile && e.find(',') != std::string::npos; ++q) e = e.substr(e.find(',') + 1);
 					o->setCustomIndicatorColor((Color)(0xFF000000 | strtoul(e.c_str(), nullptr, 16)));
+				}
+				if (const char *bs = getenv("ZH_MODELL_BESATZUNG")) if (ContainModuleInterface *co = o->getContain())
+				{
+					const std::string e = bs; const size_t dp = e.find(':'); const ThingTemplate *bt = TheThingFactory->findTemplate(e.substr(0, dp).c_str());
+					for (Int q = 0; bt && q < atoi(e.c_str() + dp + 1); ++q) { Object *m = TheThingFactory->newObject(bt, a->getDefaultTeam()); m->setPosition(&p); if (co->isValidContainerFor(m, TRUE)) co->addToContain(m); else fprintf(stderr, "KEIN PLATZ fuer %d\n", q + 1); }
 				}
 				if (getenv("ZH_MODELL_SCHILD")) if (const UpgradeTemplate *u = TheUpgradeCenter->findUpgrade("Upgrade_JudgementMercerSchild")) o->giveUpgrade(u);
 				if (s != 3) if (const char *fl = getenv("ZH_MODELL_FEIND"))
