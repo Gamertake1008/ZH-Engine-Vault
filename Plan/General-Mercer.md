@@ -141,7 +141,7 @@ Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird erse
 - **Geprüft** mit `Werkzeuge/kuppel-szene-apply.py` (Auslöser zusätzlich mit `kuppel-testgebaeude.py`): 21 Waffenarten ohne einen Treffer im Inneren, alle Superwaffen, Sperrzone, Speichern und Laden, gleiche Läufe bitgleich. Zeichnen kostet unter Dauerfeuer rund 0,3 ms je Bild.
 - **Falle:** Was für alle Waben gilt, einmal je Bild ausrechnen. Für jeden Treffer neu gerechnet kostete es 6 ms.
 
-### Schildkuppel-Gebäude (fertig, geliehenes Modell)
+### Schildkuppel-Gebäude (fertig, eigenes Modell)
 - **Modul** `ShieldDomeUpdate`: `DomeRadius` (160), `DomeStrength` (5000), `RechargeDelay` (6 s ohne Treffer), `RechargeTime` (40 s von leer bis voll), `RestartAt` (30 %). Gebäude `JudgementMercerSchildkuppel`: 3000 $, 40 s, 12 Strom, nach dem Strategiezentrum. Alles erste Werte.
 - **Offene Kuppel** im selben `DomeManager` wie die Aegis-Kuppel (`Dome::isOpen`). Sie hält nur Schüsse von außen nach innen auf und zahlt mit deren Schaden; eine Explosion zählt einmal, nicht je Einheit darin. Hinaus schießt jeder.
 - **Gegnerische Bodeneinheiten** laufen hinein und kämpfen drinnen normal. Flugzeuge zählen immer als draußen. Gegner greifen von selbst an, was darunter steht, sonst würde sie nie jemand brechen.
@@ -150,6 +150,15 @@ Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird erse
 - **Zu sehen:** blasser als die Aegis-Kuppel, je schwächer, desto blasser; Schildbalken über dem Gebäude.
 - **Geprüft** mit `kuppel-szene-apply.py` und `ZH_KUPPEL_OFFEN=1` (Art `offen`, `waffen`, Atomrakete, SCUD-Sturm, Partikelstrahl, Bombenteppich).
 - **Fremder Fehler, offen:** Panzer, die beim Speichern kämpfen, fahren nach dem Laden etwas anders weiter, auch ganz ohne Kuppel.
+
+### Eigene Modelle (Schildkuppel fertig, übrige offen)
+![[Mercer-Schildkuppel.png]]
+- **Baukasten** `scripts/models/mercer/baukasten.py` (Blender): Formen, Material mit Schmutz, Schäden und Schnee, Textur backen, W3D schreiben, Schaubild und Knopfbild. Je Modell eine Datei, Vorbild `schildkuppel.py`.
+- **Packen:** `py -3.14 paket.py <Ordner> MercerZH.big`. Das Paket liegt nicht in Git und **gehört mit `JudgementDaten.big` zusammen**.
+- **Einbau:** `eigenes_modell()` in `mercer_general.py` ersetzt die Zeichnung des geliehenen Gebäudes; Kran und Gerüst der Baustelle bleiben.
+- **Prüfen:** `Werkzeuge/modell-szene-apply.py` zeigt heil, beschädigt, fast zerstört und Baustelle nebeneinander, auch mit Schnee und Nacht.
+- **Fallen:** Ein Netz mit über 16.384 Ecken nimmt dem ganzen Modell den Schatten (der Baukasten teilt auf). Texturkoordinaten zählen von unten wie in Blender.
+- **Knopfbilder** entstehen aus demselben Modell, 256 × 204, nach `GameData/Judgement/Bilder/`.
 
 ### Übrige Technik
 - **Prüfläufe:** Gleiche Läufe weichen ab, wenn das Spiel beim Start eine andere Detailstufe wählt (506 oder 607 Objekte). Erst den Startzustand vergleichen, dann den Rest.
@@ -171,7 +180,7 @@ Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird erse
 
 ## Reihenfolge
 1. **Technik** (siehe oben): alles Festgelegte ist gebaut, außer der Landekapsel des Abwurfs.
-2. Eigene Modelle, Knopfbilder und Stimmen.
+2. Eigene Modelle und Knopfbilder (Schildkuppel fertig), dann Stimmen.
 3. Zuletzt der Computergegner.
 4. Verteilt wird **erst, wenn alles komplett ist**.
 
