@@ -8,10 +8,13 @@ Zusätzliche Generäle, kein vorhandener wird ersetzt. Grundregeln festgelegt mi
 - Blitze auf Wunsch des Nutzers viel dunkler, Linsenlicht an der Himmelssäule aus (`LensFlare = 0`).
 - Nach dem ersten Spielen des Nutzers: Schaden von Donner rund verdoppelt, Geschosse treffen auch erzwungen angegriffene eigene Ziele, Reichweite des Stromnetzes wird beim Bauen und Auswählen angezeigt (blau mit Strom, rot ohne).
 - Bagua-Spiegel als Wappen für Donner, Drachenwappen beim Infanterie-General.
-- Offen: Auswahl im echten Menü, Nachschub sammeln und Bauen durch Bauarbeiter, Speichern/Laden, Netzwerkspiel, Töne im Spiel, Anzeige des Schrottlagers, Stimmen, Forschungsbaum, Computergegner, der große Drache ragt aus der Flugplatzhalle.
+- Auswahl im echten Menü geprüft (2026-12-24): beide Generäle wählbar, Start mit dem Schrottbaron auf der mitgelieferten Karte klappt.
+- **Release vorbereitet, nicht hochgeladen:** Version `0.1.36-a3b07be18`, Ordner `D:\ZH-Messung\release-neu-352966ad6`, 26 .big (zwölf bisherige, sieben China, sieben neue Generäle). Ab diesem Release sind alle 26 Pflicht. Der Stand von `dx11` ist enthalten.
+- **Mercer ist in diesem Release nicht wählbar:** Seine Modelle fehlen im Paket. `OHNE_MODELLE` in `judgement_big.py` nimmt ihm das Startgebäude, damit fehlt er in jeder Auswahl und beim Zufall. Sobald die Modelle da sind, den Eintrag entfernen.
+- Offen: Nachschub sammeln und Bauen durch Bauarbeiter, Speichern/Laden, Netzwerkspiel, Töne im Spiel, Anzeige des Schrottlagers, Stimmen, Forschungsbaum, Computergegner, der große Drache ragt aus der Flugplatzhalle.
 
 ### Karte „Sandbox Generaele“
-Ein Feld je General mit allen seinen Gebäuden und Namen am Boden, dazu 14 freie Felder für spätere Generäle (je Volk bis zu 10), vier Startplätze. Alles gehört dem Gastgeber. Skript `scripts/karten/generaele_karte.py`: liest Generäle und Gebäude aus den Spieldaten, nach einem neuen General einfach neu laufen lassen. Mercer hat auf Wunsch des Nutzers vorerst nur den Platz (`NUR_PLATZ`), seine Modelle liegen nur auf dem Haupt-PC.
+Ein Feld je General mit allen seinen Gebäuden und Namen am Boden, dazu 14 freie Felder für spätere Generäle (je Volk bis zu 10), vier Startplätze. Alles gehört dem Gastgeber. Sie kommt mit dem Spiel (in `JudgementDaten.big`, offizielle Karten, Name „Sandbox Generäle“/„Sandbox Generals“, Quelle `GameData/Judgement/Karten`). Skript `scripts/karten/generaele_karte.py`: liest Generäle und Gebäude aus den Spieldaten, nach einem neuen General einfach neu laufen lassen. Mercer hat auf Wunsch des Nutzers vorerst nur den Platz (`NUR_PLATZ`), seine Modelle liegen nur auf dem Haupt-PC.
 
 ## Für beide festgelegt
 - Von Anfang an so stark wie die vorhandenen Generäle, keine ausgeprägte Schwächephase.
