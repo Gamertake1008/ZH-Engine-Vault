@@ -1,5 +1,6 @@
 # TEST-ONLY: Waffen und Einheiten fuer stoer-szene-apply.py (Ionen-Raptor JamTime, EMP-Zecke LatchObject) und
-# naniten-szene-apply.py (Naniten-Drohne, ShieldCharge) und fahrt-szene-apply.py (Cyborg, Phantom-Schwebepanzer). Aus dem
+# naniten-szene-apply.py (Naniten-Drohne, ShieldCharge) und fahrt-szene-apply.py (Cyborg, Phantom-Schwebepanzer) und
+# tarnschild-szene-apply.py (Schild des Ghost). Aus dem
 # eigenen Spielordner abgeleitet, nie committen, nie verteilen.
 #   py -3.14 stoer-testdaten.py <INIZH.big> <mod-Ordner>
 import re, struct, sys
@@ -28,6 +29,8 @@ drohne = objekt('AmericaVehicleMedic', 'JGNanitenTest')
 drohne, n = re.subn(r'(?m)^(    SkipSelfForHealing = Yes)$', r'\1\n    ShieldCharge = 10%', drohne); assert n == 1
 cyborg = objekt('AmericaInfantryRanger', 'JGCyborgTest')
 cyborg, n = re.subn(r'(?m)^(  Behavior\s*=\s*SquishCollide[^\n]*)$', r'\1\n    OnlyTracksCrush = Yes', cyborg); assert n == 1
+tarn = objekt('AmericaInfantryColonelBurton', 'JGTarnTest')
+tarn, n = re.subn(r'(?m)^(  Body\s*=\s*ActiveBody[^\n]*)$', r'\1\n    ShieldPercent = 50%\n    ShieldRechargeDelay = 5000\n    ShieldRechargeTime = 4000\n    ShieldOffWhileStealthed = Yes', tarn); assert n == 1
 schwebe = ''
 for name, zusatz in (('JGSchwebeTest', '  ImmuneToMines = Yes\n'), ('JGSchwebeOhne', '')):
     o, n = re.subn(r'(?m)^  Locomotor\s*=.*$', '  Locomotor = SET_NORMAL BasicAmphibiousLocomotor', objekt('AmericaTankCrusader', name)); assert n == 1
@@ -77,7 +80,7 @@ Weapon JGTestZeckeKnall
   FireSound = BombTruckDefaultBombDetonation
 End
 """
-dateien = {'Data\\INI\\Object\\JudgementStoerTest.ini': zecke + '\n' + haftet + '\n' + drohne + '\n' + cyborg + '\n' + schwebe, 'Data\\INI\\Weapon\\JudgementStoerTest.ini': waffen}
+dateien = {'Data\\INI\\Object\\JudgementStoerTest.ini': zecke + '\n' + haftet + '\n' + drohne + '\n' + cyborg + '\n' + schwebe + tarn, 'Data\\INI\\Weapon\\JudgementStoerTest.ini': waffen}
 kopf = 16 + sum(8 + len(n) + 1 for n in dateien); tab = b''; inhalt = b''
 for n, t in dateien.items():
     b = t.replace('\n', '\r\n').encode('latin-1'); tab += struct.pack('>II', kopf + len(inhalt), len(b)) + n.encode() + b'\0'; inhalt += b

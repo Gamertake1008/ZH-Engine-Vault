@@ -69,6 +69,7 @@ Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird erse
 ### Energieschild (fertig)
 - **Body:** `ShieldPercent`, `ShieldRechargeDelay`, `ShieldRechargeTime`, `ShieldNeedsUpgrade = Yes`. **Modul** `ShieldUpgrade` mit `TriggeredBy = Upgrade_JudgementMercerSchild`. **Waffe:** `IgnoresShield = Yes`.
 - **Jede Einheit braucht zusätzlich ein `ProductionUpdate`**, sonst kann sie nichts kaufen (Infanterie und Hubschrauber haben von Haus aus keins), und den Knopf `Command_JudgementMercerSchild` im CommandSet.
+- **Ghost:** `ShieldOffWhileStealthed = Yes`. Getarnt schützt der Schild nicht, behält aber seine Stärke und lädt weiter; beim ersten Schuss ist er da. Geprüft mit `Werkzeuge/tarnschild-szene-apply.py`.
 - **Am Schild vorbei:** Atomrakete, MIRV und Partikelkanone im Code; SCUD-Sturm, Daisy Cutter und MOAB über `Ableitungen/MercerSchild.txt`. **Nicht** A10, Artillerie, Bombenteppich, Gift- und Strahlenfelder. Neue Superwaffen brauchen `IgnoresShield`.
 - **Effekt:** `W3DShieldFx.cpp`, `Shield.hlsl`. **Falle:** Helligkeit nie über die Farbe hinaus, sonst holt Rot auf und das Lila wird Magenta.
 - **Knopfbild:** `scripts/models/mercer/schild_icon.py` (Blender, eigener Panzer). PNG nach `GameData/Judgement/Bilder/`, der Datenbau macht TGA und Eintrag daraus. Neuer Bildstatus `MIPMAPPED`: ohne ihn wird ein großes Knopfbild beim Verkleinern körnig.
@@ -114,6 +115,12 @@ Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird erse
 - **Naniten-Drohne:** `AutoHealBehavior` mit `Radius` und `ShieldCharge` (Anteil des vollen Schildes je Schub). Wirkt auch bei Verbündeten und unter Beschuss. Mehrere Drohnen addieren sich nicht. Bei Stromausfall und EMP lädt sie nichts.
 - **Geprüft** mit `Werkzeuge/stoer-szene-apply.py` und `naniten-szene-apply.py` (Testdaten: `stoer-testdaten.py`): zwei Läufe gleich, Speichern und Laden mittendrin.
 
+### Überrollen, Minen, Wasser (fertig, Einheiten fehlen)
+- **Cyborg-Trooper:** `Behavior = SquishCollide` mit `OnlyTracksCrush = Yes`. **Leichte Fahrzeuge** = alles auf Rädern (Humvee, Technical, Buggy, Laster): Sie fahren um ihn herum und verlieren dabei kaum Zeit. Ketten (jeder Panzer, Bulldozer von China) und der Overlord überrollen ihn.
+- **Phantom-Schwebepanzer:** `ImmuneToMines = Yes` direkt im Objekt, dazu ein Antrieb wie `BasicAmphibiousLocomotor` (`Surfaces = GROUND WATER`, `Appearance = HOVER`). Damit fährt er übers Wasser, an Klippen hält er. **Falle:** Ohne `ImmuneToMines` bleibt er im Flachen heil, am Hang trifft ihn das Minenfeld aber voll.
+- **Geprüft** mit `Werkzeuge/fahrt-szene-apply.py`: zwei Läufe gleich; Hang auf 3 Karten, Wasser auf Silent River und Eastern Everglades.
+- **Nur Daten, keine Technik nötig:** Immunität gegen Gift und Strahlung, Schutz des Titans vor Scharfschützen (Rüstung), Selbstheilung (`AutoHealBehavior`), Zertreten von Fahrzeugen (`CrusherLevel = 3`).
+
 ### Schild-Fähigkeiten (fertig)
 - `ResearchEffect` in einer Science wirkt jetzt auch bei normalen Generalspunkten: `SHIELD` (Schildleben) und `SHIELD_RECHARGE` (Tempo). Beim Kauf wird der Schild nicht geschenkt voll, er lädt den Zuwachs nach.
 - **Geprüft** mit `Werkzeuge/schildkraft-szene-apply.py` (Kauf, Besitzerwechsel, Stromausfall, Speichern und Laden bitgleich).
@@ -143,14 +150,14 @@ Hat eigene Schildpunkte, bricht bei Dauerbeschuss und lädt sich wieder auf; ohn
 - Neue exe und neue Daten, alte Replays passen danach nicht mehr.
 
 ## Reihenfolge
-1. **Technik** (siehe oben): gebaut, der Nutzer hat sie noch nicht im Spiel gesehen und die Töne nicht gehört.
+1. **Technik** (siehe oben): alles Festgelegte ist gebaut, außer dem Exosuit-Abwurf (braucht Modell und Kapsel) und dem Schildkuppel-Gebäude (Verhalten noch nicht bestätigt). Der Nutzer hat nichts davon im Spiel gesehen und die Töne nicht gehört.
 2. Danach Einheiten, Gebäude (auch Schildkuppel und das Gebäude der Aegis-Kuppel), Luftwaffe, Knöpfe und Rangfenster (Reihenfolge noch nicht besprochen).
 3. Zuletzt der Computergegner.
 4. Verteilt wird **erst, wenn alles komplett ist**.
 
 ## Offen
 - Preise oben mit „offen“, Leben, Schaden, Bauzeiten, Stromverbrauch; Wartezeit und Tempo beim Aufladen der Schilde.
-- Von mir gewählte Werte, vom Nutzer zu bestätigen: Virus Radius 100 und 5 min; System-Scan Radius 300, 20 s, 2 min; Ghost 30 s Aufladen; alle Fähigkeiten je 1 Generalspunkt. Störung 8 s, Artillerie ab Reichweite 290; Schaden der Zecke; Schild-Laden der Drohne je Sekunde (bisher nur Testwerte: 150 und 10 %).
+- Von mir gewählte Werte, vom Nutzer zu bestätigen: Virus Radius 100 und 5 min; System-Scan Radius 300, 20 s, 2 min; Ghost 30 s Aufladen; alle Fähigkeiten je 1 Generalspunkt. Störung 8 s, Artillerie ab Reichweite 290; Schaden der Zecke; Schild-Laden der Drohne je Sekunde (bisher nur Testwerte: 150 und 10 %). „Leichte Fahrzeuge“ = alle auf Rädern (auch Avenger, SCUD-Werfer und USA-Bulldozer überrollen Cyborgs dann nicht).
 - Knopfbilder für Aegis-Kuppel, Virus, Scan und die Schild-Fähigkeiten.
 - Aegis-Kuppel: Radius 150 und Abstand 100 zur gegnerischen Zentrale bestätigen; rote Kreise um die Sperrzonen beim Zielen (bisher nur der Verbots-Mauszeiger).
 - Schildkuppel-Gebäude: Verhalten mit dem Nutzer bestätigen (Vorschlag unter „Schildkuppel-Gebäude“).
