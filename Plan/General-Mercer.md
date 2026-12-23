@@ -159,6 +159,9 @@ Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird erse
 - **Prüfen:** `Werkzeuge/modell-szene-apply.py` zeigt heil, beschädigt, fast zerstört und Baustelle nebeneinander, auch mit Schnee und Nacht.
 - **Fallen:** Ein Netz mit über 16.384 Ecken nimmt dem ganzen Modell den Schatten (der Baukasten teilt auf). Texturkoordinaten zählen von unten wie in Blender.
 - **Knopfbilder** entstehen aus demselben Modell, 256 × 204, nach `GameData/Judgement/Bilder/`.
+- **Bilder der Fähigkeiten:** `knopfbilder.py` (Szenen aus eigenem Gerät) und danach `knopf_fertig.py` (Glühen, Kontrast, Verkleinern). Fertig: Aegis-Kuppel, Kondensatoren, Schildverstärkung, Virus, System-Scan, Turm-Übernahme.
+
+![[Mercer-Knopfbilder.jpg]]
 
 ### Übrige Technik
 - **Prüfläufe:** Gleiche Läufe weichen ab, wenn das Spiel beim Start eine andere Detailstufe wählt (506 oder 607 Objekte). Erst den Startzustand vergleichen, dann den Rest.
@@ -187,7 +190,7 @@ Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird erse
 ## Offen
 - Preise oben mit „offen“, Leben, Schaden, Bauzeiten, Stromverbrauch; Wartezeit und Tempo beim Aufladen der Schilde.
 - Von mir gewählte Werte bleiben vorerst, balanciert wird später (Nutzer 2026-12-23): Virus Radius 100 und 5 min; System-Scan Radius 300, 20 s, 2 min; Ghost 30 s Aufladen; alle Fähigkeiten je 1 Generalspunkt. Störung 8 s, Artillerie ab Reichweite 290; Schaden der Zecke; Schild-Laden der Drohne je Sekunde (bisher nur Testwerte: 150 und 10 %).
-- Knopfbilder für Aegis-Kuppel, Virus, Scan und die Schild-Fähigkeiten.
+- Knopfbilder für Exosuit-Abwurf und Super-Mech, zusammen mit deren Modellen.
 - Aegis-Kuppel: Radius 150 und Abstand 100 zur gegnerischen Zentrale bleiben vorerst; rote Kreise um die Sperrzonen beim Zielen (bisher nur der Verbots-Mauszeiger).
 - Rang 3 bekommt eine zweite Fähigkeit (Nutzer: „machen wir danach“).
 - Name des Super-Mechs.
