@@ -38,6 +38,7 @@ Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird erse
 | Plasma-Bomber | offen | Gegen Gebäude |
 | Schwebender Transporter | offen | Sammelt Nachschub wie der Chinook |
 | Cyber-Hubschrauber „Hornisse“ | 1700 $ | Kampfhubschrauber gegen Panzer, der Gegner braucht Flugabwehr (Nutzer 2026-12-23) |
+| Goliath | 3500 $ | Schwerer Panzer aus der Titanwerft, unbegrenzt; Ausgleich ist der sehr langsame Turm (Nutzer 2026-12-23) |
 
 **Railgun-Durchschlag:** nur Feinde; volle Wirkung am ersten Ziel, danach schwächer, höchstens etwa 4 Ziele.
 
@@ -253,7 +254,7 @@ Wo es ein Gegenstück bei der normalen USA gibt, gilt derselbe Buchstabe (Waffen
 
 ## Zweite Waffenfabrik: die Titanwerft
 ![[Mercer-Titanwerft-Zenit.jpg]]
-Wunsch (2026-12-23): eine zweite Fabrik voller neuer Panzer, Platz für 12. Gebäude und Zenit sind **fertig**, die übrigen Panzer folgen.
+Wunsch (2026-12-23): eine zweite Fabrik voller neuer Panzer, Platz für 12. Gebäude, Zenit und Goliath sind **fertig**, die übrigen Panzer folgen.
 
 ### Titanwerft (fertig)
 - Objekt `JudgementMercerSchwerfabrik`, Modell `JGMSWF…` aus `schwerfabrik.py` (98.622 Dreiecke, sechs Zustände, bewegtes Tor, Portalkran mit Armen, Warnlicht). 2500 $, 25 s, Strom −2, braucht die Waffenfabrik; repariert Fahrzeuge wie diese.
@@ -267,18 +268,34 @@ Wunsch (2026-12-23): eine zweite Fabrik voller neuer Panzer, Platz für 12. Geb�
 - **Effekte** in `GameData/Judgement/mercer_effekte.py`: Granaten platzen am Himmel wie Blendgranaten (Wunsch des Nutzers), weißer Blitz mit großem Schein in Spielerfarbe; der Bildschirm selbst wird nicht weiß. Dazu Leuchtspuren, Hülsen, glühende Rohre, brennend zerfallende Flugzeuge. Bilder aus `effekte.py`, Klänge aus `toene.py`.
 - **Engine-Felder dafür:** `PlayerColored` bei Partikeln, Leuchtspuren und Lichtblitzen (Farbe des Spielers), `AirKillFX` an der Waffe (Abschuss-Effekt), `DetonateOnTargetGone` am Geschoss (platzt auch, wenn das Ziel schon weg ist).
 
+### Goliath (fertig, Werte noch unbalanciert)
+![[Mercer-Goliath.jpg]]
+- 3500 $, 30 s, 2500 Leben, Titanwerft Platz 3, Taste G, ab Strategiezentrum. Modell `goliath.py` (JGMGOL, 202.568 Dreiecke, vier Kettenlaufwerke, zwei Rohre mit je sechs Spulen).
+- **Waffe `GoliathRail`:** lädt 1 s (die Ringe leuchten von hinten nach vorn auf), dann zwei Schüsse zu 200, 3,5 s Nachladen, Reichweite 200, durchschlägt bis zu fünf Gegner. Trifft nur Bodenziele.
+- **Turm** 25 Grad je Sekunde: Ein Gegner genau hinter ihm hat 7,4 s, bevor der Goliath zielt. Tempo 20 wie der Overlord.
+- **Schild nur nach vorn** (180 Grad vor der Wanne, egal wohin der Turm zeigt). Gemessen: Treffer aus 0, 60 und 85 Grad fängt er ab, aus 95 und 180 Grad gehen sie voll aufs Leben.
+- **Gemessen** (Zeit bis zum Abschuss): Overlord 11,3 s (Goliath verliert 640 Leben ohne Schild), Paladin 6,3 s, Battlemaster und Scorpion 1,8 s, Kraftwerk 16,3 s, Rotgardisten 5,8 s.
+- **Engine-Felder dafür:** `ShieldArc` am Body (Schild nur in diesem Winkel nach vorn, ohne Angabe rundum) und `PreAttackFX` an der Waffe (Effekt und Klang beim Aufladen). `PierceFX` hat nun die Farbe des Spielers.
+- **Aufladen als Bewegung:** Der Zustand `PREATTACK_A` wird auf die Länge von `PreAttackDelay` gestreckt; die Ringe hängen an den Knochen LADUNG01–12 (Schicht `ladung` im Baukasten).
+- **Geprüft im Spiel:** drei Zustände, Ausfahrt aus der Titanwerft, Fahrt, Schild, Farben, Nacht, Wrack; Knöpfe ohne Fehler, 10 Prüf-Replays unverändert.
+
 ### Entscheidungen zu den übrigen Panzern
 **Vom Nutzer entschieden (2026-12-23):**
-- **Goliath** (schwerer Panzer): 3500 $, keine Begrenzung der Anzahl. Ausgleich ist die sehr langsame Turmdrehung. Vorschlag dazu: doppelte Schienenkanone, rund 2500 Leben, langsam, Schild nur vorn, schießt nicht auf Flugzeuge, ab Strategiezentrum.
 - **Sonne** (schwere Artillerie): Freischaltung auf Rang 3 für 1 Generalspunkt, 3500 $. Sehr große Reichweite, muss sich aufstellen, wehrlos aus der Nähe, Kreis am Boden als Vorwarnung, Strahl wird stärker, je länger er auf derselben Stelle bleibt.
 - **Fressdrohne** (statt Säure): wie die Terrordrohne der Sowjets, springt in Panzer und frisst sie von innen auf. Muss sich von der EMP-Zecke unterscheiden (die lähmt und explodiert); Naniten-Drohne und Werkstatt sollen sie entfernen können.
 - **Träger**: 8 Cyborgs, die herausschießen (Vorschlag 1200 $).
 
 **Weitere Ideen, noch nicht entschieden:** Bastion (Schildwand für Verbündete, 1800 $), Blackout (EMP, 1600 $), Schwarm (vier Kampfdrohnen, 2000 $), Viper (schneller Jagdpanzer, 1000 $), Tesla (Kettenblitz, 1400 $), Hagel (Raketensalve, 1700 $), Magnet (bremst Gegner, 1500 $), Nebel (tarnt Verbündete im Stand, 1800 $).
 
+**Vorschläge vom 2026-12-23, noch nicht entschieden** (zehn frühere, wie Spiegelkönig oder Puppenspieler, waren dem Nutzer „zu random“; neue Ideen müssen zu Cyborgs, Schienenkanonen, Schilden oder Hacken passen und eine Lücke füllen):
+- **Verbund:** verbindet die Schilde von bis zu sechs Fahrzeugen, Treffer verteilen sich.
+- **Hacker-Panzer:** übernimmt ein feindliches Fahrzeug für 15 s, muss dabei stillstehen.
+- **Konter:** speichert abgefangenen Schaden im Frontschild und schießt ihn gebündelt zurück.
+- **Brecher:** Schockwelle auf kurze Reichweite gegen besetzte Gebäude und Bunker.
+
 ## Reihenfolge
 1. **Technik** (siehe oben): alles Festgelegte ist gebaut, außer der Landekapsel des Abwurfs.
-2. Eigene Modelle und Knopfbilder (13 Gebäude, 9 Fahrzeuge, die Hornisse, 3 Soldaten fertig; offen: Goliath, Sonne, Fressdrohne, Träger, dann Zecke, Raptor, Abfangjäger, Bomber, Transporter), dann Stimmen.
+2. Eigene Modelle und Knopfbilder (13 Gebäude, 10 Fahrzeuge, die Hornisse, 3 Soldaten fertig; offen: Sonne, Fressdrohne, Träger, dann Zecke, Raptor, Abfangjäger, Bomber, Transporter), dann Stimmen.
 3. Zuletzt der Computergegner.
 4. Verteilt wird **erst, wenn alles komplett ist**.
 

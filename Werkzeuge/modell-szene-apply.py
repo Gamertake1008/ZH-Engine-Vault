@@ -12,6 +12,7 @@
 # [ZH_MODELL_FLUG=<Bild>:<Objekt>:<Anzahl>:<Abstand>[,...]] gegnerische Hubschrauber im Schwarm, fliegen ueber das erste Objekt hinweg
 # [ZH_MODELL_KUPPEL=<Bild>] jeder Kuppelgenerator ruft dann eine Kuppel 260 vor sich (45 s = 1350 Bilder); [ZH_MODELL_ABRISS=<Bild>] zerstoert alles Aufgestellte und deckt die Karte auf
 # [ZH_MODELL_HOCH=<Hoehe>] stellt alles so hoch in die Luft (Hubschrauber: 100)
+# [ZH_MODELL_SCHILDPROBE=<Protokoll>] mit ZH_MODELL_SCHILD und einem fernen Feind: bei Bild 400 je 100 Schaden aus 0, 60, 85, 95 und 180 Grad
 # [ZH_MODELL_DREH=<Bogenmass>] Ausrichtung aller Objekte; [ZH_MODELL_FAHR=<Bild>:<Strecke>[,...]] Fahrzeuge fahren ab diesem Bild so weit geradeaus (minus: wenden)
 # [ZH_MODELL_FARBEN=<RRGGBB>[,...]] je Reihe eine Spielerfarbe; [ZH_MODELL_SCHILD=1] mit gekauftem Schild
 import sys
@@ -121,6 +122,18 @@ static void moUpdate()
 				static const UnsignedInt wahl[] = { OPTION_ONE, OPTION_TWO, OPTION_THREE };
 				u->initiateIntentToDoSpecialPower(TheSpecialPowerStore->findSpecialPowerTemplate("SpecialAbilityChangeBattlePlans"), nullptr, o->getPosition(), nullptr, wahl[(i + (b == 60 ? 0 : 1)) % 3]);
 			}
+	if (b == 400 && getenv("ZH_MODELL_SCHILDPROBE")) if (FILE *f = fopen(getenv("ZH_MODELL_SCHILDPROBE"), "w"))	// je 100 Schaden vom Feind aus fuenf Richtungen
+	{
+		Object *o = TheGameLogic->findObjectByID(eigene[0]), *z = TheGameLogic->findObjectByID(feinde[0]);
+		if (o && z) for (Int grad : { 0, 60, 85, 95, 180 })
+		{
+			const Real w = o->getOrientation() + grad * PI / 180, sv = o->getBodyModule()->getShield(), lv = o->getBodyModule()->getHealth();
+			Coord3D q = *o->getPosition(), alt = *z->getPosition(); q.x += 100 * cos(w); q.y += 100 * sin(w); z->setPosition(&q);
+			DamageInfo di; di.in.m_damageType = DAMAGE_ARMOR_PIERCING; di.in.m_deathType = DEATH_NORMAL; di.in.m_sourceID = z->getID(); di.in.m_amount = 100; o->attemptDamage(&di); z->setPosition(&alt);
+			fprintf(f, "%d Grad: Schild %.0f -> %.0f, Leben %.0f -> %.0f\n", grad, sv, o->getBodyModule()->getShield(), lv, o->getBodyModule()->getHealth());
+		}
+		fclose(f);
+	}
 	if (const char *fa = getenv("ZH_MODELL_FAHR"))
 		for (std::string e = fa; !e.empty(); e = e.find(',') == std::string::npos ? "" : e.substr(e.find(',') + 1))
 			if (b == (UnsignedInt)atof(e.c_str()))
