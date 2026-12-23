@@ -3,10 +3,11 @@
 # Start: ZH_FAHR_KARTE=<Karte> ZH_MODELLE=<Objekt>[,<Objekt>...] generalszh.exe -mute -win -captureFrames 150,... -captureDir <Ordner>
 # Je Objekt eine Reihe nebeneinander: heil, beschaedigt (50 %), fast zerstoert (15 %), Baustelle bei 55 % (nur Gebaeude); fuer den ersten USA-Spieler.
 # [ZH_MODELL_NURHEIL=1] [ZH_MODELL_USA=1: AmericaSupplyCenter zum Vergleich] [ZH_MODELL_SCHNEE=1] [ZH_MODELL_NACHT=1] [ZH_MODELL_ZOOM=0.5] [ZH_MODELL_WINKEL=<Bogenmass>] [ZH_MODELL_ABSTAND=70] [ZH_MODELL_BLICKX=<Kamera nach rechts>] [ZH_MODELL_ENDE=<Bild>] [ZH_MODELL_AUSBAU=1] ab Bild 150: Tor 1 geht auf, Kraftwerk ausgebaut
-# [ZH_MODELL_BETRIEB=<Protokoll>] Zentrale, Kaserne, Waffenfabrik bauen ab Bild 60 je eine Einheit, dazu Reparatur und Heilung; Orte im Mass des Gebaeudes (+x = Ausfahrt); [ZH_MODELL_BAU=Atlas] was die Waffenfabrik baut (Atlas und SuperMech brauchen ein Strategiezentrum in ZH_MODELLE)
+# [ZH_MODELL_BETRIEB=<Protokoll>] Zentrale, Kaserne, Waffenfabrik bauen ab Bild 60 je eine Einheit, dazu Reparatur und Heilung; Orte im Mass des Gebaeudes (+x = Ausfahrt); [ZH_MODELL_WERK=Schwerfabrik] die zweite statt der ersten Waffenfabrik; [ZH_MODELL_BAU=Atlas] was sie baut (Atlas und SuperMech brauchen ein Strategiezentrum in ZH_MODELLE)
 #   Flugplatz: baut vier Flugzeuge (Bild 60 bis etwa 2300), schickt sie bei ZH_MODELL_START (2400) los, sie kommen allein zurueck; Nachschub: Transporter sammeln an einem Lager 420 entfernt
 # [ZH_MODELL_PLAN=1] Strategiezentrum: drei heile nebeneinander, ab Bild 60 je ein Schlachtplan (Bombardement, Stellung halten, Suchen); ZH_MODELL_WECHSEL=<Bild>: danach packt jedes ein und nimmt den naechsten
 # [ZH_MODELL_FEIND=<Objekt>:<Abstand>[,...]] je Reihe ein Feind vor jedem fertigen Gebaeude (Richtung +x des Gebaeudes); Protokoll in ZH_MODELL_BETRIEB: Leben und Turmwinkel
+# [ZH_MODELL_FLUG=<Bild>:<Objekt>:<Anzahl>:<Abstand>[,...]] gegnerische Hubschrauber im Schwarm, fliegen ueber das erste Objekt hinweg
 # [ZH_MODELL_KUPPEL=<Bild>] jeder Kuppelgenerator ruft dann eine Kuppel 260 vor sich (45 s = 1350 Bilder); [ZH_MODELL_ABRISS=<Bild>] zerstoert alles Aufgestellte
 # [ZH_MODELL_DREH=<Bogenmass>] Ausrichtung aller Objekte; [ZH_MODELL_FAHR=<Bild>:<Strecke>[,...]] Fahrzeuge fahren ab diesem Bild so weit geradeaus (minus: wenden)
 # [ZH_MODELL_FARBEN=<RRGGBB>[,...]] je Reihe eine Spielerfarbe; [ZH_MODELL_SCHILD=1] mit gekauftem Schild
@@ -123,6 +124,22 @@ static void moUpdate()
 					const Real weit = (Real)atof(e.substr(e.find(':') + 1).c_str()), w = o->getOrientation();
 					Coord3D q = *o->getPosition(); q.x += weit * cos(w); q.y += weit * sin(w); q.z = TheTerrainLogic->getGroundHeight(q.x, q.y); ai->aiMoveToPosition(&q, CMD_FROM_PLAYER);
 				}
+	if (const char *fg = getenv("ZH_MODELL_FLUG"))	// Gegnerische Flieger im Schwarm, fliegen ueber das erste Objekt hinweg
+		for (std::string e = fg; !e.empty(); e = e.find(',') == std::string::npos ? "" : e.substr(e.find(',') + 1))
+			if (b == (UnsignedInt)atof(e.c_str())) if (Object *o = eigene.empty() ? nullptr : TheGameLogic->findObjectByID(eigene[0]))
+			{
+				char n[128] = ""; Int zahlF = 1; Real weit = 400; sscanf(e.c_str(), "%*d:%127[^:]:%d:%f", n, &zahlF, &weit);
+				Player *g = nullptr; for (Int q = 0; q < ThePlayerList->getPlayerCount(); ++q) { Player *z = ThePlayerList->getNthPlayer(q); if (!g && z != a && z != ThePlayerList->getNeutralPlayer() && z->getDefaultTeam()) g = z; }
+				if (g) { a->setPlayerRelationship(g, ENEMIES); g->setPlayerRelationship(a, ENEMIES); }
+				const ThingTemplate *ft = TheThingFactory->findTemplate(n); if (!ft) fprintf(stderr, "FEHLT %s\n", n);
+				const Real w = o->getOrientation(), c = cos(w), s = sin(w);
+				for (Int i = 0; g && ft && i < zahlF; ++i)
+				{
+					Object *z = TheThingFactory->newObject(ft, g->getDefaultTeam()); const Real v = weit + 45 * (i / 3), y = 45 * (i % 3 - 1);
+					Coord3D q = *o->getPosition(); q.x += v * c - y * s; q.y += v * s + y * c; q.z = TheTerrainLogic->getGroundHeight(q.x, q.y) + 100; z->setPosition(&q); z->setOrientation(w + PI);
+					q = *o->getPosition(); q.x -= 500 * c + y * s; q.y -= 500 * s - y * c; if (AIUpdateInterface *ai = z->getAIUpdateInterface()) ai->aiMoveToPosition(&q, CMD_FROM_PLAYER);
+				}
+			}
 	if (b == (UnsignedInt)zahl("ZH_MODELL_KUPPEL", 0) || b == (UnsignedInt)zahl("ZH_MODELL_ABRISS", 0))
 		for (size_t i = 0; i < eigene.size(); ++i) if (Object *o = TheGameLogic->findObjectByID(eigene[i]))
 		{
@@ -134,7 +151,7 @@ static void moUpdate()
 	static const char *lp = getenv("ZH_MODELL_BETRIEB"); if (lp)
 	{
 		static FILE *f = fopen(lp, "w"); static ObjectID haus[3] = {}, gast[2] = {};
-		static const char *hn[] = { "Zentrale", "Kaserne", "Waffenfabrik" }, *en[] = { "Bulldozer", "Cyborg", getenv("ZH_MODELL_BAU") ? getenv("ZH_MODELL_BAU") : "Vanguard" };
+		static const char *hn[] = { "Zentrale", "Kaserne", getenv("ZH_MODELL_WERK") ? getenv("ZH_MODELL_WERK") : "Waffenfabrik" }, *en[] = { "Bulldozer", "Cyborg", getenv("ZH_MODELL_BAU") ? getenv("ZH_MODELL_BAU") : "Vanguard" };
 		auto tt = [](const char *n) { if (getenv("ZH_MODELL_USA")) { if (!strcmp(n, "Nachschub")) return TheThingFactory->findTemplate("AmericaSupplyCenter"); if (!strcmp(n, "Transporter")) return TheThingFactory->findTemplate("AmericaVehicleChinook"); } return TheThingFactory->findTemplate((std::string("JudgementMercer") + n).c_str()); };
 		if (b == 60)
 		{

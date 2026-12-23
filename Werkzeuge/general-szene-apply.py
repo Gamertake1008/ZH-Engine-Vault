@@ -43,9 +43,9 @@ static void geUpdate()
 	if (!out || !TheGameLogic->isInGame() || TheGameLogic->isInShellGame() || ThePlayerList->getPlayerCount() < 3) return;	// erst nach dem Laden
 	const UnsignedInt b = TheGameLogic->getFrame();
 	static FILE *f = nullptr; static Player *a = nullptr, *g = nullptr; static Bool fertig = FALSE; if (fertig) return;
-	static const char *geb[] = { "Zentrale", "Reaktor", "Kaserne", "Nachschub", "Waffenfabrik", "Flugplatz", "Strategiezentrum", "RailgunTurm", "PhalanxTurm", "Serverfarm", "Schildkuppel", "Kuppelgenerator" };
-	static const char *ein[] = { "Bulldozer", "Cyborg", "Titan", "Ghost", "Zecke", "Vanguard", "Phantom", "Laserfahrzeug", "Naniten", "Artillerie", "Atlas", "SuperMech", "Raptor", "Abfangjaeger", "Bomber", "Transporter" };
-	static const Int wo[] = { 0, 2, 2, 2, 2, 4, 4, 4, 4, 4, 4, 4, 5, 5, 5, 3 }; const Int NG = ARRAY_SIZE(geb), NE = ARRAY_SIZE(ein);
+	static const char *geb[] = { "Zentrale", "Reaktor", "Kaserne", "Nachschub", "Waffenfabrik", "Flugplatz", "Strategiezentrum", "RailgunTurm", "PhalanxTurm", "Serverfarm", "Schildkuppel", "Kuppelgenerator", "Schwerfabrik" };
+	static const char *ein[] = { "Bulldozer", "Cyborg", "Titan", "Ghost", "Zecke", "Vanguard", "Phantom", "Laserfahrzeug", "Naniten", "Artillerie", "Atlas", "SuperMech", "Raptor", "Abfangjaeger", "Bomber", "Transporter", "Zenit" };
+	static const Int wo[] = { 0, 2, 2, 2, 2, 4, 4, 4, 4, 4, 4, 4, 5, 5, 5, 3, 12 }; const Int NG = ARRAY_SIZE(geb), NE = ARRAY_SIZE(ein);
 	auto tt = [&](const char *n) { AsciiString s; s.format("JudgementMercer%s", n); return TheThingFactory->findTemplate(s); };
 	if (!f)
 	{
@@ -76,7 +76,7 @@ static void geUpdate()
 	if (b >= 30 && b < 30 + 5u * NG && b % 5 == 0)
 	{
 		const Int i = (b - 30) / 5; static std::vector<Bool> frei(64, FALSE);
-		if (i > 0) { static const Real x[] = { 0, 200, -200, 200, -200, 0, 200, -90, 90, -200, 200, 0 }, y[] = { 0, 0, 0, 200, 200, 230, -200, -140, -140, -200, 330, -260 };
+		if (i > 0) { static const Real x[] = { 0, 200, -200, 200, -200, 0, 200, -90, 90, -200, 200, 0, -330 }, y[] = { 0, 0, 0, 200, 200, 230, -200, -140, -140, -200, 330, -260, 120 };
 			Object *o = neu(tt(geb[i]), a, m.x + x[i], m.y + y[i], 0); haus[i] = o->getID(); for (BehaviorModule **k = o->getBehaviorModules(); *k; ++k) if (CreateModuleInterface *c = (*k)->getCreate()) c->onBuildComplete(); }
 		fprintf(f, "%u nach %s neu baubar:", b, geb[i]);
 		Object *d = eins(tt("Bulldozer"));
@@ -230,13 +230,16 @@ static void geFoto()
 	if (k == 90) { bild("6-zentrale"); nimm("JudgementMercerBulldozer"); }
 	if (k == 120) { bild("7-bulldozer"); TheInGameUI->deselectAllDrawables(); TheControlBar->showPurchaseScience(); }
 	if (k == 170) { bild("8-rangfenster"); TheControlBar->hidePurchaseScience();
-		const char *e[] = { "Cyborg", "Titan", "Ghost", "Zecke", "Vanguard", "Phantom", "Laserfahrzeug", "Naniten", "Artillerie", "Atlas", "SuperMech" }; Int i = 0; for (const char *t : e) { stell((std::string("JudgementMercer") + t).c_str(), -190.0f + 38.0f * i, -120.0f - (i % 2) * 40.0f); ++i; }
-		stell("AmericaTankCrusader", -120, -220); stell("AmericaTankPaladin", -60, -220); stell("JudgementMercerKaserne", -170, 90); stell("JudgementMercerWaffenfabrik", 190, 60); stell("JudgementMercerReaktor", 40, 170); stell("JudgementMercerRailgunTurm", -110, -30); stell("JudgementMercerPhalanxTurm", 110, -50); stell("JudgementMercerStrategiezentrum", -40, 190); stell("JudgementMercerFlugplatz", 330, -100); }
+		const char *e[] = { "Cyborg", "Titan", "Ghost", "Zecke", "Vanguard", "Phantom", "Laserfahrzeug", "Naniten", "Artillerie", "Atlas", "SuperMech", "Zenit" }; Int i = 0; for (const char *t : e) { stell((std::string("JudgementMercer") + t).c_str(), -190.0f + 38.0f * i, -120.0f - (i % 2) * 40.0f); ++i; }
+		stell("AmericaTankCrusader", -120, -220); stell("AmericaTankPaladin", -60, -220); stell("JudgementMercerKaserne", -170, 90); stell("JudgementMercerWaffenfabrik", 190, 60); stell("JudgementMercerSchwerfabrik", -360, 60); stell("JudgementMercerReaktor", 40, 170); stell("JudgementMercerRailgunTurm", -110, -30); stell("JudgementMercerPhalanxTurm", 110, -50); stell("JudgementMercerStrategiezentrum", -40, 190); stell("JudgementMercerFlugplatz", 330, -100); }
 	if (k == 260) { bild("9-einheiten"); nimm("JudgementMercerKaserne"); }
 	if (k == 290) { bild("10-kaserne"); nimm("JudgementMercerWaffenfabrik"); }
-	if (k == 320) { bild("11-fabrik"); nimm("JudgementMercerFlugplatz"); }
+	if (k == 320) { bild("11-fabrik"); nimm("JudgementMercerSchwerfabrik"); }
+	if (k == 335) { bild("11b-titanwerft"); nimm("JudgementMercerFlugplatz"); }
 	if (k == 350) { bild("12-flugplatz"); nimm("JudgementMercerGhost"); }
-	if (k == 380) { bild("13-ghost"); TheGameEngine->setQuitting(TRUE); }
+	if (k == 380) { bild("13-ghost"); nimm("JudgementMercerZenit"); }
+	if (k == 400) { bild("14-zenit"); nimm("JudgementMercerBulldozer"); }	// die Leiste ist erst einige Sekunden nach dem Start eingeblendet
+	if (k == 420) { bild("15-bulldozer"); TheGameEngine->setQuitting(TRUE); }
 }
 // TEST-ONLY Ende
 void W3DDisplay::draw()

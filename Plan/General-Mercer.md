@@ -152,7 +152,7 @@ Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird erse
 - **Geprüft** mit `kuppel-szene-apply.py` und `ZH_KUPPEL_OFFEN=1` (Art `offen`, `waffen`, Atomrakete, SCUD-Sturm, Partikelstrahl, Bombenteppich).
 - **Fremder Fehler, offen:** Panzer, die beim Speichern kämpfen, fahren nach dem Laden etwas anders weiter, auch ganz ohne Kuppel.
 
-### Eigene Modelle (alle 12 Gebäude, 8 Fahrzeuge und 3 Soldaten fertig; 5 Einheiten offen)
+### Eigene Modelle (alle 13 Gebäude, 9 Fahrzeuge und 3 Soldaten fertig; 5 Einheiten offen)
 ![[Mercer-Schildkuppel.png]]
 ![[Mercer-Zentrale-Kraftwerk.jpg]]
 ![[Mercer-Kaserne-Fabrik.jpg]]
@@ -220,7 +220,7 @@ Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird erse
 - Neue exe und neue Daten, alte Replays passen danach nicht mehr.
 
 ### Der General in den Daten (fertig, 5 Einheiten mit geliehenem Modell)
-- **`GameData/Judgement/mercer_general.py`** erzeugt beim Datenbau alles aus den Original-Daten der USA: `FactionAmericaMercerGeneral` (Seite `AmericaMercerGeneral`), 12 Gebäude, 16 Einheiten, Waffen, Rüstungen, Knöpfe, Rangfenster, Ansagen, Verstärkungsfeld. Preise, Leben, Bauzeiten und Voraussetzungen stehen oben in Tabellen. Texte: `Texte/MercerGeneral.txt`. Das Spiel übergeht fehlende Namen stumm, darum bricht der Datenbau bei einem unbekannten Namen oder fehlenden Text ab.
+- **`GameData/Judgement/mercer_general.py`** erzeugt beim Datenbau alles aus den Original-Daten der USA: `FactionAmericaMercerGeneral` (Seite `AmericaMercerGeneral`), 13 Gebäude, 17 Einheiten, Waffen, Rüstungen, Knöpfe, Rangfenster, Ansagen, Verstärkungsfeld. Preise, Leben, Bauzeiten und Voraussetzungen stehen oben in Tabellen. Texte: `Texte/MercerGeneral.txt`. Das Spiel übergeht fehlende Namen stumm, darum bricht der Datenbau bei einem unbekannten Namen oder fehlenden Text ab.
 - **Computergegner bekommen ihn nicht** (`ComputerCanPlay = No` im PlayerTemplate): fehlt in ihrer Liste, kommt nicht zufällig. Beim Bau des Computergegners die Zeile entfernen.
 - **Wappen** für Ladebildschirm und Auswahl: `scripts/models/mercer/wappen.py`, bis es ein Porträt gibt.
 - **Geliehene Modelle:** Raptor, Abfangjäger, Bomber, Transporter und die Zecke (kleine Wachdrohne). Der Exosuit-Abwurf kommt vorerst mit Fallschirmen.
@@ -237,20 +237,32 @@ Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird erse
 - **Auswahl:** `PlayerTemplateStore::getDisplayOrder()` ordnet nur die Anzeige; die Nummern der Generäle bleiben, sonst passen Einstellungen und Online-Spiel nicht mehr.
 - **Prüfen:** `ZH_MODELL_FARBEN=<RRGGBB>[,…]` gibt jeder Reihe der Prüfszene eine Farbe, `ZH_MODELL_SCHILD=1` kauft den Schild.
 
-## Zweite Waffenfabrik (in Planung mit dem Nutzer)
-Wunsch (2026-12-23): eine zweite Fabrik voller neuer Panzer, Platz für 12. Nichts bauen, bevor die Liste steht.
+## Zweite Waffenfabrik: die Titanwerft
+![[Mercer-Titanwerft-Zenit.jpg]]
+Wunsch (2026-12-23): eine zweite Fabrik voller neuer Panzer, Platz für 12. Gebäude und Zenit sind **fertig**, die übrigen Panzer folgen.
+
+### Titanwerft (fertig)
+- Objekt `JudgementMercerSchwerfabrik`, Modell `JGMSWF…` aus `schwerfabrik.py` (98.622 Dreiecke, sechs Zustände, bewegtes Tor, Portalkran mit Armen, Warnlicht). 2500 $, 25 s, Strom −2, braucht die Waffenfabrik; repariert Fahrzeuge wie diese.
+- Knopf auf Platz **20** der Bulldozerleiste. Dafür ist die Leiste mit 27 Plätzen unverändert aus `kollege/china` 04f2e9b13 übernommen. **Achtung beim Zusammenführen:** `bauleiste.py` muss in `judgement_big.py` nach `mercer_general` laufen und auch `JudgementMercerBulldozerSet` treffen.
+
+### Zenit (fertig, Werte noch unbalanciert)
+- Schwere Flugabwehr, 2200 $, 20 s, 900 Leben, Modell `zenit.py` (164.038 Dreiecke). Trifft nur Luftziele, auch ballistische Raketen, und keine Verbündeten.
+- Waffe `ZenitFlak`: 30 Schaden im Umkreis 10, 18 bis 40, Reichweite 320, Salve wird immer schneller (200 %, dann 300 %), 20 Schuss, dann Nachladen. Gemessen in der Schadenstafel: 2340 gegen Hubschrauber in 20 s, 0 gegen alles am Boden.
+- **Effekte** in `GameData/Judgement/mercer_effekte.py`: Granaten platzen am Himmel wie Blendgranaten (Wunsch des Nutzers), weißer Blitz mit großem Schein in Spielerfarbe; der Bildschirm selbst wird nicht weiß. Dazu Leuchtspuren, Hülsen, glühende Rohre, brennend zerfallende Flugzeuge. Bilder aus `effekte.py`, Klänge aus `toene.py`.
+- **Engine-Felder dafür:** `PlayerColored` bei Partikeln, Leuchtspuren und Lichtblitzen (Farbe des Spielers), `AirKillFX` an der Waffe (Abschuss-Effekt), `DetonateOnTargetGone` am Geschoss (platzt auch, wenn das Ziel schon weg ist).
+
+### Entscheidungen zu den übrigen Panzern
 **Vom Nutzer entschieden (2026-12-23):**
 - **Goliath** (schwerer Panzer): 3500 $, keine Begrenzung der Anzahl. Ausgleich ist die sehr langsame Turmdrehung. Vorschlag dazu: doppelte Schienenkanone, rund 2500 Leben, langsam, Schild nur vorn, schießt nicht auf Flugzeuge, ab Strategiezentrum.
 - **Sonne** (schwere Artillerie): Freischaltung auf Rang 3 für 1 Generalspunkt, 3500 $. Sehr große Reichweite, muss sich aufstellen, wehrlos aus der Nähe, Kreis am Boden als Vorwarnung, Strahl wird stärker, je länger er auf derselben Stelle bleibt.
 - **Fressdrohne** (statt Säure): wie die Terrordrohne der Sowjets, springt in Panzer und frisst sie von innen auf. Muss sich von der EMP-Zecke unterscheiden (die lähmt und explodiert); Naniten-Drohne und Werkstatt sollen sie entfernen können.
-- **Zenit** (schwere Flugabwehr): vier dicke Kanonen, Geschosse platzen in der Luft und treffen ganze Gruppen, nur gegen Flugzeuge, 2200 $ (Vorschlag). **Effekte ausdrücklich übertreiben**, soll die eindrucksvollste Einheit werden.
 - **Träger**: 8 Cyborgs, die herausschießen (Vorschlag 1200 $).
 
 **Weitere Ideen, noch nicht entschieden:** Bastion (Schildwand für Verbündete, 1800 $), Blackout (EMP, 1600 $), Schwarm (vier Kampfdrohnen, 2000 $), Viper (schneller Jagdpanzer, 1000 $), Tesla (Kettenblitz, 1400 $), Hagel (Raketensalve, 1700 $), Magnet (bremst Gegner, 1500 $), Nebel (tarnt Verbündete im Stand, 1800 $).
 
 ## Reihenfolge
 1. **Technik** (siehe oben): alles Festgelegte ist gebaut, außer der Landekapsel des Abwurfs.
-2. Eigene Modelle und Knopfbilder (12 Gebäude, 8 Fahrzeuge, 3 Soldaten fertig; offen: Zecke, Raptor, Abfangjäger, Bomber, Transporter), dann Stimmen.
+2. Eigene Modelle und Knopfbilder (13 Gebäude, 9 Fahrzeuge, 3 Soldaten fertig; offen: Goliath, Sonne, Fressdrohne, Träger, dann Zecke, Raptor, Abfangjäger, Bomber, Transporter), dann Stimmen.
 3. Zuletzt der Computergegner.
 4. Verteilt wird **erst, wenn alles komplett ist**.
 
