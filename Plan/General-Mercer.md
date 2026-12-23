@@ -1,6 +1,6 @@
 # General „Cortex“ Mercer (USA, Cybernetik)
 
-Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird ersetzt. Festgelegt mit dem Nutzer am 2026-12-22 (Fragerunde). **Stand: Schild, Railgun-Durchschlag, Geld aus Strom, Übernahme auf Zeit und Aegis-Kuppel gebaut** (Engine-Zweig `haupt/mercer`, nicht verteilt), Einheiten und Gebäude noch nicht. Baut: **Haupt-PC allein**. Contra ist nur Vorbild, keine Dateien daraus ([[Entscheidungen]]).
+Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird ersetzt. Festgelegt mit dem Nutzer am 2026-12-22 (Fragerunde). **Stand: Technik gebaut** (Schild, Railgun-Durchschlag, Geld aus Strom, Aegis-Kuppel, Overlord-Virus, Turm-Übernahme des Ghost, System-Scan, Schild-Fähigkeiten; Engine-Zweig `haupt/mercer`, nicht verteilt), Einheiten, Gebäude und Knöpfe noch nicht. Baut: **Haupt-PC allein**. Contra ist nur Vorbild, keine Dateien daraus ([[Entscheidungen]]).
 
 ## Grundregeln
 - **Nur eigene Einheiten**, nichts aus dem normalen USA-Programm. Wenige, teure, bemannte Einheiten.
@@ -90,13 +90,30 @@ Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird erse
 - **Modul** `PowerIncomeUpdate` am Gebäude: `PayInterval`, `MaxPower` (so viel Überschuss nutzt eine Farm), `MoneyPerPower` (Geld je Stromeinheit und Auszahlung). Zählt nur Strom, den nichts verbraucht. Mehrere Farmen teilen ihn, die älteste zuerst; lahmgelegte, unfertige und verkaufte zahlen nichts. Ein Kraftwerk liefert 5 Einheiten.
 - **Geprüft** mit `Werkzeuge/farm-szene-apply.py`. Die Werte kommen mit dem Gebäude.
 
-### Übernahme auf Zeit (Logik fertig, Auslöser fehlt)
-- **Code:** `TheTakeovers` (`GameLogic/Takeover.h`): `canTakeOver`, `takeOver(Objekt, Spieler, Bilder)`, `endAllOf`. Für Ghost (10 s) und Overlord-Virus (15 s); deren Fähigkeit muss nur noch `takeOver` aufrufen.
+### Übernahme auf Zeit (fertig)
+- **Code:** `TheTakeovers` (`GameLogic/Takeover.h`): `canTakeOver`, `takeOver(Objekt, Spieler, Bilder)`, `addField`, `endAllOf`.
 - **Übernehmbar:** gegnerische Verteidigungstürme und Bodenfahrzeuge. **Nicht:** Luftfahrzeuge, Bulldozer (sonst baut Mercer fremde Gebäude), Tunnel (nähme das ganze Netz mit), Fahrzeuge ohne Fahrer, alles mit `MaxSimultaneousOfType = 1` (Helden, Super-Mech), schon Übernommenes.
 - **Regeln:** Insassen steigen beim Wechsel aus. Drohnen, Stinger-Soldaten, Overlord-Aufbauten und der Motorradfahrer wechseln mit. Geliehenes kann man nicht verkaufen und nicht in einen Transporter stecken. Es kommt in seine alte Gruppe zurück. Wird es inzwischen entführt oder verliert den Fahrer, ist es für den alten Besitzer weg. Ein übernommener Turm verbraucht so lange den Strom von Mercer.
 - **Sieg und Niederlage:** Verliehenes zählt weiter für den alten Besitzer. Verliert einer der beiden, geht zuerst alles zurück.
 - **Computergegner** verkaufen Erobertes sonst sofort, auch ihren eigenen zurückgegebenen Turm; hier abgeschaltet.
-- **Geprüft** mit `Werkzeuge/uebernahme-szene-apply.py` (alle Fälle oben, Computergegner, Speichern und Laden mitten in der Übernahme, zwei Läufe gleich).
+- **Zeichen:** ein lila Ring um das Übernommene ist die Uhr der Restzeit, blinkt in den letzten 3 s. `W3DGroundFx.cpp`, `Ground.hlsl` (auch Virusfeld und Scan; liegt auf Gelände, Brücken und Wasser). Ton `JGTakeoverEnd`.
+- **Overlord-Virus:** Modul `TakeoverSpecialPower` am Gebäude (`SpecialPowerTemplate = JudgementOverlordVirus`, `FieldRadius` 100, `WarningTime` 3000, `TakeoverTime` 15000, `MaxTargets` 3), 5 min Aufladen. Nach 3 s nimmt es die drei Fahrzeuge, die der Mitte am nächsten sind; wer vorher hinausfährt, entkommt. Nicht in eine gegnerische Kuppel hinein. Verliert Mercer vorher, verfällt es. Töne `JGVirusScan`, `JGVirusStrike`.
+- **Ghost:** normales `SpecialAbilityUpdate` an der Einheit mit `SpecialPowerTemplate = SpecialAbilityJudgementGhost`, `EffectDuration = 10000`, `SpecialObject = JudgementGhostStrahl` (lila Datenstrahl); 30 s Aufladen. Nur Türme. Das Opfer erfährt es erst, wenn es passiert ist. **Türme entdecken Getarnte ab etwa 185 Abstand und töten sie in 3 s:** Die Vorbereitung darf höchstens rund 1 s dauern (geprüft mit 0,3 + 0,7 s), oder die Reichweite muss größer sein.
+- **Geprüft** mit `Werkzeuge/uebernahme-szene-apply.py` und `virus-szene-apply.py` (Arten normal, Kuppel, Verlierer, Brücke, Ghost; dazu `kuppel-testgebaeude.py`): zwei Läufe gleich, Speichern und Laden mittendrin.
+
+### System-Scan (fertig)
+- Fähigkeit `JudgementSystemScan` über `OCLSpecialPower` (`OCL = OCL_JudgementSystemScan`, `CreateLocation = CREATE_AT_LOCATION`), Objekt in `Object/MercerScan.ini`: Radius 300, 20 s, 2 min Aufladen. Geht auch ins Dunkle, wie der Spionagesatellit.
+- **Bauschlangen:** Gegnerische Gebäude im Scan zeigen über sich die Knopfbilder dessen, was sie bauen und erforschen, das vorderste mit Fortschritt (`Drawable::drawScannedProduction`, Modul `SystemScanUpdate`).
+- **Bild, Ton (`JGSystemScan`) und Bauschlangen** sehen und hören nur Mercer und Verbündete. Der Gegner merkt es nur daran, dass seine Getarnten entdeckt werden.
+- **Falle:** Bodenhöhen für ein großes Bild nicht jedes Mal neu abfragen. Gemerkt kostet der Scan 0,14 statt 2,7 ms je Bild.
+- **Geprüft** mit `virus-szene-apply.py`, Art scan. Nach dem Laden kommt eine Einheit 1 Bild früher aus der Kaserne: bekannte Reihenfolge der Update-Schlange, auf `haupt/beitritt` gelöst.
+
+### Schild-Fähigkeiten (fertig)
+- `ResearchEffect` in einer Science wirkt jetzt auch bei normalen Generalspunkten: `SHIELD` (Schildleben) und `SHIELD_RECHARGE` (Tempo). Beim Kauf wird der Schild nicht geschenkt voll, er lädt den Zuwachs nach.
+- **Geprüft** mit `Werkzeuge/schildkraft-szene-apply.py` (Kauf, Besitzerwechsel, Stromausfall, Speichern und Laden bitgleich).
+
+### Generalspunkte in den Daten
+`GameData/Judgement/Science/Mercer.ini`: `SCIENCE_JudgementSchildKondensatoren`, `…SystemScan` (Rang 1), `…Schildverstaerkung`, `…OverlordVirus` (Rang 5), je 1 Punkt, Texte deutsch und englisch. **Ohne Knopf im Rangfenster kann sie niemand kaufen**; die Knöpfe kommen mit dem General.
 
 ### Aegis-Kuppel (fertig, Gebäude und Knopf fehlen)
 - **Modul** `DomeSpecialPower` am Gebäude: `SpecialPowerTemplate = JudgementAegisDome`, `DomeRadius` (150), `DomeDuration` (45000), `EnemyCommandCenterGap` (100). Fähigkeit in `Ableitungen/MercerKuppel.txt` (6 min, deckt das Gebiet 45 s auf). Code: `TheDomes` (`GameLogic/Dome.h`), auch für das spätere Schildkuppel-Gebäude gedacht.
@@ -120,15 +137,16 @@ Hat eigene Schildpunkte, bricht bei Dauerbeschuss und lädt sich wieder auf; ohn
 - Neue exe und neue Daten, alte Replays passen danach nicht mehr.
 
 ## Reihenfolge
-1. **Schild, Railgun, Geld aus Strom, Übernahme auf Zeit, Aegis-Kuppel:** gebaut, der Nutzer hat sie noch nicht im Spiel gesehen.
-2. Danach Schildkuppel-Gebäude, Einheiten, Gebäude, Luftwaffe, Superwaffe, Generalspunkte (Reihenfolge noch nicht besprochen).
+1. **Technik** (siehe oben): gebaut, der Nutzer hat sie noch nicht im Spiel gesehen und die Töne nicht gehört.
+2. Danach Einheiten, Gebäude (auch Schildkuppel und das Gebäude der Aegis-Kuppel), Luftwaffe, Knöpfe und Rangfenster (Reihenfolge noch nicht besprochen).
 3. Zuletzt der Computergegner.
 4. Verteilt wird **erst, wenn alles komplett ist**.
 
 ## Offen
 - Preise oben mit „offen“, Leben, Schaden, Bauzeiten, Stromverbrauch; Wartezeit und Tempo beim Aufladen der Schilde.
-- Übernahme auf Zeit: sichtbares Zeichen am übernommenen Objekt (bisher nur die Spielerfarbe); 3 s Vorwarnung mit Gitter am Boden für das Virus.
-- Aegis-Kuppel: Radius 150 und Abstand 100 zur gegnerischen Zentrale bestätigen; Knopfbild; rote Kreise um die Sperrzonen beim Zielen (bisher nur der Verbots-Mauszeiger).
+- Von mir gewählte Werte, vom Nutzer zu bestätigen: Virus Radius 100 und 5 min; System-Scan Radius 300, 20 s, 2 min; Ghost 30 s Aufladen; alle Fähigkeiten je 1 Generalspunkt.
+- Knopfbilder für Aegis-Kuppel, Virus, Scan und die Schild-Fähigkeiten.
+- Aegis-Kuppel: Radius 150 und Abstand 100 zur gegnerischen Zentrale bestätigen; rote Kreise um die Sperrzonen beim Zielen (bisher nur der Verbots-Mauszeiger).
 - Schildkuppel-Gebäude: Verhalten mit dem Nutzer bestätigen (Vorschlag unter „Schildkuppel-Gebäude“).
 - Rang 3 bekommt eine zweite Fähigkeit (Nutzer: „machen wir danach“).
 - Name des Super-Mechs.
