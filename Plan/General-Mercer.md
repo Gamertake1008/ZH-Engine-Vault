@@ -14,7 +14,7 @@ Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird erse
 
 ## Aussehen und Ton
 - Glatte Science-Fiction, helle runde Formen. **Alle Gebäude und Einheiten neue eigene Modelle.**
-- Schilde, Railgun, Plasma: **schönes Neon-Lila**, sorgfältig gemacht. Klar anders als das Magenta der Partikelkanone des Superwaffen-Generals (`R:255 G:0 B:255`).
+- **Alles Leuchtende hat die Farbe des Spielers** (Vorgabe des Nutzers, 2026-12-23): Lichter an Gebäuden und Einheiten, Schild, Kuppel, Strahlen, Bodenfelder. Neon-Lila bleibt nur Ersatz ohne Spieler sowie Farbe von Wappen und Knopfbildern (die sind für alle gleich).
 - Schild **nur bei Treffern** sichtbar und **nur vor der Einheit** (gewölbte Wand aus Sechsecken), nicht rundherum; der Schutz gilt trotzdem von allen Seiten (Nutzer 2026-12-22). Splitter beim Zerbrechen.
 - Knopfbilder im C&C-Stil: eigenes, detailreiches Fahrzeug im Gelände, große Fassung in FHD. Das Wappen-Bild ohne Panzer hat der Nutzer abgelehnt. Vorlage: ![[Mercer-Schild-Icon.png]]
 - Stimmen: Original-USA-Stimmen, robotischer bearbeitet; muss gut klingen.
@@ -97,9 +97,9 @@ Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird erse
 - **Regeln:** Insassen steigen beim Wechsel aus. Drohnen, Stinger-Soldaten, Overlord-Aufbauten und der Motorradfahrer wechseln mit. Geliehenes kann man nicht verkaufen und nicht in einen Transporter stecken. Es kommt in seine alte Gruppe zurück. Wird es inzwischen entführt oder verliert den Fahrer, ist es für den alten Besitzer weg. Ein übernommener Turm verbraucht so lange den Strom von Mercer.
 - **Sieg und Niederlage:** Verliehenes zählt weiter für den alten Besitzer. Verliert einer der beiden, geht zuerst alles zurück.
 - **Computergegner** verkaufen Erobertes sonst sofort, auch ihren eigenen zurückgegebenen Turm; hier abgeschaltet.
-- **Zeichen:** ein lila Ring um das Übernommene ist die Uhr der Restzeit, blinkt in den letzten 3 s. `W3DGroundFx.cpp`, `Ground.hlsl` (auch Virusfeld und Scan; liegt auf Gelände, Brücken und Wasser). Ton `JGTakeoverEnd`.
+- **Zeichen:** ein Ring in Spielerfarbe um das Übernommene ist die Uhr der Restzeit, blinkt in den letzten 3 s. `W3DGroundFx.cpp`, `Ground.hlsl` (auch Virusfeld und Scan; liegt auf Gelände, Brücken und Wasser). Ton `JGTakeoverEnd`.
 - **Overlord-Virus:** Modul `TakeoverSpecialPower` am Gebäude (`SpecialPowerTemplate = JudgementOverlordVirus`, `FieldRadius` 100, `WarningTime` 3000, `TakeoverTime` 15000, `MaxTargets` 3), 5 min Aufladen. Nach 3 s nimmt es die drei Fahrzeuge, die der Mitte am nächsten sind; wer vorher hinausfährt, entkommt. Nicht in eine gegnerische Kuppel hinein. Verliert Mercer vorher, verfällt es. Töne `JGVirusScan`, `JGVirusStrike`.
-- **Ghost:** normales `SpecialAbilityUpdate` an der Einheit mit `SpecialPowerTemplate = SpecialAbilityJudgementGhost`, `EffectDuration = 10000`, `SpecialObject = JudgementGhostStrahl` (lila Datenstrahl); 30 s Aufladen. Nur Türme. Das Opfer erfährt es erst, wenn es passiert ist. **Türme entdecken Getarnte ab etwa 185 Abstand und töten sie in 3 s:** Die Vorbereitung darf höchstens rund 1 s dauern (geprüft mit 0,3 + 0,7 s), oder die Reichweite muss größer sein.
+- **Ghost:** normales `SpecialAbilityUpdate` an der Einheit mit `SpecialPowerTemplate = SpecialAbilityJudgementGhost`, `EffectDuration = 10000`, `SpecialObject = JudgementGhostStrahl` (Datenstrahl); 30 s Aufladen. Nur Türme. Das Opfer erfährt es erst, wenn es passiert ist. **Türme entdecken Getarnte ab etwa 185 Abstand und töten sie in 3 s:** Die Vorbereitung darf höchstens rund 1 s dauern (geprüft mit 0,3 + 0,7 s), oder die Reichweite muss größer sein.
 - **Geprüft** mit `Werkzeuge/uebernahme-szene-apply.py` und `virus-szene-apply.py` (Arten normal, Kuppel, Verlierer, Brücke, Ghost; dazu `kuppel-testgebaeude.py`): zwei Läufe gleich, Speichern und Laden mittendrin.
 
 ### System-Scan (fertig)
@@ -137,7 +137,7 @@ Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird erse
 - **Superwaffe** = Waffe mit `IgnoresShield`, Atomrakete, Partikelstrahl oder Objekt mit `IsSuperweapon = Yes` (SCUD-Sturm, MOAB, Daisy Cutter). **Neue Superwaffen, deren Geschoss keine solche Waffe trägt, brauchen `IsSuperweapon`.** Die erste wird ganz gefangen (alle SCUDs, alle MIRV-Köpfe, der ganze Strahl); 2 s nach ihrem letzten Treffer zerbricht die Kuppel. Eine zweite schlägt in dieser Zeit durch. Ein Einschlag daneben, der hineinreicht, zählt auch.
 - **Nicht** als Superwaffe gelten Bombenteppich, Artillerie und EMP-Bombe: Sie prallen ab, die Kuppel bleibt.
 - **Gebäude:** Der Kuppelgenerator öffnet sich, solange eine von ihm gerufene Kuppel steht (`Dome::caller`, Spielstand-Version 3).
-- **Zeichnung:** `W3DDomeFx.cpp`, `Dome.hlsl`, neon-lila Waben. Jede Wabe ist ein eigenes Stück: schließt sich vom Boden nach oben, Welle bei Treffern, Flackern unter einer Superwaffe, danach fliegen alle Waben einzeln davon. Im Nebel des Krieges unsichtbar.
+- **Zeichnung:** `W3DDomeFx.cpp`, `Dome.hlsl`, Waben in Spielerfarbe. Jede Wabe ist ein eigenes Stück: schließt sich vom Boden nach oben, Welle bei Treffern, Flackern unter einer Superwaffe, danach fliegen alle Waben einzeln davon. Im Nebel des Krieges unsichtbar.
 - **Töne:** `JGDomeUp`, `JGDomeHit`, `JGDomeCatch`, `JGDomeBreak`, `JGDomeOff`, vom Nutzer noch nicht gehört.
 - **Geprüft** mit `Werkzeuge/kuppel-szene-apply.py` (Art `ausloeser` nimmt Mercers Kuppelgenerator): 21 Waffenarten ohne einen Treffer im Inneren, alle Superwaffen, Sperrzone, Speichern und Laden, gleiche Läufe bitgleich. Zeichnen kostet unter Dauerfeuer rund 0,3 ms je Bild.
 - **Falle:** Was für alle Waben gilt, einmal je Bild ausrechnen. Für jeden Treffer neu gerechnet kostete es 6 ms.
@@ -177,7 +177,7 @@ Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird erse
 - **Gemeinsame Teile** (Lampe, Mauer, Rolltor, Halle, Lüfter, Landeplatz, Kiste, Hallenquerschnitt) stehen in `teile.py`.
 - **Tempo:** 32 Kraftwerke auf einmal kosten rund 0,4 ms mehr je Bild als 32 der normalen USA (je 2.600 Bilder, zwei Läufe: 10,2/10,3 s gegen 9,1/9,3 s). Normale Basis: kein Unterschied (rund 270 Bilder/s). Acht Nachschublager oder Flugplätze samt Zuständen: kein messbarer Unterschied zur normalen USA.
 - **Baukasten** `scripts/models/mercer/baukasten.py` (Blender): Formen, Material mit Schmutz, Schäden und Schnee, Textur backen, W3D schreiben, Schaubild und Knopfbild. Je Modell eine Datei, Vorbild `schildkuppel.py`.
-- **Aussehen (Vorgabe des Nutzers, 2026-12-23):** realistisch und gebraucht, nicht glatt. Weiß und Neon-Lila bleiben, dazu Platten mit Fugen, Rostfahnen, abgeplatzte Kanten, Kratzer, Staub und Schlamm. Das macht `stoff()` im Baukasten für jedes Modell von selbst. Gebaut wird mit 2048er Textur und 24 Proben, rund 50 s je Zustand.
+- **Aussehen (Vorgabe des Nutzers, 2026-12-23):** realistisch und gebraucht, nicht glatt. Weiß bleibt, Leuchtendes in Spielerfarbe, dazu Platten mit Fugen, Rostfahnen, abgeplatzte Kanten, Kratzer, Staub und Schlamm. Das macht `stoff()` im Baukasten für jedes Modell von selbst. Gebaut wird mit 2048er Textur und 24 Proben, rund 50 s je Zustand.
 - **Packen:** `py -3.14 paket.py <Ordner> MercerZH.big`. Das Paket liegt nicht in Git und **gehört mit `JudgementDaten.big` zusammen**.
 - **Einbau:** `eigenes_modell()` in `mercer_general.py` ersetzt die Zeichnung des geliehenen Gebäudes; Kran und Gerüst der Baustelle bleiben.
 - **Prüfen:** `Werkzeuge/modell-szene-apply.py` zeigt heil, beschädigt, fast zerstört und Baustelle nebeneinander, auch mit Schnee und Nacht. Mit `ZH_MODELL_BETRIEB=<Protokoll>` bauen Zentrale, Kaserne und Waffenfabrik wirklich, dazu Reparatur und Heilung; so geprüft: Alle fahren durch die Tore und werden voll repariert und geheilt.
@@ -192,7 +192,7 @@ Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird erse
 
 ### Fahrzeuge (8 Stück mit eigenem Modell)
 - **Fertig:** Vanguard (JGMVAN), Phantom (JGMPHT), Laser-Fahrzeug (JGMLAS mit Aufbau JGMLAT), Naniten-Drohne (JGMNAN), Artillerie (JGMART), Atlas (JGMATL), Super-Mech (JGMSUP), Bulldozer (JGMDOZ), je heil, beschädigt (D) und Wrack (E).
-- **Vorgabe des Nutzers (2026-12-23):** keine einfachen Klötze („sieht aus wie Lego“), sondern echte, sehr feine Teile und sichtbar größer als die Originale. **Der dunkle Lack bleibt so, nicht aufhellen.** Lila nur sparsam, Hausfarbe als Akzent.
+- **Vorgabe des Nutzers (2026-12-23):** keine einfachen Klötze („sieht aus wie Lego“), sondern echte, sehr feine Teile und sichtbar größer als die Originale. **Der dunkle Lack bleibt so, nicht aufhellen.** Leuchtendes nur sparsam, Hausfarbe als Akzent.
 - **Maßstab:** 11 Bauweiten sind 1 m, `MASS` 0,45 (`fahrwerk.py`). Vanguard 40 lang (Crusader 29). Atlas 0,42 und Super-Mech 0,41, damit sie durch das Tor der Waffenfabrik passen; dafür ist deren Halle jetzt höher (Tor 36 breit, 27 hoch).
 - **Aufbau eines Modells:** große Formen (`fahrwerk.py`) werfen den Schatten; feine Teile (Schrauben, Gitter, Griffe, Räder, Leitungen) kommen aus `detail.py` in Netze namens `DETAIL…`. **Die Engine lässt `DETAIL…` beim Schatten aus** (`W3DVolumetricShadow.cpp`). Fugen und kleine Schrauben zeichnet `feinheit.py`, sie werden nur in die Textur gebacken.
 - **Grenzen je Netz:** höchstens 21.845 Dreiecke (Zähler mit 16 Bit), mehr stürzt beim Laden ab; der Baukasten teilt bei 20.000. Netze mit Schatten höchstens 8.000 Ecken.
@@ -220,8 +220,28 @@ Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird erse
 - **Geprüft** mit `Werkzeuge/general-szene-apply.py`: Start über das Menü, Ladebildschirm, Leisten, alles baubar, Schildkauf, alle Fähigkeiten, Schaden jeder Waffe gegen vier Zielarten; 10 Prüf-Replays unverändert.
 
 ### Probe-Version zum Selberspielen
-- **`Desktop\MercerProbe\Mercer-Probe starten.cmd`**: „USA Mercer General“ ganz unten in der Auswahl. Nur zum Ausprobieren, nicht online, nicht verteilen. Enthält die Modellpakete von Build 72.
+- **`Desktop\MercerProbe\Mercer-Probe starten.cmd`**: „USA Mercer General“ steht bei den USA-Generälen. Nur zum Ausprobieren, nicht online, nicht verteilen. Enthält die Modellpakete von Build 72.
 - **Erneuern:** exe, `JudgementDaten.big` und `MercerZH.big` von `haupt/mercer` hineinkopieren.
+
+### Spielerfarbe und Auswahl
+- **Farbe:** `getEnergyColour` (`EnergyColour.h`) nimmt die Farbe des Besitzers auf volle Helligkeit, `EnergyColour.hlsli` packt sie in den Shadern aus. Modelle: Material `HOUSEGLOW…` leuchtet in Spielerfarbe (`W3DAssetManager.cpp`), orange Warnlichter heißen `licht` und bleiben orange. Laser: `PlayerColored = Yes` im `LaserUpdate`.
+- **Auswahl:** `PlayerTemplateStore::getDisplayOrder()` ordnet nur die Anzeige; die Nummern der Generäle bleiben, sonst passen Einstellungen und Online-Spiel nicht mehr.
+- **Prüfen:** `ZH_MODELL_FARBEN=<RRGGBB>[,…]` gibt jeder Reihe der Prüfszene eine Farbe, `ZH_MODELL_SCHILD=1` kauft den Schild.
+
+## Zweite Waffenfabrik (Vorschläge, noch nicht entschieden)
+Wunsch des Nutzers (2026-12-23): eine zweite Fabrik voller neuer Panzer. Nichts bauen, bevor er ausgesucht hat. Platz für 12.
+- **Goliath** 2400 $: Belagerungspanzer, doppelte Schienenkanone, stark gegen Gebäude, langsam
+- **Bastion** 1800 $: breite Schildwand, schützt Verbündete dahinter
+- **Blackout** 1600 $: EMP-Kanone, lähmt Fahrzeuge kurz
+- **Schwarm** 2000 $: Träger mit vier Kampfdrohnen
+- **Viper** 1000 $: schneller Schwebe-Jagdpanzer, dünn gepanzert
+- **Tesla** 1400 $: Blitz springt auf bis zu 4 Ziele über
+- **Hagel** 1700 $: Raketensalve auf eine Fläche, lange Ladezeit
+- **Säure** 1300 $: Naniten zerfressen Fahrzeuge nach und nach
+- **Magnet** 1500 $: bremst gegnerische Fahrzeuge in der Nähe
+- **Nebel** 1800 $: tarnt Verbündete um sich, solange er steht
+- **Träger** 1200 $: 8 Cyborgs, die herausschießen
+- **Sonne** 2600 $: Dauerlaser, wird am selben Ziel immer stärker
 
 ## Reihenfolge
 1. **Technik** (siehe oben): alles Festgelegte ist gebaut, außer der Landekapsel des Abwurfs.

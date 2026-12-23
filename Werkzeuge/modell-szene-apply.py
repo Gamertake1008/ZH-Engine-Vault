@@ -9,6 +9,7 @@
 # [ZH_MODELL_FEIND=<Objekt>:<Abstand>[,...]] je Reihe ein Feind vor jedem fertigen Gebaeude (Richtung +x des Gebaeudes); Protokoll in ZH_MODELL_BETRIEB: Leben und Turmwinkel
 # [ZH_MODELL_KUPPEL=<Bild>] jeder Kuppelgenerator ruft dann eine Kuppel 260 vor sich (45 s = 1350 Bilder); [ZH_MODELL_ABRISS=<Bild>] zerstoert alles Aufgestellte
 # [ZH_MODELL_DREH=<Bogenmass>] Ausrichtung aller Objekte; [ZH_MODELL_FAHR=<Bild>:<Strecke>[,...]] Fahrzeuge fahren ab diesem Bild so weit geradeaus (minus: wenden)
+# [ZH_MODELL_FARBEN=<RRGGBB>[,...]] je Reihe eine Spielerfarbe; [ZH_MODELL_SCHILD=1] mit gekauftem Schild
 import sys
 repo = sys.argv[1]
 
@@ -75,6 +76,12 @@ static void moUpdate()
 				if (s != 3) for (BehaviorModule **m = o->getBehaviorModules(); *m; ++m) if (CreateModuleInterface *c = (*m)->getCreate()) c->onBuildComplete();	// sonst kennt der Spieler das Lager nicht
 				BodyModuleInterface *k2 = o->getBodyModule();
 				if (s != 3) eigene.push_back(o->getID());
+				if (const char *fb = getenv("ZH_MODELL_FARBEN"))
+				{
+					std::string e = fb; for (Int q = 0; q < zeile && e.find(',') != std::string::npos; ++q) e = e.substr(e.find(',') + 1);
+					o->setCustomIndicatorColor((Color)(0xFF000000 | strtoul(e.c_str(), nullptr, 16)));
+				}
+				if (getenv("ZH_MODELL_SCHILD")) if (const UpgradeTemplate *u = TheUpgradeCenter->findUpgrade("Upgrade_JudgementMercerSchild")) o->giveUpgrade(u);
 				if (s != 3) if (const char *fl = getenv("ZH_MODELL_FEIND"))
 				{
 					std::string e = fl; for (Int q = 0; q < zeile && e.find(',') != std::string::npos; ++q) e = e.substr(e.find(',') + 1);
