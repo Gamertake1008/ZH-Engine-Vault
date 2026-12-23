@@ -46,8 +46,11 @@ Jeder General hat statt der Atomrakete eine eigene Superwaffe. Der Atom-General 
 - Engine: `StrikePathUpdate` (Objekt auf einer Linie, feuert unterwegs), `BarrageCannonUpdate` (Geschützturm auf einem Gebäude ohne KI-Modul), `OCLSpecialPower: StrikeObject`, `SpecialPower: EvaText` (Textmeldung statt der Atom-Ansage). Daten: `china_superwaffen.py`; Modelle: `bauten_super.py`, `superwaffen.py`.
 - `ScriptAlias` macht sie für die KI-Skripte zur Atomrakete. Ohne zweiten Klick sucht das Spiel das Ziel selbst.
 - Gemessen: Schaden an Gebäuden und Fahrzeugen; KI-Partie mit je einem Bauwerk: Countdown läuft ab, alle fünf Gegner feuern selbst, zwei Läufe mit 181 gleichen Prüfsummen. Wird das Bauwerk zerstört, feuert die Kanone nicht weiter; Sturm und Drache laufen zu Ende.
+- **Drachenfeuer, zweite Fassung:** Der Drache fliegt aus dem Maul des Drachen am Gebäude zum Ziel (mindestens gut 6 s, quer über eine große Karte bis 28 s; gemessen: erster Schaden 11 s nach dem Abschuss bei Entfernung 1280). Über der Schale braut es sich ab 10, 40 und 70 % des Countdowns zusammen (`ChargeStages`, Modelle `JCSBRAU1..3`). Flug: `ApproachSpeed`, `ApproachMinTime`, `ApproachHeight`, `LaunchOffset` in `StrikePathUpdate`.
 - Nicht geprüft: die zwei Zielklicks mit der Maus, Speichern und Laden während des Angriffs, ob KI-Gegner das Bauwerk selbst errichten (in 10 Minuten Partie tat es keiner).
 - **General Mercer:** die Schild-Merkmale (`IsSuperweapon`, `IgnoresShield`) gibt es in diesem Zweig noch nicht. Beim Zusammenführen müssen die drei neuen Kräfte sie bekommen.
 - Fehler des Originals behoben: Die Schnellleiste des Atom-Generals zeigte den Knopf der alten Atomrakete statt Skyfire.
+
+**Bauleiste:** Alle Bulldozer und Arbeiter (20 Leisten) haben 27 statt 14 Plätze in drei Reihen zu neun. `ExtraSlots = Yes` in der CommandSet, Lage in `ControlBar::layoutCommandWindows`, Daten in `bauleiste.py` (läuft als letztes). Plätze 15 bis 21 dritte Reihe, 22 bis 24 achte Spalte, 25 bis 27 neunte. Andere Einheiten behalten 14 Plätze. Die Seite Tastenbelegung zeigt sie auch, aber sie ist im Spiel noch nicht angesehen.
 
 Weitere Änderungen am selben Tag: Infanterie-Kraftwerk ist jetzt Wind und Sonne statt Staudamm, Hangartore richtig zugeordnet, Supernova feuert nicht mehr dauernd, die Nebensprengköpfe von Skyfire machen wieder Schaden.
