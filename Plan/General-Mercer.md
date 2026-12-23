@@ -1,6 +1,6 @@
 # General „Cortex“ Mercer (USA, Cybernetik)
 
-Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird ersetzt. Festgelegt mit dem Nutzer am 2026-12-22 (Fragerunde). **Stand: Technik gebaut** (Schild, Railgun-Durchschlag, Geld aus Strom, Aegis-Kuppel, Overlord-Virus, Turm-Übernahme des Ghost, System-Scan, Schild-Fähigkeiten; Engine-Zweig `haupt/mercer`, nicht verteilt), Einheiten, Gebäude und Knöpfe noch nicht. Baut: **Haupt-PC allein**. Contra ist nur Vorbild, keine Dateien daraus ([[Entscheidungen]]).
+Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird ersetzt. Festgelegt mit dem Nutzer am 2026-12-22 (Fragerunde). **Stand: Technik gebaut** (Schild, Railgun-Durchschlag, Geld aus Strom, Aegis-Kuppel, Overlord-Virus, Turm-Übernahme des Ghost, System-Scan, Schild-Fähigkeiten; Engine-Zweig `haupt/mercer`, nicht verteilt) und **Mercer als eigener General in der Auswahl** mit allen Einheiten, Gebäuden und Knöpfen, vorerst mit geliehenen Modellen. Es fehlen eigene Modelle, Stimmen und Knopfbilder, das Schildkuppel-Gebäude und der Computergegner. Baut: **Haupt-PC allein**. Contra ist nur Vorbild, keine Dateien daraus ([[Entscheidungen]]).
 
 ## Grundregeln
 - **Nur eigene Einheiten**, nichts aus dem normalen USA-Programm. Wenige, teure, bemannte Einheiten.
@@ -109,13 +109,13 @@ Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird erse
 - **Falle:** Bodenhöhen für ein großes Bild nicht jedes Mal neu abfragen. Gemerkt kostet der Scan 0,14 statt 2,7 ms je Bild.
 - **Geprüft** mit `virus-szene-apply.py`, Art scan. Nach dem Laden kommt eine Einheit 1 Bild früher aus der Kaserne: bekannte Reihenfolge der Update-Schlange, auf `haupt/beitritt` gelöst.
 
-### Störung, Haftangriff und Schild-Laden (fertig, Einheiten fehlen)
+### Störung, Haftangriff und Schild-Laden (fertig)
 - **Ionen-Raptor:** Waffe mit `JamTime` (so lange schießt getroffene gegnerische Artillerie nicht) und `JamMinRange`. **Artillerie** = Bodenfahrzeug mit einer Bodenwaffe ab dieser Reichweite; mit 290 sind das SCUD-Werfer, Raketenbuggy, Inferno, Atomkanone und Tomahawk, nicht Panzer und Vierling. Sie behalten Ziel und Befehl, fahren und zielen weiter und feuern danach sofort. Nachladen läuft währenddessen weiter. Zeichen: der blinkende Blitz über dem Fahrzeug.
 - **EMP-Zecke:** Waffe mit `LatchObject` (Objekt mit `StickyBombUpdate`, `LifetimeUpdate` und einer Waffe für die Explosion) und `LatchTime`. Trifft sie ein gegnerisches Bodenfahrzeug, verschwindet die Zecke, das Fahrzeug ist so lange gelähmt (der Schild bricht dabei zusammen), dann explodiert sie. Die Uhr über dem Fahrzeug zählt mit. Keine Gebäude, keine Flugzeuge, keine zweite Zecke auf ein schon gelähmtes Fahrzeug.
 - **Naniten-Drohne:** `AutoHealBehavior` mit `Radius` und `ShieldCharge` (Anteil des vollen Schildes je Schub). Wirkt auch bei Verbündeten und unter Beschuss. Mehrere Drohnen addieren sich nicht. Bei Stromausfall und EMP lädt sie nichts.
 - **Geprüft** mit `Werkzeuge/stoer-szene-apply.py` und `naniten-szene-apply.py` (Testdaten: `stoer-testdaten.py`): zwei Läufe gleich, Speichern und Laden mittendrin.
 
-### Überrollen, Minen, Wasser (fertig, Einheiten fehlen)
+### Überrollen, Minen, Wasser (fertig)
 - **Cyborg-Trooper:** `Behavior = SquishCollide` mit `OnlyTracksCrush = Yes`. **Leichte Fahrzeuge** = alles auf Rädern (Humvee, Technical, Buggy, Laster, auch Avenger, SCUD-Werfer und USA-Bulldozer; Nutzer 2026-12-23 bestätigt): Sie fahren um ihn herum und verlieren dabei kaum Zeit. Ketten (jeder Panzer, Bulldozer von China) und der Overlord überrollen ihn.
 - **Phantom-Schwebepanzer:** `ImmuneToMines = Yes` direkt im Objekt, dazu ein Antrieb wie `BasicAmphibiousLocomotor` (`Surfaces = GROUND WATER`, `Appearance = HOVER`). Damit fährt er übers Wasser, an Klippen hält er. **Falle:** Ohne `ImmuneToMines` bleibt er im Flachen heil, am Hang trifft ihn das Minenfeld aber voll.
 - **Geprüft** mit `Werkzeuge/fahrt-szene-apply.py`: zwei Läufe gleich; Hang auf 3 Karten, Wasser auf Silent River und Eastern Everglades.
@@ -126,9 +126,9 @@ Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird erse
 - **Geprüft** mit `Werkzeuge/schildkraft-szene-apply.py` (Kauf, Besitzerwechsel, Stromausfall, Speichern und Laden bitgleich).
 
 ### Generalspunkte in den Daten
-`GameData/Judgement/Science/Mercer.ini`: `SCIENCE_JudgementSchildKondensatoren`, `…SystemScan` (Rang 1), `…Schildverstaerkung`, `…OverlordVirus` (Rang 5), je 1 Punkt, Texte deutsch und englisch. **Ohne Knopf im Rangfenster kann sie niemand kaufen**; die Knöpfe kommen mit dem General.
+`GameData/Judgement/Science/Mercer.ini`: `SCIENCE_JudgementSchildKondensatoren`, `…SystemScan` (Rang 1), `…Schildverstaerkung`, `…OverlordVirus` (Rang 5), je 1 Punkt, Texte deutsch und englisch. Dazu `…ExosuitAbwurf` (Rang 3) und `…SuperMech` (Rang 5). Knöpfe: `mercer_general.py`.
 
-### Aegis-Kuppel (fertig, Gebäude und Knopf fehlen)
+### Aegis-Kuppel (fertig)
 - **Modul** `DomeSpecialPower` am Gebäude: `SpecialPowerTemplate = JudgementAegisDome`, `DomeRadius` (150), `DomeDuration` (45000), `EnemyCommandCenterGap` (100). Fähigkeit in `Ableitungen/MercerKuppel.txt` (6 min, deckt das Gebiet 45 s auf). Code: `TheDomes` (`GameLogic/Dome.h`), auch für das spätere Schildkuppel-Gebäude gedacht.
 - **Eine Kugel** um einen Punkt am Boden. Gegnerische Schüsse enden an der Hülle, egal in welche Richtung; Schüsse über die Kuppel hinweg nur, wenn sie wirklich hindurchfliegen. Mercer und Verbündete schießen und laufen hindurch.
 - **Wer beim Erscheinen drin steht**, bleibt und kämpft normal, auch gegen die Mitte. Geht er hinaus, kommt er nicht zurück. Was er drinnen baut oder abschießt, zählt als drinnen.
@@ -149,15 +149,22 @@ Hat eigene Schildpunkte, bricht bei Dauerbeschuss und lädt sich wieder auf; ohn
 - **Schon in der Engine:** Lähmung (`EMPUpdate`, `SubdualDamageHelper`), Laser gegen Raketen (`PointDefenseLaserUpdate`), Tarnung, Grenze je Einheit (`MaxSimultaneousOfType`).
 - Neue exe und neue Daten, alte Replays passen danach nicht mehr.
 
+### Der General in den Daten (fertig, vorläufige Modelle)
+- **`GameData/Judgement/mercer_general.py`** erzeugt beim Datenbau alles aus den Original-Daten der USA: `FactionAmericaMercerGeneral` (Seite `AmericaMercerGeneral`), 11 Gebäude, 16 Einheiten, Waffen, Rüstungen, Knöpfe, Rangfenster, Ansagen, Verstärkungsfeld. Preise, Leben, Bauzeiten und Voraussetzungen stehen oben in Tabellen. Texte: `Texte/MercerGeneral.txt`. Das Spiel übergeht fehlende Namen stumm, darum bricht der Datenbau bei einem unbekannten Namen oder fehlenden Text ab.
+- **Computergegner bekommen ihn nicht** (`ComputerCanPlay = No` im PlayerTemplate): fehlt in ihrer Liste, kommt nicht zufällig. Beim Bau des Computergegners die Zeile entfernen.
+- **Wappen** für Ladebildschirm und Auswahl: `scripts/models/mercer/wappen.py`, bis es ein Porträt gibt.
+- **Geliehene Modelle:** Atlas und Super-Mech sind vergrößerte Paladine, die Zecke eine kleine Wachdrohne. Der Exosuit-Abwurf kommt vorerst mit Fallschirmen.
+- **Laser-Fahrzeug:** Infanterie beschießt das Fahrzeug selbst, Flugzeuge der Aufbau. Ein Aufbau, der beides macht, traf am Boden nichts.
+- **Falle:** Das KI-Modul muss vor der Zeile `Locomotor` stehen, sonst bricht das Spiel beim Start ab.
+- **Geprüft** mit `Werkzeuge/general-szene-apply.py`: Start über das Menü, Ladebildschirm, Leisten, alles baubar, Schildkauf, alle Fähigkeiten, Schaden jeder Waffe gegen vier Zielarten; 10 Prüf-Replays unverändert.
+
 ### Probe-Version zum Selberspielen
-- **`Desktop\MercerProbe\Mercer-Probe starten.cmd`**: Im Gefecht die normale USA wählen, Gegner China oder GLA. Alle gebauten Fähigkeiten hängen dort an Modellen vorhandener Einheiten (obere Knopfreihe = Mercer). Nur zum Ausprobieren, nicht online, nicht verteilen.
-- **Erzeugt von** `Werkzeuge/mercer-probe.py` aus den Daten von `haupt/mercer`; nach Änderungen dort neu erzeugen und die exe mitkopieren. Aufladezeiten (60/45/30 s) und Bauzeiten sind darin absichtlich kurz, dazu alle Ränge und 9 Generalspunkte ab Beginn. Schaden des Raptors: 25 je Rakete, sonst ist die Artillerie tot statt gestört.
-- **Geprüft** mit `Werkzeuge/probe-szene-apply.py`: alle 8 Einheiten baubar, Schildkauf, Kuppel, Virus, Scan, Ghost, Zecke und Raptor wirken.
-- **Falle:** Fehlt eine Waffe oder ein Text in den Daten, sagt das Spiel nichts dazu (Einheit ohne Waffe, „MISSING“ in der Anzeige). Fähigkeiten mit `PublicTimer` brauchen einen Text `GUI:<Name der Fähigkeit>`.
+- **`Desktop\MercerProbe\Mercer-Probe starten.cmd`**: „USA Mercer General“ ganz unten in der Auswahl. Nur zum Ausprobieren, nicht online, nicht verteilen. Enthält die Modellpakete von Build 72.
+- **Erneuern:** exe und `JudgementDaten.big` von `haupt/mercer` hineinkopieren.
 
 ## Reihenfolge
-1. **Technik** (siehe oben): alles Festgelegte ist gebaut, außer dem Exosuit-Abwurf (braucht Modell und Kapsel) und dem Schildkuppel-Gebäude. Der Nutzer hat nichts davon im Spiel gesehen und die Töne nicht gehört.
-2. Danach Einheiten, Gebäude (auch Schildkuppel und das Gebäude der Aegis-Kuppel), Luftwaffe, Knöpfe und Rangfenster (Reihenfolge noch nicht besprochen).
+1. **Technik** (siehe oben): alles Festgelegte ist gebaut, außer dem Schildkuppel-Gebäude und der Landekapsel des Abwurfs.
+2. Schildkuppel-Gebäude, dann eigene Modelle, Knopfbilder und Stimmen.
 3. Zuletzt der Computergegner.
 4. Verteilt wird **erst, wenn alles komplett ist**.
 
