@@ -6,8 +6,9 @@ Zusätzliche Generäle, kein vorhandener wird ersetzt. Grundregeln festgelegt mi
 
 - Geprüft (Szenen ohne Fenster, Fotos): alle Gebäude, Fahrzeuge und Soldaten entstehen, Fabriken liefern, Kräfte und Superwaffen wirken, Start als eigene Fraktion. Gleiche Szene zweimal ergibt das gleiche Protokoll.
 - Blitze auf Wunsch des Nutzers viel dunkler, Linsenlicht an der Himmelssäule aus (`LensFlare = 0`).
+- Nach dem ersten Spielen des Nutzers: Schaden von Donner rund verdoppelt, Geschosse treffen auch erzwungen angegriffene eigene Ziele, Reichweite des Stromnetzes wird beim Bauen und Auswählen angezeigt (blau mit Strom, rot ohne).
 - Bagua-Spiegel als Wappen für Donner, Drachenwappen beim Infanterie-General.
-- Offen: Auswahl im echten Menü, Nachschub sammeln und Bauen durch Bauarbeiter, Speichern/Laden, Netzwerkspiel, Töne im Spiel, Anzeige des Schrottlagers, Mastreichweite beim Setzen, Stimmen, Forschungsbaum, Computergegner.
+- Offen: Auswahl im echten Menü, Nachschub sammeln und Bauen durch Bauarbeiter, Speichern/Laden, Netzwerkspiel, Töne im Spiel, Anzeige des Schrottlagers, Stimmen, Forschungsbaum, Computergegner, der große Drache ragt aus der Flugplatzhalle.
 
 ### Karte „Sandbox Generaele“
 Ein Feld je General mit allen seinen Gebäuden und Namen am Boden, dazu 14 freie Felder für spätere Generäle (je Volk bis zu 10), vier Startplätze. Alles gehört dem Gastgeber. Skript `scripts/karten/generaele_karte.py`: liest Generäle und Gebäude aus den Spieldaten, nach einem neuen General einfach neu laufen lassen. Mercer hat auf Wunsch des Nutzers vorerst nur den Platz (`NUR_PLATZ`), seine Modelle liegen nur auf dem Haupt-PC.
