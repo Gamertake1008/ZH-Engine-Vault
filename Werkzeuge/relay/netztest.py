@@ -1,7 +1,9 @@
 r"""Zwei bis acht Spiele spielen auf diesem PC ueber ein Relay gegeneinander (Testfassung aus netztest-apply.py).
-   python netztest.py <exe> <Spielordner> <Mod-Ordner> <relay.secret> <ip:port|lokal[:Verlust in %]|lan|online|ws://...> <Logikbilder> [--spieler n] [--alt] [--direkt] [--rueck] [--heim] [--aus <ordner>]
+   python netztest.py <exe> <Spielordner> <Mod-Ordner> <relay.secret> <ip:port|lokal[:Verlust]|lan|online|ws://...> <Logikbilder> [--spieler n] [--alt] [--direkt] [--rueck] [--heim] [--aus <ordner>]
 Die Spiele laufen stumm auf einem eigenen, unsichtbaren Desktop und nehmen dem Nutzer nicht den Vordergrund.
-lokal:3 = eigenes Relay auf diesem PC, das 3 % der Pakete wegwirft. --direkt = Beitritt mit -joinLAN statt ueber die Lobby.
+lokal:3 = eigenes Relay auf diesem PC, das 3 % der Pakete wegwirft; lokal:raum20 = 20 %, aber nur im Spielraum;
+lokal:warte80 = jedes Paket braucht 80 bis 120 ms und kann andere ueberholen, dazu 2 % Verlust;
+lokal:typ11 = nur das erste Paket mit dieser Raum-Nachricht (LANMessage::messageType: 3 Beitritt, 4 Zusage, 11 Spielstart, 15 Nachfrage). --direkt = Beitritt mit -joinLAN statt ueber die Lobby.
 online = ueber den Online-Knopf und die Online-Lobby, mit ws://127.0.0.1:8787/v1/lobby an einem Lobby-Server auf diesem PC (Launcher-Ordner lobby/).
 --rueck = der Mitspieler verlaesst den Raum einmal und tritt noch einmal bei. --heim = nach der Partie zurueck in die Lobby und eine zweite spielen. Verteilbare Fassungen brauchen game.secret neben relay.secret."""
 import argparse, ctypes as C, ctypes.wintypes as W, hashlib, hmac, os, random, re, subprocess, sys, tempfile, threading, time
@@ -12,10 +14,20 @@ a = A.parse_args(); os.makedirs(a.aus, exist_ok=True); key = bytes.fromhex(open(
 ziel = a.relay; online = ziel.startswith(('online', 'ws')); spielkey = os.path.join(os.path.dirname(a.secret), 'game.secret')
 if a.relay.startswith('lokal'):
     import asyncio, relay
-    verlust = float(a.relay[6:] or 0) / 100; ziel = '127.0.0.1:8098'
+    m = re.fullmatch(r'lokal:?(raum|typ|warte)?([\d.]*)', a.relay); art, wert = m[1], float(m[2] or 0); ziel = '127.0.0.1:8098'; weg_typ = []
+    def nachricht(d):  # Transport.cpp verschluesselt wortweise; vor der LANMessage stehen 6 Byte Kopf
+        b = d[5:5 + 12]; klar = b''.join(((int.from_bytes(b[i:i + 4], 'big')) ^ (0xFADE + 0x321 * (i // 4))).to_bytes(4, 'little') for i in range(0, 12, 4)) if len(b) == 12 else b''
+        return int.from_bytes(klar[6:10], 'little') if klar else -1
+    def faellt_weg(self, d, addr):
+        s = self.clients.get(addr); raum = s is not None and s.room[-1] == 8086 & 0xff
+        if art == 'typ':
+            if raum and not weg_typ and nachricht(d) == wert: weg_typ.append(1); print('  weggeworfen: Raum-Nachricht', int(wert), flush=True); return True
+            return False
+        return (raum or art != 'raum') and random.random() < (2 if art == 'warte' else wert) / 100
     class R(relay.Relay):
         def datagram_received(self, d, addr):
-            if d[3:4] == b'\x03' and random.random() < verlust: self.weg = getattr(self, 'weg', 0) + 1; return
+            if d[3:4] == b'\x03' and faellt_weg(self, d, addr): self.weg = getattr(self, 'weg', 0) + 1; return
+            if art == 'warte': asyncio.get_running_loop().call_later(wert / 1000 * random.uniform(1, 1.5), super().datagram_received, d, addr); return
             super().datagram_received(d, addr)
     async def lauf():
         global server
