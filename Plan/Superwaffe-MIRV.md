@@ -110,3 +110,8 @@ machen“, danach „passt alles, weiter machen“ → sichtbare Teilung gebaut.
   der festen Bahn `detonate()`. Im Test-Patch Zielhöhe auf den Boden setzen; Kamera aufs Ziel: `ZH_TEST_SILO_LOOK` im
   Scratchpad-Patch. Spielstand aus einem **Mehrspieler-Replay** lässt sich nicht laden ([[Technik-Fallen]]), Speichertests
   mit `blitze`.
+
+## Nebenköpfe ohne Schaden behoben (Kollege 2026-12-23, `kollege/china`)
+- **Fehler:** Nach dem Aufschlag flog der tote Kopf mit seiner Fallgeschwindigkeit unter die Erde weiter. Der Schaden kommt erst bis zu 1 s später und wird in 3D ab dem Kopf gemessen, die Nebenköpfe trafen darum nichts (nur Strahlung und EMP).
+- **Jetzt** bleibt der Kopf am Einschlagpunkt (`NeutronMissileUpdate::update`). Gemessen an den Nebenzielen: Strategiezentrum, Schwarzmarkt und Paladine sofort zerstört, SCUD-Sturm 4000 → 2600; vorher 0. Normale Atomrakete unverändert.
+- Ändert die Logik: alle Spieler brauchen dieselbe Version. Noch nicht verteilt.
