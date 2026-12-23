@@ -5,8 +5,10 @@
 #        ausloeser (DomeSpecialPower: Sperrzone, Nebel, Wartezeit, 45 s; braucht kuppel-testgebaeude.py),
 #        atom, mirv, zwei (zweite Atomrakete 20 Bilder spaeter), scud, strahl, moab, daisy, emp, teppich, artillerie. ZH_KUPPEL_NEBEN=<x>: Ziel daneben.
 # Kuppel (Radius 150) erscheint in Bild 100 fuer Mercer (USA); mit ZH_KUPPEL_OHNE=1 erscheint keine (Gegenprobe).
+# ZH_KUPPEL_OFFEN=1: statt der Aegis-Kuppel das Gebaeude JudgementMercerSchildkuppel in der Mitte (Szene 700 Bilder spaeter); dazu Art offen
+#        (Dauerbeschuss, Bruch und Wiederkehr, Hineinlaufen, Hinausschiessen, von selbst angreifen, Strom weg, Verkauf).
 # Bild: [ZH_KUPPEL_ZOOM=1] [ZH_KUPPEL_WINKEL=<Bogenmass>] [ZH_KUPPEL_BLICK=<y neben der Mitte>], Fenster mit -captureFrames.
-# ZH_KUPPEL_SPUR=<datei>: jedes Bild Zufallsstand und alle Einheiten. ZH_KUPPEL_LISTE=<datei>: ab Bild 201 bis 421 (Laden).
+# ZH_KUPPEL_SPUR=<datei>: jedes Bild Zufallsstand und alle Einheiten. ZH_KUPPEL_LISTE=<datei>: ab Bild 201 bis 421 (Laden), anders mit ZH_KUPPEL_VON/BIS.
 import sys
 repo = sys.argv[1]
 
@@ -30,6 +32,8 @@ ed(L, 'void GameLogic::update()\n{\n', r'''// TEST-ONLY Pruefszene Kuppel
 #include "Common/ActionManager.h"
 #include "GameLogic/Module/SpecialPowerModule.h"
 #include "GameClient/View.h"
+#include "Common/Energy.h"
+#include "Common/BuildAssistant.h"
 #include <cstdio>
 #include <cstdlib>
 #include <string>
@@ -65,16 +69,23 @@ static void kuGreifAn(const char *wer, const char *wen) { Object *o = kuFinde(we
 static void kuGehe(const char *wer, Real x, Real y) { Object *o = kuFinde(wer); Coord3D z; z.set(s_kuMitte.x + x, s_kuMitte.y + y, 0); z.z = TheTerrainLogic->getGroundHeight(z.x, z.y); if (o && o->getAI()) o->getAI()->aiMoveToPosition(&z, CMD_FROM_PLAYER); }
 static void kuUpdate()
 {
-	const UnsignedInt b = TheGameLogic->getFrame();
-	if (const char *liste = getenv("ZH_KUPPEL_LISTE")) if (TheGameLogic->isInGame() && b > 200 && b <= 421)
+	static const Bool offen = getenv("ZH_KUPPEL_OFFEN") != nullptr;
+	UnsignedInt b = TheGameLogic->getFrame();
+	if (const char *liste = getenv("ZH_KUPPEL_LISTE")) if (static const UnsignedInt von = getenv("ZH_KUPPEL_VON") ? atoi(getenv("ZH_KUPPEL_VON")) : 200, bis = getenv("ZH_KUPPEL_BIS") ? atoi(getenv("ZH_KUPPEL_BIS")) : 421; TheGameLogic->isInGame() && b > von && b <= bis)
 	{
 		static FILE *f = fopen(liste, "w");
 		fprintf(f, "%u Kuppeln %d drin %d\n", b, (Int)TheDomes->getDomes().size(), TheDomes->getDomes().empty() ? 0 : (Int)TheDomes->getDomes()[0].inside.size());
 		for (Object *o = TheGameLogic->getFirstObject(); o; o = o->getNextObject()) if (o->isKindOf(KINDOF_VEHICLE) || o->isKindOf(KINDOF_FS_BASE_DEFENSE) || o->isKindOf(KINDOF_INFANTRY))
 			fprintf(f, "%u %d %s L%.1f %.1f %.1f\n", b, (Int)o->getID(), o->getTemplate()->getName().str(), o->getBodyModule()->getHealth(), o->getPosition()->x, o->getPosition()->y);
-		if (b == 421) { fclose(f); f = nullptr; TheGameEngine->setQuitting(TRUE); return; }
+		for (const Dome& d : TheDomes->getDomes()) fprintf(f, "%u Kuppel %u Kraft %.3f\n", b, d.id, d.strength);
+		if (b == bis) { fclose(f); f = nullptr; TheGameEngine->setQuitting(TRUE); return; }
 	}
 	static const char *out = getenv("ZH_KUPPEL");
+	if (const char *spur0 = getenv("ZH_KUPPEL_SPUR0")) if (TheGameLogic->isInGame() && b <= 2000)
+	{
+		static FILE *f0 = fopen(spur0, "w"); Int n = 0; for (Object *o = TheGameLogic->getFirstObject(); o; o = o->getNextObject()) ++n;
+		fprintf(f0, "%u z%08x Objekte %d\n", b, GetGameLogicRandomSeedCRC(), n); fflush(f0);
+	}
 	static const char *art = getenv("ZH_KUPPEL_ART") ? getenv("ZH_KUPPEL_ART") : "normal";
 	if (!out || !TheGameLogic->isInGame() || TheGameLogic->isInShellGame()) return;
 	static Player *a = nullptr, *g = nullptr;
@@ -98,6 +109,14 @@ static void kuUpdate()
 	if (b < 30 || !s_kuOut) return;
 	const Bool bild = TheTacticalView && !TheGlobalData->m_headless;
 	if (b == 32) ThePlayerList->setLocalPlayer(a);
+	static ObjectID gen = INVALID_ID; Object *generator = TheGameLogic->findObjectByID(gen);
+	if (offen)
+	{
+		if (b == 35) { for (Int i = 0; i < 8; ++i) kuObjekt(nullptr, "AmericaPowerPlant", a, 900 + 90 * (i % 4), 700 + 90 * (i / 4), FALSE); gen = kuObjekt("M Generator", "JudgementMercerSchildkuppel", a, 0, 0, FALSE)->getID(); }
+		static Int war = 0; Int ist = 0; Real kraft = 0, voll = 0; for (const Dome& d : TheDomes->getDomes()) if (d.isOpen() && !d.isDown()) { ist = (Int)d.id; kraft = d.strength; voll = d.maxStrength; }
+		if (ist != war || b % 150 == 0) { fprintf(s_kuOut, "%u offene Kuppel %d Kraft %.0f / %.0f\n", b, ist, kraft, voll); war = ist; }
+		if (b > 40) { if (b < 740) return; b -= 700; }
+	}
 	if (bild) { if (const char *zoom = getenv("ZH_KUPPEL_ZOOM")) TheTacticalView->setZoom((Real)atof(zoom)); if (const char *w = getenv("ZH_KUPPEL_WINKEL")) TheTacticalView->setAngle((Real)atof(w)); Coord3D k = s_kuMitte; if (const char *y = getenv("ZH_KUPPEL_BLICK")) k.y += (Real)atof(y); TheTacticalView->lookAt(&k); }
 	if (b == 60)
 	{
@@ -110,7 +129,7 @@ static void kuUpdate()
 			}
 		}
 		else { kuObjekt("M Patriot", "AmericaPatriotBattery", a, -60, 0, FALSE); kuObjekt("M Crusader", "AmericaTankCrusader", a, 20, -20, FALSE); kuObjekt("M Ranger", "AmericaInfantryRanger", a, 60, 20, FALSE); }
-		kuObjekt("M Kaserne", "AmericaBarracks", a, 0, waffen ? 0 : 70, FALSE);
+		kuObjekt("M Kaserne", "AmericaBarracks", a, 0, waffen ? (offen ? 60 : 0) : 70, FALSE);
 		for (Int i = 0; i < 4; ++i) { kuObjekt(nullptr, "AmericaPowerPlant", a, 900 + 90 * i, 900, FALSE); kuObjekt(nullptr, "ChinaPowerPlant", g, 900 + 90 * i, 1050, FALSE); }
 		if (normal)
 		{
@@ -121,8 +140,30 @@ static void kuUpdate()
 			kuGehe("G Durchfahrt", 280, -40);
 		}
 	}
-	if (b == 100 && !getenv("ZH_KUPPEL_OHNE") && strcmp(art, "ausloeser")) { TheDomes->create(a, &s_kuMitte, 150.0f, 1000); }
+	if (b == 100 && !offen && !getenv("ZH_KUPPEL_OHNE") && strcmp(art, "ausloeser")) { TheDomes->create(a, &s_kuMitte, 150.0f, 1000); }
 	if (b == 101) kuListe("Kuppel steht");
+	if (!strcmp(art, "offen"))
+	{
+		static ObjectID schuss[10]; Object *k = kuFinde("M Kaserne");
+		auto kampf = [&](const char *t, Player *p, Real x, Real y, Bool greif) { Object *o = kuObjekt(nullptr, t, p, x, y, TRUE); if (greif && o->getAI()) o->getAI()->aiAttackObject(k, 9999, CMD_FROM_PLAYER); return o->getID(); };
+		auto weg = [&]() { for (ObjectID& i : schuss) { if (Object *o = TheGameLogic->findObjectByID(i)) TheGameLogic->destroyObject(o); i = INVALID_ID; } };
+		auto stand = [&](const char *was) { fprintf(s_kuOut, "%u %-34s Kaserne %.0f\n", b, was, k ? k->getBodyModule()->getHealth() : -1.0f); };
+		if (b == 105) { k->getBodyModule()->setMaxHealth(100000, FULLY_HEAL); stand("vor dem Dauerbeschuss"); for (Int i = 0; i < 10; ++i) schuss[i] = kampf("ChinaTankBattleMaster", g, 210.0f * cosf(0.6283f * i), 210.0f * sinf(0.6283f * i), TRUE); }
+		if (b == 105 || b > 105 && b < 1500) { static Bool da = TRUE; const Bool jetzt = !TheDomes->getDomes().empty(); if (da && !jetzt) stand("KUPPEL GEBROCHEN"); if (!da && jetzt) stand("KUPPEL WIEDER DA"); da = jetzt; }
+		if (b == 800) { stand("Beschuss endet"); weg(); }
+		if (b == 1500) { stand("vor dem Hineinlaufen"); for (Int i = 0; i < 4; ++i) schuss[i] = kampf("ChinaTankBattleMaster", g, 270, -100.0f + 40.0f * i, FALSE); }
+		if (b == 1505) for (Int i = 0; i < 4; ++i) if (Object *o = TheGameLogic->findObjectByID(schuss[i])) { Coord3D z = s_kuMitte; z.x += 100; z.y += -90 + 35 * i; o->getAI()->aiMoveToPosition(&z, CMD_FROM_PLAYER); }
+		if (b == 1900) { for (Int i = 0; i < 4; ++i) if (Object *o = TheGameLogic->findObjectByID(schuss[i])) { fprintf(s_kuOut, "%u Panzer innen, Abstand %.0f\n", b, kuAbstand(o)); o->getAI()->aiAttackObject(k, 9999, CMD_FROM_PLAYER); } }
+		static Real tief = 1e9f; if (b > 1900 && b <= 2050) tief = min(tief, k->getBodyModule()->getHealth()); if (b == 2050) fprintf(s_kuOut, "%u tiefster Stand der Kaserne %.0f\n", b, tief);
+		if (b == 2050) { stand("nach 5 s Schuessen von innen"); weg(); schuss[0] = kampf("GLATankScorpion", g, 230, 0, FALSE); if (Object *z = TheGameLogic->findObjectByID(schuss[0])) { z->getBodyModule()->setMaxHealth(20000, FULLY_HEAL); z->setDisabled(DISABLED_HELD); schuss[1] = kampf("JudgementMercerVanguard", a, 90, 0, FALSE); } }
+		if (b == 2055) if (Object *o = TheGameLogic->findObjectByID(schuss[1])) o->getAI()->aiAttackObject(TheGameLogic->findObjectByID(schuss[0]), 9999, CMD_FROM_PLAYER);
+		if (b == 2250) { if (Object *o = TheGameLogic->findObjectByID(schuss[0])) fprintf(s_kuOut, "%u Vanguard von innen: Ziel %.0f / 20000\n", b, o->getBodyModule()->getHealth()); weg(); }
+		if (b == 2260) { stand("Gegner ohne Befehl davor"); for (Int i = 0; i < 3; ++i) schuss[i] = kampf("ChinaTankBattleMaster", g, 190, -40.0f + 40.0f * i, FALSE); }
+		if (b == 2500) { Real kraft = 0; for (const Dome& d : TheDomes->getDomes()) kraft = d.strength; fprintf(s_kuOut, "%u greifen von selbst an: Kraft %.0f\n", b, kraft); weg(); }
+		if (b == 2700) { stand("Strom weg"); schuss[0] = kampf("AmericaPowerPlant", a, 700, 700, FALSE); for (Object *o = TheGameLogic->getFirstObject(); o; o = o->getNextObject()) if (o->getControllingPlayer() == a && o->isKindOf(KINDOF_FS_POWER)) o->setDisabledUntil(DISABLED_HACKED, 740 + 2900); a->getEnergy()->setPowerSabotagedTillFrame(700 + 2900); }
+		if (b == 3500 && generator) { stand("Verkauf"); TheBuildAssistant->sellObject(generator); }
+		if (b == 3510) fprintf(s_kuOut, "%u Kuppeln nach dem Verkauf %d\n", b, (Int)TheDomes->getDomes().size());
+	}
 	if (normal)
 	{
 		if (b == 105) { kuGreifAn("G Skorpion", "M Patriot"); kuGreifAn("G Flak", "M Kaserne"); kuGreifAn("G Scud-Werfer", "M Kaserne"); kuGreifAn("G MiG", "M Kaserne"); kuGreifAn("G innen Skorpion", "M Crusader"); kuGreifAn("G Bombenauto", "M Crusader"); kuGreifAn("G Terrorist", "M Crusader"); kuGehe("G Rebell zur Mitte", 0, 0); }
@@ -153,6 +194,7 @@ static void kuUpdate()
 			leben = k->getBodyModule()->getHealth();
 		}
 	}
+	else if (!strcmp(art, "offen")) {}
 	else if (!strcmp(art, "ausloeser"))
 	{
 		static Object *h = nullptr; static Player *v = nullptr; const SpecialPowerTemplate *t = TheSpecialPowerStore->findSpecialPowerTemplate(AsciiString("JudgementAegisDome"));
@@ -205,8 +247,8 @@ static void kuUpdate()
 			fprintf(f, "  %s %d Spieler %d L%.4f %.6f %.6f %.6f\n", o->getTemplate()->getName().str(), (Int)o->getID(), o->getControllingPlayer()->getPlayerIndex(), o->getBodyModule()->getHealth(), o->getPosition()->x, o->getPosition()->y, o->getPosition()->z);
 		fflush(f);
 	}
-	if (b > 101 && b % 100 == 0) kuListe("");
-	if (b == (normal || waffen ? 1200u : 2400u)) { fprintf(s_kuOut, "%u z%08x\n", b, GetGameLogicRandomSeedCRC()); fclose(s_kuOut); s_kuOut = nullptr; TheGameEngine->setQuitting(TRUE); }
+	if (b > 101 && b % 100 == 0 && strcmp(art, "offen")) kuListe("");
+	if (b == (!strcmp(art, "offen") ? 3520u : normal || waffen ? 1200u : 2400u)) { fprintf(s_kuOut, "%u z%08x\n", b, GetGameLogicRandomSeedCRC()); fclose(s_kuOut); s_kuOut = nullptr; TheGameEngine->setQuitting(TRUE); }
 }
 // TEST-ONLY Ende
 void GameLogic::update()

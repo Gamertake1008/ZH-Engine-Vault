@@ -43,7 +43,7 @@ static void geUpdate()
 	if (!out || !TheGameLogic->isInGame() || TheGameLogic->isInShellGame() || ThePlayerList->getPlayerCount() < 3) return;	// erst nach dem Laden
 	const UnsignedInt b = TheGameLogic->getFrame();
 	static FILE *f = nullptr; static Player *a = nullptr, *g = nullptr; static Bool fertig = FALSE; if (fertig) return;
-	static const char *geb[] = { "Zentrale", "Reaktor", "Kaserne", "Nachschub", "Waffenfabrik", "Flugplatz", "Strategiezentrum", "RailgunTurm", "PhalanxTurm", "Serverfarm", "Kuppelgenerator" };
+	static const char *geb[] = { "Zentrale", "Reaktor", "Kaserne", "Nachschub", "Waffenfabrik", "Flugplatz", "Strategiezentrum", "RailgunTurm", "PhalanxTurm", "Serverfarm", "Schildkuppel", "Kuppelgenerator" };
 	static const char *ein[] = { "Bulldozer", "Cyborg", "Titan", "Ghost", "Zecke", "Vanguard", "Phantom", "Laserfahrzeug", "Naniten", "Artillerie", "Atlas", "SuperMech", "Raptor", "Abfangjaeger", "Bomber", "Transporter" };
 	static const Int wo[] = { 0, 2, 2, 2, 2, 4, 4, 4, 4, 4, 4, 4, 5, 5, 5, 3 }; const Int NG = ARRAY_SIZE(geb), NE = ARRAY_SIZE(ein);
 	auto tt = [&](const char *n) { AsciiString s; s.format("JudgementMercer%s", n); return TheThingFactory->findTemplate(s); };
@@ -76,7 +76,7 @@ static void geUpdate()
 	if (b >= 30 && b < 30 + 5u * NG && b % 5 == 0)
 	{
 		const Int i = (b - 30) / 5; static std::vector<Bool> frei(64, FALSE);
-		if (i > 0) { static const Real x[] = { 0, 200, -200, 200, -200, 0, 200, -90, 90, -200, 0 }, y[] = { 0, 0, 0, 200, 200, 230, -200, -140, -140, -200, -260 };
+		if (i > 0) { static const Real x[] = { 0, 200, -200, 200, -200, 0, 200, -90, 90, -200, 200, 0 }, y[] = { 0, 0, 0, 200, 200, 230, -200, -140, -140, -200, 330, -260 };
 			Object *o = neu(tt(geb[i]), a, m.x + x[i], m.y + y[i], 0); haus[i] = o->getID(); for (BehaviorModule **k = o->getBehaviorModules(); *k; ++k) if (CreateModuleInterface *c = (*k)->getCreate()) c->onBuildComplete(); }
 		fprintf(f, "%u nach %s neu baubar:", b, geb[i]);
 		Object *d = eins(tt("Bulldozer"));
@@ -113,7 +113,7 @@ static void geUpdate()
 	if (b == S + 610 || b == S + 910) fprintf(f, "%u Geld %u\n", b, a->getMoney()->countMoney());
 	for (Int i = 0; i < 4; ++i)
 	{
-		static const char *kraft[] = { "JudgementAegisDome", "JudgementOverlordVirus", "JudgementSystemScan", "JudgementExosuitAbwurf" }; static Bool war[4]; Object *z = TheGameLogic->findObjectByID(haus[i ? 0 : 10]); if (!z || b < 200) continue;
+		static const char *kraft[] = { "JudgementAegisDome", "JudgementOverlordVirus", "JudgementSystemScan", "JudgementExosuitAbwurf" }; static Bool war[4]; Object *z = TheGameLogic->findObjectByID(haus[i ? 0 : 11]); if (!z || b < 200) continue;
 		const SpecialPowerTemplate *sp = TheSpecialPowerStore->findSpecialPowerTemplate(kraft[i]); SpecialPowerModuleInterface *s = z->getSpecialPowerModule(sp); if (!s) { if (b == 200) fprintf(f, "%s FEHLT\n", kraft[i]); continue; }
 		if (s->isReady() && !war[i]) { war[i] = TRUE; fprintf(f, "%u %s bereit\n", b, kraft[i]); }
 		if (b == S + 620) { Coord3D p; p.set(m.x + 60, m.y + 60, TheTerrainLogic->getGroundHeight(m.x + 60, m.y + 60)); if (i == 3) fprintf(f, "%u Titanen vorher %d\n", b, zahl(tt("Titan"))); if (!s->isReady()) { s->setReadyFrame(b); } z->doSpecialPowerAtLocation(sp, &p, 0, 0, FALSE); fprintf(f, "%u %s ausgeloest, danach bereit %d\n", b, kraft[i], (Int)s->isReady()); }

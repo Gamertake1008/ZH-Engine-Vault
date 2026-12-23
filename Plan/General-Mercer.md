@@ -1,6 +1,6 @@
 # General „Cortex“ Mercer (USA, Cybernetik)
 
-Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird ersetzt. Festgelegt mit dem Nutzer am 2026-12-22 (Fragerunde). **Stand: Technik gebaut** (Schild, Railgun-Durchschlag, Geld aus Strom, Aegis-Kuppel, Overlord-Virus, Turm-Übernahme des Ghost, System-Scan, Schild-Fähigkeiten; Engine-Zweig `haupt/mercer`, nicht verteilt) und **Mercer als eigener General in der Auswahl** mit allen Einheiten, Gebäuden und Knöpfen, vorerst mit geliehenen Modellen. Es fehlen eigene Modelle, Stimmen und Knopfbilder, das Schildkuppel-Gebäude und der Computergegner. Baut: **Haupt-PC allein**. Contra ist nur Vorbild, keine Dateien daraus ([[Entscheidungen]]).
+Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird ersetzt. Festgelegt mit dem Nutzer am 2026-12-22 (Fragerunde). **Stand: Technik gebaut** (Schild, Railgun-Durchschlag, Geld aus Strom, Aegis-Kuppel, Overlord-Virus, Turm-Übernahme des Ghost, System-Scan, Schild-Fähigkeiten; Engine-Zweig `haupt/mercer`, nicht verteilt) und **Mercer als eigener General in der Auswahl** mit allen Einheiten, Gebäuden und Knöpfen, vorerst mit geliehenen Modellen. Es fehlen eigene Modelle, Stimmen und Knopfbilder und der Computergegner. Baut: **Haupt-PC allein**. Contra ist nur Vorbild, keine Dateien daraus ([[Entscheidungen]]).
 
 ## Grundregeln
 - **Nur eigene Einheiten**, nichts aus dem normalen USA-Programm. Wenige, teure, bemannte Einheiten.
@@ -129,7 +129,7 @@ Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird erse
 `GameData/Judgement/Science/Mercer.ini`: `SCIENCE_JudgementSchildKondensatoren`, `…SystemScan` (Rang 1), `…Schildverstaerkung`, `…OverlordVirus` (Rang 5), je 1 Punkt, Texte deutsch und englisch. Dazu `…ExosuitAbwurf` (Rang 3) und `…SuperMech` (Rang 5). Knöpfe: `mercer_general.py`.
 
 ### Aegis-Kuppel (fertig)
-- **Modul** `DomeSpecialPower` am Gebäude: `SpecialPowerTemplate = JudgementAegisDome`, `DomeRadius` (150), `DomeDuration` (45000), `EnemyCommandCenterGap` (100). Fähigkeit in `Ableitungen/MercerKuppel.txt` (6 min, deckt das Gebiet 45 s auf). Code: `TheDomes` (`GameLogic/Dome.h`), auch für das spätere Schildkuppel-Gebäude gedacht.
+- **Modul** `DomeSpecialPower` am Gebäude: `SpecialPowerTemplate = JudgementAegisDome`, `DomeRadius` (150), `DomeDuration` (45000), `EnemyCommandCenterGap` (100). Fähigkeit in `Ableitungen/MercerKuppel.txt` (6 min, deckt das Gebiet 45 s auf). Code: `TheDomes` (`GameLogic/Dome.h`), auch vom Schildkuppel-Gebäude benutzt.
 - **Eine Kugel** um einen Punkt am Boden. Gegnerische Schüsse enden an der Hülle, egal in welche Richtung; Schüsse über die Kuppel hinweg nur, wenn sie wirklich hindurchfliegen. Mercer und Verbündete schießen und laufen hindurch.
 - **Wer beim Erscheinen drin steht**, bleibt und kämpft normal, auch gegen die Mitte. Geht er hinaus, kommt er nicht zurück. Was er drinnen baut oder abschießt, zählt als drinnen.
 - **Alle anderen Gegner zählen immer als draußen:** Bodeneinheiten fahren um die Kuppel herum oder halten am Rand, Gelandete werden hinausgeschoben. Flugzeuge fliegen hindurch, ihre Schüsse zählen aber von draußen.
@@ -141,8 +141,15 @@ Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird erse
 - **Geprüft** mit `Werkzeuge/kuppel-szene-apply.py` (Auslöser zusätzlich mit `kuppel-testgebaeude.py`): 21 Waffenarten ohne einen Treffer im Inneren, alle Superwaffen, Sperrzone, Speichern und Laden, gleiche Läufe bitgleich. Zeichnen kostet unter Dauerfeuer rund 0,3 ms je Bild.
 - **Falle:** Was für alle Waben gilt, einmal je Bild ausrechnen. Für jeden Treffer neu gerechnet kostete es 6 ms.
 
-### Schildkuppel-Gebäude (vom Nutzer bestätigt 2026-12-23, noch nicht gebaut)
-Hat eigene Schildpunkte, bricht bei Dauerbeschuss und lädt sich wieder auf; ohne genug Strom aus; Gegner können hineinlaufen; Superwaffen gehen hindurch und brechen sie.
+### Schildkuppel-Gebäude (fertig, geliehenes Modell)
+- **Modul** `ShieldDomeUpdate`: `DomeRadius` (160), `DomeStrength` (5000), `RechargeDelay` (6 s ohne Treffer), `RechargeTime` (40 s von leer bis voll), `RestartAt` (30 %). Gebäude `JudgementMercerSchildkuppel`: 3000 $, 40 s, 12 Strom, nach dem Strategiezentrum. Alles erste Werte.
+- **Offene Kuppel** im selben `DomeManager` wie die Aegis-Kuppel (`Dome::isOpen`). Sie hält nur Schüsse von außen nach innen auf und zahlt mit deren Schaden; eine Explosion zählt einmal, nicht je Einheit darin. Hinaus schießt jeder.
+- **Gegnerische Bodeneinheiten** laufen hinein und kämpfen drinnen normal. Flugzeuge zählen immer als draußen. Gegner greifen von selbst an, was darunter steht, sonst würde sie nie jemand brechen.
+- **Superwaffen** brechen sie sofort und schlagen durch. Bombenteppich und Artillerie fängt sie ab, das kostet Schildpunkte.
+- **Bruch:** ist weg, bis wieder 30 % geladen sind. Ohne Strom, bei EMP, Eroberung oder Verkauf geht sie aus und fängt bei null an. Forschung für Schilde (+35 %, 25 % schneller) gilt auch hier.
+- **Zu sehen:** blasser als die Aegis-Kuppel, je schwächer, desto blasser; Schildbalken über dem Gebäude.
+- **Geprüft** mit `kuppel-szene-apply.py` und `ZH_KUPPEL_OFFEN=1` (Art `offen`, `waffen`, Atomrakete, SCUD-Sturm, Partikelstrahl, Bombenteppich).
+- **Fremder Fehler, offen:** Panzer, die beim Speichern kämpfen, fahren nach dem Laden etwas anders weiter, auch ganz ohne Kuppel.
 
 ### Übrige Technik
 - **Prüfläufe:** Gleiche Läufe weichen ab, wenn das Spiel beim Start eine andere Detailstufe wählt (506 oder 607 Objekte). Erst den Startzustand vergleichen, dann den Rest.
@@ -150,7 +157,7 @@ Hat eigene Schildpunkte, bricht bei Dauerbeschuss und lädt sich wieder auf; ohn
 - Neue exe und neue Daten, alte Replays passen danach nicht mehr.
 
 ### Der General in den Daten (fertig, vorläufige Modelle)
-- **`GameData/Judgement/mercer_general.py`** erzeugt beim Datenbau alles aus den Original-Daten der USA: `FactionAmericaMercerGeneral` (Seite `AmericaMercerGeneral`), 11 Gebäude, 16 Einheiten, Waffen, Rüstungen, Knöpfe, Rangfenster, Ansagen, Verstärkungsfeld. Preise, Leben, Bauzeiten und Voraussetzungen stehen oben in Tabellen. Texte: `Texte/MercerGeneral.txt`. Das Spiel übergeht fehlende Namen stumm, darum bricht der Datenbau bei einem unbekannten Namen oder fehlenden Text ab.
+- **`GameData/Judgement/mercer_general.py`** erzeugt beim Datenbau alles aus den Original-Daten der USA: `FactionAmericaMercerGeneral` (Seite `AmericaMercerGeneral`), 12 Gebäude, 16 Einheiten, Waffen, Rüstungen, Knöpfe, Rangfenster, Ansagen, Verstärkungsfeld. Preise, Leben, Bauzeiten und Voraussetzungen stehen oben in Tabellen. Texte: `Texte/MercerGeneral.txt`. Das Spiel übergeht fehlende Namen stumm, darum bricht der Datenbau bei einem unbekannten Namen oder fehlenden Text ab.
 - **Computergegner bekommen ihn nicht** (`ComputerCanPlay = No` im PlayerTemplate): fehlt in ihrer Liste, kommt nicht zufällig. Beim Bau des Computergegners die Zeile entfernen.
 - **Wappen** für Ladebildschirm und Auswahl: `scripts/models/mercer/wappen.py`, bis es ein Porträt gibt.
 - **Geliehene Modelle:** Atlas und Super-Mech sind vergrößerte Paladine, die Zecke eine kleine Wachdrohne. Der Exosuit-Abwurf kommt vorerst mit Fallschirmen.
@@ -163,8 +170,8 @@ Hat eigene Schildpunkte, bricht bei Dauerbeschuss und lädt sich wieder auf; ohn
 - **Erneuern:** exe und `JudgementDaten.big` von `haupt/mercer` hineinkopieren.
 
 ## Reihenfolge
-1. **Technik** (siehe oben): alles Festgelegte ist gebaut, außer dem Schildkuppel-Gebäude und der Landekapsel des Abwurfs.
-2. Schildkuppel-Gebäude, dann eigene Modelle, Knopfbilder und Stimmen.
+1. **Technik** (siehe oben): alles Festgelegte ist gebaut, außer der Landekapsel des Abwurfs.
+2. Eigene Modelle, Knopfbilder und Stimmen.
 3. Zuletzt der Computergegner.
 4. Verteilt wird **erst, wenn alles komplett ist**.
 
