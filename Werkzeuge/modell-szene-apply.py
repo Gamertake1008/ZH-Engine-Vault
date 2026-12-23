@@ -7,6 +7,8 @@
 #   Flugplatz: baut vier Flugzeuge (Bild 60 bis etwa 2300), schickt sie bei ZH_MODELL_START (2400) los, sie kommen allein zurueck; Nachschub: Transporter sammeln an einem Lager 420 entfernt
 # [ZH_MODELL_PLAN=1] Strategiezentrum: drei heile nebeneinander, ab Bild 60 je ein Schlachtplan (Bombardement, Stellung halten, Suchen); ZH_MODELL_WECHSEL=<Bild>: danach packt jedes ein und nimmt den naechsten
 # [ZH_MODELL_FEIND=<Objekt>:<Abstand>[,...]] je Reihe ein Feind vor jedem fertigen Gebaeude (Richtung +x des Gebaeudes); Protokoll in ZH_MODELL_BETRIEB: Leben und Turmwinkel
+# [ZH_MODELL_VERRAT=1] die Flieger von ZH_MODELL_FLUG sind eigene, das erste Objekt bekommt den Befehl, den ersten davon abzuschiessen
+# [ZH_MODELL_LUFTLOG=<Datei>] alle 5 Bilder Leben der Flieger, Geschosse, Munition und Ziel der eigenen Einheiten
 # [ZH_MODELL_FLUG=<Bild>:<Objekt>:<Anzahl>:<Abstand>[,...]] gegnerische Hubschrauber im Schwarm, fliegen ueber das erste Objekt hinweg
 # [ZH_MODELL_KUPPEL=<Bild>] jeder Kuppelgenerator ruft dann eine Kuppel 260 vor sich (45 s = 1350 Bilder); [ZH_MODELL_ABRISS=<Bild>] zerstoert alles Aufgestellte
 # [ZH_MODELL_DREH=<Bogenmass>] Ausrichtung aller Objekte; [ZH_MODELL_FAHR=<Bild>:<Strecke>[,...]] Fahrzeuge fahren ab diesem Bild so weit geradeaus (minus: wenden)
@@ -35,6 +37,8 @@ ed(L, 'void GameLogic::update()\n{\n', r'''// TEST-ONLY Schau-Szene
 #include "GameClient/ControlBar.h"
 #include "Common/SpecialPower.h"
 #include <vector>
+#include <map>
+#include <algorithm>
 #include "GameLogic/Module/SupplyTruckAIUpdate.h"
 #include "Common/BuildAssistant.h"
 #include "GameClient/Drawable.h"
@@ -124,13 +128,38 @@ static void moUpdate()
 					const Real weit = (Real)atof(e.substr(e.find(':') + 1).c_str()), w = o->getOrientation();
 					Coord3D q = *o->getPosition(); q.x += weit * cos(w); q.y += weit * sin(w); q.z = TheTerrainLogic->getGroundHeight(q.x, q.y); ai->aiMoveToPosition(&q, CMD_FROM_PLAYER);
 				}
+	if (const char *lk = getenv("ZH_MODELL_LUFTLOG"))	// Leben, Abstand und Hoehe der Flieger, dazu die Waffe der eigenen Einheiten
+	{
+		static FILE *lf = fopen(lk, "w"); static std::map<ObjectID, Real> alt;
+		if (lf && b % 5 == 0) for (Object *o = TheGameLogic->getFirstObject(); o; o = o->getNextObject())
+		{
+			Object *e = eigene.empty() ? nullptr : TheGameLogic->findObjectByID(eigene[0]); if (!e) break;
+			const Real dx = o->getPosition()->x - e->getPosition()->x, dy = o->getPosition()->y - e->getPosition()->y;
+			if (o->isKindOf(KINDOF_AIRCRAFT) && std::find(eigene.begin(), eigene.end(), o->getID()) == eigene.end())
+			{
+				const Real l = o->getBodyModule()->getHealth(); auto it = alt.find(o->getID());
+				if (it == alt.end() || it->second != l || b % 30 == 0) fprintf(lf, "%u Flieger %s %d Leben %.1f/%.1f Abstand %.0f hoch %.0f%s\n", b, o->getTemplate()->getName().str(), (Int)o->getID(), l, o->getBodyModule()->getMaxHealth(), sqrtf(dx * dx + dy * dy), o->getHeightAboveTerrain(), o->isEffectivelyDead() ? " TOT" : "");
+				alt[o->getID()] = l;
+			}
+			else if (o->isKindOf(KINDOF_PROJECTILE)) fprintf(lf, "%u Geschoss %d Abstand %.0f hoch %.0f\n", b, (Int)o->getID(), sqrtf(dx * dx + dy * dy), o->getHeightAboveTerrain());
+			else if (std::find(eigene.begin(), eigene.end(), o->getID()) != eigene.end()) if (const Weapon *w = o->getCurrentWeapon())
+			{
+				Object *z = o->getAIUpdateInterface() ? o->getAIUpdateInterface()->getCurrentVictim() : nullptr;
+				fprintf(lf, "%u Eigene %d Munition %u Zustand %d Ziel %d Leben %.0f\n", b, (Int)o->getID(), w->getRemainingAmmo(), (Int)w->getStatus(), z ? (Int)z->getID() : 0, o->getBodyModule()->getHealth());
+			}
+		}
+		if (lf) fflush(lf);
+	}
+	static ObjectID opfer = INVALID_ID;	// ZH_MODELL_VERRAT: 20 Bilder nach dem Erscheinen
+	if (getenv("ZH_MODELL_VERRAT") && opfer != INVALID_ID && !eigene.empty() && b == (UnsignedInt)atof(getenv("ZH_MODELL_FLUG")) + 20)
+		if (Object *o = TheGameLogic->findObjectByID(eigene[0])) if (Object *z = TheGameLogic->findObjectByID(opfer)) o->getAIUpdateInterface()->aiForceAttackObject(z, NO_MAX_SHOTS_LIMIT, CMD_FROM_PLAYER);
 	if (const char *fg = getenv("ZH_MODELL_FLUG"))	// Gegnerische Flieger im Schwarm, fliegen ueber das erste Objekt hinweg
 		for (std::string e = fg; !e.empty(); e = e.find(',') == std::string::npos ? "" : e.substr(e.find(',') + 1))
 			if (b == (UnsignedInt)atof(e.c_str())) if (Object *o = eigene.empty() ? nullptr : TheGameLogic->findObjectByID(eigene[0]))
 			{
 				char n[128] = ""; Int zahlF = 1; Real weit = 400; sscanf(e.c_str(), "%*d:%127[^:]:%d:%f", n, &zahlF, &weit);
 				Player *g = nullptr; for (Int q = 0; q < ThePlayerList->getPlayerCount(); ++q) { Player *z = ThePlayerList->getNthPlayer(q); if (!g && z != a && z != ThePlayerList->getNeutralPlayer() && z->getDefaultTeam()) g = z; }
-				if (g) { a->setPlayerRelationship(g, ENEMIES); g->setPlayerRelationship(a, ENEMIES); }
+				if (getenv("ZH_MODELL_VERRAT")) g = a; else if (g) { a->setPlayerRelationship(g, ENEMIES); g->setPlayerRelationship(a, ENEMIES); }
 				const ThingTemplate *ft = TheThingFactory->findTemplate(n); if (!ft) fprintf(stderr, "FEHLT %s\n", n);
 				const Real w = o->getOrientation(), c = cos(w), s = sin(w);
 				for (Int i = 0; g && ft && i < zahlF; ++i)
@@ -138,6 +167,7 @@ static void moUpdate()
 					Object *z = TheThingFactory->newObject(ft, g->getDefaultTeam()); const Real v = weit + 45 * (i / 3), y = 45 * (i % 3 - 1);
 					Coord3D q = *o->getPosition(); q.x += v * c - y * s; q.y += v * s + y * c; q.z = TheTerrainLogic->getGroundHeight(q.x, q.y) + 100; z->setPosition(&q); z->setOrientation(w + PI);
 					q = *o->getPosition(); q.x -= 500 * c + y * s; q.y -= 500 * s - y * c; if (AIUpdateInterface *ai = z->getAIUpdateInterface()) ai->aiMoveToPosition(&q, CMD_FROM_PLAYER);
+					if (i == 0) opfer = z->getID();
 				}
 			}
 	if (b == (UnsignedInt)zahl("ZH_MODELL_KUPPEL", 0) || b == (UnsignedInt)zahl("ZH_MODELL_ABRISS", 0))

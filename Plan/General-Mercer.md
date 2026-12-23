@@ -228,6 +228,9 @@ Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird erse
 - **Falle:** Das KI-Modul muss vor der Zeile `Locomotor` stehen, sonst bricht das Spiel beim Start ab.
 - **Geprüft** mit `Werkzeuge/general-szene-apply.py`: Start über das Menü, Ladebildschirm, Leisten, alles baubar, Schildkauf, alle Fähigkeiten, Schaden jeder Waffe gegen vier Zielarten; 10 Prüf-Replays unverändert.
 
+### Tastenkürzel
+Wo es ein Gegenstück bei der normalen USA gibt, gilt derselbe Buchstabe (Waffenfabrik A, Strategiezentrum Y, Bulldozer D, Cyborg G wie Ranger, Vanguard C, Raptor T, Bomber B). In keiner Leiste darf ein Buchstabe doppelt sein.
+
 ### Probe-Version zum Selberspielen
 - **`Desktop\MercerProbe\Mercer-Probe starten.cmd`**: „USA Mercer General“ steht bei den USA-Generälen. Nur zum Ausprobieren, nicht online, nicht verteilen. Enthält die Modellpakete von Build 72.
 - **Erneuern:** exe, `JudgementDaten.big` und `MercerZH.big` von `haupt/mercer` hineinkopieren.
@@ -248,6 +251,8 @@ Wunsch (2026-12-23): eine zweite Fabrik voller neuer Panzer, Platz für 12. Geb�
 ### Zenit (fertig, Werte noch unbalanciert)
 - Schwere Flugabwehr, 2200 $, 20 s, 900 Leben, Modell `zenit.py` (164.038 Dreiecke). Trifft nur Luftziele, auch ballistische Raketen, und keine Verbündeten.
 - Waffe `ZenitFlak`: 30 Schaden im Umkreis 10, 18 bis 40, Reichweite 320, Salve wird immer schneller (200 %, dann 300 %), 20 Schuss, dann Nachladen. Gemessen in der Schadenstafel: 2340 gegen Hubschrauber in 20 s, 0 gegen alles am Boden.
+- **Schießt von allein, auch beim Fahren.** Dafür braucht jede Einheit mit Turm `MoodAttackCheckRate`: Beim Fahren verliert der Turm nach jedem Schuss sein Ziel und sucht erst in diesem Takt neu (ohne Angabe 2 s, Original-Flugabwehr 250 ms, Zenit 100 ms). Gemessen im Fahren gegen 6 Comanches: vorher 156 von 1320 Schaden, jetzt alle 6 abgeschossen; 3 Raptoren ebenso.
+- **Eigene Flieger:** Der angeklickte nimmt Schaden (`AlwaysHitsVictim` an der Waffe), die daneben bleiben verschont.
 - **Effekte** in `GameData/Judgement/mercer_effekte.py`: Granaten platzen am Himmel wie Blendgranaten (Wunsch des Nutzers), weißer Blitz mit großem Schein in Spielerfarbe; der Bildschirm selbst wird nicht weiß. Dazu Leuchtspuren, Hülsen, glühende Rohre, brennend zerfallende Flugzeuge. Bilder aus `effekte.py`, Klänge aus `toene.py`.
 - **Engine-Felder dafür:** `PlayerColored` bei Partikeln, Leuchtspuren und Lichtblitzen (Farbe des Spielers), `AirKillFX` an der Waffe (Abschuss-Effekt), `DetonateOnTargetGone` am Geschoss (platzt auch, wenn das Ziel schon weg ist).
 
