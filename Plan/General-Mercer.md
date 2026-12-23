@@ -230,18 +230,12 @@ Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird erse
 
 ## Zweite Waffenfabrik (in Planung mit dem Nutzer)
 Wunsch (2026-12-23): eine zweite Fabrik voller neuer Panzer, Platz für 12. Nichts bauen, bevor die Liste steht.
-**Vom Nutzer gewünscht:**
-- **Träger**: 8 Cyborgs, die herausschießen (Vorschlag 1200 $)
-- **Sonne** als schwere Artillerie, Freischaltung auf Rang 3
-- **Schwerer Panzer** auf jeden Fall: extrem teuer, muss fair bleiben
-- **Schwere Flugabwehr**
-- **Säure**: Nutzer fragt „wie in RA3?“, Wirkung noch offen
-
-**Vorschläge dazu, noch nicht bestätigt:**
-- Goliath als schwerer Panzer: 5000 $, höchstens 2 zugleich, ab Strategiezentrum, langsam, Schild nur vorn, schießt nicht auf Flugzeuge
-- Sonne: 3500 $, große Mindestreichweite, muss sich aufstellen, Strahl kündigt sich an, kostet 1 Generalspunkt
-- Säure weicht Panzerung auf (mehr Schaden durch alle), statt nur selbst Schaden zu machen
-- Flugabwehr: Zenit (Flächen-Flak), Gewitter (Kettenblitz) oder Netz (holt Jets aus der Luft)
+**Vom Nutzer entschieden (2026-12-23):**
+- **Goliath** (schwerer Panzer): 3500 $, keine Begrenzung der Anzahl. Ausgleich ist die sehr langsame Turmdrehung. Vorschlag dazu: doppelte Schienenkanone, rund 2500 Leben, langsam, Schild nur vorn, schießt nicht auf Flugzeuge, ab Strategiezentrum.
+- **Sonne** (schwere Artillerie): Freischaltung auf Rang 3 für 1 Generalspunkt, 3500 $. Sehr große Reichweite, muss sich aufstellen, wehrlos aus der Nähe, Kreis am Boden als Vorwarnung, Strahl wird stärker, je länger er auf derselben Stelle bleibt.
+- **Fressdrohne** (statt Säure): wie die Terrordrohne der Sowjets, springt in Panzer und frisst sie von innen auf. Muss sich von der EMP-Zecke unterscheiden (die lähmt und explodiert); Naniten-Drohne und Werkstatt sollen sie entfernen können.
+- **Zenit** (schwere Flugabwehr): vier dicke Kanonen, Geschosse platzen in der Luft und treffen ganze Gruppen, nur gegen Flugzeuge, 2200 $ (Vorschlag). **Effekte ausdrücklich übertreiben**, soll die eindrucksvollste Einheit werden.
+- **Träger**: 8 Cyborgs, die herausschießen (Vorschlag 1200 $).
 
 **Weitere Ideen, noch nicht entschieden:** Bastion (Schildwand für Verbündete, 1800 $), Blackout (EMP, 1600 $), Schwarm (vier Kampfdrohnen, 2000 $), Viper (schneller Jagdpanzer, 1000 $), Tesla (Kettenblitz, 1400 $), Hagel (Raketensalve, 1700 $), Magnet (bremst Gegner, 1500 $), Nebel (tarnt Verbündete im Stand, 1800 $).
 
