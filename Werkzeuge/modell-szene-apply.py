@@ -2,7 +2,8 @@
 #   python modell-szene-apply.py <repo>      Zuruecksetzen: git checkout -- GeneralsMD/Code/GameEngine/Source
 # Start: ZH_FAHR_KARTE=<Karte> ZH_MODELLE=<Objekt>[,<Objekt>...] generalszh.exe -mute -win -captureFrames 150,... -captureDir <Ordner>
 # Je Objekt eine Reihe nebeneinander: heil, beschaedigt (50 %), fast zerstoert (15 %), Baustelle bei 55 % (nur Gebaeude); fuer den ersten USA-Spieler.
-# [ZH_MODELL_SCHNEE=1] [ZH_MODELL_NACHT=1] [ZH_MODELL_ZOOM=0.5] [ZH_MODELL_WINKEL=<Bogenmass>] [ZH_MODELL_ABSTAND=70] [ZH_MODELL_ENDE=<Bild>] [ZH_MODELL_AUSBAU=1] ab Bild 150: Tor 1 geht auf, Kraftwerk ausgebaut
+# [ZH_MODELL_SCHNEE=1] [ZH_MODELL_NACHT=1] [ZH_MODELL_ZOOM=0.5] [ZH_MODELL_WINKEL=<Bogenmass>] [ZH_MODELL_ABSTAND=70] [ZH_MODELL_BLICKX=<Kamera nach rechts>] [ZH_MODELL_ENDE=<Bild>] [ZH_MODELL_AUSBAU=1] ab Bild 150: Tor 1 geht auf, Kraftwerk ausgebaut
+# [ZH_MODELL_BETRIEB=<Protokoll>] Zentrale, Kaserne, Waffenfabrik bauen ab Bild 60 je eine Einheit, dazu Reparatur und Heilung; Orte im Mass des Gebaeudes (+x = Ausfahrt)
 import sys
 repo = sys.argv[1]
 
@@ -19,6 +20,10 @@ L = 'GeneralsMD/Code/GameEngine/Source/GameLogic/System/GameLogic.cpp'
 ed(L, 'void GameLogic::update()\n{\n', r'''// TEST-ONLY Schau-Szene
 #include "GameLogic/TerrainLogic.h"
 #include "GameLogic/Module/BodyModule.h"
+#include "GameLogic/Module/ProductionUpdate.h"
+#include "GameLogic/Module/AIUpdate.h"
+#include "Common/BuildAssistant.h"
+#include "GameClient/Drawable.h"
 #include "GameClient/View.h"
 #include <cstdio>
 #include <cstdlib>
@@ -72,7 +77,37 @@ static void moUpdate()
 	if (b == 150 && getenv("ZH_MODELL_AUSBAU"))	// Tor auf, Steuerstaebe ausgefahren
 		for (Object *o = TheGameLogic->getFirstObject(); o; o = o->getNextObject())
 			if (o->getControllingPlayer() == a && o->isKindOf(KINDOF_STRUCTURE) && !o->testStatus(OBJECT_STATUS_UNDER_CONSTRUCTION)) { o->setModelConditionState(MODELCONDITION_POWER_PLANT_UPGRADED); o->setModelConditionState(MODELCONDITION_DOOR_1_OPENING); }
-	if (TheTacticalView && !TheGlobalData->m_headless) { TheTacticalView->setZoom(zahl("ZH_MODELL_ZOOM", 0.5f)); TheTacticalView->setAngle(zahl("ZH_MODELL_WINKEL", 0)); Coord3D k = mitte; k.y += zahl("ZH_MODELL_BLICK", 0); TheTacticalView->lookAt(&k); }
+	// Echter Betrieb: das heile Gebaeude jeder Reihe baut eine Einheit, ein beschaedigter Vanguard laesst sich reparieren, ein verletzter Cyborg heilen
+	static const char *lp = getenv("ZH_MODELL_BETRIEB"); if (lp)
+	{
+		static FILE *f = fopen(lp, "w"); static ObjectID haus[3] = {}, gast[2] = {};
+		static const char *hn[] = { "Zentrale", "Kaserne", "Waffenfabrik" }, *en[] = { "Bulldozer", "Cyborg", "Vanguard" };
+		auto tt = [](const char *n) { return TheThingFactory->findTemplate((std::string("JudgementMercer") + n).c_str()); };
+		if (b == 60)
+		{
+			a->getMoney()->deposit(100000); a->setCanBuildUnits(TRUE); a->setCanBuildBase(TRUE);
+			for (Int i = 0; i < 3; ++i) for (Object *o = TheGameLogic->getFirstObject(); o; o = o->getNextObject())
+				if (o->getTemplate() == tt(hn[i]) && o->getBodyModule()->getHealth() == o->getBodyModule()->getMaxHealth() && !o->testStatus(OBJECT_STATUS_UNDER_CONSTRUCTION)) haus[i] = o->getID();
+			for (Int i = 0; i < 3; ++i) if (Object *o = TheGameLogic->findObjectByID(haus[i])) { ProductionUpdateInterface *pu = o->getProductionUpdateInterface(); fprintf(f, "%u %s Auftrag %s kann %d, moeglich %d, Spieler %d: %d\n", b, hn[i], en[i], (Int)TheBuildAssistant->canMakeUnit(o, tt(en[i])), (Int)TheBuildAssistant->isPossibleToMakeUnit(o, tt(en[i])), (Int)a->canBuild(tt(en[i])), pu ? (Int)pu->queueCreateUnit(tt(en[i]), pu->requestUniqueUnitID()) : -1); }
+			for (Int i = 0; i < 2; ++i) if (Object *h = TheGameLogic->findObjectByID(haus[i ? 1 : 2]))
+			{
+				Object *o = TheThingFactory->newObject(tt(i ? "Cyborg" : "Vanguard"), a->getDefaultTeam()); Coord3D q = *h->getPosition(); const Real w = h->getOrientation(); q.x += 150 * cos(w) - 60 * sin(w); q.y += 150 * sin(w) + 60 * cos(w); q.z = TheTerrainLogic->getGroundHeight(q.x, q.y); o->setPosition(&q); gast[i] = o->getID();
+				DamageInfo di; di.in.m_damageType = DAMAGE_UNRESISTABLE; di.in.m_deathType = DEATH_NORMAL; di.in.m_sourceID = INVALID_ID; di.in.m_amount = o->getBodyModule()->getMaxHealth() * 0.6f; o->attemptDamage(&di);
+				if (i) o->getAIUpdateInterface()->aiGetHealed(h, CMD_FROM_PLAYER); else o->getAIUpdateInterface()->aiGetRepaired(h, CMD_FROM_PLAYER);
+			}
+		}
+		if (b > 60 && b % 15 == 0) for (Object *o = TheGameLogic->getFirstObject(); o; o = o->getNextObject())
+		{
+			Int nr = -1, g = 0; for (Int i = 0; i < 3; ++i) if (o->getTemplate() == tt(en[i])) nr = i;
+			if (o->getID() == gast[0]) { nr = 2; g = 1; } if (o->getID() == gast[1]) { nr = 1; g = 1; }
+			Object *h = nr >= 0 ? TheGameLogic->findObjectByID(haus[nr]) : nullptr; if (!h) continue;
+			const Real w = h->getOrientation(), dx = o->getPosition()->x - h->getPosition()->x, dy = o->getPosition()->y - h->getPosition()->y;	// Ort im Mass des Gebaeudes
+			fprintf(f, "%u %s%s %.0f %.0f hoch %.1f Leben %.0f drin %d Tor %d%d%d\n", b, g ? "Gast " : "neu ", o->getTemplate()->getName().str(), dx * cos(w) + dy * sin(w), dy * cos(w) - dx * sin(w), o->getHeightAboveTerrain(), o->getBodyModule()->getHealth(), o->getContainedBy() ? 1 : 0,
+				(Int)h->getDrawable()->getModelConditionFlags().test(MODELCONDITION_DOOR_1_OPENING), (Int)h->getDrawable()->getModelConditionFlags().test(MODELCONDITION_DOOR_1_WAITING_OPEN), (Int)h->getDrawable()->getModelConditionFlags().test(MODELCONDITION_DOOR_1_CLOSING));
+		}
+		fflush(f);
+	}
+	if (TheTacticalView && !TheGlobalData->m_headless) { TheTacticalView->setZoom(zahl("ZH_MODELL_ZOOM", 0.5f)); TheTacticalView->setAngle(zahl("ZH_MODELL_WINKEL", 0)); Coord3D k = mitte; k.y += zahl("ZH_MODELL_BLICK", 0); k.x += zahl("ZH_MODELL_BLICKX", 0); TheTacticalView->lookAt(&k); }
 	if (b >= (UnsignedInt)zahl("ZH_MODELL_ENDE", 400)) TheGameEngine->setQuitting(TRUE);
 }
 // TEST-ONLY Ende
