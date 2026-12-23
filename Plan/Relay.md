@@ -64,7 +64,9 @@ Weiterleitung für Spielpakete auf einem kostenlosen Oracle-Server (Haupt-PC, 20
 - **Deutsche Texte** der Online-Lobby sind eingebaut, gesehen wurden nur die englischen (englische Spieldaten auf dem Haupt-PC).
 
 ## Offen
-1. Spielversion und Launcher 0.0.7 verteilen (nur mit Ja des Nutzers).
+1. Test zwischen zwei Haushalten: Spielversion `0.1.36-824277bd4` **nur in den Test-Kanal** (wäre Build 74; nur mit Ja des Nutzers). Vorbereitet und mit Probelauf geprüft (2026-12-23), der Release-Ordner in ZH-Relay enthält die zwölf `.big` von Build 72. Der Launcher bleibt dabei 0.0.5: zwei echte Launcher 0.0.5 haben mit dem neuen Spiel online gespielt, kein Mismatch.
+   - **`JudgementDaten.big` aus der letzten verteilten Version nehmen**, wenn sich `GameData` nicht geändert hat: Auf dem Haupt-PC gebaut fehlt darin `data\german\generals.csf`.
+   - Danach für alle: Spiel in beide Kanäle und Launcher 0.0.7 („Deine Lobby“).
 2. Echter Test zwischen zwei Haushalten.
 3. **Oracle darf Gratis-Server abschalten, die 7 Tage kaum genutzt werden** (Prozessor und Netz unter 20 %); das trifft auf uns wahrscheinlich zu. Dann neu anlegen und `einrichten.sh` laufen lassen, die Adresse ändert sich dabei: Das Spiel soll sie deshalb von der Lobby bekommen, nicht fest eingebaut.
 4. Erst wenn der Verkehr echter Partien nahe an die gemessene Grenze kommt (dafür müssten sehr viele zugleich laufen): der größere Gratis-Typ `VM.Standard.A1.Flex` (nicht probiert).
