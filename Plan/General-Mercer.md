@@ -1,6 +1,6 @@
 # General „Cortex“ Mercer (USA, Cybernetik)
 
-Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird ersetzt. Festgelegt mit dem Nutzer am 2026-12-22 (Fragerunde). **Stand: Schild, Railgun-Durchschlag, Geld aus Strom und Übernahme auf Zeit gebaut** (Engine-Zweig `haupt/mercer`, nicht verteilt), Einheiten und Gebäude noch nicht. Baut: **Haupt-PC allein**. Contra ist nur Vorbild, keine Dateien daraus ([[Entscheidungen]]).
+Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird ersetzt. Festgelegt mit dem Nutzer am 2026-12-22 (Fragerunde). **Stand: Schild, Railgun-Durchschlag, Geld aus Strom, Übernahme auf Zeit und Aegis-Kuppel gebaut** (Engine-Zweig `haupt/mercer`, nicht verteilt), Einheiten und Gebäude noch nicht. Baut: **Haupt-PC allein**. Contra ist nur Vorbild, keine Dateien daraus ([[Entscheidungen]]).
 
 ## Grundregeln
 - **Nur eigene Einheiten**, nichts aus dem normalen USA-Programm. Wenige, teure, bemannte Einheiten.
@@ -53,7 +53,7 @@ Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird erse
 - Gegner können von außen nichts tun außer abwarten und kommen nicht hinein. Wer beim Erscheinen schon drin steht, bleibt drin und kämpft normal.
 - **Eine gegnerische Superwaffe wird abgefangen, die Kuppel zerbricht dabei.**
 - **Nur auf aufgedecktem Gebiet auslösbar** (Nutzer 2026-12-22).
-- **Sperrzone nur um gegnerische Kommandozentralen**; die von Verbündeten zählen nicht, andere Gebäude auch nicht (Nutzer 2026-12-22). Größe der Zone noch festzulegen.
+- **Sperrzone nur um gegnerische Kommandozentralen**; die von Verbündeten zählen nicht, andere Gebäude auch nicht (Nutzer 2026-12-22). Gebaut mit 100 Abstand zwischen Hülle und Zentrale, vom Nutzer noch nicht bestätigt.
 
 ## Generalspunkte
 | Rang | Fähigkeit |
@@ -98,18 +98,21 @@ Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird erse
 - **Computergegner** verkaufen Erobertes sonst sofort, auch ihren eigenen zurückgegebenen Turm; hier abgeschaltet.
 - **Geprüft** mit `Werkzeuge/uebernahme-szene-apply.py` (alle Fälle oben, Computergegner, Speichern und Laden mitten in der Übernahme, zwei Läufe gleich).
 
-### Kuppeln (Bauplan, noch nicht gebaut)
-Eine Verwaltung `TheDomes` für beide: Besitzer, Mitte, Radius, Ende (Aegis) oder zugehöriges Gebäude (Schildkuppel), Liste der Gegner, die beim Erscheinen schon drin standen („Drinnen-Liste“). Halbkugel auf dem Boden.
-- **Gegnerischer Schuss, der die Hülle kreuzt, prallt ab**, egal in welche Richtung. Schüsse von Mercer und Verbündeten gehen durch. Schüsse über die Kuppel hinweg treffen sie nur, wenn sie wirklich durch die Halbkugel fliegen.
-	- Geschosse mit eigenem Objekt (Granaten, Raketen, Bomben): beim Durchqueren der Hülle entfernen.
-	- Sofort-Treffer (Gewehre, Laser, Railgun): Strecke Schütze–Ziel prüfen; Strahl endet an der Hülle, kein Schaden.
-	- Flächenschaden: Explosion draußen verletzt drinnen niemanden und umgekehrt.
-- **Gegner, die später hineingeraten** (Flugzeuge, Fallschirme, Hinterhalt), stehen nicht auf der Drinnen-Liste: Ihre Schüsse zählen als von draußen, Bodeneinheiten werden hinausgeschoben. Was in einem Gebäude auf der Liste gebaut wird, kommt auf die Liste.
-- **Eintritt sperren (nur Aegis):** Wegsuche behandelt die Hülle für Gegner als Wand, dazu eine Schranke am Rand.
-- **Superwaffe** = Waffe mit `IgnoresShield`. Die erste wird ganz abgefangen (alle Raketen eines SCUD-Sturms, der ganze Strahl der Partikelkanone), danach zerbricht die Kuppel.
-- **Fähigkeiten auf Entfernung** (Schwarzer Lotus, Hacker) wirken nicht durch die Hülle. Gegner wählen von selbst keine Ziele hinter der Hülle aus.
-- **Schildkuppel-Gebäude** (Vorschlag, vom Nutzer noch nicht bestätigt): hat eigene Schildpunkte, bricht bei Dauerbeschuss und lädt sich wieder auf; ohne genug Strom aus; Gegner können hineinlaufen; Superwaffen gehen hindurch und brechen sie.
-- Reihenfolge: Logik mit Prüfszene, Schranke und Wegsuche, Zeichnung (Neon-Lila, Sechsecke, Wellen an den Treffern, Zerbrechen), Auslöser (Superwaffe, Gebäude).
+### Aegis-Kuppel (fertig, Gebäude und Knopf fehlen)
+- **Modul** `DomeSpecialPower` am Gebäude: `SpecialPowerTemplate = JudgementAegisDome`, `DomeRadius` (150), `DomeDuration` (45000), `EnemyCommandCenterGap` (100). Fähigkeit in `Ableitungen/MercerKuppel.txt` (6 min, deckt das Gebiet 45 s auf). Code: `TheDomes` (`GameLogic/Dome.h`), auch für das spätere Schildkuppel-Gebäude gedacht.
+- **Eine Kugel** um einen Punkt am Boden. Gegnerische Schüsse enden an der Hülle, egal in welche Richtung; Schüsse über die Kuppel hinweg nur, wenn sie wirklich hindurchfliegen. Mercer und Verbündete schießen und laufen hindurch.
+- **Wer beim Erscheinen drin steht**, bleibt und kämpft normal, auch gegen die Mitte. Geht er hinaus, kommt er nicht zurück. Was er drinnen baut oder abschießt, zählt als drinnen.
+- **Alle anderen Gegner zählen immer als draußen:** Bodeneinheiten fahren um die Kuppel herum oder halten am Rand, Gelandete werden hinausgeschoben. Flugzeuge fliegen hindurch, ihre Schüsse zählen aber von draußen.
+- **Fähigkeiten auf Entfernung**, EMP, Gift, Feuer und Flugblätter wirken nicht durch die Hülle. Gegner wählen von selbst keine Ziele dahinter aus.
+- **Superwaffe** = Waffe mit `IgnoresShield`, Atomrakete, Partikelstrahl oder Objekt mit `IsSuperweapon = Yes` (SCUD-Sturm, MOAB, Daisy Cutter). **Neue Superwaffen, deren Geschoss keine solche Waffe trägt, brauchen `IsSuperweapon`.** Die erste wird ganz gefangen (alle SCUDs, alle MIRV-Köpfe, der ganze Strahl); 2 s nach ihrem letzten Treffer zerbricht die Kuppel. Eine zweite schlägt in dieser Zeit durch. Ein Einschlag daneben, der hineinreicht, zählt auch.
+- **Nicht** als Superwaffe gelten Bombenteppich, Artillerie und EMP-Bombe: Sie prallen ab, die Kuppel bleibt.
+- **Zeichnung:** `W3DDomeFx.cpp`, `Dome.hlsl`, neon-lila Waben. Jede Wabe ist ein eigenes Stück: schließt sich vom Boden nach oben, Welle bei Treffern, Flackern unter einer Superwaffe, danach fliegen alle Waben einzeln davon. Im Nebel des Krieges unsichtbar.
+- **Töne:** `JGDomeUp`, `JGDomeHit`, `JGDomeCatch`, `JGDomeBreak`, `JGDomeOff`, vom Nutzer noch nicht gehört.
+- **Geprüft** mit `Werkzeuge/kuppel-szene-apply.py` (Auslöser zusätzlich mit `kuppel-testgebaeude.py`): 21 Waffenarten ohne einen Treffer im Inneren, alle Superwaffen, Sperrzone, Speichern und Laden, gleiche Läufe bitgleich. Zeichnen kostet unter Dauerfeuer rund 0,3 ms je Bild.
+- **Falle:** Was für alle Waben gilt, einmal je Bild ausrechnen. Für jeden Treffer neu gerechnet kostete es 6 ms.
+
+### Schildkuppel-Gebäude (Vorschlag, vom Nutzer noch nicht bestätigt)
+Hat eigene Schildpunkte, bricht bei Dauerbeschuss und lädt sich wieder auf; ohne genug Strom aus; Gegner können hineinlaufen; Superwaffen gehen hindurch und brechen sie.
 
 ### Übrige Technik
 - **Prüfläufe:** Gleiche Läufe weichen ab, wenn das Spiel beim Start eine andere Detailstufe wählt (506 oder 607 Objekte). Erst den Startzustand vergleichen, dann den Rest.
@@ -117,15 +120,16 @@ Eine Verwaltung `TheDomes` für beide: Besitzer, Mitte, Radius, Ende (Aegis) ode
 - Neue exe und neue Daten, alte Replays passen danach nicht mehr.
 
 ## Reihenfolge
-1. **Schild, Railgun, Geld aus Strom, Übernahme auf Zeit:** gebaut, der Nutzer hat sie noch nicht im Spiel gesehen.
-2. Danach die Kuppeln, Einheiten, Gebäude, Luftwaffe, Superwaffe, Generalspunkte (Reihenfolge noch nicht besprochen).
+1. **Schild, Railgun, Geld aus Strom, Übernahme auf Zeit, Aegis-Kuppel:** gebaut, der Nutzer hat sie noch nicht im Spiel gesehen.
+2. Danach Schildkuppel-Gebäude, Einheiten, Gebäude, Luftwaffe, Superwaffe, Generalspunkte (Reihenfolge noch nicht besprochen).
 3. Zuletzt der Computergegner.
 4. Verteilt wird **erst, wenn alles komplett ist**.
 
 ## Offen
 - Preise oben mit „offen“, Leben, Schaden, Bauzeiten, Stromverbrauch; Wartezeit und Tempo beim Aufladen der Schilde.
 - Übernahme auf Zeit: sichtbares Zeichen am übernommenen Objekt (bisher nur die Spielerfarbe); 3 s Vorwarnung mit Gitter am Boden für das Virus.
-- Schildkuppel-Gebäude: Verhalten mit dem Nutzer bestätigen (Vorschlag unter „Kuppeln“).
+- Aegis-Kuppel: Radius 150 und Abstand 100 zur gegnerischen Zentrale bestätigen; Knopfbild; rote Kreise um die Sperrzonen beim Zielen (bisher nur der Verbots-Mauszeiger).
+- Schildkuppel-Gebäude: Verhalten mit dem Nutzer bestätigen (Vorschlag unter „Schildkuppel-Gebäude“).
 - Rang 3 bekommt eine zweite Fähigkeit (Nutzer: „machen wir danach“).
 - Name des Super-Mechs.
 - Engine-Zweig: `haupt/mercer` baut auf Build 72/73 (`kollege/gla-bauten` bae4c0287) auf; muss nach dessen Merge in `dx11` nachgezogen werden.
