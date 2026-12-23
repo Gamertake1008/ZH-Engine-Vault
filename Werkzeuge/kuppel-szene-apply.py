@@ -2,7 +2,7 @@
 #   python kuppel-szene-apply.py <repo>      Zuruecksetzen: git checkout -- GeneralsMD/Code/GameEngine/Source
 # Start: ZH_FAHR_KARTE=<Karte> ZH_KUPPEL=<ausgabe.txt> ZH_KUPPEL_ART=<art> generalszh.exe -mute -headless
 # Arten: normal (Panzer, Flak, Scud-Werfer, MiG, Durchfahrt, Landung innen), waffen (22 Waffenarten auf die Kaserne, jeder Treffer mit Schuetze),
-#        ausloeser (DomeSpecialPower: Sperrzone, Nebel, Wartezeit, 45 s; braucht kuppel-testgebaeude.py),
+#        ausloeser (DomeSpecialPower: Sperrzone, Nebel, Wartezeit, 45 s; mit Mercers Kuppelgenerator oder kuppel-testgebaeude.py; die Liste nennt Gebaeude, die offen stehen),
 #        atom, mirv, zwei (zweite Atomrakete 20 Bilder spaeter), scud, strahl, moab, daisy, emp, teppich, artillerie. ZH_KUPPEL_NEBEN=<x>: Ziel daneben.
 # Kuppel (Radius 150) erscheint in Bild 100 fuer Mercer (USA); mit ZH_KUPPEL_OHNE=1 erscheint keine (Gegenprobe).
 # ZH_KUPPEL_OFFEN=1: statt der Aegis-Kuppel das Gebaeude JudgementMercerSchildkuppel in der Mitte (Szene 700 Bilder spaeter); dazu Art offen
@@ -27,6 +27,7 @@ ed(L, 'void GameLogic::update()\n{\n', r'''// TEST-ONLY Pruefszene Kuppel
 #include "GameLogic/Module/BodyModule.h"
 #include "GameLogic/Module/AIUpdate.h"
 #include "GameLogic/Module/ContainModule.h"
+#include "GameClient/Drawable.h"
 #include "Common/SpecialPower.h"
 #include "GameLogic/ObjectCreationList.h"
 #include "Common/ActionManager.h"
@@ -78,6 +79,7 @@ static void kuUpdate()
 		for (Object *o = TheGameLogic->getFirstObject(); o; o = o->getNextObject()) if (o->isKindOf(KINDOF_VEHICLE) || o->isKindOf(KINDOF_FS_BASE_DEFENSE) || o->isKindOf(KINDOF_INFANTRY))
 			fprintf(f, "%u %d %s L%.1f %.1f %.1f\n", b, (Int)o->getID(), o->getTemplate()->getName().str(), o->getBodyModule()->getHealth(), o->getPosition()->x, o->getPosition()->y);
 		for (const Dome& d : TheDomes->getDomes()) fprintf(f, "%u Kuppel %u Kraft %.3f\n", b, d.id, d.strength);
+		for (Object *o = TheGameLogic->getFirstObject(); o; o = o->getNextObject()) if (o->getDrawable() && o->getDrawable()->getModelConditionFlags().test(MODELCONDITION_DEPLOYED)) fprintf(f, "%u offen %d %s\n", b, (Int)o->getID(), o->getTemplate()->getName().str());
 		if (b == bis) { fclose(f); f = nullptr; TheGameEngine->setQuitting(TRUE); return; }
 	}
 	static const char *out = getenv("ZH_KUPPEL");
@@ -201,7 +203,7 @@ static void kuUpdate()
 		if (b == 60)
 		{
 			for (Int i = 0; i < ThePlayerList->getPlayerCount(); ++i) { Player *q = ThePlayerList->getNthPlayer(i); if (q != a && q != g && q->getDefaultTeam() && q->isPlayableSide() && !v) v = q; }
-			h = kuObjekt("M Testgebaeude", "JGKuppelTest", a, -400, 0, FALSE); kuObjekt("G Zentrale", "GLACommandCenter", g, 500, 0, FALSE); kuObjekt("G Kaserne", "GLABarracks", g, 200, 330, FALSE);
+			h = kuObjekt("M Testgebaeude", TheThingFactory->findTemplate("JGKuppelTest", FALSE) ? "JGKuppelTest" : "JudgementMercerKuppelgenerator", a, -400, 0, FALSE); kuObjekt("G Zentrale", "GLACommandCenter", g, 500, 0, FALSE); kuObjekt("G Kaserne", "GLABarracks", g, 200, 330, FALSE);
 			if (v) { v->setPlayerRelationship(a, ALLIES); a->setPlayerRelationship(v, ALLIES); kuObjekt("V Zentrale", "ChinaCommandCenter", v, 0, -400, FALSE); }
 			fprintf(s_kuOut, "Verbuendeter %d\n", v != nullptr);
 		}

@@ -136,9 +136,10 @@ Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird erse
 - **Fähigkeiten auf Entfernung**, EMP, Gift, Feuer und Flugblätter wirken nicht durch die Hülle. Gegner wählen von selbst keine Ziele dahinter aus.
 - **Superwaffe** = Waffe mit `IgnoresShield`, Atomrakete, Partikelstrahl oder Objekt mit `IsSuperweapon = Yes` (SCUD-Sturm, MOAB, Daisy Cutter). **Neue Superwaffen, deren Geschoss keine solche Waffe trägt, brauchen `IsSuperweapon`.** Die erste wird ganz gefangen (alle SCUDs, alle MIRV-Köpfe, der ganze Strahl); 2 s nach ihrem letzten Treffer zerbricht die Kuppel. Eine zweite schlägt in dieser Zeit durch. Ein Einschlag daneben, der hineinreicht, zählt auch.
 - **Nicht** als Superwaffe gelten Bombenteppich, Artillerie und EMP-Bombe: Sie prallen ab, die Kuppel bleibt.
+- **Gebäude:** Der Kuppelgenerator öffnet sich, solange eine von ihm gerufene Kuppel steht (`Dome::caller`, Spielstand-Version 3).
 - **Zeichnung:** `W3DDomeFx.cpp`, `Dome.hlsl`, neon-lila Waben. Jede Wabe ist ein eigenes Stück: schließt sich vom Boden nach oben, Welle bei Treffern, Flackern unter einer Superwaffe, danach fliegen alle Waben einzeln davon. Im Nebel des Krieges unsichtbar.
 - **Töne:** `JGDomeUp`, `JGDomeHit`, `JGDomeCatch`, `JGDomeBreak`, `JGDomeOff`, vom Nutzer noch nicht gehört.
-- **Geprüft** mit `Werkzeuge/kuppel-szene-apply.py` (Auslöser zusätzlich mit `kuppel-testgebaeude.py`): 21 Waffenarten ohne einen Treffer im Inneren, alle Superwaffen, Sperrzone, Speichern und Laden, gleiche Läufe bitgleich. Zeichnen kostet unter Dauerfeuer rund 0,3 ms je Bild.
+- **Geprüft** mit `Werkzeuge/kuppel-szene-apply.py` (Art `ausloeser` nimmt Mercers Kuppelgenerator): 21 Waffenarten ohne einen Treffer im Inneren, alle Superwaffen, Sperrzone, Speichern und Laden, gleiche Läufe bitgleich. Zeichnen kostet unter Dauerfeuer rund 0,3 ms je Bild.
 - **Falle:** Was für alle Waben gilt, einmal je Bild ausrechnen. Für jeden Treffer neu gerechnet kostete es 6 ms.
 
 ### Schildkuppel-Gebäude (fertig, eigenes Modell)
@@ -151,7 +152,7 @@ Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird erse
 - **Geprüft** mit `kuppel-szene-apply.py` und `ZH_KUPPEL_OFFEN=1` (Art `offen`, `waffen`, Atomrakete, SCUD-Sturm, Partikelstrahl, Bombenteppich).
 - **Fremder Fehler, offen:** Panzer, die beim Speichern kämpfen, fahren nach dem Laden etwas anders weiter, auch ganz ohne Kuppel.
 
-### Eigene Modelle (Schildkuppel, Kommandozentrale, Kraftwerk, Kaserne, Waffenfabrik, Nachschublager, Flugplatz, Strategiezentrum, Railgun-Turm, Phalanx-Turm fertig; 2 Gebäude und 16 Einheiten offen)
+### Eigene Modelle (alle 12 Gebäude fertig; 16 Einheiten offen)
 ![[Mercer-Schildkuppel.png]]
 ![[Mercer-Zentrale-Kraftwerk.jpg]]
 ![[Mercer-Kaserne-Fabrik.jpg]]
@@ -166,6 +167,13 @@ Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird erse
 - **Gemessen:** 8 Strategiezentren und 16 Türme zugleich im Bild kosten 2,2 ms je Bild, dieselbe Menge der normalen USA 2,0 ms.
 
 ![[Mercer-Strategie-Tuerme.jpg]]
+- **Serverfarm** (`serverfarm.py`, JGMSRV): drei Reihen Serverschränke, Kühlblock mit drei Lüftern, Wandlersäule mit drehenden Ringen, drei Umspanner, laufende Lichtpakete am Boden, rund 31.000 Dreiecke.
+- **Kuppelgenerator** (`kuppelgenerator.py`, JGMAEG): rund 27.000 Dreiecke, dazu die Knospe aus acht Panzerblättern (JGMAEK öffnet sich, JGMAER lässt den Kreisel laufen). Offen, solange seine Aegis-Kuppel steht (`MODELCONDITION_DEPLOYED`, gesetzt vom `DomeManager` über `Dome::caller`). Auf der Knospe liegt nie Schnee, sie hat darum keine Schneemodelle. Die blauen Strahlen der Partikelkanone beim Einsturz (`OCL_SDILinkLasers`) sind entfernt.
+
+- **Geprüft:** heil, beschädigt, zerstört, Baustelle, Schnee, Nacht, Abriss bei offener Knospe, Speichern und Laden bei stehender Kuppel (danach 1.200 Bilder gleich, Knospe schließt mit der letzten Kuppel), 10 Prüf-Replays unverändert, 140 Knöpfe ohne Fehler.
+- **Gemessen:** je 4 Reihen Serverfarm und Kuppelgenerator (32 Gebäude mit Baustellen, alle im Bild) 3,2 ms je Bild, Abwurfzone und Partikelkanone der normalen USA 2,6 ms. **Bei Messungen immer das Foto ansehen:** Die erste zeigte nur ein Paar und damit fälschlich keinen Unterschied.
+
+![[Mercer-Server-Generator.jpg]]
 - **Gemeinsame Teile** (Lampe, Mauer, Rolltor, Halle, Lüfter, Landeplatz, Kiste, Hallenquerschnitt) stehen in `teile.py`.
 - **Tempo:** 32 Kraftwerke auf einmal kosten rund 0,4 ms mehr je Bild als 32 der normalen USA (je 2.600 Bilder, zwei Läufe: 10,2/10,3 s gegen 9,1/9,3 s). Normale Basis: kein Unterschied (rund 270 Bilder/s). Acht Nachschublager oder Flugplätze samt Zuständen: kein messbarer Unterschied zur normalen USA.
 - **Baukasten** `scripts/models/mercer/baukasten.py` (Blender): Formen, Material mit Schmutz, Schäden und Schnee, Textur backen, W3D schreiben, Schaubild und Knopfbild. Je Modell eine Datei, Vorbild `schildkuppel.py`.
@@ -175,9 +183,10 @@ Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird erse
 - **Prüfen:** `Werkzeuge/modell-szene-apply.py` zeigt heil, beschädigt, fast zerstört und Baustelle nebeneinander, auch mit Schnee und Nacht. Mit `ZH_MODELL_BETRIEB=<Protokoll>` bauen Zentrale, Kaserne und Waffenfabrik wirklich, dazu Reparatur und Heilung; so geprüft: Alle fahren durch die Tore und werden voll repariert und geheilt.
 - **Prüfszene bei Lager und Flugplatz:** Der Bomber braucht ein Strategiezentrum. Ein hingestelltes Lager muss `onBuildComplete` bekommen, sonst kennt der Spieler es nicht und die Transporter liefern nie ab (kein Spielfehler). `ZH_MODELL_NURHEIL=1` zeigt nur das heile Gebäude, `ZH_MODELL_USA=1` nimmt das Lager der normalen USA zum Vergleich.
 - **Prüfszene bei Plänen und Türmen:** `ZH_MODELL_PLAN=1` stellt drei Strategiezentren mit je einem Schlachtplan auf, `ZH_MODELL_WECHSEL=<Bild>` wechselt den Plan. `ZH_MODELL_FEIND=<Objekt>:<Abstand>` stellt Gegner davor, Turmwinkel und Leben stehen im Protokoll. Das Spiel endet nach dem letzten Foto; für Zeitmessungen das Foto also ans Ende legen.
+- **Prüfszene beim Kuppelgenerator:** `ZH_MODELL_KUPPEL=<Bild>` ruft eine Kuppel, `ZH_MODELL_ABRISS=<Bild>` zerstört alles Aufgestellte.
 - **Fallen:** Ein Netz mit über 16.384 Ecken nimmt dem ganzen Modell den Schatten (der Baukasten teilt auf). Texturkoordinaten zählen von unten wie in Blender. Teile, die das Spiel ein- und ausblendet, brauchen einen **eigenen Knochen**, sonst verschwindet das ganze Modell mit. In den Daten muss der Grundzustand (`NONE`) **vor** allen anderen stehen, sonst bricht das Spiel beim Start ab.
 - **Knopfbilder** sind 256 × 204 groß und liegen in `GameData/Judgement/Bilder/`. **Vorgabe des Nutzers (2026-12-23): nicht nach Blender aussehen, realistisch wie die Originale.** Darum immer auf der Bühne des Schild-Icons bauen (`schlachtfeld.py`: gealterte Lacke, Rauch, Feuer, Ruinen), nie glatte Flächen in leerer Wüste.
-- **Bilder der Fähigkeiten:** `knopfbilder.py` (Szenen) und danach `knopf_fertig.py` (Glühen, Kontrast, Korn, Verkleinern). Welches Bild zu welchem Gebäude gehört, steht in `EIGENE_BILDER` in `mercer_general.py` (gilt für Gebäude und Bauknopf). Fertig: Kommandozentrale, Kraftwerk, Kaserne, Waffenfabrik, Nachschublager, Flugplatz, Strategiezentrum, Railgun-Turm, Phalanx-Turm, Schildkuppel, Aegis-Kuppel, Kondensatoren, Schildverstärkung, Virus, System-Scan, Turm-Übernahme.
+- **Bilder der Fähigkeiten:** `knopfbilder.py` (Szenen) und danach `knopf_fertig.py` (Glühen, Kontrast, Korn, Verkleinern). Welches Bild zu welchem Gebäude gehört, steht in `EIGENE_BILDER` in `mercer_general.py` (gilt für Gebäude und Bauknopf). Fertig: Kommandozentrale, Kraftwerk, Kaserne, Waffenfabrik, Nachschublager, Flugplatz, Strategiezentrum, Railgun-Turm, Phalanx-Turm, Serverfarm, Kuppelgenerator, Schildkuppel, Aegis-Kuppel, Kondensatoren, Schildverstärkung, Virus, System-Scan, Turm-Übernahme.
 
 ![[Mercer-Knopfbilder.jpg]]
 
@@ -201,7 +210,7 @@ Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird erse
 
 ## Reihenfolge
 1. **Technik** (siehe oben): alles Festgelegte ist gebaut, außer der Landekapsel des Abwurfs.
-2. Eigene Modelle und Knopfbilder (10 von 12 Gebäuden fertig), dann Stimmen.
+2. Eigene Modelle und Knopfbilder (alle 12 Gebäude fertig, 16 Einheiten offen), dann Stimmen.
 3. Zuletzt der Computergegner.
 4. Verteilt wird **erst, wenn alles komplett ist**.
 

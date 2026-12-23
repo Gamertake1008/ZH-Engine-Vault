@@ -7,6 +7,7 @@
 #   Flugplatz: baut vier Flugzeuge (Bild 60 bis etwa 2300), schickt sie bei ZH_MODELL_START (2400) los, sie kommen allein zurueck; Nachschub: Transporter sammeln an einem Lager 420 entfernt
 # [ZH_MODELL_PLAN=1] Strategiezentrum: drei heile nebeneinander, ab Bild 60 je ein Schlachtplan (Bombardement, Stellung halten, Suchen); ZH_MODELL_WECHSEL=<Bild>: danach packt jedes ein und nimmt den naechsten
 # [ZH_MODELL_FEIND=<Objekt>:<Abstand>[,...]] je Reihe ein Feind vor jedem fertigen Gebaeude (Richtung +x des Gebaeudes); Protokoll in ZH_MODELL_BETRIEB: Leben und Turmwinkel
+# [ZH_MODELL_KUPPEL=<Bild>] jeder Kuppelgenerator ruft dann eine Kuppel 260 vor sich (45 s = 1350 Bilder); [ZH_MODELL_ABRISS=<Bild>] zerstoert alles Aufgestellte
 import sys
 repo = sys.argv[1]
 
@@ -27,6 +28,7 @@ ed(L, 'void GameLogic::update()\n{\n', r'''// TEST-ONLY Schau-Szene
 #include "GameLogic/Module/AIUpdate.h"
 #include "GameLogic/Module/CreateModule.h"
 #include "GameLogic/Module/SpecialPowerUpdateModule.h"
+#include "GameLogic/Module/SpecialPowerModule.h"
 #include "GameClient/ControlBar.h"
 #include "Common/SpecialPower.h"
 #include <vector>
@@ -105,6 +107,13 @@ static void moUpdate()
 				static const UnsignedInt wahl[] = { OPTION_ONE, OPTION_TWO, OPTION_THREE };
 				u->initiateIntentToDoSpecialPower(TheSpecialPowerStore->findSpecialPowerTemplate("SpecialAbilityChangeBattlePlans"), nullptr, o->getPosition(), nullptr, wahl[(i + (b == 60 ? 0 : 1)) % 3]);
 			}
+	if (b == (UnsignedInt)zahl("ZH_MODELL_KUPPEL", 0) || b == (UnsignedInt)zahl("ZH_MODELL_ABRISS", 0))
+		for (size_t i = 0; i < eigene.size(); ++i) if (Object *o = TheGameLogic->findObjectByID(eigene[i]))
+		{
+			if (b == (UnsignedInt)zahl("ZH_MODELL_ABRISS", 0)) { o->kill(); continue; }
+			Coord3D q = *o->getPosition(); q.x += 260 * cos(o->getOrientation()); q.y += 260 * sin(o->getOrientation()); q.z = TheTerrainLogic->getGroundHeight(q.x, q.y);
+			for (BehaviorModule **m = o->getBehaviorModules(); *m; ++m) if (SpecialPowerModuleInterface *u = (*m)->getSpecialPower()) u->doSpecialPowerAtLocation(&q, 0, 0);
+		}
 	// Echter Betrieb: das heile Gebaeude jeder Reihe baut eine Einheit, ein beschaedigter Vanguard laesst sich reparieren, ein verletzter Cyborg heilen
 	static const char *lp = getenv("ZH_MODELL_BETRIEB"); if (lp)
 	{
