@@ -37,6 +37,7 @@ Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird erse
 | Abfangjäger | offen | Nur gegen Flugzeuge |
 | Plasma-Bomber | offen | Gegen Gebäude |
 | Schwebender Transporter | offen | Sammelt Nachschub wie der Chinook |
+| Cyber-Hubschrauber „Hornisse“ | 1700 $ | Kampfhubschrauber gegen Panzer, der Gegner braucht Flugabwehr (Nutzer 2026-12-23) |
 
 **Railgun-Durchschlag:** nur Feinde; volle Wirkung am ersten Ziel, danach schwächer, höchstens etwa 4 Ziele.
 
@@ -152,7 +153,7 @@ Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird erse
 - **Geprüft** mit `kuppel-szene-apply.py` und `ZH_KUPPEL_OFFEN=1` (Art `offen`, `waffen`, Atomrakete, SCUD-Sturm, Partikelstrahl, Bombenteppich).
 - **Fremder Fehler, offen:** Panzer, die beim Speichern kämpfen, fahren nach dem Laden etwas anders weiter, auch ganz ohne Kuppel.
 
-### Eigene Modelle (alle 13 Gebäude, 9 Fahrzeuge und 3 Soldaten fertig; 5 Einheiten offen)
+### Eigene Modelle (alle 13 Gebäude, 9 Fahrzeuge, 1 Hubschrauber und 3 Soldaten fertig; 5 Einheiten offen)
 ![[Mercer-Schildkuppel.png]]
 ![[Mercer-Zentrale-Kraftwerk.jpg]]
 ![[Mercer-Kaserne-Fabrik.jpg]]
@@ -214,13 +215,23 @@ Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird erse
 
 ![[Mercer-Soldaten.jpg]]
 
+### Hornisse (Kampfhubschrauber, fertig, Werte noch unbalanciert)
+![[Mercer-Hornisse.jpg]]
+- 1700 $, 20 s, 240 Leben, vom Flugplatz, Taste C. Modell `hornisse.py` (JGMHOR, 162.000 Dreiecke), Rotor `hornisse_rotor.py` (JGMHRTD), Rakete `plasmarakete.py` (JGMHRM).
+- **Waffen:** drehbare Kinnkanone `HornissePuls` (60 Schaden/s, Reichweite 200) und sechs Plasmaraketen `HornisseRakete` (50 je Treffer, alle 250 ms, 14 s Nachladen), die in Bögen nach außen starten. Trifft nur Bodenziele.
+- **Gemessen** (Zeit bis zum Abschuss, Hornisse / Original-Comanche): Battlemaster 7,3 / 17,8 s, Scorpion 5,3 / 15,3 s, Paladin 17,3 / 22,8 s, Kraftwerk 16,8 / 19,3 s, Rotgardisten 2,3 / 2,3 s. Eine Quad-Kanone schießt sie allein in 6 s ab (mit Schild 9 s), ein Zenit in rund 9 s.
+- **Schießt auch im Vorbeiflug.** Dafür das neue Feld `SharesTargets` am Turm: Sitzt die bessere Waffe auf dem anderen Turm, bekommt der das selbst gefundene Ziel. Ohne das Feld schießt eine Einheit mit zwei Türmen im Flug fast nie (auch der Original-Comanche nur einmal). Ein Turm mit `TurretTurnRate = 0` steht für starre Rohre.
+- **Weitere Engine-Felder:** `BladesLeaveModel` in `HelicopterSlowDeathBehavior` (die Blätter verschwinden am Modell, wenn der Rotor wegfliegt) und `PierceFX` nun bei jeder Waffe ohne Geschoss (Effekt am Ziel; `ProjectileDetonationFX` wirkt dort nicht).
+- **Falle:** `HideSubObject` nennt einzelne Netze; am Rotorknochen hängen vier, alle müssen genannt sein.
+- **Geprüft im Spiel:** drei Zustände, Bau am Flugplatz, Schild, Farben, Nacht, Absturz und Wrack; 153 Knöpfe ohne Fehler, 10 Prüf-Replays unverändert.
+
 ### Übrige Technik
 - **Prüfläufe:** Gleiche Läufe weichen ab, wenn das Spiel beim Start eine andere Detailstufe wählt (506 oder 607 Objekte). Erst den Startzustand vergleichen, dann den Rest.
 - **Schon in der Engine:** Lähmung (`EMPUpdate`, `SubdualDamageHelper`), Laser gegen Raketen (`PointDefenseLaserUpdate`), Tarnung, Grenze je Einheit (`MaxSimultaneousOfType`).
 - Neue exe und neue Daten, alte Replays passen danach nicht mehr.
 
 ### Der General in den Daten (fertig, 5 Einheiten mit geliehenem Modell)
-- **`GameData/Judgement/mercer_general.py`** erzeugt beim Datenbau alles aus den Original-Daten der USA: `FactionAmericaMercerGeneral` (Seite `AmericaMercerGeneral`), 13 Gebäude, 17 Einheiten, Waffen, Rüstungen, Knöpfe, Rangfenster, Ansagen, Verstärkungsfeld. Preise, Leben, Bauzeiten und Voraussetzungen stehen oben in Tabellen. Texte: `Texte/MercerGeneral.txt`. Das Spiel übergeht fehlende Namen stumm, darum bricht der Datenbau bei einem unbekannten Namen oder fehlenden Text ab.
+- **`GameData/Judgement/mercer_general.py`** erzeugt beim Datenbau alles aus den Original-Daten der USA: `FactionAmericaMercerGeneral` (Seite `AmericaMercerGeneral`), 13 Gebäude, 18 Einheiten, Waffen, Rüstungen, Knöpfe, Rangfenster, Ansagen, Verstärkungsfeld. Preise, Leben, Bauzeiten und Voraussetzungen stehen oben in Tabellen. Texte: `Texte/MercerGeneral.txt`. Das Spiel übergeht fehlende Namen stumm, darum bricht der Datenbau bei einem unbekannten Namen oder fehlenden Text ab.
 - **Computergegner bekommen ihn nicht** (`ComputerCanPlay = No` im PlayerTemplate): fehlt in ihrer Liste, kommt nicht zufällig. Beim Bau des Computergegners die Zeile entfernen.
 - **Wappen** für Ladebildschirm und Auswahl: `scripts/models/mercer/wappen.py`, bis es ein Porträt gibt.
 - **Geliehene Modelle:** Raptor, Abfangjäger, Bomber, Transporter und die Zecke (kleine Wachdrohne). Der Exosuit-Abwurf kommt vorerst mit Fallschirmen.
@@ -229,7 +240,7 @@ Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird erse
 - **Geprüft** mit `Werkzeuge/general-szene-apply.py`: Start über das Menü, Ladebildschirm, Leisten, alles baubar, Schildkauf, alle Fähigkeiten, Schaden jeder Waffe gegen vier Zielarten; 10 Prüf-Replays unverändert.
 
 ### Tastenkürzel
-Wo es ein Gegenstück bei der normalen USA gibt, gilt derselbe Buchstabe (Waffenfabrik A, Strategiezentrum Y, Bulldozer D, Cyborg G wie Ranger, Vanguard C, Raptor T, Bomber B). In keiner Leiste darf ein Buchstabe doppelt sein.
+Wo es ein Gegenstück bei der normalen USA gibt, gilt derselbe Buchstabe (Waffenfabrik A, Strategiezentrum Y, Bulldozer D, Cyborg G wie Ranger, Vanguard C, Hornisse C, Raptor T, Bomber B). In keiner Leiste darf ein Buchstabe doppelt sein.
 
 ### Probe-Version zum Selberspielen
 - **`Desktop\MercerProbe\Mercer-Probe starten.cmd`**: „USA Mercer General“ steht bei den USA-Generälen. Nur zum Ausprobieren, nicht online, nicht verteilen. Enthält die Modellpakete von Build 72.
@@ -267,7 +278,7 @@ Wunsch (2026-12-23): eine zweite Fabrik voller neuer Panzer, Platz für 12. Geb�
 
 ## Reihenfolge
 1. **Technik** (siehe oben): alles Festgelegte ist gebaut, außer der Landekapsel des Abwurfs.
-2. Eigene Modelle und Knopfbilder (13 Gebäude, 9 Fahrzeuge, 3 Soldaten fertig; offen: Goliath, Sonne, Fressdrohne, Träger, dann Zecke, Raptor, Abfangjäger, Bomber, Transporter), dann Stimmen.
+2. Eigene Modelle und Knopfbilder (13 Gebäude, 9 Fahrzeuge, die Hornisse, 3 Soldaten fertig; offen: Goliath, Sonne, Fressdrohne, Träger, dann Zecke, Raptor, Abfangjäger, Bomber, Transporter), dann Stimmen.
 3. Zuletzt der Computergegner.
 4. Verteilt wird **erst, wenn alles komplett ist**.
 

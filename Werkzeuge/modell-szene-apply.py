@@ -10,7 +10,8 @@
 # [ZH_MODELL_VERRAT=1] die Flieger von ZH_MODELL_FLUG sind eigene, das erste Objekt bekommt den Befehl, den ersten davon abzuschiessen
 # [ZH_MODELL_LUFTLOG=<Datei>] alle 5 Bilder Leben der Flieger, Geschosse, Munition und Ziel der eigenen Einheiten
 # [ZH_MODELL_FLUG=<Bild>:<Objekt>:<Anzahl>:<Abstand>[,...]] gegnerische Hubschrauber im Schwarm, fliegen ueber das erste Objekt hinweg
-# [ZH_MODELL_KUPPEL=<Bild>] jeder Kuppelgenerator ruft dann eine Kuppel 260 vor sich (45 s = 1350 Bilder); [ZH_MODELL_ABRISS=<Bild>] zerstoert alles Aufgestellte
+# [ZH_MODELL_KUPPEL=<Bild>] jeder Kuppelgenerator ruft dann eine Kuppel 260 vor sich (45 s = 1350 Bilder); [ZH_MODELL_ABRISS=<Bild>] zerstoert alles Aufgestellte und deckt die Karte auf
+# [ZH_MODELL_HOCH=<Hoehe>] stellt alles so hoch in die Luft (Hubschrauber: 100)
 # [ZH_MODELL_DREH=<Bogenmass>] Ausrichtung aller Objekte; [ZH_MODELL_FAHR=<Bild>:<Strecke>[,...]] Fahrzeuge fahren ab diesem Bild so weit geradeaus (minus: wenden)
 # [ZH_MODELL_FARBEN=<RRGGBB>[,...]] je Reihe eine Spielerfarbe; [ZH_MODELL_SCHILD=1] mit gekauftem Schild
 import sys
@@ -77,7 +78,7 @@ static void moUpdate()
 			for (Int s = 0; s < (getenv("ZH_MODELL_NURHEIL") ? 1 : getenv("ZH_MODELL_PLAN") ? 3 : t->isKindOf(KINDOF_STRUCTURE) ? 4 : 3); ++s)
 			{
 				Object *o = TheThingFactory->newObject(t, a->getDefaultTeam());
-				Coord3D p; p.set(mitte.x + (s - 1.5f) * d, mitte.y - zeile * d, 0); p.z = TheTerrainLogic->getGroundHeight(p.x, p.y); o->setPosition(&p); o->setOrientation(zahl("ZH_MODELL_DREH", o->getTemplate()->getPlacementViewAngle()));
+				Coord3D p; p.set(mitte.x + (s - 1.5f) * d, mitte.y - zeile * d, 0); p.z = TheTerrainLogic->getGroundHeight(p.x, p.y); p.z += zahl("ZH_MODELL_HOCH", 0); o->setPosition(&p); o->setOrientation(zahl("ZH_MODELL_DREH", o->getTemplate()->getPlacementViewAngle()));
 				if (s != 3) for (BehaviorModule **m = o->getBehaviorModules(); *m; ++m) if (CreateModuleInterface *c = (*m)->getCreate()) c->onBuildComplete();	// sonst kennt der Spieler das Lager nicht
 				BodyModuleInterface *k2 = o->getBodyModule();
 				if (s != 3) eigene.push_back(o->getID());
@@ -170,6 +171,7 @@ static void moUpdate()
 					if (i == 0) opfer = z->getID();
 				}
 			}
+	if (b == (UnsignedInt)zahl("ZH_MODELL_ABRISS", 0)) ThePartitionManager->revealMapForPlayerPermanently(ThePlayerList->getLocalPlayer()->getPlayerIndex());
 	if (b == (UnsignedInt)zahl("ZH_MODELL_KUPPEL", 0) || b == (UnsignedInt)zahl("ZH_MODELL_ABRISS", 0))
 		for (size_t i = 0; i < eigene.size(); ++i) if (Object *o = TheGameLogic->findObjectByID(eigene[i]))
 		{
