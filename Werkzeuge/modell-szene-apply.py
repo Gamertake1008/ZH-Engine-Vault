@@ -14,6 +14,8 @@
 # [ZH_MODELL_HOCH=<Hoehe>] stellt alles so hoch in die Luft (Hubschrauber: 100)
 # [ZH_MODELL_SCHILDPROBE=<Protokoll>] mit ZH_MODELL_SCHILD und einem fernen Feind: bei Bild 400 je 100 Schaden aus 0, 60, 85, 95 und 180 Grad
 # [ZH_MODELL_DREH=<Bogenmass>] Ausrichtung aller Objekte; [ZH_MODELL_FAHR=<Bild>:<Strecke>[,...]] Fahrzeuge fahren ab diesem Bild so weit geradeaus (minus: wenden)
+# [ZH_MODELL_ZIEL=<Bild>:<vor>:<seitlich>[,...]] die eigenen Einheiten beschiessen ab diesem Bild die Stelle am Boden; [ZH_MODELL_FEINDFAHR=<Bild>:<vor>:<seitlich>[,...]] die Feinde fahren; [ZH_MODELL_SICHT=1] ganze Karte aufgedeckt; [ZH_MODELL_FEINDSTROM=1] die Feinde haben Kraftwerke (Schildkuppel)
+# [ZH_MODELL_LISTE=<Datei>] alle 10 Bilder Leben und Ort von allem, zum Vergleich vor und nach dem Laden
 # [ZH_MODELL_FARBEN=<RRGGBB>[,...]] je Reihe eine Spielerfarbe; [ZH_MODELL_SCHILD=1] mit gekauftem Schild
 import sys
 repo = sys.argv[1]
@@ -96,7 +98,9 @@ static void moUpdate()
 					Player *g = nullptr; for (Int q = 0; q < ThePlayerList->getPlayerCount(); ++q) { Player *z = ThePlayerList->getNthPlayer(q); if (!g && z != a && z != ThePlayerList->getNeutralPlayer() && z->getDefaultTeam()) g = z; }
 					if (g) { a->setPlayerRelationship(g, ENEMIES); g->setPlayerRelationship(a, ENEMIES); }
 					const ThingTemplate *ft = TheThingFactory->findTemplate(e.substr(0, dp).c_str());
-					if (g && ft) { Object *z = TheThingFactory->newObject(ft, g->getDefaultTeam()); Coord3D q = p; q.x += weit * cos(w); q.y += weit * sin(w); q.z = TheTerrainLogic->getGroundHeight(q.x, q.y) + (ft->isKindOf(KINDOF_AIRCRAFT) ? 90 : 0); z->setPosition(&q); z->setOrientation(w); feinde.push_back(z->getID()); }
+					if (g && ft) { Object *z = TheThingFactory->newObject(ft, g->getDefaultTeam()); Coord3D q = p; q.x += weit * cos(w); q.y += weit * sin(w); q.z = TheTerrainLogic->getGroundHeight(q.x, q.y) + (ft->isKindOf(KINDOF_AIRCRAFT) ? 90 : 0); z->setPosition(&q); z->setOrientation(w); feinde.push_back(z->getID());
+						if (getenv("ZH_MODELL_FEINDSTROM")) for (BehaviorModule **m = z->getBehaviorModules(); *m; ++m) if (CreateModuleInterface *c = (*m)->getCreate()) c->onBuildComplete();
+						for (Int i = 0; getenv("ZH_MODELL_FEINDSTROM") && i < 8; ++i) if (const ThingTemplate *kw = TheThingFactory->findTemplate("AmericaPowerPlant")) { Object *k3 = TheThingFactory->newObject(kw, g->getDefaultTeam()); Coord3D r = mitte; r.x += 900 + 90 * (i % 4); r.y += 1000 + 90 * (i / 4); r.z = TheTerrainLogic->getGroundHeight(r.x, r.y); k3->setPosition(&r); } }
 					else feinde.push_back(INVALID_ID);
 				}
 				if (!getenv("ZH_MODELL_PLAN") && (s == 1 || s == 2))
@@ -142,6 +146,26 @@ static void moUpdate()
 					const Real weit = (Real)atof(e.substr(e.find(':') + 1).c_str()), w = o->getOrientation();
 					Coord3D q = *o->getPosition(); q.x += weit * cos(w); q.y += weit * sin(w); q.z = TheTerrainLogic->getGroundHeight(q.x, q.y); ai->aiMoveToPosition(&q, CMD_FROM_PLAYER);
 				}
+	if (!a && b > 35) if (Waypoint *w = TheTerrainLogic->getWaypointByName(AsciiString("Player_1_Start"))) { mitte = *w->getLocation(); mitte.x += 60; }	// aus einem Spielstand
+	if (const char *li = getenv("ZH_MODELL_LISTE"))	// alle 10 Bilder alles, was lebt: vor und nach dem Laden gleich?
+	{
+		static FILE *lf = fopen(li, "w");
+		if (lf && b % 10 == 0) for (Object *o = TheGameLogic->getFirstObject(); o; o = o->getNextObject()) if (o->getBodyModule()) fprintf(lf, "%u %d %s %a %a %a %a\n", b, (Int)o->getID(), o->getTemplate()->getName().str(), o->getBodyModule()->getHealth(), o->getPosition()->x, o->getPosition()->y, o->getOrientation());
+		if (lf) fflush(lf);
+	}
+	if (b == 40 && getenv("ZH_MODELL_SICHT")) ThePartitionManager->revealMapForPlayerPermanently(ThePlayerList->getLocalPlayer()->getPlayerIndex());
+	for (const char *was : { "ZH_MODELL_ZIEL", "ZH_MODELL_FEINDFAHR" }) if (const char *zi = getenv(was))
+		for (std::string e = zi; !e.empty(); e = e.find(',') == std::string::npos ? "" : e.substr(e.find(',') + 1))
+			if (b == (UnsignedInt)atof(e.c_str()))
+			{
+				Real vor = 0, seit = 0; sscanf(e.c_str(), "%*d:%f:%f", &vor, &seit); const Bool ziel = was[10] == 'Z';
+				const std::vector<ObjectID> &wer = ziel ? eigene : feinde;
+				for (size_t i = 0; i < wer.size(); ++i) if (Object *o = TheGameLogic->findObjectByID(wer[i])) if (AIUpdateInterface *ai = o->getAIUpdateInterface())
+				{
+					const Real w = o->getOrientation(); Coord3D q = *o->getPosition(); q.x += vor * cos(w) - seit * sin(w); q.y += vor * sin(w) + seit * cos(w); q.z = TheTerrainLogic->getGroundHeight(q.x, q.y);
+					if (ziel) ai->aiAttackPosition(&q, NO_MAX_SHOTS_LIMIT, CMD_FROM_PLAYER); else ai->aiMoveToPosition(&q, CMD_FROM_PLAYER);
+				}
+			}
 	if (const char *lk = getenv("ZH_MODELL_LUFTLOG"))	// Leben, Abstand und Hoehe der Flieger, dazu die Waffe der eigenen Einheiten
 	{
 		static FILE *lf = fopen(lk, "w"); static std::map<ObjectID, Real> alt;
@@ -200,7 +224,7 @@ static void moUpdate()
 		auto tt = [](const char *n) { if (getenv("ZH_MODELL_USA")) { if (!strcmp(n, "Nachschub")) return TheThingFactory->findTemplate("AmericaSupplyCenter"); if (!strcmp(n, "Transporter")) return TheThingFactory->findTemplate("AmericaVehicleChinook"); } return TheThingFactory->findTemplate((std::string("JudgementMercer") + n).c_str()); };
 		if (b == 60)
 		{
-			a->getMoney()->deposit(100000); a->setCanBuildUnits(TRUE); a->setCanBuildBase(TRUE); a->grantScience(TheScienceStore->getScienceFromInternalName("SCIENCE_JudgementSuperMech"));
+			a->getMoney()->deposit(100000); a->setCanBuildUnits(TRUE); a->setCanBuildBase(TRUE); for (const char *sc : { "SCIENCE_JudgementSuperMech", "SCIENCE_JudgementSonne" }) a->grantScience(TheScienceStore->getScienceFromInternalName(sc));
 			for (Int i = 0; i < 3; ++i) for (Object *o = TheGameLogic->getFirstObject(); o; o = o->getNextObject())
 				if (o->getTemplate() == tt(hn[i]) && o->getBodyModule()->getHealth() == o->getBodyModule()->getMaxHealth() && !o->testStatus(OBJECT_STATUS_UNDER_CONSTRUCTION)) haus[i] = o->getID();
 			for (Int i = 0; i < 3; ++i) if (Object *o = TheGameLogic->findObjectByID(haus[i])) { ProductionUpdateInterface *pu = o->getProductionUpdateInterface(); fprintf(f, "%u %s Auftrag %s kann %d, moeglich %d, Spieler %d: %d\n", b, hn[i], en[i], (Int)TheBuildAssistant->canMakeUnit(o, tt(en[i])), (Int)TheBuildAssistant->isPossibleToMakeUnit(o, tt(en[i])), (Int)a->canBuild(tt(en[i])), pu ? (Int)pu->queueCreateUnit(tt(en[i]), pu->requestUniqueUnitID()) : -1); }

@@ -39,6 +39,7 @@ Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird erse
 | Schwebender Transporter | offen | Sammelt Nachschub wie der Chinook |
 | Cyber-Hubschrauber „Hornisse“ | 1700 $ | Kampfhubschrauber gegen Panzer, der Gegner braucht Flugabwehr (Nutzer 2026-12-23) |
 | Goliath | 3500 $ | Schwerer Panzer aus der Titanwerft, unbegrenzt; Ausgleich ist der sehr langsame Turm (Nutzer 2026-12-23) |
+| Sonne | 3500 $ | Schwere Artillerie aus der Titanwerft, Rang 3 für 1 Generalspunkt; Strahl vom Himmel mit Vorwarnung |
 
 **Railgun-Durchschlag:** nur Feinde; volle Wirkung am ersten Ziel, danach schwächer, höchstens etwa 4 Ziele.
 
@@ -254,7 +255,7 @@ Wo es ein Gegenstück bei der normalen USA gibt, gilt derselbe Buchstabe (Waffen
 
 ## Zweite Waffenfabrik: die Titanwerft
 ![[Mercer-Titanwerft-Zenit.jpg]]
-Wunsch (2026-12-23): eine zweite Fabrik voller neuer Panzer, Platz für 12. Gebäude, Zenit und Goliath sind **fertig**, die übrigen Panzer folgen.
+Wunsch (2026-12-23): eine zweite Fabrik voller neuer Panzer, Platz für 12. Gebäude, Zenit, Goliath und Sonne sind **fertig**, die übrigen Panzer folgen.
 
 ### Titanwerft (fertig)
 - Objekt `JudgementMercerSchwerfabrik`, Modell `JGMSWF…` aus `schwerfabrik.py` (98.622 Dreiecke, sechs Zustände, bewegtes Tor, Portalkran mit Armen, Warnlicht). 2500 $, 25 s, Strom −2, braucht die Waffenfabrik; repariert Fahrzeuge wie diese.
@@ -279,9 +280,21 @@ Wunsch (2026-12-23): eine zweite Fabrik voller neuer Panzer, Platz für 12. Geb�
 - **Aufladen als Bewegung:** Der Zustand `PREATTACK_A` wird auf die Länge von `PreAttackDelay` gestreckt; die Ringe hängen an den Knochen LADUNG01–12 (Schicht `ladung` im Baukasten).
 - **Geprüft im Spiel:** drei Zustände, Ausfahrt aus der Titanwerft, Fahrt, Schild, Farben, Nacht, Wrack; Knöpfe ohne Fehler, 10 Prüf-Replays unverändert.
 
+### Sonne (fertig, Werte noch unbalanciert)
+![[Mercer-Sonne.jpg]]
+- 3500 $, 35 s, 600 Leben, Titanwerft Platz 5, Taste S, ab Strategiezentrum und `SCIENCE_JudgementSonne` (Rang 3, 1 Punkt). Modell `sonne.py` (JGMSON, 214.664 Dreiecke, 75 Bilder Aufstellen, eigene Datei `JGMSON_L` für die drehenden Ringe).
+- **Ablauf:** 2,5 s aufstellen, 1,5 s laden, 2 s Vorwarnung (Kreis und dünner Lichtstrahl, für alle sichtbar), 10 s Strahl, dann 12 s abkühlen. Reichweite 150 bis 500 (Artillerie 360, Tomahawk 350).
+- **Schaden** 40 je Sekunde, nach 6 s auf derselben Stelle 260; Umkreis 12 bis 22. Folgt dem Ziel mit Tempo 14 und kühlt dabei ab. Trifft auch eigene Einheiten, keine Flugzeuge.
+- **Gemessen** (ab Beginn des Strahls bis zum Abschuss, Reichweite 350–400): Overlord im Stand 5,8 s, GLA-Kaserne und Patriot 3,3 s, Rotgardisten sofort, Kommandozentrale verliert je Schuss rund 530 von 5000. Fahrende Panzer entkommen: Overlord verliert 37, Battlemaster 134 Leben.
+- **Auswahl des Ziels:** Von allein schießt sie nur auf das, was etwa 300 nah ist; weiter weg braucht sie einen Befehl.
+- **Kuppeln:** Der Strahl endet an der Hülle, die offene Schildkuppel verliert dabei Stärke. Es zählt, wo die Sonne steht, nicht wo der Strahl trifft: Wer in die Kuppel hineinfährt, darf auch drinnen schießen.
+- **Ende des Strahls:** sobald die Sonne zerstört, gelähmt, übernommen oder eingepackt wird.
+- **Engine:** neues Modul `SkyBeamUpdate` am Geschoss (alle Werte im INI), `CoreWhiteness` an `W3DLaserDraw` (weiß glühende Mitte), Laser nehmen die Farbe eines Objekts an (`setColourSource`), `RadiusDecal::setColor`. **Falle:** Jedes neue Modul muss in `GameMemoryInitPools_GeneralsMD.inl` stehen, sonst stürzt das Spiel beim ersten Anlegen ab (ErrorCode aus `createMemoryPool`).
+- **Geprüft im Spiel:** Aufstellen, Vorwarnung, Kuppel, Tod mitten im Strahl, Nacht, gelber Spieler, Ausfahrt aus der Titanwerft, Speichern und Laden mitten im Strahl; Knöpfe ohne Fehler, 10 Prüf-Replays unverändert.
+- **Offen, nicht von der Sonne:** Nach dem Laden fliegen Trümmer anders, und Brandschaden kommt um einen Takt verschoben. Dasselbe passiert mit Goliath und Vanguard ohne Sonne.
+
 ### Entscheidungen zu den übrigen Panzern
 **Vom Nutzer entschieden (2026-12-23):**
-- **Sonne** (schwere Artillerie): Freischaltung auf Rang 3 für 1 Generalspunkt, 3500 $. Sehr große Reichweite, muss sich aufstellen, wehrlos aus der Nähe, Kreis am Boden als Vorwarnung, Strahl wird stärker, je länger er auf derselben Stelle bleibt.
 - **Fressdrohne** (statt Säure): wie die Terrordrohne der Sowjets, springt in Panzer und frisst sie von innen auf. Muss sich von der EMP-Zecke unterscheiden (die lähmt und explodiert); Naniten-Drohne und Werkstatt sollen sie entfernen können.
 - **Träger**: 8 Cyborgs, die herausschießen (Vorschlag 1200 $).
 
@@ -295,7 +308,7 @@ Wunsch (2026-12-23): eine zweite Fabrik voller neuer Panzer, Platz für 12. Geb�
 
 ## Reihenfolge
 1. **Technik** (siehe oben): alles Festgelegte ist gebaut, außer der Landekapsel des Abwurfs.
-2. Eigene Modelle und Knopfbilder (13 Gebäude, 10 Fahrzeuge, die Hornisse, 3 Soldaten fertig; offen: Sonne, Fressdrohne, Träger, dann Zecke, Raptor, Abfangjäger, Bomber, Transporter), dann Stimmen.
+2. Eigene Modelle und Knopfbilder (13 Gebäude, 11 Fahrzeuge, die Hornisse, 3 Soldaten fertig; offen: Fressdrohne, Träger, dann Zecke, Raptor, Abfangjäger, Bomber, Transporter), dann Stimmen.
 3. Zuletzt der Computergegner.
 4. Verteilt wird **erst, wenn alles komplett ist**.
 

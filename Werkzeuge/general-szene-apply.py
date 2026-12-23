@@ -44,8 +44,8 @@ static void geUpdate()
 	const UnsignedInt b = TheGameLogic->getFrame();
 	static FILE *f = nullptr; static Player *a = nullptr, *g = nullptr; static Bool fertig = FALSE; if (fertig) return;
 	static const char *geb[] = { "Zentrale", "Reaktor", "Kaserne", "Nachschub", "Waffenfabrik", "Flugplatz", "Strategiezentrum", "RailgunTurm", "PhalanxTurm", "Serverfarm", "Schildkuppel", "Kuppelgenerator", "Schwerfabrik" };
-	static const char *ein[] = { "Bulldozer", "Cyborg", "Titan", "Ghost", "Zecke", "Vanguard", "Phantom", "Laserfahrzeug", "Naniten", "Artillerie", "Atlas", "SuperMech", "Raptor", "Abfangjaeger", "Bomber", "Transporter", "Zenit", "Hornisse", "Goliath" };
-	static const Int wo[] = { 0, 2, 2, 2, 2, 4, 4, 4, 4, 4, 4, 4, 5, 5, 5, 3, 12, 5, 12 }; const Int NG = ARRAY_SIZE(geb), NE = ARRAY_SIZE(ein);
+	static const char *ein[] = { "Bulldozer", "Cyborg", "Titan", "Ghost", "Zecke", "Vanguard", "Phantom", "Laserfahrzeug", "Naniten", "Artillerie", "Atlas", "SuperMech", "Raptor", "Abfangjaeger", "Bomber", "Transporter", "Zenit", "Hornisse", "Goliath", "Sonne" };
+	static const Int wo[] = { 0, 2, 2, 2, 2, 4, 4, 4, 4, 4, 4, 4, 5, 5, 5, 3, 12, 5, 12, 12 }; const Int NG = ARRAY_SIZE(geb), NE = ARRAY_SIZE(ein);
 	auto tt = [&](const char *n) { AsciiString s; s.format("JudgementMercer%s", n); return TheThingFactory->findTemplate(s); };
 	if (!f)
 	{
@@ -94,7 +94,7 @@ static void geUpdate()
 		for (Int r = 0; r < 3; ++r)
 		{
 			static const Int rang[] = { 1, 3, 5 }; if (r) a->setRankLevel(rang[r]);
-			for (const char *s : { "SCIENCE_JudgementSchildKondensatoren", "SCIENCE_JudgementSystemScan", "SCIENCE_JudgementExosuitAbwurf", "SCIENCE_JudgementSchildverstaerkung", "SCIENCE_JudgementOverlordVirus", "SCIENCE_JudgementSuperMech" })
+			for (const char *s : { "SCIENCE_JudgementSchildKondensatoren", "SCIENCE_JudgementSystemScan", "SCIENCE_JudgementExosuitAbwurf", "SCIENCE_JudgementSchildverstaerkung", "SCIENCE_JudgementOverlordVirus", "SCIENCE_JudgementSuperMech", "SCIENCE_JudgementSonne" })
 			{
 				const ScienceType t = TheScienceStore->getScienceFromInternalName(AsciiString(s)); if (a->hasScience(t)) continue; const Int p = a->getSciencePurchasePoints(); if (p == 0 && r == 2) a->addSciencePurchasePoints(1);
 				if (a->attemptToPurchaseScience(t)) fprintf(f, "Rang %d Kauf %s, Punkte %d -> %d\n", rang[r], s, p, a->getSciencePurchasePoints());
