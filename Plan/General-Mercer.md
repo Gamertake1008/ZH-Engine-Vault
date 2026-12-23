@@ -158,8 +158,8 @@ Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird erse
 - **Einbau:** `eigenes_modell()` in `mercer_general.py` ersetzt die Zeichnung des geliehenen Gebäudes; Kran und Gerüst der Baustelle bleiben.
 - **Prüfen:** `Werkzeuge/modell-szene-apply.py` zeigt heil, beschädigt, fast zerstört und Baustelle nebeneinander, auch mit Schnee und Nacht.
 - **Fallen:** Ein Netz mit über 16.384 Ecken nimmt dem ganzen Modell den Schatten (der Baukasten teilt auf). Texturkoordinaten zählen von unten wie in Blender.
-- **Knopfbilder** entstehen aus demselben Modell, 256 × 204, nach `GameData/Judgement/Bilder/`.
-- **Bilder der Fähigkeiten:** `knopfbilder.py` (Szenen aus eigenem Gerät) und danach `knopf_fertig.py` (Glühen, Kontrast, Verkleinern). Fertig: Aegis-Kuppel, Kondensatoren, Schildverstärkung, Virus, System-Scan, Turm-Übernahme.
+- **Knopfbilder** sind 256 × 204 groß und liegen in `GameData/Judgement/Bilder/`. **Vorgabe des Nutzers (2026-12-23): nicht nach Blender aussehen, realistisch wie die Originale.** Darum immer auf der Bühne des Schild-Icons bauen (`schlachtfeld.py`: gealterte Lacke, Rauch, Feuer, Ruinen), nie glatte Flächen in leerer Wüste.
+- **Bilder der Fähigkeiten:** `knopfbilder.py` (Szenen) und danach `knopf_fertig.py` (Glühen, Kontrast, Korn, Verkleinern). Fertig: Schildkuppel, Aegis-Kuppel, Kondensatoren, Schildverstärkung, Virus, System-Scan, Turm-Übernahme.
 
 ![[Mercer-Knopfbilder.jpg]]
 
