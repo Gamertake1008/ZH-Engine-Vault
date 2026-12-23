@@ -2,14 +2,14 @@
 
 Zusätzliche Generäle, kein vorhandener wird ersetzt. Grundregeln festgelegt mit dem Nutzer am 2026-12-23 (Fragerunde). Baut: **Kollege**, mehrere Agenten nebeneinander. Umfang wie [[General-Mercer]]: nur eigene Einheiten, eigene Gebäude, eigene Superwaffe, alles mit neuen Modellen.
 
-**Stand 2026-12-23: Konzept vom Nutzer bestätigt, beide Generäle gebaut und spielbar.** Zweig `kollege/neue-generaele` (nur lokal, nicht gepusht, nicht veröffentlicht), sieben neue Modellpakete.
+**Stand 2026-12-23: Konzept vom Nutzer bestätigt, beide Generäle gebaut und spielbar.** Zweig `kollege/neue-generaele` (gepusht, verteilt), sieben neue Modellpakete.
 
 - Geprüft (Szenen ohne Fenster, Fotos): alle Gebäude, Fahrzeuge und Soldaten entstehen, Fabriken liefern, Kräfte und Superwaffen wirken, Start als eigene Fraktion. Gleiche Szene zweimal ergibt das gleiche Protokoll.
 - Blitze auf Wunsch des Nutzers viel dunkler, Linsenlicht an der Himmelssäule aus (`LensFlare = 0`).
 - Nach dem ersten Spielen des Nutzers: Schaden von Donner rund verdoppelt, Geschosse treffen auch erzwungen angegriffene eigene Ziele, Reichweite des Stromnetzes wird beim Bauen und Auswählen angezeigt (blau mit Strom, rot ohne).
 - Bagua-Spiegel als Wappen für Donner, Drachenwappen beim Infanterie-General.
 - Auswahl im echten Menü geprüft (2026-12-24): beide Generäle wählbar, Start mit dem Schrottbaron auf der mitgelieferten Karte klappt.
-- **Release vorbereitet, nicht hochgeladen:** Version `0.1.39-6c698b503`, Ordner `D:\ZH-Messung\release-neu-6c698b503`, 26 .big (zwölf bisherige, sieben China, sieben neue Generäle). Ab diesem Release sind alle 26 Pflicht. `dx11` und die Online-Lobby aus Build 77 (`haupt/relay`) sind enthalten.
+- **Verteilt 2026-12-24 als Build 78 (stable) und 79 (test):** Version `0.1.39-6c698b503`, Ordner `D:\ZH-Messung\release-neu-6c698b503`, 26 .big (zwölf bisherige, sieben China, sieben neue Generäle). Ab diesem Release sind alle 26 Pflicht. `dx11` und die Online-Lobby aus Build 77 (`haupt/relay`) sind enthalten.
 - **Mercer ist in diesem Release nicht wählbar:** Seine Modelle fehlen im Paket. `OHNE_MODELLE` in `judgement_big.py` nimmt ihm das Startgebäude, damit fehlt er in jeder Auswahl und beim Zufall. Sobald die Modelle da sind, den Eintrag entfernen.
 - Offen: Nachschub sammeln und Bauen durch Bauarbeiter, Speichern/Laden, Netzwerkspiel, Töne im Spiel, Anzeige des Schrottlagers, Stimmen, Forschungsbaum, Computergegner, der große Drache ragt aus der Flugplatzhalle.
 
