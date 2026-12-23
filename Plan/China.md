@@ -31,3 +31,23 @@ Zweig `kollege/china`, Modelle `scripts/models/china`, Spieldaten `GameData/Judg
 - Falle: ein Netz mit mehr als 21845 Dreiecken (65535 Eckverweise) bricht das Spiel ab; `bauten_aus.py` teilt bei 20000.
 - Engine: `W3DModelDraw::replaceIndicatorColor` merkt sich die Spielerfarbe jetzt auch, solange kein Modell da ist (sonst weiße Fahnen an Aufrüstungen).
 - Neue .big: ChinaLuftwaffeZH, ChinaInfanterieZH, ChinaPanzerZH, ChinaBautenZH, ChinaBauten2ZH bis ChinaBauten4ZH, zusammen rund 720 MB. Nicht verteilt.
+
+## Superwaffen (2026-12-23)
+
+Jeder General hat statt der Atomrakete eine eigene Superwaffe. Der Atom-General behält das Skyfire Protocol ([[Superwaffe-MIRV]]).
+
+| General | Waffe | Ablauf | Bauwerk |
+|---|---|---|---|
+| China | Taifun | 2 Klicks: Wirbelsturm zieht 20 s vom ersten zum zweiten Punkt, dazu Blitze | Wettermaschine (goldene Armillarsphäre) |
+| Panzer | Riesen-Schienenkanone | 1 Klick: sechs Geschosse, das erste auf den Punkt, die anderen auf die teuersten Gebäude im Umkreis von 260 | Bastion mit drehbarem Geschütz |
+| Infanterie | Drachenfeuer | 2 Klicks: Feuerdrache fliegt die Linie entlang, der Boden brennt 40 s | Drachenfestung mit Feuerschale |
+
+- Preis, Bauzeit, Energie und Countdown (6:00) wie beim alten Atomsilo.
+- Engine: `StrikePathUpdate` (Objekt auf einer Linie, feuert unterwegs), `BarrageCannonUpdate` (Geschützturm auf einem Gebäude ohne KI-Modul), `OCLSpecialPower: StrikeObject`, `SpecialPower: EvaText` (Textmeldung statt der Atom-Ansage). Daten: `china_superwaffen.py`; Modelle: `bauten_super.py`, `superwaffen.py`.
+- `ScriptAlias` macht sie für die KI-Skripte zur Atomrakete. Ohne zweiten Klick sucht das Spiel das Ziel selbst.
+- Gemessen: Schaden an Gebäuden und Fahrzeugen; KI-Partie mit je einem Bauwerk: Countdown läuft ab, alle fünf Gegner feuern selbst, zwei Läufe mit 181 gleichen Prüfsummen. Wird das Bauwerk zerstört, feuert die Kanone nicht weiter; Sturm und Drache laufen zu Ende.
+- Nicht geprüft: die zwei Zielklicks mit der Maus, Speichern und Laden während des Angriffs, ob KI-Gegner das Bauwerk selbst errichten (in 10 Minuten Partie tat es keiner).
+- **General Mercer:** die Schild-Merkmale (`IsSuperweapon`, `IgnoresShield`) gibt es in diesem Zweig noch nicht. Beim Zusammenführen müssen die drei neuen Kräfte sie bekommen.
+- Fehler des Originals behoben: Die Schnellleiste des Atom-Generals zeigte den Knopf der alten Atomrakete statt Skyfire.
+
+Weitere Änderungen am selben Tag: Infanterie-Kraftwerk ist jetzt Wind und Sonne statt Staudamm, Hangartore richtig zugeordnet, Supernova feuert nicht mehr dauernd, die Nebensprengköpfe von Skyfire machen wieder Schaden.
