@@ -40,6 +40,7 @@ Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird erse
 | Cyber-Hubschrauber „Hornisse“ | 1700 $ | Kampfhubschrauber gegen Panzer, der Gegner braucht Flugabwehr (Nutzer 2026-12-23) |
 | Goliath | 3500 $ | Schwerer Panzer aus der Titanwerft, unbegrenzt; Ausgleich ist der sehr langsame Turm (Nutzer 2026-12-23) |
 | Sonne | 3500 $ | Schwere Artillerie aus der Titanwerft, Rang 3 für 1 Generalspunkt; Strahl vom Himmel mit Vorwarnung |
+| Fressdrohne | 700 $ | Springt in feindliche Fahrzeuge und frisst sie von innen auf; Werkstatt und Naniten-Drohne werfen sie hinaus |
 
 **Railgun-Durchschlag:** nur Feinde; volle Wirkung am ersten Ziel, danach schwächer, höchstens etwa 4 Ziele.
 
@@ -255,7 +256,7 @@ Wo es ein Gegenstück bei der normalen USA gibt, gilt derselbe Buchstabe (Waffen
 
 ## Zweite Waffenfabrik: die Titanwerft
 ![[Mercer-Titanwerft-Zenit.jpg]]
-Wunsch (2026-12-23): eine zweite Fabrik voller neuer Panzer, Platz für 12. Gebäude, Zenit, Goliath und Sonne sind **fertig**, die übrigen Panzer folgen.
+Wunsch (2026-12-23): eine zweite Fabrik voller neuer Panzer, Platz für 12. Gebäude, Zenit, Goliath, Sonne und Fressdrohne sind **fertig**, die übrigen Panzer folgen.
 
 ### Titanwerft (fertig)
 - Objekt `JudgementMercerSchwerfabrik`, Modell `JGMSWF…` aus `schwerfabrik.py` (98.622 Dreiecke, sechs Zustände, bewegtes Tor, Portalkran mit Armen, Warnlicht). 2500 $, 25 s, Strom −2, braucht die Waffenfabrik; repariert Fahrzeuge wie diese.
@@ -293,9 +294,18 @@ Wunsch (2026-12-23): eine zweite Fabrik voller neuer Panzer, Platz für 12. Geb�
 - **Geprüft im Spiel:** Aufstellen, Vorwarnung, Kuppel, Tod mitten im Strahl, Nacht, gelber Spieler, Ausfahrt aus der Titanwerft, Speichern und Laden mitten im Strahl; Knöpfe ohne Fehler, 10 Prüf-Replays unverändert.
 - **Offen, nicht von der Sonne:** Nach dem Laden fliegen Trümmer anders, und Brandschaden kommt um einen Takt verschoben. Dasselbe passiert mit Goliath und Vanguard ohne Sonne.
 
+### Fressdrohne (fertig, Werte noch unbalanciert)
+![[Mercer-Fressdrohne.jpg]]
+- 700 $, 8 s, 160 Leben (Schild 108), Titanwerft Platz 7, Taste F. Tempo 50. Modell `fressdrohne.py` (JGMFRE, 130.844 Dreiecke) mit Laufen, Stehen (`_H`) und Sprung (`_S`); ein Laufzyklus = 18,48 Einheiten Weg, sonst rutschen die Füße.
+- **Ablauf:** springt aus 45 Entfernung in einem halben Sekunden langen Bogen auf das Ziel, bohrt sich ein und frisst 45 Leben je Sekunde, an Panzerung und Schild vorbei. Stirbt das Fahrzeug, kommt sie lebend heraus und kann weitermachen.
+- **Gemessen:** Overlord 25 s, Battlemaster 9 s, Skorpion 8 s, Rotgardist ein Biss.
+- **Was dagegen hilft:** vorher abschießen (wenig Leben); ein stehender Energieschild (sie muss ihn erst mit Bissen brechen, 110 je Biss); Werkstatt und Naniten-Drohne werfen sie hinaus und zerstören sie. In einem Fahrzeug sitzt höchstens eine. Nichts gegen Flugzeuge und Gebäude, in Drohnen kommt sie nicht hinein.
+- **Unterschied zur EMP-Zecke:** Die Zecke lähmt und explodiert, die Fressdrohne tötet ein einzelnes teures Ziel langsam und überlebt.
+- **Engine:** neues Modul `DevourUpdate` (alle Werte im INI), Waffe mit `LeapsAtTarget`, `ExpelsParasites` an `AutoHealBehavior`, `RepairDockUpdate` wirft sie ebenfalls hinaus. **Falle:** Wer mit `DISABLED_HELD` festgehalten ist, verwirft jeden Befehl außer Reichweite sofort. Deshalb merkt sich das Modul Befehle, die im Sprung kommen (`AIUpdateInterface::setWaiting`), und führt sie nach der Landung aus.
+- **Geprüft im Spiel:** stehendes und fahrendes Ziel, Infanterie, Schild, Naniten, Werkstatt, Befehl mitten im Sprung, Speichern und Laden im Sprung und beim Fressen, Bau in der Titanwerft, Knöpfe und Tasten, 10 Prüf-Replays.
+
 ### Entscheidungen zu den übrigen Panzern
 **Vom Nutzer entschieden (2026-12-23):**
-- **Fressdrohne** (statt Säure): wie die Terrordrohne der Sowjets, springt in Panzer und frisst sie von innen auf. Muss sich von der EMP-Zecke unterscheiden (die lähmt und explodiert); Naniten-Drohne und Werkstatt sollen sie entfernen können.
 - **Träger**: 8 Cyborgs, die herausschießen (Vorschlag 1200 $).
 
 **Weitere Ideen, noch nicht entschieden:** Bastion (Schildwand für Verbündete, 1800 $), Blackout (EMP, 1600 $), Schwarm (vier Kampfdrohnen, 2000 $), Viper (schneller Jagdpanzer, 1000 $), Tesla (Kettenblitz, 1400 $), Hagel (Raketensalve, 1700 $), Magnet (bremst Gegner, 1500 $), Nebel (tarnt Verbündete im Stand, 1800 $).
@@ -308,7 +318,7 @@ Wunsch (2026-12-23): eine zweite Fabrik voller neuer Panzer, Platz für 12. Geb�
 
 ## Reihenfolge
 1. **Technik** (siehe oben): alles Festgelegte ist gebaut, außer der Landekapsel des Abwurfs.
-2. Eigene Modelle und Knopfbilder (13 Gebäude, 11 Fahrzeuge, die Hornisse, 3 Soldaten fertig; offen: Fressdrohne, Träger, dann Zecke, Raptor, Abfangjäger, Bomber, Transporter), dann Stimmen.
+2. Eigene Modelle und Knopfbilder (13 Gebäude, 12 Fahrzeuge, die Hornisse, 3 Soldaten fertig; offen: Träger, dann Zecke, Raptor, Abfangjäger, Bomber, Transporter), dann Stimmen.
 3. Zuletzt der Computergegner.
 4. Verteilt wird **erst, wenn alles komplett ist**.
 

@@ -16,7 +16,7 @@
 # [ZH_MODELL_DREH=<Bogenmass>] Ausrichtung aller Objekte; [ZH_MODELL_FAHR=<Bild>:<Strecke>[,...]] Fahrzeuge fahren ab diesem Bild so weit geradeaus (minus: wenden)
 # [ZH_MODELL_ZIEL=<Bild>:<vor>:<seitlich>[,...]] die eigenen Einheiten beschiessen ab diesem Bild die Stelle am Boden; [ZH_MODELL_FEINDFAHR=<Bild>:<vor>:<seitlich>[,...]] die Feinde fahren; [ZH_MODELL_SICHT=1] ganze Karte aufgedeckt; [ZH_MODELL_FEINDSTROM=1] die Feinde haben Kraftwerke (Schildkuppel)
 # [ZH_MODELL_LISTE=<Datei>] alle 10 Bilder Leben und Ort von allem, zum Vergleich vor und nach dem Laden
-# [ZH_MODELL_FARBEN=<RRGGBB>[,...]] je Reihe eine Spielerfarbe; [ZH_MODELL_SCHILD=1] mit gekauftem Schild
+# [ZH_MODELL_FARBEN=<RRGGBB>[,...]] je Reihe eine Spielerfarbe; [ZH_MODELL_SCHILD=1] mit gekauftem Schild, [ZH_MODELL_FEINDSCHILD=1] auch der Feind; [ZH_MODELL_ANGRIFF=<Bild>] eigene warten und greifen erst dann auf Befehl an; [ZH_MODELL_FEINDHILFE=<Objekt>:<Bild>] ein Helfer des Feindes daneben, ein Gebaeude repariert ihn
 import sys
 repo = sys.argv[1]
 
@@ -99,6 +99,7 @@ static void moUpdate()
 					if (g) { a->setPlayerRelationship(g, ENEMIES); g->setPlayerRelationship(a, ENEMIES); }
 					const ThingTemplate *ft = TheThingFactory->findTemplate(e.substr(0, dp).c_str());
 					if (g && ft) { Object *z = TheThingFactory->newObject(ft, g->getDefaultTeam()); Coord3D q = p; q.x += weit * cos(w); q.y += weit * sin(w); q.z = TheTerrainLogic->getGroundHeight(q.x, q.y) + (ft->isKindOf(KINDOF_AIRCRAFT) ? 90 : 0); z->setPosition(&q); z->setOrientation(w); feinde.push_back(z->getID());
+						if (getenv("ZH_MODELL_FEINDSCHILD")) if (const UpgradeTemplate *u = TheUpgradeCenter->findUpgrade("Upgrade_JudgementMercerSchild")) z->giveUpgrade(u);
 						if (getenv("ZH_MODELL_FEINDSTROM")) for (BehaviorModule **m = z->getBehaviorModules(); *m; ++m) if (CreateModuleInterface *c = (*m)->getCreate()) c->onBuildComplete();
 						for (Int i = 0; getenv("ZH_MODELL_FEINDSTROM") && i < 8; ++i) if (const ThingTemplate *kw = TheThingFactory->findTemplate("AmericaPowerPlant")) { Object *k3 = TheThingFactory->newObject(kw, g->getDefaultTeam()); Coord3D r = mitte; r.x += 900 + 90 * (i % 4); r.y += 1000 + 90 * (i / 4); r.z = TheTerrainLogic->getGroundHeight(r.x, r.y); k3->setPosition(&r); } }
 					else feinde.push_back(INVALID_ID);
@@ -154,6 +155,24 @@ static void moUpdate()
 		if (lf) fflush(lf);
 	}
 	if (b == 40 && getenv("ZH_MODELL_SICHT")) ThePartitionManager->revealMapForPlayerPermanently(ThePlayerList->getLocalPlayer()->getPlayerIndex());
+	if (const char *an = getenv("ZH_MODELL_ANGRIFF"))
+		for (size_t i = 0; i < eigene.size() && i < feinde.size(); ++i) if (Object *o = TheGameLogic->findObjectByID(eigene[i])) if (AIUpdateInterface *ai = o->getAIUpdateInterface())
+		{
+			Object *z = TheGameLogic->findObjectByID(feinde[i]); if (b == 36) ai->setAttitude(ATTITUDE_PASSIVE);
+			if (z && b == (UnsignedInt)atof(an)) ai->aiAttackObject(z, 9999, CMD_FROM_PLAYER);
+		}
+	if (const char *fh = getenv("ZH_MODELL_FEINDHILFE"))
+	{
+		const std::string e = fh; const size_t dp = e.find(':');
+		Object *z = b == (UnsignedInt)atof(e.substr(dp + 1).c_str()) && !feinde.empty() ? TheGameLogic->findObjectByID(feinde[0]) : nullptr;
+		const ThingTemplate *t = z ? TheThingFactory->findTemplate(e.substr(0, dp).c_str()) : nullptr;
+		if (t)
+		{
+			Object *o = TheThingFactory->newObject(t, z->getTeam()); Coord3D q = *z->getPosition(); q.y += t->isKindOf(KINDOF_STRUCTURE) ? 140 : 40; q.z = TheTerrainLogic->getGroundHeight(q.x, q.y); o->setPosition(&q); o->setOrientation(0);
+			for (BehaviorModule **m = o->getBehaviorModules(); *m; ++m) if (CreateModuleInterface *c = (*m)->getCreate()) c->onBuildComplete();
+			if (t->isKindOf(KINDOF_STRUCTURE)) z->getAIUpdateInterface()->aiGetRepaired(o, CMD_FROM_PLAYER);
+		}
+	}
 	for (const char *was : { "ZH_MODELL_ZIEL", "ZH_MODELL_FEINDFAHR" }) if (const char *zi = getenv(was))
 		for (std::string e = zi; !e.empty(); e = e.find(',') == std::string::npos ? "" : e.substr(e.find(',') + 1))
 			if (b == (UnsignedInt)atof(e.c_str()))

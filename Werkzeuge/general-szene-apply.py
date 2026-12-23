@@ -44,8 +44,8 @@ static void geUpdate()
 	const UnsignedInt b = TheGameLogic->getFrame();
 	static FILE *f = nullptr; static Player *a = nullptr, *g = nullptr; static Bool fertig = FALSE; if (fertig) return;
 	static const char *geb[] = { "Zentrale", "Reaktor", "Kaserne", "Nachschub", "Waffenfabrik", "Flugplatz", "Strategiezentrum", "RailgunTurm", "PhalanxTurm", "Serverfarm", "Schildkuppel", "Kuppelgenerator", "Schwerfabrik" };
-	static const char *ein[] = { "Bulldozer", "Cyborg", "Titan", "Ghost", "Zecke", "Vanguard", "Phantom", "Laserfahrzeug", "Naniten", "Artillerie", "Atlas", "SuperMech", "Raptor", "Abfangjaeger", "Bomber", "Transporter", "Zenit", "Hornisse", "Goliath", "Sonne" };
-	static const Int wo[] = { 0, 2, 2, 2, 2, 4, 4, 4, 4, 4, 4, 4, 5, 5, 5, 3, 12, 5, 12, 12 }; const Int NG = ARRAY_SIZE(geb), NE = ARRAY_SIZE(ein);
+	static const char *ein[] = { "Bulldozer", "Cyborg", "Titan", "Ghost", "Zecke", "Vanguard", "Phantom", "Laserfahrzeug", "Naniten", "Artillerie", "Atlas", "SuperMech", "Raptor", "Abfangjaeger", "Bomber", "Transporter", "Zenit", "Hornisse", "Goliath", "Sonne", "Fressdrohne" };
+	static const Int wo[] = { 0, 2, 2, 2, 2, 4, 4, 4, 4, 4, 4, 4, 5, 5, 5, 3, 12, 5, 12, 12, 12 }; const Int NG = ARRAY_SIZE(geb), NE = ARRAY_SIZE(ein);
 	auto tt = [&](const char *n) { AsciiString s; s.format("JudgementMercer%s", n); return TheThingFactory->findTemplate(s); };
 	if (!f)
 	{
