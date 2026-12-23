@@ -27,5 +27,7 @@ Zweig `kollege/china`, Modelle `scripts/models/china`, Spieldaten `GameData/Judg
 
 - Fertig und im Spiel geprüft: Luftwaffe (24 Muster), Infanterie (12 neue Soldaten, alte neu eingekleidet), Stahlwerk mit 20 Fahrzeugen, Forschungsbaum (drei Wege, eigene Fähigkeiten: Satellit, Drohnenschwarm, je General ein eigener Schlag), Computergegner (`china_ki.py`).
 - KI-Partie mit fünf China-Gegnern zweimal gerechnet: 181 Prüfsummen, Protokolle gleich. Alle bauen das Stahlwerk und neue Einheiten.
-- In Arbeit: alle Gebäude im eigenen Stil mit einer sichtbaren Aufrüstung je General.
-- Neue .big: ChinaLuftwaffeZH, ChinaInfanterieZH, ChinaPanzerZH, dazu die Gebäude. Nicht verteilt.
+- Gebäude fertig (12 je General, vier Fassungen, je eine sichtbare Aufrüstung, 500 $): alle geladen, Wirkung und Produktion gemessen. Nicht geprüft: Andocken an der Versorgung mit Dachposten, Nachtlichter, Bildrate mit vielen Gebäuden. Computergegner kaufen die Gebäude-Aufrüstungen nicht.
+- Falle: ein Netz mit mehr als 21845 Dreiecken (65535 Eckverweise) bricht das Spiel ab; `bauten_aus.py` teilt bei 20000.
+- Engine: `W3DModelDraw::replaceIndicatorColor` merkt sich die Spielerfarbe jetzt auch, solange kein Modell da ist (sonst weiße Fahnen an Aufrüstungen).
+- Neue .big: ChinaLuftwaffeZH, ChinaInfanterieZH, ChinaPanzerZH, ChinaBautenZH, ChinaBauten2ZH bis ChinaBauten4ZH, zusammen rund 720 MB. Nicht verteilt.
