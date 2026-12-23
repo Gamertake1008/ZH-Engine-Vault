@@ -5,6 +5,8 @@
 # [ZH_MODELL_NURHEIL=1] [ZH_MODELL_USA=1: AmericaSupplyCenter zum Vergleich] [ZH_MODELL_SCHNEE=1] [ZH_MODELL_NACHT=1] [ZH_MODELL_ZOOM=0.5] [ZH_MODELL_WINKEL=<Bogenmass>] [ZH_MODELL_ABSTAND=70] [ZH_MODELL_BLICKX=<Kamera nach rechts>] [ZH_MODELL_ENDE=<Bild>] [ZH_MODELL_AUSBAU=1] ab Bild 150: Tor 1 geht auf, Kraftwerk ausgebaut
 # [ZH_MODELL_BETRIEB=<Protokoll>] Zentrale, Kaserne, Waffenfabrik bauen ab Bild 60 je eine Einheit, dazu Reparatur und Heilung; Orte im Mass des Gebaeudes (+x = Ausfahrt)
 #   Flugplatz: baut vier Flugzeuge (Bild 60 bis etwa 2300), schickt sie bei ZH_MODELL_START (2400) los, sie kommen allein zurueck; Nachschub: Transporter sammeln an einem Lager 420 entfernt
+# [ZH_MODELL_PLAN=1] Strategiezentrum: drei heile nebeneinander, ab Bild 60 je ein Schlachtplan (Bombardement, Stellung halten, Suchen); ZH_MODELL_WECHSEL=<Bild>: danach packt jedes ein und nimmt den naechsten
+# [ZH_MODELL_FEIND=<Objekt>:<Abstand>[,...]] je Reihe ein Feind vor jedem fertigen Gebaeude (Richtung +x des Gebaeudes); Protokoll in ZH_MODELL_BETRIEB: Leben und Turmwinkel
 import sys
 repo = sys.argv[1]
 
@@ -24,6 +26,10 @@ ed(L, 'void GameLogic::update()\n{\n', r'''// TEST-ONLY Schau-Szene
 #include "GameLogic/Module/ProductionUpdate.h"
 #include "GameLogic/Module/AIUpdate.h"
 #include "GameLogic/Module/CreateModule.h"
+#include "GameLogic/Module/SpecialPowerUpdateModule.h"
+#include "GameClient/ControlBar.h"
+#include "Common/SpecialPower.h"
+#include <vector>
 #include "GameLogic/Module/SupplyTruckAIUpdate.h"
 #include "Common/BuildAssistant.h"
 #include "GameClient/Drawable.h"
@@ -37,7 +43,7 @@ static void moUpdate()
 	const UnsignedInt b = TheGameLogic->getFrame();
 	if (!liste || !TheGameLogic->isInGame() || TheGameLogic->isInShellGame() || b < 30) return;
 	auto zahl = [](const char *n, Real sonst) { const char *w = getenv(n); return w ? (Real)atof(w) : sonst; };
-	static Coord3D mitte; static Player *a = nullptr;
+	static Coord3D mitte; static Player *a = nullptr; static std::vector<ObjectID> eigene, feinde;
 	if (b == 30)
 	{
 		for (Int i = 0; i < ThePlayerList->getPlayerCount(); ++i) { Player *q = ThePlayerList->getNthPlayer(i); if (!a && q->getDefaultTeam() && q->getSide().startsWith("America")) a = q; }
@@ -59,13 +65,24 @@ static void moUpdate()
 			const size_t k = l.find(','); const std::string name = l.substr(0, k); l = k == std::string::npos ? "" : l.substr(k + 1);
 			const ThingTemplate *t = TheThingFactory->findTemplate(name.c_str());
 			if (!t) { fprintf(stderr, "FEHLT %s\n", name.c_str()); continue; }
-			for (Int s = 0; s < (getenv("ZH_MODELL_NURHEIL") ? 1 : t->isKindOf(KINDOF_STRUCTURE) ? 4 : 3); ++s)
+			for (Int s = 0; s < (getenv("ZH_MODELL_NURHEIL") ? 1 : getenv("ZH_MODELL_PLAN") ? 3 : t->isKindOf(KINDOF_STRUCTURE) ? 4 : 3); ++s)
 			{
 				Object *o = TheThingFactory->newObject(t, a->getDefaultTeam());
 				Coord3D p; p.set(mitte.x + (s - 1.5f) * d, mitte.y - zeile * d, 0); p.z = TheTerrainLogic->getGroundHeight(p.x, p.y); o->setPosition(&p); o->setOrientation(o->getTemplate()->getPlacementViewAngle());
 				if (s != 3) for (BehaviorModule **m = o->getBehaviorModules(); *m; ++m) if (CreateModuleInterface *c = (*m)->getCreate()) c->onBuildComplete();	// sonst kennt der Spieler das Lager nicht
 				BodyModuleInterface *k2 = o->getBodyModule();
-				if (s == 1 || s == 2)
+				if (s != 3) eigene.push_back(o->getID());
+				if (s != 3) if (const char *fl = getenv("ZH_MODELL_FEIND"))
+				{
+					std::string e = fl; for (Int q = 0; q < zeile && e.find(',') != std::string::npos; ++q) e = e.substr(e.find(',') + 1);
+					e = e.substr(0, e.find(',')); const size_t dp = e.find(':'); const Real weit = (Real)atof(e.substr(dp + 1).c_str()), w = o->getOrientation();
+					Player *g = nullptr; for (Int q = 0; q < ThePlayerList->getPlayerCount(); ++q) { Player *z = ThePlayerList->getNthPlayer(q); if (!g && z != a && z != ThePlayerList->getNeutralPlayer() && z->getDefaultTeam()) g = z; }
+					if (g) { a->setPlayerRelationship(g, ENEMIES); g->setPlayerRelationship(a, ENEMIES); }
+					const ThingTemplate *ft = TheThingFactory->findTemplate(e.substr(0, dp).c_str());
+					if (g && ft) { Object *z = TheThingFactory->newObject(ft, g->getDefaultTeam()); Coord3D q = p; q.x += weit * cos(w); q.y += weit * sin(w); q.z = TheTerrainLogic->getGroundHeight(q.x, q.y) + (ft->isKindOf(KINDOF_AIRCRAFT) ? 90 : 0); z->setPosition(&q); z->setOrientation(w); feinde.push_back(z->getID()); }
+					else feinde.push_back(INVALID_ID);
+				}
+				if (!getenv("ZH_MODELL_PLAN") && (s == 1 || s == 2))
 				{
 					DamageInfo di; di.in.m_damageType = DAMAGE_UNRESISTABLE; di.in.m_deathType = DEATH_NORMAL; di.in.m_sourceID = INVALID_ID; di.in.m_amount = k2->getMaxHealth() * (s == 1 ? 0.5f : 0.85f); o->attemptDamage(&di);
 				}
@@ -81,6 +98,13 @@ static void moUpdate()
 	if (b == 150 && getenv("ZH_MODELL_AUSBAU"))	// Tor auf, Steuerstaebe ausgefahren
 		for (Object *o = TheGameLogic->getFirstObject(); o; o = o->getNextObject())
 			if (o->getControllingPlayer() == a && o->isKindOf(KINDOF_STRUCTURE) && !o->testStatus(OBJECT_STATUS_UNDER_CONSTRUCTION)) { o->setModelConditionState(MODELCONDITION_POWER_PLANT_UPGRADED); o->setModelConditionState(MODELCONDITION_DOOR_1_OPENING); }
+	if (getenv("ZH_MODELL_PLAN") && (b == 60 || b == (UnsignedInt)zahl("ZH_MODELL_WECHSEL", 0)))
+		for (size_t i = 0; i < eigene.size(); ++i) if (Object *o = TheGameLogic->findObjectByID(eigene[i]))
+			for (BehaviorModule **m = o->getBehaviorModules(); *m; ++m) if (SpecialPowerUpdateInterface *u = (*m)->getSpecialPowerUpdateInterface())
+			{
+				static const UnsignedInt wahl[] = { OPTION_ONE, OPTION_TWO, OPTION_THREE };
+				u->initiateIntentToDoSpecialPower(TheSpecialPowerStore->findSpecialPowerTemplate("SpecialAbilityChangeBattlePlans"), nullptr, o->getPosition(), nullptr, wahl[(i + (b == 60 ? 0 : 1)) % 3]);
+			}
 	// Echter Betrieb: das heile Gebaeude jeder Reihe baut eine Einheit, ein beschaedigter Vanguard laesst sich reparieren, ein verletzter Cyborg heilen
 	static const char *lp = getenv("ZH_MODELL_BETRIEB"); if (lp)
 	{
@@ -131,6 +155,12 @@ static void moUpdate()
 			if (los && jet) { Coord3D q = *h->getPosition(); q.x += 500 * cos(w); q.y += 500 * sin(w); o->getAIUpdateInterface()->aiMoveToPosition(&q, CMD_FROM_PLAYER); }
 			Int tore = 0; for (Int i = 0; i < 4; ++i) { const auto &m = h->getDrawable()->getModelConditionFlags(); const Int z = i * (MODELCONDITION_DOOR_2_OPENING - MODELCONDITION_DOOR_1_OPENING); tore = tore * 10 + (m.test((ModelConditionFlagType)(MODELCONDITION_DOOR_1_OPENING + z)) ? 1 : m.test((ModelConditionFlagType)(MODELCONDITION_DOOR_1_WAITING_OPEN + z)) ? 2 : m.test((ModelConditionFlagType)(MODELCONDITION_DOOR_1_CLOSING + z)) ? 3 : 0); }
 			fprintf(f, "%u %s#%d %.0f %.0f hoch %.1f Tore %04d Geld %d Kisten %d\n", b, o->getTemplate()->getName().str() + 15, (Int)o->getID(), dx * cos(w) + dy * sin(w), dy * cos(w) - dx * sin(w), o->getHeightAboveTerrain(), tore, (Int)a->getMoney()->countMoney() - (Int)geldVorher, o->getAIUpdateInterface()->getSupplyTruckAIInterface() ? (Int)o->getAIUpdateInterface()->getSupplyTruckAIInterface()->getNumberBoxes() : -1);
+		}
+		if (b > 40 && b % 15 == 0) for (size_t i = 0; i < feinde.size() && i < eigene.size(); ++i)
+		{
+			Object *o = TheGameLogic->findObjectByID(eigene[i]), *z = TheGameLogic->findObjectByID(feinde[i]); if (!o) continue;
+			Real tw = 0, tn = 0; if (o->getAIUpdateInterface()) o->getAIUpdateInterface()->getTurretRotAndPitch(TURRET_MAIN, &tw, &tn);
+			fprintf(f, "%u %s %d Turm %.0f/%.0f Feind %s Leben %.0f hoch %.0f\n", b, o->getTemplate()->getName().str() + 15, (Int)i, tw * 57.2958f, tn * 57.2958f, z ? z->getTemplate()->getName().str() : "-", z ? z->getBodyModule()->getHealth() : 0.0f, z ? z->getHeightAboveTerrain() : 0.0f);
 		}
 		fflush(f);
 	}
