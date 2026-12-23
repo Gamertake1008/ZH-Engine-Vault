@@ -64,7 +64,7 @@ Weiterleitung für Spielpakete auf einem kostenlosen Oracle-Server (Haupt-PC, 20
 - **Deutsche Texte** der Online-Lobby sind eingebaut, gesehen wurden nur die englischen (englische Spieldaten auf dem Haupt-PC).
 
 ## Offen
-1. Test zwischen zwei Haushalten: Spielversion `0.1.36-824277bd4` **nur in den Test-Kanal** (wäre Build 74; nur mit Ja des Nutzers). Vorbereitet und mit Probelauf geprüft (2026-12-23), der Release-Ordner in ZH-Relay enthält die zwölf `.big` von Build 72. Der Launcher bleibt dabei 0.0.5: zwei echte Launcher 0.0.5 haben mit dem neuen Spiel online gespielt, kein Mismatch.
+1. Test zwischen zwei Haushalten: Spielversion `0.1.36-824277bd4` ist seit 2026-12-23 als **Build 74 nur im Test-Kanal** (Ja des Nutzers); „stable“ bleibt auf 72. Alle 20 Dateien vom Server zurückgeladen und geprüft. Der Release-Ordner in ZH-Relay enthält die zwölf `.big` von Build 72. Der Launcher bleibt dabei 0.0.5: zwei echte Launcher 0.0.5 haben mit dem neuen Spiel online gespielt, kein Mismatch.
    - **`JudgementDaten.big` aus der letzten verteilten Version nehmen**, wenn sich `GameData` nicht geändert hat: Auf dem Haupt-PC gebaut fehlt darin `data\german\generals.csf`.
    - Danach für alle: Spiel in beide Kanäle und Launcher 0.0.7 („Deine Lobby“).
 2. Echter Test zwischen zwei Haushalten.
