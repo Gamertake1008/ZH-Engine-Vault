@@ -2,7 +2,7 @@
 #   python modell-szene-apply.py <repo>      Zuruecksetzen: git checkout -- GeneralsMD/Code/GameEngine/Source
 # Start: ZH_FAHR_KARTE=<Karte> ZH_MODELLE=<Objekt>[,<Objekt>...] generalszh.exe -mute -win -captureFrames 150,... -captureDir <Ordner>
 # Je Objekt eine Reihe nebeneinander: heil, beschaedigt (50 %), fast zerstoert (15 %), Baustelle bei 55 % (nur Gebaeude); fuer den ersten USA-Spieler.
-# [ZH_MODELL_SCHNEE=1] [ZH_MODELL_NACHT=1] [ZH_MODELL_ZOOM=0.5] [ZH_MODELL_WINKEL=<Bogenmass>] [ZH_MODELL_ABSTAND=70] [ZH_MODELL_ENDE=<Bild>]
+# [ZH_MODELL_SCHNEE=1] [ZH_MODELL_NACHT=1] [ZH_MODELL_ZOOM=0.5] [ZH_MODELL_WINKEL=<Bogenmass>] [ZH_MODELL_ABSTAND=70] [ZH_MODELL_ENDE=<Bild>] [ZH_MODELL_AUSBAU=1] ab Bild 150: Tor 1 geht auf, Kraftwerk ausgebaut
 import sys
 repo = sys.argv[1]
 
@@ -69,6 +69,9 @@ static void moUpdate()
 			++zeile;
 		}
 	}
+	if (b == 150 && getenv("ZH_MODELL_AUSBAU"))	// Tor auf, Steuerstaebe ausgefahren
+		for (Object *o = TheGameLogic->getFirstObject(); o; o = o->getNextObject())
+			if (o->getControllingPlayer() == a && o->isKindOf(KINDOF_STRUCTURE) && !o->testStatus(OBJECT_STATUS_UNDER_CONSTRUCTION)) { o->setModelConditionState(MODELCONDITION_POWER_PLANT_UPGRADED); o->setModelConditionState(MODELCONDITION_DOOR_1_OPENING); }
 	if (TheTacticalView && !TheGlobalData->m_headless) { TheTacticalView->setZoom(zahl("ZH_MODELL_ZOOM", 0.5f)); TheTacticalView->setAngle(zahl("ZH_MODELL_WINKEL", 0)); Coord3D k = mitte; k.y += zahl("ZH_MODELL_BLICK", 0); TheTacticalView->lookAt(&k); }
 	if (b >= (UnsignedInt)zahl("ZH_MODELL_ENDE", 400)) TheGameEngine->setQuitting(TRUE);
 }
