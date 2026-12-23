@@ -152,7 +152,7 @@ Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird erse
 - **Geprüft** mit `kuppel-szene-apply.py` und `ZH_KUPPEL_OFFEN=1` (Art `offen`, `waffen`, Atomrakete, SCUD-Sturm, Partikelstrahl, Bombenteppich).
 - **Fremder Fehler, offen:** Panzer, die beim Speichern kämpfen, fahren nach dem Laden etwas anders weiter, auch ganz ohne Kuppel.
 
-### Eigene Modelle (alle 12 Gebäude und 8 Fahrzeuge fertig; 8 Einheiten offen)
+### Eigene Modelle (alle 12 Gebäude, 8 Fahrzeuge und 3 Soldaten fertig; 5 Einheiten offen)
 ![[Mercer-Schildkuppel.png]]
 ![[Mercer-Zentrale-Kraftwerk.jpg]]
 ![[Mercer-Kaserne-Fabrik.jpg]]
@@ -205,16 +205,25 @@ Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird erse
 
 ![[Mercer-Fahrzeuge.jpg]]
 
+### Soldaten (3 Stück mit eigenem Modell)
+- **Fertig:** Cyborg (`cyborg.py`, JGMCYB, mit Fahne JGMCYBF), Titan (`titan.py`, JGMTIT), Ghost (`ghost.py`, JGMGHO), je 13.000 bis 17.000 Ecken. Grundlage `soldat.py`, Einbau `INFANTERIE` in `mercer_general.py` mit Größe 1,2 / 1,45 / 1,2; die Schrittlänge wächst mit.
+- **Skelette:** Titan und Ghost benutzen die Bewegungen des Raketensoldaten und des Pathfinders unverändert. Dem Ranger fehlen Ellenbogen und Knie, `skelett.py` rechnet sie für den Cyborg aus und schreibt alle Bewegungen neu. Es liegt nichts davon in Git.
+- **Teile** hängen starr an den Knochen, Gelenke sind Gummi. Kleinkram (Schicht `fein`) wird nur in die Textur gebacken.
+- **Falle Mündungsfeuer:** Es muss am Knochen `MUZZLEFX01` hängen, falls das Skelett ihn hat, sonst leuchtet es dauernd.
+- **Geprüft im Spiel:** stehen, laufen, schießen, fallen, Schild, Nacht, Farben; 10 Prüf-Replays unverändert, 140 Knöpfe ohne Fehler. **Noch nicht angesehen:** Fahne hissen, Fallschirm, Bildrate mit vielen Soldaten.
+
+![[Mercer-Soldaten.jpg]]
+
 ### Übrige Technik
 - **Prüfläufe:** Gleiche Läufe weichen ab, wenn das Spiel beim Start eine andere Detailstufe wählt (506 oder 607 Objekte). Erst den Startzustand vergleichen, dann den Rest.
 - **Schon in der Engine:** Lähmung (`EMPUpdate`, `SubdualDamageHelper`), Laser gegen Raketen (`PointDefenseLaserUpdate`), Tarnung, Grenze je Einheit (`MaxSimultaneousOfType`).
 - Neue exe und neue Daten, alte Replays passen danach nicht mehr.
 
-### Der General in den Daten (fertig, 8 Einheiten mit geliehenem Modell)
+### Der General in den Daten (fertig, 5 Einheiten mit geliehenem Modell)
 - **`GameData/Judgement/mercer_general.py`** erzeugt beim Datenbau alles aus den Original-Daten der USA: `FactionAmericaMercerGeneral` (Seite `AmericaMercerGeneral`), 12 Gebäude, 16 Einheiten, Waffen, Rüstungen, Knöpfe, Rangfenster, Ansagen, Verstärkungsfeld. Preise, Leben, Bauzeiten und Voraussetzungen stehen oben in Tabellen. Texte: `Texte/MercerGeneral.txt`. Das Spiel übergeht fehlende Namen stumm, darum bricht der Datenbau bei einem unbekannten Namen oder fehlenden Text ab.
 - **Computergegner bekommen ihn nicht** (`ComputerCanPlay = No` im PlayerTemplate): fehlt in ihrer Liste, kommt nicht zufällig. Beim Bau des Computergegners die Zeile entfernen.
 - **Wappen** für Ladebildschirm und Auswahl: `scripts/models/mercer/wappen.py`, bis es ein Porträt gibt.
-- **Geliehene Modelle:** Cyborg, Titan, Ghost, Raptor, Abfangjäger, Bomber, Transporter und die Zecke (kleine Wachdrohne). Der Exosuit-Abwurf kommt vorerst mit Fallschirmen.
+- **Geliehene Modelle:** Raptor, Abfangjäger, Bomber, Transporter und die Zecke (kleine Wachdrohne). Der Exosuit-Abwurf kommt vorerst mit Fallschirmen.
 - **Laser-Fahrzeug:** Infanterie beschießt das Fahrzeug selbst, Flugzeuge der Aufbau. Ein Aufbau, der beides macht, traf am Boden nichts.
 - **Falle:** Das KI-Modul muss vor der Zeile `Locomotor` stehen, sonst bricht das Spiel beim Start ab.
 - **Geprüft** mit `Werkzeuge/general-szene-apply.py`: Start über das Menü, Ladebildschirm, Leisten, alles baubar, Schildkauf, alle Fähigkeiten, Schaden jeder Waffe gegen vier Zielarten; 10 Prüf-Replays unverändert.
@@ -241,7 +250,7 @@ Wunsch (2026-12-23): eine zweite Fabrik voller neuer Panzer, Platz für 12. Nich
 
 ## Reihenfolge
 1. **Technik** (siehe oben): alles Festgelegte ist gebaut, außer der Landekapsel des Abwurfs.
-2. Eigene Modelle und Knopfbilder (12 Gebäude und 8 Fahrzeuge fertig, 8 Einheiten offen), dann Stimmen.
+2. Eigene Modelle und Knopfbilder (12 Gebäude, 8 Fahrzeuge, 3 Soldaten fertig; offen: Zecke, Raptor, Abfangjäger, Bomber, Transporter), dann Stimmen.
 3. Zuletzt der Computergegner.
 4. Verteilt wird **erst, wenn alles komplett ist**.
 
