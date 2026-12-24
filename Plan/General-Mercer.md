@@ -216,8 +216,7 @@ Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird erse
 - **Teile** hängen starr an den Knochen, Gelenke sind Gummi. Kleinkram (Schicht `fein`) wird nur in die Textur gebacken.
 - **Falle Mündungsfeuer:** Es muss am Knochen `MUZZLEFX01` hängen, falls das Skelett ihn hat, sonst leuchtet es dauernd.
 - **Geprüft im Spiel:** stehen, laufen, schießen, fallen, Schild, Nacht, Farben; 10 Prüf-Replays unverändert, 140 Knöpfe ohne Fehler. Dazu Fahne hissen, Fallschirm und Bunker (drei Cyborgs gehen hinein und schießen heraus).
-- **Falle fehlendes Modell:** Nennt ein Objekt ein Modell, das nicht im Paket liegt, meldet das Spiel nichts, die Einheit ist einfach unsichtbar. So verschwand der Cyborg beim Hissen, weil das Backen unbemerkt abgebrochen war. **Nach jedem Paketbau** `py Werkzeuge/modelle-da.py <Ordner mit .big> <Spielordner>` laufen lassen. Es prüft Modelle, Bewegungen, Texturen, Knochen für Partikel, Effekte, Töne und Bilder (5414 Verweise, 0 fehlen; 23 Lücken stecken schon im Original).
-- **Falle stumme Waffe:** Auch ein unbekannter Ton wird nicht gemeldet. Phantom, Phalanx (Boden) und Laserfahrzeug schossen deshalb lautlos: `LaserCrusaderWeapon` gibt es nicht, `AvengerAirLaserWeapon` nennt schon das Original vergeblich. Jetzt `JGLaserSchuss` (`toene.py`, vier Fassungen) und `PaladinPointDefenseLaserPulse`. Noch nicht gehört. Der Ghost bleibt absichtlich lautlos.
+- **Falle fehlendes Modell:** Nennt ein Objekt ein Modell, das nicht im Paket liegt, meldet das Spiel nichts, die Einheit ist einfach unsichtbar. So verschwand der Cyborg beim Hissen, weil das Backen unbemerkt abgebrochen war. **Nach jedem Paketbau** `py Werkzeuge/modelle-da.py <Ordner mit .big> <Spielordner>` laufen lassen. Es prüft Modelle, Bewegungen, Texturen, Knochen für Partikel, Effekte, Töne und Bilder (5414 Verweise, 0 fehlen; GLA 5698, 0 fehlen).
 
 ![[Mercer-Soldaten.jpg]]
 

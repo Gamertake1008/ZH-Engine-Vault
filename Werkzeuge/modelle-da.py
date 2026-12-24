@@ -13,7 +13,8 @@ def big(p):
 
 mod, spiel = sys.argv[1:3]; kopf = sys.argv[3] if len(sys.argv) > 3 else 'JudgementMercer'
 alles = {}
-for p in glob.glob(spiel + '/**/*.big', recursive=True) + glob.glob(mod + '/*.big'):
+# Reihenfolge wie im Spiel: erst Generals (Unterordner), dann Zero Hour, dann dessen Patch, zuletzt unsere Dateien
+for p in sorted(glob.glob(spiel + '/**/*.big', recursive=True), key=lambda p: (-p.replace('\\', '/').count('/'), 'patch' in p.lower(), p)) + glob.glob(mod + '/*.big'):
     alles.update(big(p))
 namen = {n.split('\\')[-1] for n in alles}
 def lies(n):
