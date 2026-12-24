@@ -1,6 +1,6 @@
 # General „Cortex“ Mercer (USA, Cybernetik)
 
-Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird ersetzt. Festgelegt mit dem Nutzer am 2026-12-22 (Fragerunde). **Stand: Technik gebaut** (Schild, Railgun-Durchschlag, Geld aus Strom, Aegis-Kuppel, Overlord-Virus, Turm-Übernahme des Ghost, System-Scan, Schild-Fähigkeiten; Engine-Zweig `haupt/mercer`, nicht verteilt) und **Mercer als eigener General in der Auswahl** mit allen Einheiten, Gebäuden und Knöpfen und **durchgehend eigenen Modellen und Bildern**. Es fehlen Stimmen und der Computergegner. Baut: **Haupt-PC allein**. Contra ist nur Vorbild, keine Dateien daraus ([[Entscheidungen]]).
+Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird ersetzt. Festgelegt mit dem Nutzer am 2026-12-22 (Fragerunde). **Stand: Technik gebaut** (Schild, Railgun-Durchschlag, Geld aus Strom, Aegis-Kuppel, Overlord-Virus, Turm-Übernahme des Ghost, System-Scan, Schild-Fähigkeiten; Engine-Zweig `haupt/mercer`, nicht verteilt) und **Mercer als eigener General in der Auswahl** mit allen Einheiten, Gebäuden und Knöpfen und **durchgehend eigenen Modellen und Bildern**. Es fehlt der Computergegner; die Stimmen hat der Nutzer noch nicht gehört. Baut: **Haupt-PC allein**. Contra ist nur Vorbild, keine Dateien daraus ([[Entscheidungen]]).
 
 ## Grundregeln
 - **Nur eigene Einheiten**, nichts aus dem normalen USA-Programm. Wenige, teure, bemannte Einheiten.
@@ -17,7 +17,7 @@ Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird erse
 - **Alles Leuchtende hat die Farbe des Spielers** (Vorgabe des Nutzers, 2026-12-23): Lichter an Gebäuden und Einheiten, Schild, Kuppel, Strahlen, Bodenfelder. Neon-Lila bleibt nur Ersatz ohne Spieler sowie Farbe von Wappen und Knopfbildern (die sind für alle gleich).
 - Schild **nur bei Treffern** sichtbar und **nur vor der Einheit** (gewölbte Wand aus Sechsecken), nicht rundherum; der Schutz gilt trotzdem von allen Seiten (Nutzer 2026-12-22). Splitter beim Zerbrechen.
 - Knopfbilder im C&C-Stil: eigenes, detailreiches Fahrzeug im Gelände, große Fassung in FHD. Das Wappen-Bild ohne Panzer hat der Nutzer abgelehnt. Vorlage: ![[Mercer-Schild-Icon.png]]
-- Stimmen: Original-USA-Stimmen, robotischer bearbeitet; muss gut klingen.
+- Stimmen: Original-USA-Stimmen, robotischer bearbeitet; muss gut klingen (gebaut, siehe „Stimmen“).
 
 ## Einheiten
 | Einheit | Preis | Festgelegt |
@@ -331,6 +331,16 @@ Wunsch (2026-12-23): eine zweite Fabrik voller neuer Panzer, Platz für 12. Geb�
 - **Aufbau:** `JudgementMercerKapsel` ist ein Fallschirm mit eigenem Modell und Tempo 48; beim Aufschlag legt sie `JudgementMercerKapselOffen` hin. Der Titan wird im Fall nicht gezeichnet (`Model = NONE` in FREEFALL und PARACHUTING), sonst hängen Beine und Waffe heraus.
 - **Fallen:** `ParachuteDirectly = Yes` lenkt alle auf denselben Punkt, sie landen ineinander. Eine Sterbeanimation im Zustand RUBBLE wirkt schon im Fall, weil `PARACHUTING` ähnlich genug ist; darum das zweite Objekt. Beim Sterben ohne Schützen nimmt ein Effekt jetzt die Farbe des sterbenden Objekts (`FXList::doFXObj`).
 
+### Stimmen (fertig, vom Nutzer noch nicht gehört)
+- `scripts/models/mercer/stimmen.py` rechnet 397 Originalaufnahmen um: tiefer, Vocoder mit gestufter Maschinenmelodie, metallischer Nachhall; das Original bleibt beigemischt. Sechs Arten: Cyborg, Titan, Ghost, Fahrzeuge, Goliath und Super-Mech, Flieger. Zuordnung in `mercer_general.py` (`STIMMEN`). Zecke, Fressdrohne, Gebäude und der Pilot am Schleudersitz behalten ihre Töne.
+- **Bauen:** `py -3.14 stimmen.py <JudgementDaten.big> <Spielordner> <Ordner>`, dann `paket.py <Modelle> <MercerZH.big> <Ordner>`. Die Ergebnisse stammen aus EA-Aufnahmen und kommen **nie ins Git**.
+- **Gemessen statt gehört:** Verständlichkeit 0,77 bis 0,88 (wie STOI, ab 0,75 gut), Lautstärke gleich dem Original. Hörproben vorher und nachher: `Desktop/MercerProbe/Stimmen zum Anhoeren`.
+
+### Schüsse und Bedienung (fertig)
+- **Eigene Schüsse in Spielerfarbe mit eigenen Tönen:** Cyborg (Pulse mit Leuchtspur), Vanguard (Gaußkanone: Ring, Leuchtpfeil, Funken), Atlas und Super-Mech (Plasmakugeln, glühende Tropfen, Entladungen). `mercer_effekte.py`: `gauss_partikel`, `plasma_partikel(wer, größe)`. Einschlag bei Waffen ohne Geschoss über `PierceFX`, Leuchtspur bei `DumbProjectile` am Knochen statt über `ProjectileExhaust`.
+- **Rote Sperrkreise:** Beim Zielen der Aegis-Kuppel liegt um jede gegnerische Zentrale, die man schon gesehen hat, ein roter Kreis; die Hülle darf ihn nicht berühren (`getForbiddenZones` in `SpecialPowerModule`).
+- **Schildkauf** meldet sich höchstens alle 20 s statt bei jeder Einheit (`AnnounceInterval` im Upgrade).
+
 ### Entscheidungen zu den übrigen Panzern
 **Weitere Ideen, noch nicht entschieden:** Bastion (Schildwand für Verbündete, 1800 $), Blackout (EMP, 1600 $), Schwarm (vier Kampfdrohnen, 2000 $), Viper (schneller Jagdpanzer, 1000 $), Tesla (Kettenblitz, 1400 $), Hagel (Raketensalve, 1700 $), Magnet (bremst Gegner, 1500 $), Nebel (tarnt Verbündete im Stand, 1800 $).
 
@@ -369,15 +379,15 @@ Alle Werte sind Papierwerte (`Werkzeuge/fairness.py`, Kampfwert je Dollar, Battl
 
 ## Reihenfolge
 1. **Technik** (siehe oben): alles Festgelegte alles Festgelegte ist gebaut.
-2. Eigene Modelle und Knopfbilder (13 Gebäude, 13 Fahrzeuge, die Hornisse, 3 Soldaten fertig; dazu Zecke, drei Jets und Transporter fertig), dann Stimmen.
+2. Eigene Modelle und Knopfbilder (13 Gebäude, 13 Fahrzeuge, die Hornisse, 3 Soldaten fertig; dazu Zecke, drei Jets und Transporter fertig) und Stimmen.
 3. Zuletzt der Computergegner.
 4. Verteilt wird **erst, wenn alles komplett ist**.
 
 ## Offen
 - Preise oben mit „offen“, Leben, Schaden, Bauzeiten, Stromverbrauch; Wartezeit und Tempo beim Aufladen der Schilde.
 - Von mir gewählte Werte bleiben vorerst, balanciert wird später (Nutzer 2026-12-23): Virus Radius 100 und 5 min; System-Scan Radius 300, 20 s, 2 min; Ghost 30 s Aufladen; alle Fähigkeiten je 1 Generalspunkt. Störung 8 s, Artillerie ab Reichweite 290; Schaden der Zecke; Schild-Laden der Drohne je Sekunde (bisher nur Testwerte: 150 und 10 %).
-- Aegis-Kuppel: Radius 150 und Abstand 100 zur gegnerischen Zentrale bleiben vorerst; rote Kreise um die Sperrzonen beim Zielen (bisher nur der Verbots-Mauszeiger).
+- Aegis-Kuppel: Radius 150 und Abstand 100 zur gegnerischen Zentrale bleiben vorerst.
 - Rang 3 bekommt eine zweite Fähigkeit (Nutzer: „machen wir danach“).
 - Name des Super-Mechs.
 - Engine-Zweig: `haupt/mercer` baut auf Build 72/73 (`kollege/gla-bauten` bae4c0287) auf; muss nach dessen Merge in `dx11` nachgezogen werden.
-- Schild: der Computergegner kauft noch keine Schilde; jeder Kauf meldet sich einzeln oben links, bei vielen Einheiten stört das vielleicht.
+- Schild: der Computergegner kauft noch keine Schilde.
