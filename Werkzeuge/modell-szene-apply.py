@@ -10,6 +10,7 @@
 # [ZH_MODELL_VERRAT=1] die Flieger von ZH_MODELL_FLUG sind eigene, das erste Objekt bekommt den Befehl, den ersten davon abzuschiessen
 # [ZH_MODELL_LUFTLOG=<Datei>] alle 5 Bilder Leben der Flieger, Geschosse, Munition und Ziel der eigenen Einheiten
 # [ZH_MODELL_FLUG=<Bild>:<Objekt>:<Anzahl>:<Abstand>[,...]] gegnerische Hubschrauber im Schwarm, fliegen ueber das erste Objekt hinweg
+# [ZH_MODELL_OCL=<Bild>:<ObjectCreationList>:<vor>] ruft dann eine Verstaerkung vom Kartenrand an diese Stelle
 # [ZH_MODELL_KUPPEL=<Bild>] jeder Kuppelgenerator ruft dann eine Kuppel 260 vor sich (45 s = 1350 Bilder); [ZH_MODELL_ABRISS=<Bild>] zerstoert alles Aufgestellte und deckt die Karte auf
 # [ZH_MODELL_HOCH=<Hoehe>] stellt alles so hoch in die Luft (Hubschrauber: 100)
 # [ZH_MODELL_SCHILDPROBE=<Protokoll>] mit ZH_MODELL_SCHILD und einem fernen Feind: bei Bild 400 je 100 Schaden aus 0, 60, 85, 95 und 180 Grad
@@ -44,6 +45,7 @@ ed(L, 'void GameLogic::update()\n{\n', r'''// TEST-ONLY Schau-Szene
 #include <map>
 #include <algorithm>
 #include "GameLogic/Module/SupplyTruckAIUpdate.h"
+#include "GameLogic/ObjectCreationList.h"
 #include "Common/BuildAssistant.h"
 #include "GameClient/Drawable.h"
 #include "GameClient/View.h"
@@ -233,6 +235,17 @@ static void moUpdate()
 				}
 			}
 	if (b == (UnsignedInt)zahl("ZH_MODELL_ABRISS", 0)) ThePartitionManager->revealMapForPlayerPermanently(ThePlayerList->getLocalPlayer()->getPlayerIndex());
+	if (const char *oc = getenv("ZH_MODELL_OCL"))	// Verstaerkung vom Kartenrand rufen, etwa den Exosuit-Abwurf
+	{
+		char n[128] = ""; Int wann = 0; Real vor = 0; sscanf(oc, "%d:%127[^:]:%f", &wann, n, &vor);
+		Object *o = eigene.empty() ? nullptr : TheGameLogic->findObjectByID(eigene[0]);
+		if (o && b == (UnsignedInt)wann)
+		{
+			const ObjectCreationList *l = TheObjectCreationListStore->findObjectCreationList(n); if (!l) fprintf(stderr, "FEHLT %s\n", n);
+			Coord3D z = *o->getPosition(); z.x += vor; z.z = TheTerrainLogic->getGroundHeight(z.x, z.y); const Coord3D r = TheTerrainLogic->findClosestEdgePoint(o->getPosition());
+			ObjectCreationList::create(l, o, &r, &z, 0.0f);
+		}
+	}
 	if (b == (UnsignedInt)zahl("ZH_MODELL_KUPPEL", 0) || b == (UnsignedInt)zahl("ZH_MODELL_ABRISS", 0))
 		for (size_t i = 0; i < eigene.size(); ++i) if (Object *o = TheGameLogic->findObjectByID(eigene[i]))
 		{

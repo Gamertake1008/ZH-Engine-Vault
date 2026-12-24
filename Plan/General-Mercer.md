@@ -1,6 +1,6 @@
 # General „Cortex“ Mercer (USA, Cybernetik)
 
-Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird ersetzt. Festgelegt mit dem Nutzer am 2026-12-22 (Fragerunde). **Stand: Technik gebaut** (Schild, Railgun-Durchschlag, Geld aus Strom, Aegis-Kuppel, Overlord-Virus, Turm-Übernahme des Ghost, System-Scan, Schild-Fähigkeiten; Engine-Zweig `haupt/mercer`, nicht verteilt) und **Mercer als eigener General in der Auswahl** mit allen Einheiten, Gebäuden und Knöpfen, vorerst mit geliehenen Modellen. Es fehlen eigene Modelle, Stimmen und Knopfbilder und der Computergegner. Baut: **Haupt-PC allein**. Contra ist nur Vorbild, keine Dateien daraus ([[Entscheidungen]]).
+Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird ersetzt. Festgelegt mit dem Nutzer am 2026-12-22 (Fragerunde). **Stand: Technik gebaut** (Schild, Railgun-Durchschlag, Geld aus Strom, Aegis-Kuppel, Overlord-Virus, Turm-Übernahme des Ghost, System-Scan, Schild-Fähigkeiten; Engine-Zweig `haupt/mercer`, nicht verteilt) und **Mercer als eigener General in der Auswahl** mit allen Einheiten, Gebäuden und Knöpfen und **durchgehend eigenen Modellen und Bildern**. Es fehlen Stimmen und der Computergegner. Baut: **Haupt-PC allein**. Contra ist nur Vorbild, keine Dateien daraus ([[Entscheidungen]]).
 
 ## Grundregeln
 - **Nur eigene Einheiten**, nichts aus dem normalen USA-Programm. Wenige, teure, bemannte Einheiten.
@@ -326,6 +326,11 @@ Wunsch (2026-12-23): eine zweite Fabrik voller neuer Panzer, Platz für 12. Geb�
 - **Sitzt sichtbar auf dem Opfer:** Das Objekt `ZeckeHaftet` zeigt die festgekrallte Zecke (Bewegung `_K`), Bögen schlagen aus der Spule. Neue Einstellung `HullHeight` in `StickyBombUpdate`: Anteil der Fahrzeughöhe, auf der sie sitzt; dann dreht sie sich auch mit. Ohne die Angabe bleibt alles wie im Original.
 - **Geprüft:** Overlord und Technical (hinlaufen, festkrallen, Countdown, Explosion), Speichern/Laden vor und während des Festkrallens bitgleich, Knöpfe, 10 von 10 Replays.
 
+### Landekapsel (Exosuit-Abwurf, fertig)
+- Drei Kapseln (`kapsel.py`, JGMKAP, 91.774 Dreiecke) fallen einzeln aus dem Frachtflugzeug, die mittlere trifft den Zielkreis. Bremstriebwerke in Spielerfarbe, Hitzeschild mit Glut, Aufschlag mit Druckwelle und Staub, dann klappen vier Blätter auf. Die leere Kapsel bleibt 15 s liegen und versinkt, niemand stößt an ihr an.
+- **Aufbau:** `JudgementMercerKapsel` ist ein Fallschirm mit eigenem Modell und Tempo 48; beim Aufschlag legt sie `JudgementMercerKapselOffen` hin. Der Titan wird im Fall nicht gezeichnet (`Model = NONE` in FREEFALL und PARACHUTING), sonst hängen Beine und Waffe heraus.
+- **Fallen:** `ParachuteDirectly = Yes` lenkt alle auf denselben Punkt, sie landen ineinander. Eine Sterbeanimation im Zustand RUBBLE wirkt schon im Fall, weil `PARACHUTING` ähnlich genug ist; darum das zweite Objekt. Beim Sterben ohne Schützen nimmt ein Effekt jetzt die Farbe des sterbenden Objekts (`FXList::doFXObj`).
+
 ### Entscheidungen zu den übrigen Panzern
 **Weitere Ideen, noch nicht entschieden:** Bastion (Schildwand für Verbündete, 1800 $), Blackout (EMP, 1600 $), Schwarm (vier Kampfdrohnen, 2000 $), Viper (schneller Jagdpanzer, 1000 $), Tesla (Kettenblitz, 1400 $), Hagel (Raketensalve, 1700 $), Magnet (bremst Gegner, 1500 $), Nebel (tarnt Verbündete im Stand, 1800 $).
 
@@ -363,7 +368,7 @@ Alle Werte sind Papierwerte (`Werkzeuge/fairness.py`, Kampfwert je Dollar, Battl
 - **Vanguard** (1,2) und **Atlas** (1,2) liegen etwas über dem Durchschnitt, das passt zum schwachen Anfang.
 
 ## Reihenfolge
-1. **Technik** (siehe oben): alles Festgelegte ist gebaut, außer der Landekapsel des Abwurfs.
+1. **Technik** (siehe oben): alles Festgelegte alles Festgelegte ist gebaut.
 2. Eigene Modelle und Knopfbilder (13 Gebäude, 13 Fahrzeuge, die Hornisse, 3 Soldaten fertig; dazu Zecke, drei Jets und Transporter fertig), dann Stimmen.
 3. Zuletzt der Computergegner.
 4. Verteilt wird **erst, wenn alles komplett ist**.
@@ -371,7 +376,6 @@ Alle Werte sind Papierwerte (`Werkzeuge/fairness.py`, Kampfwert je Dollar, Battl
 ## Offen
 - Preise oben mit „offen“, Leben, Schaden, Bauzeiten, Stromverbrauch; Wartezeit und Tempo beim Aufladen der Schilde.
 - Von mir gewählte Werte bleiben vorerst, balanciert wird später (Nutzer 2026-12-23): Virus Radius 100 und 5 min; System-Scan Radius 300, 20 s, 2 min; Ghost 30 s Aufladen; alle Fähigkeiten je 1 Generalspunkt. Störung 8 s, Artillerie ab Reichweite 290; Schaden der Zecke; Schild-Laden der Drohne je Sekunde (bisher nur Testwerte: 150 und 10 %).
-- Bilder für Exosuit-Abwurf und die Rangfähigkeit Super-Mech.
 - Aegis-Kuppel: Radius 150 und Abstand 100 zur gegnerischen Zentrale bleiben vorerst; rote Kreise um die Sperrzonen beim Zielen (bisher nur der Verbots-Mauszeiger).
 - Rang 3 bekommt eine zweite Fähigkeit (Nutzer: „machen wir danach“).
 - Name des Super-Mechs.
