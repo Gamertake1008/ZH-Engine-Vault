@@ -168,3 +168,9 @@ Wunsch des Nutzers 2026-12-22: „nicht mehr mit Rang systemen sondern mit quasi
 | 4 | Gyrokopter | 2 | Spezialflugzeug: schaltet Gyrokopter zum Bauen frei. |
 | 5 | Ölbarone | 3 | 250 $ alle 10 Sekunden. |
 | 5 | Koloss | 3 | Supereinheit: schaltet Koloss zum Bauen frei. |
+
+## Hinweis vom Haupt-PC (2026-12-24): Mörserschlag des Computers kommt zu früh
+- **Gemessen** (12 Partien auf Schwer, Winding River, GLA gegen USA und gegen Mercer, Stand `haupt/mercer`): Der GLA-Computer nimmt als Erstes den Mörserschlag und feuert ihn nach **10 Sekunden**. In 5 von 12 Partien stirbt dabei nach 30 Sekunden der einzige Bulldozer des Gegners; vier davon sind nach 4 bis 6 Minuten verloren.
+- **Ursache:** `SuperweaponJudgementMoerser` ist mit dem Startpunkt sofort bereit, und die Skripte `GLA Moerser AI/Fire` haben keine Wartezeit.
+- **Vorschlag:** den ersten Schlag frühestens nach etwa 3 Minuten erlauben (Bedingung im Skript oder erste Aufladung). Auch ein Mensch kann ihn so spielen, das trifft also nicht nur den Computer. Nicht geändert, das entscheidet ihr.
+- **Nachmessen:** `Werkzeuge/ki-szene-apply.py` und `ki-auswertung.py`.
