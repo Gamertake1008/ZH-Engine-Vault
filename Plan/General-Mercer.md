@@ -332,6 +332,11 @@ Wunsch (2026-12-23): eine zweite Fabrik voller neuer Panzer, Platz für 12. Geb�
 - **Fallen:** `ParachuteDirectly = Yes` lenkt alle auf denselben Punkt, sie landen ineinander. Eine Sterbeanimation im Zustand RUBBLE wirkt schon im Fall, weil `PARACHUTING` ähnlich genug ist; darum das zweite Objekt. Beim Sterben ohne Schützen nimmt ein Effekt jetzt die Farbe des sterbenden Objekts (`FXList::doFXObj`).
 - **Über Wasser** (gemessen): Die Titans ertrinken wie die Fallschirmjäger des Originals, auch im flachen Uferwasser; die leere Kapsel sinkt auf den Grund und verschwindet, sie bleibt nicht in der Luft hängen.
 
+### Belastung und Gleichlauf (gemessen)
+- Karte Twilight Flame, sieben Mercer-Computer auf Schwer, 20 Spielminuten, zwei Zufallszahlen: kein Absturz, 9.000 bis 10.000 Verluste je Partie.
+- **Jede Partie zweimal gespielt: alle rund 60.000 Ereignisse gleich** (Schüsse, Schaden, Verluste, Geld). Beides auf demselben Rechner und ohne Bild.
+- **Offen:** derselbe Vergleich mit Bild gegen ohne Bild und zwischen zwei Rechnern. `ki-szene-apply.py` stürzt mit Bild gleich beim Start ab, auch mit der normalen USA; der Testaufbau startet die Partie dafür zu früh.
+
 ### Bildrate mit vielen Einheiten (gemessen, offen)
 Haupt-PC, 1600x900, alle Einheiten stehend im Bild, `Werkzeuge/menge-szene-apply.py`. Leeres Gelände: 432 Bilder je Sekunde.
 
