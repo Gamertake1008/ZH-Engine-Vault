@@ -9,6 +9,7 @@ Umgebung: ZH_NETZTEST=host|join, ZH_NETZTEST_LOG=<datei>, ZH_NETZTEST_BILDER=<Lo
           ZH_NETZTEST_KLICK=1: nur die Online-Liste durchgehen, jede Partie anklicken und Beitreten druecken
           ZH_NETZTEST_RUECK=1: der Mitspieler verlaesst den Spielraum einmal und tritt ein zweites Mal bei
           ZH_NETZTEST_DOK=<Ordner\>: eigener Dokumente-Ordner (Karten, Einstellungen) fuer dieses Spiel
+          ZH_NETZTEST_VOELKER=<Seite>[,<Seite>...][;<Seite>:<E|N|H>,...]: Voelker der Menschen, nach dem Strichpunkt Computergegner (z. B. AmericaMercerGeneral;China:H)
           ZH_NETZTEST_ALT=1: Nachschicken fest nach 2 s wie frueher"""
 import os, sys
 R = sys.argv[1]; G = 'GeneralsMD/Code/GameEngine/Source/GameClient/'; M = G + 'GUI/GUICallbacks/Menus/'
@@ -93,6 +94,21 @@ patch(M + 'LanGameOptionsMenu.cpp', ('	//TheLAN->update(); // this is handled in
 				if (humans >= want) { _putenv("ZH_NETZTEST=gast"); TheWindowManager->winSendSystemMsg(parentLanGameOptions, GBM_SELECTED, (WindowMsgData)buttonBack, buttonBackID); }
 			}
 			else if (!TheLAN->AmIHost()) { if (g->getLocalSlotNum() >= 0 && !g->getSlot(g->getLocalSlotNum())->isAccepted()) TheLAN->RequestAccept(); }
+			else if (static Bool zhSides = FALSE; humans >= want && !zhSides && getenv("ZH_NETZTEST_VOELKER"))
+			{
+				zhSides = TRUE; char zhText[512]; strncpy(zhText, getenv("ZH_NETZTEST_VOELKER"), 511); zhText[511] = 0;
+				char *zhAI = strchr(zhText, ';'); if (zhAI) *zhAI++ = 0;
+				AsciiString zhName; Int zhSlot = 0;
+				for (char *t = strtok(zhText, ","); t; t = strtok(nullptr, ","), ++zhSlot) { zhName.format("Faction%s", t); g->getSlot(zhSlot)->setPlayerTemplate(ThePlayerTemplateStore->getTemplateNumByName(zhName)); }
+				zhSlot = 0;
+				for (char *t = zhAI ? strtok(zhAI, ",") : nullptr; t; t = strtok(nullptr, ","))
+				{
+					while (zhSlot < MAX_SLOTS && g->getSlot(zhSlot)->isHuman()) ++zhSlot; if (zhSlot >= MAX_SLOTS) break;
+					char *d = strchr(t, ':'); const char zhLevel = d ? d[1] : 'H'; if (d) *d = 0; zhName.format("Faction%s", t);
+					LANGameSlot c; c.setState(zhLevel == 'E' ? SLOT_EASY_AI : zhLevel == 'N' ? SLOT_MED_AI : SLOT_BRUTAL_AI); c.setPlayerTemplate(ThePlayerTemplateStore->getTemplateNumByName(zhName)); g->setSlot(zhSlot++, c);
+				}
+				g->resetAccepted(); TheLAN->RequestGameOptions(GenerateGameOptionsString(), TRUE); zhNext = timeGetTime() + 3000;
+			}
 			else if (humans >= want && ready == humans) { zhStarted = TRUE; StartPressed(); }
 		}
 	}
@@ -166,3 +182,13 @@ void GameClient::update()
 patch('Core/GameEngine/Source/GameNetwork/Connection.cpp', ('	time_t retryTime = m_retryTime;\n', '	static const bool zhOld = getenv("ZH_NETZTEST_ALT") != nullptr;\n	if (zhOld) return MaxRetryTime;\n	time_t retryTime = m_retryTime;\n'))
 patch('GeneralsMD/Code/GameEngine/Source/Common/GlobalData.cpp', ('	m_userDataDir = BuildUserDataPathFromRegistry();\n', '	m_userDataDir = getenv("ZH_NETZTEST_DOK") ? AsciiString(getenv("ZH_NETZTEST_DOK")) : BuildUserDataPathFromRegistry();\n'))
 patch('Core/GameEngine/Source/GameNetwork/LANAPI.cpp', ('	m_localIP = localIP;\n', '	if (const char *zh = getenv("ZH_NETZTEST_IP")) localIP = ResolveIP(zh);\n	m_localIP = localIP;\n'))
+# ZH_NETZTEST_NACH=<datei>: die Aufnahme (Replay) ohne Bild abspielen und dieselben Pruefsummen schreiben wie die Spieler (danach vergleichen).
+# Achtung: "Cannot open replay" (z. B. andere Spieldaten) endet ohne Fehlermeldung, dann fehlt die Datei.
+patch('GeneralsMD/Code/GameEngine/Source/GameLogic/System/GameLogic.cpp', ('		m_frame++;\n		m_hasUpdated = TRUE;\n', '''		m_frame++;
+		m_hasUpdated = TRUE;
+		if (const char *zhNach = getenv("ZH_NETZTEST_NACH"))
+		{
+			static FILE *zhF = fopen(zhNach, "w");
+			if (zhF && m_frame % 300 == 0 && !isInShellGame()) { fprintf(zhF, "Bild %u CRC %08X\\n", m_frame, getCRC(CRC_RECALC)); fflush(zhF); }
+		}
+'''))
