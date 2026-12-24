@@ -124,11 +124,11 @@ static void geUpdate()
 	static std::vector<const ThingTemplate *> schuetze; static std::vector<ObjectID> sid, zid; static std::vector<Real> schaden[4]; static std::vector<Coord2D> ort;
 	if (b == R)
 	{
-		for (Int i = 1; i < NE; ++i) if (strcmp(ein[i], "Naniten") && strcmp(ein[i], "Transporter") && strcmp(ein[i], "Traeger")) schuetze.push_back(tt(ein[i])); schuetze.push_back(tt("RailgunTurm")); schuetze.push_back(tt("PhalanxTurm"));
+		for (Int i = 1; i < NE; ++i) if (strcmp(ein[i], "Naniten") && strcmp(ein[i], "Transporter") && strcmp(ein[i], "Traeger")) schuetze.push_back(tt(ein[i])); schuetze.push_back(tt("PhalanxTurm")); schuetze.push_back(tt("RailgunTurm"));
 		Region3D k; TheTerrainLogic->getExtent(&k); Real h;
 		for (Real y = 250; y < k.hi.y - 250; y += 160) for (Real x = 250; x < k.hi.x - 400; x += 420)
 		{
-			Bool gut = TRUE; const Real z0 = TheTerrainLogic->getGroundHeight(x, y); for (Real d = -20; d <= 170; d += 10) if (TheTerrainLogic->isUnderwater(x + d, y, &h) || TheTerrainLogic->isCliffCell(x + d, y) || fabsf(TheTerrainLogic->getGroundHeight(x + d, y) - z0) > 6) gut = FALSE;
+			Bool gut = TRUE; const Real z0 = TheTerrainLogic->getGroundHeight(x, y); for (Real d = -20; d <= 170; d += 10) for (Int q = -1; q <= 1; ++q) { PathfindCell *zelle = TheAI->pathfinder()->getCell(LAYER_GROUND, REAL_TO_INT_FLOOR((x + d) / PATHFIND_CELL_SIZE_F), REAL_TO_INT_FLOOR(y / PATHFIND_CELL_SIZE_F) + q); if (!zelle || zelle->getType() != PathfindCell::CELL_CLEAR) gut = FALSE; } /* freie Sicht */ for (Real d = -20; d <= 170; d += 10) if (TheTerrainLogic->isUnderwater(x + d, y, &h) || TheTerrainLogic->isCliffCell(x + d, y) || fabsf(TheTerrainLogic->getGroundHeight(x + d, y) - z0) > 6) gut = FALSE;
 			if (sqrtf((x - m.x) * (x - m.x) + (y - m.y) * (y - m.y)) < 900) gut = FALSE; if (gut) { Coord2D c; c.x = x; c.y = y; ort.push_back(c); }
 		}
 		fprintf(f, "%u %d Schuetzen, %d Stellen auf %.0f x %.0f\n", b, (Int)schuetze.size(), (Int)ort.size(), k.hi.x, k.hi.y); if (ort.size() < schuetze.size()) { fprintf(f, "zu wenige Stellen\n"); fertig = TRUE; TheGameEngine->setQuitting(TRUE); return; }

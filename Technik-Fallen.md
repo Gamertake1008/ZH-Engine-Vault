@@ -163,7 +163,8 @@ Gelesen im Code von `dx11` `39d7c3abe` und in `INIZH.big`, gemessen auf dem zwei
   `NameKeyGenerator`. Ein neuer Name verschiebt alle späteren, und die Computergegner entscheiden dann anders (gemessen 2026-12-22 in
   `messung1`: Ein Gegner kaufte die Blendgranaten nicht, seine Ranger hatten eine Waffe weniger). **Für Namen aus dem Code gelöst**
   (`3e11864f7`): Solange ein `OwnNameKeys`-Objekt lebt, zählen neue Namen in einem eigenen Bereich ab `1<<22`. Neue Module in
-  `ModuleFactory::init` in diesen Block eintragen. Für Namen aus den **Daten** gilt die Falle weiter.
+  `ModuleFactory::init` in diesen Block **und in die Namensliste darunter** eintragen (vergessen bei zwei China-Modulen in Build 78,
+  `messung1` wich ab Bild 24.000 ab, behoben `0fc1f4c0b`). Für Namen aus den **Daten** gilt die Falle weiter.
   Mit denselben Daten bleibt alles gleich (zwei Läufe, 10/10). Folge: Jede Datenänderung mit neuen Namen
   braucht eine neue Referenz und dieselbe `JudgementDaten.big` bei allen; „Logik gleich“ nur mit der exe allein (ohne neue Daten) melden.
 - **Spielstand aus einem Mehrspieler-Replay lässt sich nicht laden (2026-12-17):** Gespeichert wird, beim Laden stürzt

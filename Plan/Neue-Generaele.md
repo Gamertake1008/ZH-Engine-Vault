@@ -10,7 +10,8 @@ Zusätzliche Generäle, kein vorhandener wird ersetzt. Grundregeln festgelegt mi
 - Bagua-Spiegel als Wappen für Donner, Drachenwappen beim Infanterie-General.
 - Auswahl im echten Menü geprüft (2026-12-24): beide Generäle wählbar, Start mit dem Schrottbaron auf der mitgelieferten Karte klappt.
 - **Verteilt 2026-12-24 als Build 78 (stable) und 79 (test):** Version `0.1.39-6c698b503`, Ordner `D:\ZH-Messung\release-neu-6c698b503`, 26 .big (zwölf bisherige, sieben China, sieben neue Generäle). Ab diesem Release sind alle 26 Pflicht. `dx11` und die Online-Lobby aus Build 77 (`haupt/relay`) sind enthalten.
-- **Mercer ist in diesem Release nicht wählbar:** Seine Modelle fehlen im Paket. `OHNE_MODELLE` in `judgement_big.py` nimmt ihm das Startgebäude, damit fehlt er in jeder Auswahl und beim Zufall. Sobald die Modelle da sind, den Eintrag entfernen.
+- **Fehler in Build 78/79, behoben auf `haupt/mercer` `0fc1f4c0b`, bitte ins nächste Release übernehmen:** `BarrageCannonUpdate` und `StrikePathUpdate` (seit `7e1eddbe9`) fehlten im Block mit `OwnNameKeys` in `ModuleFactory::init`. Ihr Name entstand erst mitten in der Partie, teils beim Zeichnen, also auf jedem PC zu einer anderen Zeit. Online kann das zu einem Mismatch führen (nicht nachgestellt). Gemessen: `messung1` wich ab Bild 24.000 ab, mit der Reparatur 10 von 10. **Neue Module immer in diesen Block und in die Namensliste darunter eintragen** ([[Technik-Fallen]]), Prüf-Replays vor jedem Release.
+- **Mercer ist in diesem Release nicht wählbar** (`OHNE_MODELLE` in `judgement_big.py`). Auf `haupt/mercer` ist Build 78 eingearbeitet und er ist wieder wählbar; `MercerZH.big` muss dann mit ins Paket.
 - Offen: Nachschub sammeln und Bauen durch Bauarbeiter, Speichern/Laden, Netzwerkspiel, Töne im Spiel, Anzeige des Schrottlagers, Stimmen, Forschungsbaum, Computergegner, der große Drache ragt aus der Flugplatzhalle.
 
 ### Karte „Sandbox Generaele“

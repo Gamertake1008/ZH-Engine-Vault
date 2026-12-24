@@ -2,7 +2,10 @@
 Ein fehlendes Modell meldet das Spiel nicht, die Einheit ist dann einfach unsichtbar (so geschehen beim Cyborg mit Fahne).
   py modelle-da.py <Ordner mit unseren .big> <Spielordner> [Anfang der Objektnamen]
 """
-import glob, re, struct, sys
+import glob, os, re, struct, sys
+# Verdichtete Modelle auspacken: w3dpack.py aus dem Engine-Ordner (Umgebungsvariable ZH_ENGINE, sonst ZH-Mercer)
+sys.path.insert(0, os.path.join(os.environ.get('ZH_ENGINE', os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../ZH-Mercer')), 'scripts/models'))
+from w3dpack import unpack
 
 def big(p):
     with open(p, 'rb') as f:
@@ -19,7 +22,8 @@ for p in sorted(glob.glob(spiel + '/**/*.big', recursive=True), key=lambda p: (-
 namen = {n.split('\\')[-1] for n in alles}
 def lies(n):
     p, a, l = alles[n]
-    with open(p, 'rb') as f: f.seek(a); return f.read(l)
+    with open(p, 'rb') as f: f.seek(a); b = f.read(l)
+    return unpack(b) if b[:4] == b'JGW1' else b
 fehlt, modelle, zahl = set(), set(), 0
 for n in alles:
     if not n.endswith('.ini') or not n.startswith('data\\ini\\object'): continue

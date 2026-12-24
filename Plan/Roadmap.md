@@ -206,7 +206,7 @@ Die Engine ist von 2003: fast alles läuft auf einem Kern, gezeichnet wird Stüc
   - [x] Erste CPU-Schritte (Kollege, alle verteilt, **nicht in `dx11`**): Gelände-Normalen nicht bei jedem Scrollen (Build 52/53, CPU-Zeichnen 4,29 → 2,43 ms), Staub-Umbau und Partikel-Update auf mehreren Kernen `-particleThreads` (Build 56/57, schlimmste Stelle 73 → 62 ms), weiche Partikel bündeln (Build 58/59, Zeichenaufrufe 6.493 → 3.111).
   - [ ] 1. Partikel auf der Grafikkarte (Compute-Shader in DX11): Bewegung und Zeichnen der Partikel dort, damit auch zehntausende fast nichts kosten. Hängt mit dem Funken-Punkt und dem Partikel-Limit in Etappe 3b zusammen.
   - [ ] 2. Instanzen für Modelle: gleiche Einheiten, Bäume und Gebäudeteile in einem Rutsch zeichnen (für Punkt-Partikel schon gemacht, 6g7).
-  - [ ] 3. Animationen (Skinning) auf der Grafikkarte.
+  - [x] 3. Animationen (Skinning) auf der Grafikkarte: fertig auf `haupt/mercer` `44058a912`, **nicht in `dx11`** (Zahlen in [[Plan/General-Mercer]]).
   - [ ] 4. Verdecktes und Fernes weglassen (Verdeckungsprüfung, weniger Detail in der Ferne).
   - [ ] 5. Schatten von Unbewegtem zwischenspeichern statt jedes Bild neu.
 - Großer Gewinn, aber heikel wegen der Logik (Determinismus):

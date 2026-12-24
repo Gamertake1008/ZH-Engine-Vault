@@ -337,24 +337,27 @@ Wunsch (2026-12-23): eine zweite Fabrik voller neuer Panzer, Platz für 12. Geb�
 - **Jede Partie zweimal gespielt: alle rund 60.000 Ereignisse gleich** (Schüsse, Schaden, Verluste, Geld). Beides auf demselben Rechner und ohne Bild.
 - **Offen:** derselbe Vergleich mit Bild gegen ohne Bild und zwischen zwei Rechnern. `ki-szene-apply.py` stürzt mit Bild gleich beim Start ab, auch mit der normalen USA; vermutlich startet der Testaufbau die Partie dafür zu früh (nicht untersucht).
 
-### Bildrate mit vielen Einheiten (gemessen, offen)
+### Bildrate mit vielen Einheiten (behoben, `44058a912`)
 Haupt-PC, 1600x900, alle Einheiten stehend im Bild, `Werkzeuge/menge-szene-apply.py`. Leeres Gelände: 432 Bilder je Sekunde.
 
-| Im Bild | Bilder je Sekunde |
-|---|---|
-| 200 Ranger (Original) | 412 |
-| 200 MG-Schützen der neuen GLA | 180 |
-| 25 / 50 / 100 / 200 Cyborgs | 275 / 196 / 121 / 68 |
-| 200 Titans | 49 |
-| 60 Crusader (Original) | 340 |
-| 20 / 60 Vanguard | 266 / 179 |
-| 60 Goliath | 143 |
+| Im Bild | alter Weg (`-noGpuSkins`) | jetzt |
+|---|---|---|
+| 100 Cyborgs | 71 | 187 |
+| 200 Cyborgs | 33 | 116 |
+| 200 Titans | 27 | 119 |
+| 200 Ranger (Original) | 218 | 369 |
 
-- **Folge:** Übliche Gruppen sind unproblematisch. Bei Massen (mehrere Mercer-Spieler, 100 und mehr Soldaten im Bild) bremst es, auf schwächeren Rechnern deutlich früher. Kämpfe mit Effekten sind nicht gemessen.
-- **Vermutete Ursache, nicht einzeln gemessen:** Figuren verbiegt der Prozessor Punkt für Punkt (`Write_Deformed_Skin`, `meshrenderer.cpp`, vom Kollegen schon mit SSE beschleunigt) und schickt sie jedes Bild neu zur Grafikkarte. Ein Cyborg hat 12.900 Punkte, ein Titan 17.100, eine neue GLA-Figur etwa 2.500. Fast die Hälfte der Punkte entsteht nur durch die Nähte der Bemalung.
-- **Weg A (behebt es für alle Fraktionen):** Skinning auf der Grafikkarte, steht als Punkt 3 der Grafik-Liste in [[Roadmap]].
-- **Weg B:** einfachere Figur für die Entfernung. `HLodClass` kennt mehrere Stufen, die automatische Auswahl (`PredictiveLODOptimizerClass::Optimize_LODs`) ist in `W3DDisplay.cpp` aber auskommentiert.
-- Details wegnehmen ist kein Weg, die sind ausdrücklich gewollt.
+- Die unteren drei Zeilen sind gemessen, während Roblox nebenher lief: nur alt gegen neu vergleichen. Ohne Nebenlast hatten 200 Cyborgs 173 (alter Weg in der Nacht davor 68).
+- **Ursache (gemessen):** nicht das Verbiegen der Figuren, das war nur etwa ein Fünftel. Teuer war, dass alle Punkte jedes Bild neu zur Grafikkarte gingen: 57 MB je Bild bei 100 Cyborgs.
+- **Lösung:** Die Punkte liegen fest auf der Grafikkarte, je Figur gehen nur noch ihre Knochen hin (`meshrenderer.cpp` `Render_GPU`, `W3DVertex.hlsli` `skinVertex`, höchstens 256 Knochen). Durchsichtige, sortierte Figuren nehmen weiter den alten Weg. Gilt für alle Fraktionen. Abschalten zum Vergleichen: `-noGpuSkins`.
+- **Geprüft:** mit und ohne pixelgleich in 30 Bildern (Gefecht bei Tag und Nacht, Treffer, Tod, getarnter Ghost, drei Replays); WorldBuilder baut. Kämpfe mit vielen Effekten sind nicht gemessen.
+
+### Verdichtete Modelle (fertig, `w3dpack.py`)
+- `MercerZH.big` hat 587 statt 1.356 MB, die Modelle allein ein Achtel. Kein Dreieck fällt weg: Orte, Normalen und Bildkoordinaten haben 16 Bit (Abweichung bis 0,001 Welteinheiten), darüber zlib. Aufbau der Datei: Kopf von `packedw3d.h`.
+- Das Spiel macht beim Laden im Speicher wieder eine gewöhnliche W3D-Datei daraus. Ladezeit gleich; im Bild weichen rund 50 von 1,4 Millionen Bildpunkten um mehr als 8 von 255 ab.
+- `paket.py` verdichtet von selbst. **Eine ältere exe kann das Paket nicht laden:** exe und Paket immer zusammen verteilen.
+- Geht auch für die anderen eigenen Pakete: `py w3dpack.py <alt.big> <neu.big>`.
+- Der Rest des Pakets sind Texturen (435 MB) und Stimmen (49 MB). Kleinere Texturen wären sichtbar, deshalb nicht angefasst.
 
 ### Stimmen (fertig, vom Nutzer noch nicht gehört)
 - `scripts/models/mercer/stimmen.py` rechnet 397 Originalaufnahmen um: tiefer, Vocoder mit gestufter Maschinenmelodie, metallischer Nachhall; das Original bleibt beigemischt. Sechs Arten: Cyborg, Titan, Ghost, Fahrzeuge, Goliath und Super-Mech, Flieger. Zuordnung in `mercer_general.py` (`STIMMEN`). Zecke, Fressdrohne, Gebäude und der Pilot am Schleudersitz behalten ihre Töne.
@@ -463,7 +466,6 @@ Alle Werte sind Papierwerte (`Werkzeuge/fairness.py`, Kampfwert je Dollar, Battl
 - Aegis-Kuppel: Radius 150 und Abstand 100 zur gegnerischen Zentrale bleiben vorerst.
 - Rang 3 bekommt eine zweite Fähigkeit (Nutzer: „machen wir danach“).
 - Name des Super-Mechs.
-- Engine-Zweig: `haupt/mercer` baut auf Build 72/73 (`kollege/gla-bauten` bae4c0287) auf; muss nach dessen Merge in `dx11` nachgezogen werden.
-- Bildrate bei 100 und mehr Soldaten im Bild, siehe „Bildrate mit vielen Einheiten“.
-- `MercerZH.big` ist 1,36 GB groß. Vor dem Verteilen klären, ob kleinere Texturen oder zusammengelegte Zustände reichen.
+- Engine-Zweig: `haupt/mercer` enthält seit 2026-12-24 Build 78 (`kollege/neue-generaele` 6c698b503). Mercer ist dort wieder wählbar (`OHNE_MODELLE` leer): **nur zusammen mit `MercerZH.big` verteilen**. Geprüft: 183 Knöpfe, Tasten, 10 von 10 Replays, Computerpartien gegen China, GLA, USA und Donner ohne Absturz.
+- Testversion `Desktop/MercerProbe` (2026-12-24): neue exe und kleines Paket, aber noch die Spieldaten von vor Build 78. Die Modelle der neuen China- und GLA-Generäle liegen auf dem Haupt-PC erst, wenn der Launcher auf Build 79 aktualisiert hat.
 - Computergegner: gegen die neue GLA zu schwach (wie die normale USA auch).
