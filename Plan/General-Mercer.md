@@ -33,10 +33,10 @@ Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird erse
 | **Super-Mech** (Name offen) | 7500 $ | Nur einer zugleich, ab Rang 5, **kostet Generalspunkte**, braucht das Strategiezentrum. Plasma gegen Panzer, Raketen gegen Flugzeuge, zertritt Fahrzeuge |
 | Naniten-Reparaturdrohne | offen | Repariert Fahrzeuge, lädt Schilde, auch bei Verbündeten |
 | EMP-Zecke | 400 $ | Getarnt; klammert sich an ein Fahrzeug, lähmt es 8 s und **explodiert danach** mit etwas Schaden |
-| Ionen-Raptor | offen | **Nur gegen Bodenziele**; hindert Artillerie einige Sekunden am Schießen |
-| Abfangjäger | offen | Nur gegen Flugzeuge |
-| Plasma-Bomber | offen | Gegen Gebäude |
-| Schwebender Transporter | offen | Sammelt Nachschub wie der Chinook |
+| Ionen-Raptor | 1400 $ | **Nur gegen Bodenziele**; hindert Artillerie einige Sekunden am Schießen |
+| Abfangjäger | 1200 $ | Nur gegen Flugzeuge |
+| Plasma-Bomber | 2500 $ | Gegen Gebäude |
+| Schwebender Transporter | 1200 $ | Sammelt Nachschub wie der Chinook |
 | Cyber-Hubschrauber „Hornisse“ | 1700 $ | Kampfhubschrauber gegen Panzer, der Gegner braucht Flugabwehr (Nutzer 2026-12-23) |
 | Goliath | 3500 $ | Schwerer Panzer aus der Titanwerft, unbegrenzt; Ausgleich ist der sehr langsame Turm (Nutzer 2026-12-23) |
 | Sonne | 3500 $ | Schwere Artillerie aus der Titanwerft, Rang 3 für 1 Generalspunkt; Strahl vom Himmel mit Vorwarnung |
@@ -157,7 +157,7 @@ Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird erse
 - **Geprüft** mit `kuppel-szene-apply.py` und `ZH_KUPPEL_OFFEN=1` (Art `offen`, `waffen`, Atomrakete, SCUD-Sturm, Partikelstrahl, Bombenteppich).
 - **Fremder Fehler, offen:** Panzer, die beim Speichern kämpfen, fahren nach dem Laden etwas anders weiter, auch ganz ohne Kuppel.
 
-### Eigene Modelle (alle 13 Gebäude, 9 Fahrzeuge, 1 Hubschrauber und 3 Soldaten fertig; 5 Einheiten offen)
+### Eigene Modelle (alle Gebäude und Einheiten fertig)
 ![[Mercer-Schildkuppel.png]]
 ![[Mercer-Zentrale-Kraftwerk.jpg]]
 ![[Mercer-Kaserne-Fabrik.jpg]]
@@ -229,16 +229,23 @@ Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird erse
 - **Falle:** `HideSubObject` nennt einzelne Netze; am Rotorknochen hängen vier, alle müssen genannt sein.
 - **Geprüft im Spiel:** drei Zustände, Bau am Flugplatz, Schild, Farben, Nacht, Absturz und Wrack; 153 Knöpfe ohne Fehler, 10 Prüf-Replays unverändert.
 
+### Flugzeuge (Raptor, Abfangjäger, Bomber, Transporter; fertig, Werte noch unbalanciert)
+![[Mercer-Flugzeuge.jpg]]
+- **Modelle:** `jets.py` enthält alle drei Jets samt gemeinsamem Werkzeug (Tragflächen, Düsen, Einläufe, Kanzel, Fahrwerk); `raptor.py`, `abfangjaeger.py`, `bomber.py` rufen es nur auf. Raptor JGMRAP 110.000, Abfangjäger JGMJAE 113.000 (Flügel nach vorn gepfeilt), Bomber JGMBOM 106.000 (Plasmakern auf dem Rücken), Transporter `transporter.py` JGMTPT 202.000 Dreiecke (vier Schubgebläse).
+- **Fahrwerk:** eigenes Netz am Knochen `FAHRWERK`, am Boden sichtbar, in der Luft ausgeblendet. Der Netzname steht in `FAHRWERK_NETZE` und ändert sich, wenn am Modell Knochen dazukommen.
+- **Waffen:** Raptor 4 Ionenraketen (je 35 Schaden, stören Artillerie 8 s, nur Boden), Abfangjäger 4 Luftraketen (je 110, nur Flugzeuge), Bomber eine Plasmabombe (500 im Radius 25).
+- **Engine-Fehler behoben:** Lichter an bewegten Knochen (`ParticlesAttachedToAnimatedBones`) blieben in der Luft stehen, sobald ihre Einheit aus dem Bild flog, weil die Knochen nur beim Zeichnen gerechnet werden. Das System merkt sich jetzt, wo die Einheit dabei stand, und zieht außerhalb des Bildes mit (`ParticleSystem::applyParentTransform`). Nur Anzeige, keine Spiellogik.
+- **Geprüft im Spiel:** Bau in allen Hangars, Rollen, Start mit Nachbrenner, Flug, Angriff auf Panzer und Flugzeuge, Abschuss und Wrack; Transporter sammelt und liefert ab (600 $ je Fuhre).
+
 ### Übrige Technik
 - **Prüfläufe:** Gleiche Läufe weichen ab, wenn das Spiel beim Start eine andere Detailstufe wählt (506 oder 607 Objekte). Erst den Startzustand vergleichen, dann den Rest.
 - **Schon in der Engine:** Lähmung (`EMPUpdate`, `SubdualDamageHelper`), Laser gegen Raketen (`PointDefenseLaserUpdate`), Tarnung, Grenze je Einheit (`MaxSimultaneousOfType`).
 - Neue exe und neue Daten, alte Replays passen danach nicht mehr.
 
-### Der General in den Daten (fertig, 5 Einheiten mit geliehenem Modell)
+### Der General in den Daten (fertig)
 - **`GameData/Judgement/mercer_general.py`** erzeugt beim Datenbau alles aus den Original-Daten der USA: `FactionAmericaMercerGeneral` (Seite `AmericaMercerGeneral`), 13 Gebäude, 18 Einheiten, Waffen, Rüstungen, Knöpfe, Rangfenster, Ansagen, Verstärkungsfeld. Preise, Leben, Bauzeiten und Voraussetzungen stehen oben in Tabellen. Texte: `Texte/MercerGeneral.txt`. Das Spiel übergeht fehlende Namen stumm, darum bricht der Datenbau bei einem unbekannten Namen oder fehlenden Text ab.
 - **Computergegner bekommen ihn nicht** (`ComputerCanPlay = No` im PlayerTemplate): fehlt in ihrer Liste, kommt nicht zufällig. Beim Bau des Computergegners die Zeile entfernen.
 - **Wappen** für Ladebildschirm und Auswahl: `scripts/models/mercer/wappen.py`, bis es ein Porträt gibt.
-- **Geliehene Modelle:** Raptor, Abfangjäger, Bomber, Transporter und die Zecke (kleine Wachdrohne). Der Exosuit-Abwurf kommt vorerst mit Fallschirmen.
 - **Laser-Fahrzeug:** Infanterie beschießt das Fahrzeug selbst, Flugzeuge der Aufbau. Ein Aufbau, der beides macht, traf am Boden nichts.
 - **Falle:** Das KI-Modul muss vor der Zeile `Locomotor` stehen, sonst bricht das Spiel beim Start ab.
 - **Geprüft** mit `Werkzeuge/general-szene-apply.py`: Start über das Menü, Ladebildschirm, Leisten, alles baubar, Schildkauf, alle Fähigkeiten, Schaden jeder Waffe gegen vier Zielarten; 10 Prüf-Replays unverändert.
@@ -323,14 +330,41 @@ Wunsch (2026-12-23): eine zweite Fabrik voller neuer Panzer, Platz für 12. Geb�
 **Weitere Ideen, noch nicht entschieden:** Bastion (Schildwand für Verbündete, 1800 $), Blackout (EMP, 1600 $), Schwarm (vier Kampfdrohnen, 2000 $), Viper (schneller Jagdpanzer, 1000 $), Tesla (Kettenblitz, 1400 $), Hagel (Raketensalve, 1700 $), Magnet (bremst Gegner, 1500 $), Nebel (tarnt Verbündete im Stand, 1800 $).
 
 **Vorschläge vom 2026-12-23, noch nicht entschieden** (zehn frühere, wie Spiegelkönig oder Puppenspieler, waren dem Nutzer „zu random“; neue Ideen müssen zu Cyborgs, Schienenkanonen, Schilden oder Hacken passen und eine Lücke füllen):
-- **Verbund:** verbindet die Schilde von bis zu sechs Fahrzeugen, Treffer verteilen sich.
-- **Hacker-Panzer:** übernimmt ein feindliches Fahrzeug für 15 s, muss dabei stillstehen.
-- **Konter:** speichert abgefangenen Schaden im Frontschild und schießt ihn gebündelt zurück.
-- **Brecher:** Schockwelle auf kurze Reichweite gegen besetzte Gebäude und Bunker.
+- **Mein Rat (2026-12-24):** Brecher zuerst, er füllt die einzige echte Lücke: Mercer hat nichts gegen besetzte Gebäude. USA, China und GLA haben dafür Blendgranaten, Flammen und Gift.
+
+Alle Werte sind Papierwerte (`Werkzeuge/fairness.py`, Kampfwert je Dollar, Battlemaster = 1,0), der Schild für 100 $ ist mitgerechnet.
+
+**Brecher**
+- 1100 $, 600 Leben, Schockwelle alle 2,5 s auf 60 Entfernung.
+- Wirft Soldaten aus Gebäuden und nimmt ihnen 40 % Leben, tötet sie also nicht wie der Flammenpanzer.
+- Kampfwert 0,8, schwach im offenen Feld. Konter: auf Abstand beschießen.
+- Fair: ja.
+
+**Konter**
+- 1800 $, 900 Leben, schwache Kanone. Fängt vorn 35 % des Schadens ab und schießt ihn bei 300 Punkten gebündelt zurück.
+- Gerechnet: Er schlägt zwei Battlemaster knapp, gegen drei (2400 $) verliert er. Ohne die Fähigkeit verliert er schon gegen zwei.
+- Konter: von der Seite oder von hinten angreifen, Fußvolk schicken.
+- Fair: ja, aber nur, wenn das Abfangen wirklich nur vorn gilt.
+
+**Verbund**
+- 1500 $, 480 Leben, keine Waffe. Verbindet die Schilde von bis zu sechs Fahrzeugen.
+- Gerechnet: Sechs Vanguard mit Verbund (9700 $) behalten gegen zwölf Battlemaster vier Panzer. Sieben Vanguard für fast dasselbe Geld behalten drei.
+- Konter: den Verbund zuerst abschießen, dann ist der Vorteil weg.
+- Fair: ja, lohnt sich erst ab etwa sechs Panzern.
+
+**Hacker-Panzer**
+- 2000 $, 350 Leben. Übernimmt ein Fahrzeug für 15 s, muss dabei stillstehen, danach 45 s Pause.
+- Nicht gegen Flugzeuge, Helden und Fahrzeuge, die nur einmal erlaubt sind. Treffer brechen die Übernahme ab.
+- Fair: nur mit diesen Grenzen. Mehrere auf einmal können einen Angriff völlig umdrehen, darum höchstens zwei zugleich.
+
+**Auffällig bei den fertigen Einheiten (nicht geändert, der Nutzer balanciert später):**
+- **Goliath** ist je Dollar zu stark (1,6): Vier Goliaths (14.400 $) schlagen auf Papier 18 Battlemaster und verlieren dabei nur einen. Der langsame Turm fehlt in der Rechnung, trotzdem wären etwa 2000 statt 2500 Leben ein guter Startpunkt.
+- **Raptor** ist je Dollar schwach: ein Drittel des Schadens vom Original-Raptor bei gleichem Preis. Dafür stört er Artillerie.
+- **Vanguard** (1,2) und **Atlas** (1,2) liegen etwas über dem Durchschnitt, das passt zum schwachen Anfang.
 
 ## Reihenfolge
 1. **Technik** (siehe oben): alles Festgelegte ist gebaut, außer der Landekapsel des Abwurfs.
-2. Eigene Modelle und Knopfbilder (13 Gebäude, 13 Fahrzeuge, die Hornisse, 3 Soldaten fertig; offen: Zecke, Raptor, Abfangjäger, Bomber, Transporter), dann Stimmen.
+2. Eigene Modelle und Knopfbilder (13 Gebäude, 13 Fahrzeuge, die Hornisse, 3 Soldaten fertig; dazu Zecke, drei Jets und Transporter fertig), dann Stimmen.
 3. Zuletzt der Computergegner.
 4. Verteilt wird **erst, wenn alles komplett ist**.
 
