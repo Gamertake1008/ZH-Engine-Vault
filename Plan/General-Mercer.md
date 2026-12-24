@@ -335,7 +335,7 @@ Wunsch (2026-12-23): eine zweite Fabrik voller neuer Panzer, Platz f체r 12. Geb�
 ### Belastung und Gleichlauf (gemessen)
 - Karte Twilight Flame, sieben Mercer-Computer auf Schwer, 20 Spielminuten, zwei Zufallszahlen: kein Absturz, 9.000 bis 10.000 Verluste je Partie.
 - **Jede Partie zweimal gespielt: alle rund 60.000 Ereignisse gleich** (Sch체sse, Schaden, Verluste, Geld). Beides auf demselben Rechner und ohne Bild.
-- **Offen:** derselbe Vergleich mit Bild gegen ohne Bild und zwischen zwei Rechnern. `ki-szene-apply.py` st체rzt mit Bild gleich beim Start ab, auch mit der normalen USA; der Testaufbau startet die Partie daf체r zu fr체h.
+- **Offen:** derselbe Vergleich mit Bild gegen ohne Bild und zwischen zwei Rechnern. `ki-szene-apply.py` st체rzt mit Bild gleich beim Start ab, auch mit der normalen USA; vermutlich startet der Testaufbau die Partie daf체r zu fr체h (nicht untersucht).
 
 ### Bildrate mit vielen Einheiten (gemessen, offen)
 Haupt-PC, 1600x900, alle Einheiten stehend im Bild, `Werkzeuge/menge-szene-apply.py`. Leeres Gel채nde: 432 Bilder je Sekunde.
