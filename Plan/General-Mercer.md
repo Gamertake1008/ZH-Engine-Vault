@@ -1,6 +1,6 @@
 # General „Cortex“ Mercer (USA, Cybernetik)
 
-Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird ersetzt. Festgelegt mit dem Nutzer am 2026-12-22 (Fragerunde). **Stand: Technik gebaut** (Schild, Railgun-Durchschlag, Geld aus Strom, Aegis-Kuppel, Overlord-Virus, Turm-Übernahme des Ghost, System-Scan, Schild-Fähigkeiten; Engine-Zweig `haupt/mercer`, nicht verteilt) und **Mercer als eigener General in der Auswahl** mit allen Einheiten, Gebäuden und Knöpfen und **durchgehend eigenen Modellen und Bildern**. Es fehlt der Computergegner; die Stimmen hat der Nutzer noch nicht gehört. Baut: **Haupt-PC allein**. Contra ist nur Vorbild, keine Dateien daraus ([[Entscheidungen]]).
+Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird ersetzt. Festgelegt mit dem Nutzer am 2026-12-22 (Fragerunde). **Stand: Technik gebaut** (Schild, Railgun-Durchschlag, Geld aus Strom, Aegis-Kuppel, Overlord-Virus, Turm-Übernahme des Ghost, System-Scan, Schild-Fähigkeiten; Engine-Zweig `haupt/mercer`, nicht verteilt) und **Mercer als eigener General in der Auswahl** mit allen Einheiten, Gebäuden und Knöpfen und **durchgehend eigenen Modellen und Bildern**. Der **Computergegner** spielt ihn auf allen Stufen. Es fehlen die Balance durch den Nutzer und die zweite Fähigkeit für Rang 3. Die Stimmen hat der Nutzer noch nicht gehört. Baut: **Haupt-PC allein**. Contra ist nur Vorbild, keine Dateien daraus ([[Entscheidungen]]).
 
 ## Grundregeln
 - **Nur eigene Einheiten**, nichts aus dem normalen USA-Programm. Wenige, teure, bemannte Einheiten.
@@ -244,7 +244,6 @@ Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird erse
 
 ### Der General in den Daten (fertig)
 - **`GameData/Judgement/mercer_general.py`** erzeugt beim Datenbau alles aus den Original-Daten der USA: `FactionAmericaMercerGeneral` (Seite `AmericaMercerGeneral`), 13 Gebäude, 18 Einheiten, Waffen, Rüstungen, Knöpfe, Rangfenster, Ansagen, Verstärkungsfeld. Preise, Leben, Bauzeiten und Voraussetzungen stehen oben in Tabellen. Texte: `Texte/MercerGeneral.txt`. Das Spiel übergeht fehlende Namen stumm, darum bricht der Datenbau bei einem unbekannten Namen oder fehlenden Text ab.
-- **Computergegner bekommen ihn nicht** (`ComputerCanPlay = No` im PlayerTemplate): fehlt in ihrer Liste, kommt nicht zufällig. Beim Bau des Computergegners die Zeile entfernen.
 - **Wappen** für Ladebildschirm und Auswahl: `scripts/models/mercer/wappen.py`, bis es ein Porträt gibt.
 - **Laser-Fahrzeug:** Infanterie beschießt das Fahrzeug selbst, Flugzeuge der Aufbau. Ein Aufbau, der beides macht, traf am Boden nichts.
 - **Falle:** Das KI-Modul muss vor der Zeile `Locomotor` stehen, sonst bricht das Spiel beim Start ab.
@@ -341,6 +340,48 @@ Wunsch (2026-12-23): eine zweite Fabrik voller neuer Panzer, Platz für 12. Geb�
 - **Rote Sperrkreise:** Beim Zielen der Aegis-Kuppel liegt um jede gegnerische Zentrale, die man schon gesehen hat, ein roter Kreis; die Hülle darf ihn nicht berühren (`getForbiddenZones` in `SpecialPowerModule`).
 - **Schildkauf** meldet sich höchstens alle 20 s statt bei jeder Einheit (`AnnounceInterval` im Upgrade).
 
+- **Übrige Schüsse:** Schienenkanonen (Titan, Turm, Artillerie: `schienen_partikel`, Größe je Waffe), Laser mit weißem Kern (`laser_partikel`), Ghost wie Cyborg, eigener Knall der EMP-Zecke (ersetzt den Effekt im `SlowDeath`, sonst deckt die TNT-Explosion ihn zu).
+
+### Computergegner (fertig)
+- **`GameData/Judgement/mercer_ki.py`** leitet alles aus dem USA-Computer ab: Bauliste und Generalspunkte in `AIData.ini`, Skripte und Trupps in `JudgementSkirmishScripts.scb`. Zweite Waffenfabrik = Titanwerft, vierter Abwurfplatz = Schildkuppel. Der Datenbau bricht ab, wenn ein Name aus dem Original übrig bleibt.
+- **Schild:** Jeder fertige Trupp kauft zuerst seine Schilde. Gemessen haben 50 bis 65 % aller Einheiten einen (Bulldozer und Transporter nie). **Falle beim Messen:** `affectedByUpgrade` ist nach dem Kauf falsch, also auch `hasUpgrade` fragen.
+- **Aegis-Kuppel:** zündet über dem eigenen wertvollsten Gebiet (`doSkirmishFireSpecialPowerAtMostCost`), sobald Gegner im Wert von 1600 $ am äußeren Ring stehen. Der Alarm `_INVASION_ALERT` taugt nicht als Auslöser, den gibt es auf Leicht nicht.
+- **Karten kennen nur die alten Generäle:** `SidesList::addMissingSkirmishSides` ergänzt jede spielbare Seite, für die es Skripte gibt. Die Grenze war 16 Seiten samt Zivilisten; auf Karten mit zwei Zivilisten-Seiten (Eastern Everglades, Rocky Rampage, Mountain Guns) stand Mercer tot da. Jetzt `MAX_SKIRMISH_SIDES` = 32, das reicht auch für weitere neue Generäle.
+- **Trupps nach Messung:** Die erste Fassung gab viel für Titans und Phantoms aus und gewann 1 von 24 Partien. Mit dem Vanguard als Rückgrat sind es 6 von 24, gleich viele wie bei der normalen USA (Laser-General rund 10).
+
+| Schwer, je 6 Partien | Siege | Niederlagen |
+|---|---|---|
+| gegen China | 4 | 0 |
+| gegen Panzer-General | 1 | 2 |
+| gegen Luftwaffe | 1 | 4 |
+| gegen GLA | 0 | 6 |
+
+- **GLA schlägt auch die normale USA** (1 Sieg, 3 Niederlagen), zum Teil schon nach 5 Minuten. Das liegt an der neuen GLA des Kollegen, nicht an Mercer.
+- **Geprüft:** alle Gefechtskarten (62 laufen, `hovercraft` hängt auch ohne Mercer, `_art review new units` ist keine Spielkarte), Leicht, Mittel, Schwer, zwei gegen zwei, Auswahl im Menü, Speichern und Laden mit Weiterspielen, Knöpfe, 10 Prüf-Replays.
+- **Nebenfund, behoben:** Beim Laden eines Spielstands bekam jeder Avenger, Overlord und Helix mit festem Aufsatz einen zweiten, herrenlosen Aufsatz auf die Karte (`OverlordContain`, `HelixContain`). Nach zwei Mal Laden sind es jetzt weiterhin gleich viele Objekte.
+- **Werkzeuge:** `ki-szene-apply.py` (Computer gegen Computer ohne Bild, 30 Spielminuten in rund 1 Minute), `ki-auswertung.py` (was gebaut, verloren, wie viel Schaden), `arena.py` (Kampfarena).
+
+### Kampfarena: sind die Einheiten fair?
+Gleich teure Gruppen (14.000 $, Schild mitgerechnet) auf freiem Feld im echten Spiel, sechs Kämpfe je Paar. +100 = gewinnt ohne Verlust, −100 = umgekehrt. Bis etwa ±15 ist Zufall.
+
+| | Battlemaster | Overlord | Crusader | Marauder | Quad | Panzerjäger | Rotgardist | Mittel |
+|---|---|---|---|---|---|---|---|---|
+| Super-Mech | 72 | 41 | 78 | 84 | 36 | −70 | 9 | **36** |
+| Atlas | 20 | 73 | 36 | 61 | 53 | −89 | 1 | **22** |
+| Titan | 75 | 37 | 16 | 45 | −23 | −6 | −27 | **17** |
+| Goliath | 56 | −39 | 18 | 21 | 42 | −89 | 10 | **3** |
+| Vanguard | −9 | 15 | 4 | −1 | 28 | −94 | 6 | **−7** |
+| Phantom | −29 | −12 | −8 | −22 | 18 | −95 | 43 | **−15** |
+| Cyborg | −59 | −22 | −71 | 9 | −65 | 54 | −15 | **−24** |
+| Fressdrohne | −89 | −16 | −23 | −24 | −98 | −96 | −82 | **−61** |
+| zum Vergleich: Battlemaster | 2 | 35 | 20 | −9 | 64 | −87 | −21 | **1** |
+| zum Vergleich: Paladin | −23 | −2 | −11 | −23 | 24 | −94 | −12 | **−20** |
+
+- **Kein Panzer von Mercer ist zu stark.** Der Goliath verliert je Dollar sogar gegen Overlords; die Papierrechnung (1,6) war falsch, weil sie den langsamen Turm nicht kennt.
+- **Viele kleine Raketenschützen sind der Konter gegen alles Schwere**, wie bei den anderen Seiten auch.
+- **Fressdrohne:** im offenen Feld zu schwach, fünf gegen fünf Battlemaster gewinnt sie aber. Sie ist für Überfälle auf einzelne teure Ziele da; wer sie stärken will: Leben 160 auf etwa 220.
+- **Artillerie und Sonne** schneiden auf kurze Entfernung natürlich schlecht ab (−94, −85), das sagt nichts über sie.
+
 ### Entscheidungen zu den übrigen Panzern
 **Weitere Ideen, noch nicht entschieden:** Bastion (Schildwand für Verbündete, 1800 $), Blackout (EMP, 1600 $), Schwarm (vier Kampfdrohnen, 2000 $), Viper (schneller Jagdpanzer, 1000 $), Tesla (Kettenblitz, 1400 $), Hagel (Raketensalve, 1700 $), Magnet (bremst Gegner, 1500 $), Nebel (tarnt Verbündete im Stand, 1800 $).
 
@@ -373,14 +414,14 @@ Alle Werte sind Papierwerte (`Werkzeuge/fairness.py`, Kampfwert je Dollar, Battl
 - Fair: nur mit diesen Grenzen. Mehrere auf einmal können einen Angriff völlig umdrehen, darum höchstens zwei zugleich.
 
 **Auffällig bei den fertigen Einheiten (nicht geändert, der Nutzer balanciert später):**
-- **Goliath** ist je Dollar zu stark (1,6): Vier Goliaths (14.400 $) schlagen auf Papier 18 Battlemaster und verlieren dabei nur einen. Der langsame Turm fehlt in der Rechnung, trotzdem wären etwa 2000 statt 2500 Leben ein guter Startpunkt.
+- **Goliath:** im echten Kampf ausgeglichen, siehe „Kampfarena“. Die 1,6 aus der Papierrechnung gelten nicht.
 - **Raptor** ist je Dollar schwach: ein Drittel des Schadens vom Original-Raptor bei gleichem Preis. Dafür stört er Artillerie.
 - **Vanguard** (1,2) und **Atlas** (1,2) liegen etwas über dem Durchschnitt, das passt zum schwachen Anfang.
 
 ## Reihenfolge
-1. **Technik** (siehe oben): alles Festgelegte alles Festgelegte ist gebaut.
+1. **Technik** (siehe oben): alles Festgelegte ist gebaut.
 2. Eigene Modelle und Knopfbilder (13 Gebäude, 13 Fahrzeuge, die Hornisse, 3 Soldaten fertig; dazu Zecke, drei Jets und Transporter fertig) und Stimmen.
-3. Zuletzt der Computergegner.
+3. Computergegner: fertig.
 4. Verteilt wird **erst, wenn alles komplett ist**.
 
 ## Offen
@@ -390,4 +431,4 @@ Alle Werte sind Papierwerte (`Werkzeuge/fairness.py`, Kampfwert je Dollar, Battl
 - Rang 3 bekommt eine zweite Fähigkeit (Nutzer: „machen wir danach“).
 - Name des Super-Mechs.
 - Engine-Zweig: `haupt/mercer` baut auf Build 72/73 (`kollege/gla-bauten` bae4c0287) auf; muss nach dessen Merge in `dx11` nachgezogen werden.
-- Schild: der Computergegner kauft noch keine Schilde.
+- Computergegner: gegen die neue GLA zu schwach (wie die normale USA auch).
