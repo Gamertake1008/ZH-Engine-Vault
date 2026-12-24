@@ -215,7 +215,8 @@ Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird erse
 - **Skelette:** Titan und Ghost benutzen die Bewegungen des Raketensoldaten und des Pathfinders unverändert. Dem Ranger fehlen Ellenbogen und Knie, `skelett.py` rechnet sie für den Cyborg aus und schreibt alle Bewegungen neu. Es liegt nichts davon in Git.
 - **Teile** hängen starr an den Knochen, Gelenke sind Gummi. Kleinkram (Schicht `fein`) wird nur in die Textur gebacken.
 - **Falle Mündungsfeuer:** Es muss am Knochen `MUZZLEFX01` hängen, falls das Skelett ihn hat, sonst leuchtet es dauernd.
-- **Geprüft im Spiel:** stehen, laufen, schießen, fallen, Schild, Nacht, Farben; 10 Prüf-Replays unverändert, 140 Knöpfe ohne Fehler. **Noch nicht angesehen:** Fahne hissen, Fallschirm, Bildrate mit vielen Soldaten.
+- **Geprüft im Spiel:** stehen, laufen, schießen, fallen, Schild, Nacht, Farben; 10 Prüf-Replays unverändert, 140 Knöpfe ohne Fehler. Dazu Fahne hissen, Fallschirm und Bunker (drei Cyborgs gehen hinein und schießen heraus).
+- **Falle fehlendes Modell:** Nennt ein Objekt ein Modell, das nicht im Paket liegt, meldet das Spiel nichts, die Einheit ist einfach unsichtbar. So verschwand der Cyborg beim Hissen, weil das Backen unbemerkt abgebrochen war. **Nach jedem Paketbau** `py Werkzeuge/modelle-da.py <Ordner mit .big> <Spielordner>` laufen lassen (3012 Verweise, 0 fehlen).
 
 ![[Mercer-Soldaten.jpg]]
 
@@ -331,6 +332,25 @@ Wunsch (2026-12-23): eine zweite Fabrik voller neuer Panzer, Platz für 12. Geb�
 - **Fallen:** `ParachuteDirectly = Yes` lenkt alle auf denselben Punkt, sie landen ineinander. Eine Sterbeanimation im Zustand RUBBLE wirkt schon im Fall, weil `PARACHUTING` ähnlich genug ist; darum das zweite Objekt. Beim Sterben ohne Schützen nimmt ein Effekt jetzt die Farbe des sterbenden Objekts (`FXList::doFXObj`).
 - **Über Wasser** (gemessen): Die Titans ertrinken wie die Fallschirmjäger des Originals, auch im flachen Uferwasser; die leere Kapsel sinkt auf den Grund und verschwindet, sie bleibt nicht in der Luft hängen.
 
+### Bildrate mit vielen Einheiten (gemessen, offen)
+Haupt-PC, 1600x900, alle Einheiten stehend im Bild, `Werkzeuge/menge-szene-apply.py`. Leeres Gelände: 432 Bilder je Sekunde.
+
+| Im Bild | Bilder je Sekunde |
+|---|---|
+| 200 Ranger (Original) | 412 |
+| 200 MG-Schützen der neuen GLA | 180 |
+| 25 / 50 / 100 / 200 Cyborgs | 275 / 196 / 121 / 68 |
+| 200 Titans | 49 |
+| 60 Crusader (Original) | 340 |
+| 20 / 60 Vanguard | 266 / 179 |
+| 60 Goliath | 143 |
+
+- **Folge:** Übliche Gruppen sind unproblematisch. Bei Massen (mehrere Mercer-Spieler, 100 und mehr Soldaten im Bild) bremst es, auf schwächeren Rechnern deutlich früher. Kämpfe mit Effekten sind nicht gemessen.
+- **Vermutete Ursache, nicht einzeln gemessen:** Figuren verbiegt der Prozessor Punkt für Punkt (`Write_Deformed_Skin`, `meshrenderer.cpp`, vom Kollegen schon mit SSE beschleunigt) und schickt sie jedes Bild neu zur Grafikkarte. Ein Cyborg hat 12.900 Punkte, ein Titan 17.100, eine neue GLA-Figur etwa 2.500. Fast die Hälfte der Punkte entsteht nur durch die Nähte der Bemalung.
+- **Weg A (behebt es für alle Fraktionen):** Skinning auf der Grafikkarte, steht als Punkt 3 der Grafik-Liste in [[Roadmap]].
+- **Weg B:** einfachere Figur für die Entfernung. `HLodClass` kennt mehrere Stufen, die automatische Auswahl (`PredictiveLODOptimizerClass::Optimize_LODs`) ist in `W3DDisplay.cpp` aber auskommentiert.
+- Details wegnehmen ist kein Weg, die sind ausdrücklich gewollt.
+
 ### Stimmen (fertig, vom Nutzer noch nicht gehört)
 - `scripts/models/mercer/stimmen.py` rechnet 397 Originalaufnahmen um: tiefer, Vocoder mit gestufter Maschinenmelodie, metallischer Nachhall; das Original bleibt beigemischt. Sechs Arten: Cyborg, Titan, Ghost, Fahrzeuge, Goliath und Super-Mech, Flieger. Zuordnung in `mercer_general.py` (`STIMMEN`). Zecke, Fressdrohne, Gebäude und der Pilot am Schleudersitz behalten ihre Töne.
 - **Bauen:** `py -3.14 stimmen.py <JudgementDaten.big> <Spielordner> <Ordner>`, dann `paket.py <Modelle> <MercerZH.big> <Ordner>`. Die Ergebnisse stammen aus EA-Aufnahmen und kommen **nie ins Git**.
@@ -439,4 +459,6 @@ Alle Werte sind Papierwerte (`Werkzeuge/fairness.py`, Kampfwert je Dollar, Battl
 - Rang 3 bekommt eine zweite Fähigkeit (Nutzer: „machen wir danach“).
 - Name des Super-Mechs.
 - Engine-Zweig: `haupt/mercer` baut auf Build 72/73 (`kollege/gla-bauten` bae4c0287) auf; muss nach dessen Merge in `dx11` nachgezogen werden.
+- Bildrate bei 100 und mehr Soldaten im Bild, siehe „Bildrate mit vielen Einheiten“.
+- `MercerZH.big` ist 1,36 GB groß. Vor dem Verteilen klären, ob kleinere Texturen oder zusammengelegte Zustände reichen.
 - Computergegner: gegen die neue GLA zu schwach (wie die normale USA auch).
