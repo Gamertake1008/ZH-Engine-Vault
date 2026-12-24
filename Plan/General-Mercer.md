@@ -329,6 +329,7 @@ Wunsch (2026-12-23): eine zweite Fabrik voller neuer Panzer, Platz für 12. Geb�
 - Drei Kapseln (`kapsel.py`, JGMKAP, 91.774 Dreiecke) fallen einzeln aus dem Frachtflugzeug, die mittlere trifft den Zielkreis. Bremstriebwerke in Spielerfarbe, Hitzeschild mit Glut, Aufschlag mit Druckwelle und Staub, dann klappen vier Blätter auf. Die leere Kapsel bleibt 15 s liegen und versinkt, niemand stößt an ihr an.
 - **Aufbau:** `JudgementMercerKapsel` ist ein Fallschirm mit eigenem Modell und Tempo 48; beim Aufschlag legt sie `JudgementMercerKapselOffen` hin. Der Titan wird im Fall nicht gezeichnet (`Model = NONE` in FREEFALL und PARACHUTING), sonst hängen Beine und Waffe heraus.
 - **Fallen:** `ParachuteDirectly = Yes` lenkt alle auf denselben Punkt, sie landen ineinander. Eine Sterbeanimation im Zustand RUBBLE wirkt schon im Fall, weil `PARACHUTING` ähnlich genug ist; darum das zweite Objekt. Beim Sterben ohne Schützen nimmt ein Effekt jetzt die Farbe des sterbenden Objekts (`FXList::doFXObj`).
+- **Über Wasser** (gemessen): Die Titans ertrinken wie die Fallschirmjäger des Originals, auch im flachen Uferwasser; die leere Kapsel sinkt auf den Grund und verschwindet, sie bleibt nicht in der Luft hängen.
 
 ### Stimmen (fertig, vom Nutzer noch nicht gehört)
 - `scripts/models/mercer/stimmen.py` rechnet 397 Originalaufnahmen um: tiefer, Vocoder mit gestufter Maschinenmelodie, metallischer Nachhall; das Original bleibt beigemischt. Sechs Arten: Cyborg, Titan, Ghost, Fahrzeuge, Goliath und Super-Mech, Flieger. Zuordnung in `mercer_general.py` (`STIMMEN`). Zecke, Fressdrohne, Gebäude und der Pilot am Schleudersitz behalten ihre Töne.
@@ -385,6 +386,12 @@ Gleich teure Gruppen (14.000 $, Schild mitgerechnet) auf freiem Feld im echten S
 
 ### Entscheidungen zu den übrigen Panzern
 **Weitere Ideen, noch nicht entschieden:** Bastion (Schildwand für Verbündete, 1800 $), Blackout (EMP, 1600 $), Schwarm (vier Kampfdrohnen, 2000 $), Viper (schneller Jagdpanzer, 1000 $), Tesla (Kettenblitz, 1400 $), Hagel (Raketensalve, 1700 $), Magnet (bremst Gegner, 1500 $), Nebel (tarnt Verbündete im Stand, 1800 $).
+
+**Viper in der Arena erprobt** (gleiches Geld, 6 Kämpfe je Gegner, sieben Gegner; nur Vanguard mit anderen Zahlen, ohne ihr höheres Tempo; nichts eingebaut):
+- 1000 $, 380 Leben, 95 Schaden, Reichweite 175: Mittel −8, also gleich stark wie der Vanguard (−7). Faire Werte.
+- 1000 $, 420 Leben, 95 Schaden, Reichweite 190: Mittel +10, gegen den Overlord +40. Zu stark.
+- Gegen Panzerjäger verliert sie wie der Vanguard fast alles (−91), die Schwäche bleibt also erhalten.
+- Der Name ist bei der GLA schon vergeben ([[GLA-Panzer]], Stealth-General); für Mercer bräuchte sie einen anderen.
 
 **Vorschläge vom 2026-12-23, noch nicht entschieden** (zehn frühere, wie Spiegelkönig oder Puppenspieler, waren dem Nutzer „zu random“; neue Ideen müssen zu Cyborgs, Schienenkanonen, Schilden oder Hacken passen und eine Lücke füllen):
 - **Mein Rat (2026-12-24):** Brecher zuerst, er füllt die einzige echte Lücke: Mercer hat nichts gegen besetzte Gebäude. USA, China und GLA haben dafür Blendgranaten, Flammen und Gift.
