@@ -10,6 +10,8 @@ Umgebung: ZH_NETZTEST=host|join, ZH_NETZTEST_LOG=<datei>, ZH_NETZTEST_BILDER=<Lo
           ZH_NETZTEST_RUECK=1: der Mitspieler verlaesst den Spielraum einmal und tritt ein zweites Mal bei
           ZH_NETZTEST_DOK=<Ordner\>: eigener Dokumente-Ordner (Karten, Einstellungen) fuer dieses Spiel
           ZH_NETZTEST_VOELKER=<Seite>[,<Seite>...][;<Seite>:<E|N|H>,...]: Voelker der Menschen, nach dem Strichpunkt Computergegner (z. B. AmericaMercerGeneral;China:H)
+          ZH_NETZTEST_KNOPF=1: jeder Mensch bekommt am Anfang jedes Gebaeude und jede Einheit seiner Seite, Geld und Generalspunkte und drueckt dann
+                          dauernd zufaellige Knoepfe (alle 3 Bilder), ueber dieselben Netz-Nachrichten wie ein Klick. Im Protokoll steht, welche.
           ZH_NETZTEST_ALT=1: Nachschicken fest nach 2 s wie frueher"""
 import os, sys
 R = sys.argv[1]; G = 'GeneralsMD/Code/GameEngine/Source/GameClient/'; M = G + 'GUI/GUICallbacks/Menus/'
@@ -120,6 +122,76 @@ static void zhCollect(Object *obj, void *data)
 {
 	if (obj->isKindOf(KINDOF_CAN_ATTACK) && !obj->isKindOf(KINDOF_STRUCTURE) || obj->isKindOf(KINDOF_DOZER)) ((std::vector<Object *> *)data)->push_back(obj);
 }
+#include "GameClient/ControlBar.h"
+#include "Common/SpecialPower.h"
+#include "Common/Upgrade.h"
+#include "Common/Science.h"
+#include "Common/ThingTemplate.h"
+#include "Common/PlayerTemplate.h"
+#include "GameLogic/Module/ProductionUpdate.h"
+#include <map>
+#include <string>
+static void zhPressButton(std::map<std::string, Int> &pressed)
+{
+	Player *me = ThePlayerList->getLocalPlayer();
+	static UnsignedInt seed = 7919u * (me->getPlayerIndex() + 1); auto rnd = [&](Int n) { seed = seed * 1664525u + 1013904223u; return n > 0 ? (Int)((seed >> 8) % (UnsignedInt)n) : 0; };
+	std::vector<Object *> own, other;
+	for (Object *o = TheGameLogic->getFirstObject(); o; o = o->getNextObject())
+	{
+		if (o->isEffectivelyDead()) continue;
+		if (o->getControllingPlayer() == me) { if (o->getCommandSetString().isNotEmpty()) own.push_back(o); }
+		else if (me->getRelationship(o->getTeam()) == ENEMIES && o->isKindOf(KINDOF_SELECTABLE)) other.push_back(o);
+	}
+	if (own.empty()) return;
+	Object *o = own[rnd((Int)own.size())]; Object *near_ = rnd(2) && !other.empty() ? other[rnd((Int)other.size())] : own[rnd((Int)own.size())];
+	Coord3D p = *near_->getPosition(); p.x += rnd(200) - 100; p.y += rnd(200) - 100; p.z = TheTerrainLogic->getGroundHeight(p.x, p.y);
+	const Int art = rnd(20); AsciiString set = o->getCommandSetString(); const PlayerTemplate *pt = me->getPlayerTemplate();
+	if (art == 0) set = rnd(3) == 0 ? pt->getPurchaseScienceCommandSetRank1() : rnd(2) ? pt->getPurchaseScienceCommandSetRank3() : pt->getPurchaseScienceCommandSetRank8();
+	else if (art <= 2) set = pt->getSpecialPowerShortcutCommandSet();
+	auto send = [&](GameMessage::Type t) { return TheMessageStream->appendMessage(t); };
+	if (art > 2) { GameMessage *m = send(GameMessage::MSG_CREATE_SELECTED_GROUP_NO_SOUND); m->appendBooleanArgument(TRUE); m->appendObjectIDArgument(o->getID()); }
+	if (art >= 18)
+	{
+		if (art == 18 && !other.empty()) { send(GameMessage::MSG_DO_ATTACK_OBJECT)->appendObjectIDArgument(other[rnd((Int)other.size())]->getID()); ++pressed["(Angriff)"]; }
+		else { send(GameMessage::MSG_DO_ATTACKMOVETO)->appendLocationArgument(p); ++pressed["(Angriffsbewegung)"]; }
+		return;
+	}
+	const CommandSet *cs = TheControlBar->findCommandSet(set); if (!cs) return;
+	std::vector<const CommandButton *> k; for (Int i = 0; i < MAX_COMMANDS_PER_SET; ++i) if (const CommandButton *c = cs->getCommandButton(i)) k.push_back(c);
+	if (k.empty()) return;
+	const CommandButton *c = k[rnd((Int)k.size())]; const UnsignedInt opt = c->getOptions(); Bool sent = TRUE;
+	switch (c->getCommandType())
+	{
+		case GUI_COMMAND_SPECIAL_POWER: case GUI_COMMAND_SPECIAL_POWER_FROM_SHORTCUT:
+		{
+			const SpecialPowerTemplate *sp = c->getSpecialPowerTemplate(); if (!sp) return; ObjectID src = INVALID_ID;
+			if (c->getCommandType() == GUI_COMMAND_SPECIAL_POWER_FROM_SHORTCUT) { Object *q = me->findMostReadyShortcutSpecialPowerOfType(sp->getSpecialPowerType()); if (!q) return; src = q->getID(); }
+			if (opt & COMMAND_OPTION_NEED_OBJECT_TARGET) { Object *z = (opt & NEED_TARGET_ENEMY_OBJECT) && !other.empty() ? other[rnd((Int)other.size())] : own[rnd((Int)own.size())]; GameMessage *m = send(GameMessage::MSG_DO_SPECIAL_POWER_AT_OBJECT); m->appendIntegerArgument(sp->getID()); m->appendObjectIDArgument(z->getID()); m->appendIntegerArgument(opt); m->appendObjectIDArgument(src); }
+			else if (opt & NEED_TARGET_POS) { GameMessage *m = send(GameMessage::MSG_DO_SPECIAL_POWER_AT_LOCATION); m->appendIntegerArgument(sp->getID()); m->appendLocationArgument(p); m->appendRealArgument(INVALID_ANGLE); m->appendObjectIDArgument(INVALID_ID); m->appendIntegerArgument(opt); m->appendObjectIDArgument(src); }
+			else { GameMessage *m = send(GameMessage::MSG_DO_SPECIAL_POWER); m->appendIntegerArgument(sp->getID()); m->appendIntegerArgument(opt); m->appendObjectIDArgument(src); }
+			break;
+		}
+		case GUI_COMMAND_UNIT_BUILD: { ProductionUpdateInterface *q = o->getProductionUpdateInterface(); if (!q || !c->getThingTemplate()) return; GameMessage *m = send(GameMessage::MSG_QUEUE_UNIT_CREATE); m->appendIntegerArgument(c->getThingTemplate()->getTemplateID()); m->appendIntegerArgument(q->requestUniqueUnitID()); break; }
+		case GUI_COMMAND_PLAYER_UPGRADE: case GUI_COMMAND_OBJECT_UPGRADE: { if (!c->getUpgradeTemplate()) return; GameMessage *m = send(GameMessage::MSG_QUEUE_UPGRADE); m->appendObjectIDArgument(o->getID()); m->appendIntegerArgument(c->getUpgradeTemplate()->getUpgradeNameKey()); break; }
+		case GUI_COMMAND_DOZER_CONSTRUCT: { if (!c->getThingTemplate()) return; GameMessage *m = send(GameMessage::MSG_DOZER_CONSTRUCT); m->appendIntegerArgument(c->getThingTemplate()->getTemplateID()); m->appendLocationArgument(p); m->appendRealArgument(0.0f); break; }
+		case GUI_COMMAND_PURCHASE_SCIENCE: { if (c->getScienceVec().empty()) return; send(GameMessage::MSG_PURCHASE_SCIENCE)->appendIntegerArgument(c->getScienceVec()[rnd((Int)c->getScienceVec().size())]); break; }
+		case GUI_COMMAND_FIRE_WEAPON:
+			if (opt & COMMAND_OPTION_NEED_OBJECT_TARGET) { GameMessage *m = send(GameMessage::MSG_DO_WEAPON_AT_OBJECT); m->appendIntegerArgument(c->getWeaponSlot()); m->appendObjectIDArgument(near_->getID()); m->appendIntegerArgument(c->getMaxShotsToFire()); }
+			else if (opt & NEED_TARGET_POS) { GameMessage *m = send(GameMessage::MSG_DO_WEAPON_AT_LOCATION); m->appendIntegerArgument(c->getWeaponSlot()); m->appendLocationArgument(p); m->appendIntegerArgument(c->getMaxShotsToFire()); m->appendObjectIDArgument(INVALID_ID); }
+			else { GameMessage *m = send(GameMessage::MSG_DO_WEAPON); m->appendIntegerArgument(c->getWeaponSlot()); m->appendIntegerArgument(c->getMaxShotsToFire()); }
+			break;
+		case GUI_COMMAND_SWITCH_WEAPON: send(GameMessage::MSG_SWITCH_WEAPONS)->appendIntegerArgument(c->getWeaponSlot()); break;
+		case GUI_COMMAND_GUARD: case GUI_COMMAND_GUARD_WITHOUT_PURSUIT: case GUI_COMMAND_GUARD_FLYING_UNITS_ONLY: { GameMessage *m = send(GameMessage::MSG_DO_GUARD_POSITION); m->appendLocationArgument(p); m->appendIntegerArgument(c->getCommandType() == GUI_COMMAND_GUARD ? 0 : c->getCommandType() == GUI_COMMAND_GUARD_WITHOUT_PURSUIT ? 1 : 2); break; }
+		case GUI_COMMAND_STOP: send(GameMessage::MSG_DO_STOP); break;
+		case GUI_COMMAND_EVACUATE: send(GameMessage::MSG_EVACUATE); break;
+		case GUI_COMMAND_TOGGLE_OVERCHARGE: send(GameMessage::MSG_TOGGLE_OVERCHARGE); break;
+		case GUI_COMMAND_HACK_INTERNET: send(GameMessage::MSG_INTERNET_HACK); break;
+		case GUI_COMMAND_SET_RALLY_POINT: { GameMessage *m = send(GameMessage::MSG_SET_RALLY_POINT); m->appendObjectIDArgument(o->getID()); m->appendLocationArgument(p); break; }
+		case GUI_COMMAND_SELL: if (rnd(20)) return; send(GameMessage::MSG_SELL); break;
+		default: sent = FALSE; break;
+	}
+	++pressed[(sent ? "" : "nicht gesendet: ") + std::string(c->getName().str())];
+}
 static void zhNetTest()
 {
 	static FILE *f = nullptr; static UnsignedInt last = 0, lastTime = 0, over100 = 0, over250 = 0, over1000 = 0, longest = 0, cmds = 0, start = 0; static Bool done = FALSE;
@@ -156,7 +228,9 @@ static void zhNetTest()
 	if (frame == last) return;
 	if (last > 60) { const UnsignedInt d = now - lastTime; if (d > 100) ++over100; if (d > 250) ++over250; if (d > 1000) ++over1000; if (d > longest) longest = d; }
 	if (last <= 60) start = now;
-	if (frame % 10 == 0 && frame > 60)
+	static std::map<std::string, Int> zhPressed;
+	if (getenv("ZH_NETZTEST_KNOPF") && frame % 3 == 0 && frame > 150) zhPressButton(zhPressed);
+	else if (frame % 10 == 0 && frame > 60)
 	{
 		std::vector<Object *> own; ThePlayerList->getLocalPlayer()->iterateObjects(zhCollect, &own);
 		if (!own.empty())
@@ -171,6 +245,7 @@ static void zhNetTest()
 	last = frame; lastTime = now;
 	if (frame >= (UnsignedInt)atoi(getenv("ZH_NETZTEST_BILDER")))
 	{
+		for (auto &x : zhPressed) fprintf(f, "KNOPF %s %d\\n", x.first.c_str(), x.second);
 		fprintf(f, "ENDE Bild %u, %.1f Bilder/s, Befehle %u, Pausen >100 ms: %u, >250: %u, >1000: %u, laengste %u ms, Mismatch %d\\n", frame, (frame - 60) * 1000.0 / (now - start), cmds, over100, over250, over1000, longest, (int)TheNetwork->sawCRCMismatch());
 		fclose(f); done = TRUE; if (getenv("ZH_NETZTEST_HEIM")) leave = now + 1000;
 	}
@@ -186,9 +261,40 @@ patch('Core/GameEngine/Source/GameNetwork/LANAPI.cpp', ('	m_localIP = localIP;\n
 # Achtung: "Cannot open replay" (z. B. andere Spieldaten) endet ohne Fehlermeldung, dann fehlt die Datei.
 patch('GeneralsMD/Code/GameEngine/Source/GameLogic/System/GameLogic.cpp', ('		m_frame++;\n		m_hasUpdated = TRUE;\n', '''		m_frame++;
 		m_hasUpdated = TRUE;
+		if (getenv("ZH_NETZTEST_KNOPF")) zhAufbau();
 		if (const char *zhNach = getenv("ZH_NETZTEST_NACH"))
 		{
 			static FILE *zhF = fopen(zhNach, "w");
 			if (zhF && m_frame % 300 == 0 && !isInShellGame()) { fprintf(zhF, "Bild %u CRC %08X\\n", m_frame, getCRC(CRC_RECALC)); fflush(zhF); }
 		}
+'''))
+patch('GeneralsMD/Code/GameEngine/Source/GameLogic/System/GameLogic.cpp', ('void GameLogic::update()\n{\n', r'''#include "GameLogic/Module/CreateModule.h"
+#include "GameLogic/Module/SpecialPowerModule.h"
+#include "GameLogic/TerrainLogic.h"
+static void zhAufbau()
+{
+	const UnsignedInt b = TheGameLogic->getFrame(); if (!TheGameLogic->isInGame() || TheGameLogic->isInShellGame()) return;
+	for (Int i = 0; i < ThePlayerList->getPlayerCount(); ++i)
+	{
+		Player *a = ThePlayerList->getNthPlayer(i); if (a->getPlayerType() != PLAYER_HUMAN || a->isPlayerObserver() || a->getSide().isEmpty()) continue;
+		if (b == 60)
+		{
+			a->getMoney()->deposit(500000, FALSE); a->setRankLevel(5); a->addSciencePurchasePoints(12);
+			Object *z = nullptr; for (Object *o = TheGameLogic->getFirstObject(); o; o = o->getNextObject()) if (o->getControllingPlayer() == a && o->isKindOf(KINDOF_COMMANDCENTER)) z = o; if (!z) continue;
+			const Coord3D m = *z->getPosition(); Int haus = 0, einheit = 0;
+			for (const ThingTemplate *t = TheThingFactory->firstTemplate(); t; t = t->friend_getNextTemplate())
+			{
+				if (t->getDefaultOwningSide() != a->getSide() || t->getBuildable() == BSTATUS_NO || t->calcCostToBuild(a) <= 0 || t->isKindOf(KINDOF_COMMANDCENTER) || t->friend_getCommandSetString().isEmpty() || haus + einheit > 160) continue;
+				const Bool bau = t->isKindOf(KINDOF_STRUCTURE); const Int n = bau ? haus++ : einheit++, ring = n / 12 + 1; const Real w = n * 0.5236f, r = bau ? 180.0f + 130.0f * ring : 90.0f + 35.0f * ring;
+				Coord3D p; p.set(m.x + r * cos(w), m.y + r * sin(w), 0); p.z = TheTerrainLogic->getGroundHeight(p.x, p.y);
+				Object *o = TheThingFactory->newObject(t, a->getDefaultTeam()); o->setPosition(&p);
+				for (BehaviorModule **k = o->getBehaviorModules(); *k; ++k) if (CreateModuleInterface *c = (*k)->getCreate()) c->onBuildComplete();
+			}
+		}
+		if (b >= 300 && b % 600 == 0)	// alle Faehigkeiten wieder bereit
+			for (Object *o = TheGameLogic->getFirstObject(); o; o = o->getNextObject()) if (o->getControllingPlayer() == a) for (BehaviorModule **k = o->getBehaviorModules(); *k; ++k) if (SpecialPowerModuleInterface *s = (*k)->getSpecialPower()) s->setReadyFrame(b);
+	}
+}
+void GameLogic::update()
+{
 '''))
