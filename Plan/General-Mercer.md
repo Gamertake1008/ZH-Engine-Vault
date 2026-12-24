@@ -32,7 +32,7 @@ Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird erse
 | Atlas-Kampfläufer | 2800 $ | Ab Strategiezentrum, unbegrenzt. Zwillings-Plasmakanonen, Laser gegen Raketen. Zertritt auch Fahrzeuge |
 | **Super-Mech** (Name offen) | 7500 $ | Nur einer zugleich, ab Rang 5, **kostet Generalspunkte**, braucht das Strategiezentrum. Plasma gegen Panzer, Raketen gegen Flugzeuge, zertritt Fahrzeuge |
 | Naniten-Reparaturdrohne | offen | Repariert Fahrzeuge, lädt Schilde, auch bei Verbündeten |
-| EMP-Zecke | offen | Getarnt; klammert sich an ein Fahrzeug, lähmt es 8 s und **explodiert danach** mit etwas Schaden |
+| EMP-Zecke | 400 $ | Getarnt; klammert sich an ein Fahrzeug, lähmt es 8 s und **explodiert danach** mit etwas Schaden |
 | Ionen-Raptor | offen | **Nur gegen Bodenziele**; hindert Artillerie einige Sekunden am Schießen |
 | Abfangjäger | offen | Nur gegen Flugzeuge |
 | Plasma-Bomber | offen | Gegen Gebäude |
@@ -312,6 +312,12 @@ Wunsch (2026-12-23): eine zweite Fabrik voller neuer Panzer, Platz für 12. Geb�
 - **Gemessen mit acht Cyborgs:** Rotgardist 3 s, Technical 4 s, China-Kaserne 10 s, Battlemaster 17 s; gegen einen Overlord verliert er nach etwa 9 s. Er ist also stark gegen Infanterie, leichte Fahrzeuge und Gebäude und braucht Panzer gegen Panzer.
 - **Wird er zerstört,** kommt die Besatzung mit halbem Schaden heraus.
 - **Geprüft im Spiel:** Schießen, leer kein Schaden, Tod mit Besatzung, Ausfahrt aus der Titanwerft, Knöpfe und Tasten. Nach dem Laden drehen sich aussteigende Soldaten minimal anders; ein originaler Humvee mit Rangern weicht nach dem Laden ebenfalls ab.
+
+### EMP-Zecke (fertig, Werte noch unbalanciert)
+![[Mercer-Zecke.jpg]]
+- 400 $, 6 s, 120 Leben (Schild 81), Kaserne Platz 7 (braucht Waffenfabrik), von Natur aus getarnt. Modell `zecke.py` (JGMZEC, 131.712 Dreiecke), acht Beine mit eigenem Lauf, Beine und Gelenke von der Fressdrohne.
+- **Sitzt sichtbar auf dem Opfer:** Das Objekt `ZeckeHaftet` zeigt die festgekrallte Zecke (Bewegung `_K`), Bögen schlagen aus der Spule. Neue Einstellung `HullHeight` in `StickyBombUpdate`: Anteil der Fahrzeughöhe, auf der sie sitzt; dann dreht sie sich auch mit. Ohne die Angabe bleibt alles wie im Original.
+- **Geprüft:** Overlord und Technical (hinlaufen, festkrallen, Countdown, Explosion), Speichern/Laden vor und während des Festkrallens bitgleich, Knöpfe, 10 von 10 Replays.
 
 ### Entscheidungen zu den übrigen Panzern
 **Weitere Ideen, noch nicht entschieden:** Bastion (Schildwand für Verbündete, 1800 $), Blackout (EMP, 1600 $), Schwarm (vier Kampfdrohnen, 2000 $), Viper (schneller Jagdpanzer, 1000 $), Tesla (Kettenblitz, 1400 $), Hagel (Raketensalve, 1700 $), Magnet (bremst Gegner, 1500 $), Nebel (tarnt Verbündete im Stand, 1800 $).
