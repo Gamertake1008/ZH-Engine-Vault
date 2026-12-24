@@ -50,7 +50,7 @@ def inis():
     for n in alles:
         if n.endswith('.ini'): yield n, re.sub(r'(?m)[;].*$', '', lies(n).decode('latin-1').replace('\r', ''))
 T = dict(inis())
-def namen_von(art): return {x.lower() for t in T.values() for x in re.findall(rf'(?m)^{art}\s+([^\s]+)', t)}
+def namen_von(art): return {x.lower() for t in T.values() for x in re.findall(rf'(?m)^[ \t]*{art}[ \t]+([^\s=]+)', t)}
 fx, psys, ton, bild = namen_von('FXList'), namen_von('ParticleSystem'), namen_von('AudioEvent') | namen_von('DialogEvent') | namen_von('MusicTrack'), namen_von('MappedImage')
 waffen, ocl = namen_von('Weapon'), namen_von('ObjectCreationList')
 def knochen(m):
@@ -71,7 +71,7 @@ dfx, datei = namen_von('DamageFX'), {n.rsplit('.', 1)[0] for n in namen if n.end
 ZIEL = [(r'DamageFX', dfx, 'DamageFX'), (r'Sounds', datei, 'Tondatei'), (r'(?:FX|FireFX|ProjectileDetonationFX|\w*FX)', fx, 'FXList'), (r'(?:OCL|\w*OCL)', ocl, 'OCL'), (r'(?:Voice\w*|\w*Sound\w*)', ton, 'Ton'), (r'(?:SelectPortrait|ButtonImage|\w*Image)', bild, 'Bild'), (r'ParticleSystem\w*|\w*ParticleSystem\w*', psys, 'Partikel')]
 eigene = 0
 for n, t in T.items():
-    for m in re.finditer(rf'(?m)^(\w+)\s+(\S*{kopf[-6:]}\S*).*?\n(.*?)^End\s*$', t, re.S):
+    for m in re.finditer(rf'(?m)^(\w+)\s+(\S*{kopf[-6:] if kopf == 'JudgementMercer' else 'Judgement'}\S*).*?\n(.*?)^End\s*$', t, re.S):
         eigene += 1; modell = None
         for z in m[3].split('\n'):
             x = re.match(r'\s*(\w+)\s*=\s*(.+?)\s*$', z)
