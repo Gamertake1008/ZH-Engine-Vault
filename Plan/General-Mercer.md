@@ -356,6 +356,20 @@ Haupt-PC, 1600x900, alle Einheiten stehend im Bild, `Werkzeuge/menge-szene-apply
 - **Lösung:** Die Punkte liegen fest auf der Grafikkarte, je Figur gehen nur noch ihre Knochen hin (`meshrenderer.cpp` `Render_GPU`, `W3DVertex.hlsli` `skinVertex`, höchstens 256 Knochen). Durchsichtige, sortierte Figuren nehmen weiter den alten Weg. Gilt für alle Fraktionen. Abschalten zum Vergleichen: `-noGpuSkins`.
 - **Geprüft:** mit und ohne pixelgleich in 30 Bildern (Gefecht bei Tag und Nacht, Treffer, Tod, getarnter Ghost, drei Replays); WorldBuilder baut. Kämpfe mit vielen Effekten sind nicht gemessen.
 
+### Ruckler unter der Maus (behoben, `6a9043434`, nicht verteilt)
+- **Fehler:** Lag die Maus über einem detailreichen Modell, dauerte jedes Bild bis zu 47 ms länger. Alle verteilten Builds mit solchen Modellen haben ihn, am stärksten Mercer.
+- **Ursache:** Das Spiel fragt jedes Bild, was unter der Maus liegt. Für jedes getroffene Modell rechnete es die Flächen **aller** Dreiecke neu, weil sie zum Speichersparen nicht behalten werden (`OPTIMIZE_PLANEEQ_RAM`).
+- **Lösung:** `MeshGeometryClass::cast_ray_brute_force` sortiert Dreiecke, die sicher neben dem Strahl liegen, vorher billig aus.
+- **Geprüft:** 1,35 Millionen Abfragen alt gegen neu, kein Unterschied, rund 30-mal schneller. Replays 10 von 10.
+
+| Klickprobe Mercer gegen USA, Spielminute 3 bis 10 | vorher | jetzt |
+|---|---|---|
+| Bilder über 17 ms (von 12.000) | 1.013 | 37 |
+| Bilder über 33 ms | 350 | 4 |
+| Bilder je Sekunde im Schnitt | 110 | 152 |
+
+- Gefunden mit der **Klickprobe** (`klick-szene-apply.py`, `klick-probe.py`): Ein Zufallsspieler klickt wild durch Leiste, Karte, Gruppen und Forschung, während alles gezeichnet wird. 22 Partien mit allen 16 spielbaren Seiten, rund 150.000 Aktionen: kein Absturz, kein Hänger. `stapelprobe-apply.py` zeigt, welche Funktion bei der Maus- und Befehlsauswertung Zeit kostet.
+
 ### Verdichtete Modelle (fertig, `w3dpack.py`)
 - `MercerZH.big` hat 587 statt 1.356 MB, die Modelle allein ein Achtel. Kein Dreieck fällt weg: Orte, Normalen und Bildkoordinaten haben 16 Bit (Abweichung bis 0,001 Welteinheiten), darüber zlib. Aufbau der Datei: Kopf von `packedw3d.h`.
 - Das Spiel macht beim Laden im Speicher wieder eine gewöhnliche W3D-Datei daraus. Ladezeit gleich; im Bild weichen rund 50 von 1,4 Millionen Bildpunkten um mehr als 8 von 255 ab.
