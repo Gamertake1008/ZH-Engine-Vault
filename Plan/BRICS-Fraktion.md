@@ -1,4 +1,4 @@
-# BRICS-Fraktion (Konzept, noch nicht gebaut)
+# BRICS-Fraktion (Etappe 1 gebaut)
 
 Vierte Seite neben USA, China und GLA. Wunsch des Nutzers vom 2026-12-25, baut der Kollegen-PC. Hat nichts mit [[Alien-Fraktion]] zu tun.
 
@@ -11,7 +11,17 @@ Vierte Seite neben USA, China und GLA. Wunsch des Nutzers vom 2026-12-25, baut d
 - **Superwaffe:** gut aussehende Rakete aus einem Silo, mit Animation und Partikeln. Einschlag realistisch wie eine Vakuumbombe, danach 5 Sekunden EMP auf alles im Umkreis, auch Eigenes.
 - **Umfang:** volle Grundfraktion, etwa 10 Gebäude, 6 Soldaten, 10 Fahrzeuge, 4 Flieger, Superwaffe, Supereinheit. Weitere Generäle später.
 
-## Vorschlag (vom Nutzer noch nicht bestätigt)
+## Stand Etappe 1 (2026-12-25)
+Gebaut und im Spiel geprüft: Wappen, Ladebild, Hauptquartier, Kraftwerk, Nachschubhof, Kaserne, Schütze, Panzerjäger, Pionier, Sanitäter, Pionierpanzer, Laster. Entwürfe vom Nutzer freigegeben.
+- **Wappen:** bunte Torte und drei Entwürfe abgelehnt; gewählt „Schriftzug + Militärabzeichen, edel in Gold“ (`scripts/models/brics/wappen.py`).
+- **Daten:** `GameData/Judgement/brics.py`, `Texte/Brics.txt`. Pakete BricsInfanterie, BricsFahrzeuge, BricsBauten: beim nächsten Release Pflicht, noch nicht verteilt.
+- **Soldaten:** Der Pionier läuft mit dem Skelett der Roten Garde, spricht aber wie der Ranger. Minenfeld ohne Zielpunkt nutzt `SPECIAL_SCRAP_LEVEL`, weil `SPECIAL_CLUSTER_MINES` ein Ziel verlangt. Es hält zwei Minuten.
+- **Falle Bewegung:** Hat ein Fahrzeug nur in einem Zustand eine Bewegung, läuft sie danach weiter. Der Ruhezustand braucht dieselbe Bewegung mit `MANUAL` und `START_FRAME_FIRST`.
+- **Geprüft:** Partie über das Menü mit Bauen, Radar, Nachschub (300 $ je Fahrt), Ausbilden, Speichern und Laden; Erobern, Minen und Heilen in der Testszene; Gleichlauf mit 117 gleichen Prüfsummen.
+- **Fairness, je 1800 $ (Battlemaster 2400 $):** Schütze verliert gegen Ranger und Rote Garde, gleichauf mit Rebellen. Panzerjäger schlägt Panzer, ist nach Rechnung aber schwächer als der chinesische (Duell 20,5 gegen 23,7).
+- **Nicht geprüft:** online, Nacht, Töne, Computergegner (kommt in Etappe 7).
+
+## Vorschlag (als Ganzes am 2026-12-25 mit „Ja, bauen“ freigegeben)
 ### Rechnung
 Immer da: 4 Soldaten, 6 Fahrzeuge, 2 Flieger. Je Land 1 Soldat, 2 Fahrzeuge, 1 Flieger und eine Fähigkeit. Mit zwei Partnern sind das genau 6, 10 und 4. Zu bauen sind 10 Soldaten, 18 Fahrzeuge und 8 Flieger.
 
