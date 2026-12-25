@@ -49,6 +49,24 @@ Stark durch Reichweite und Vielfalt. Schwach am Anfang ohne Partner, teuer, die 
 ### Aussehen
 Eigene Familie: kantiger Stahl, sandgrün mit Spielerfarbe, Beton und Wellblech, je Land eigene Details (Russland Schneeketten und Rohre, Brasilien Tarnnetze und Planken, Indien Antennen und Ocker, Südafrika hohe V-Rümpfe). Eigenes Wappen, keine vorhandenen Modelle.
 
+## Länder-Recherche (2026-12-25, Nutzer: „es gibt noch mehr Länder“, Auswahl offen)
+Vollmitglieder außer China: Brasilien, Russland, Indien, Südafrika, Ägypten, Äthiopien, Iran, VAE, Indonesien. Saudi-Arabien steht auf Listen, hat den Beitritt laut Berichten aber nicht bestätigt.
+
+| Land | Belegte Stärke | Aufgabe im Spiel |
+|---|---|---|
+| Russland | Artillerie zuerst, Vakuum-Raketenwerfer | Artillerie |
+| Brasilien | Dschungelschule CIGS, Super Tucano, Astros | Dschungel |
+| Indien | BrahMos, Akash, Pinaka | Präzisionsraketen, Störtechnik |
+| Südafrika | minensichere Radfahrzeuge, G6-Radhaubitze, Rooivalk | Tempo auf Rädern, Söldner |
+| Iran | billige Drohnen, ballistische Raketen, Schwarmtaktik | Drohnenschwarm |
+| Ägypten | etwa 3600 bis 4000 Kampfpanzer, gestaffelte Flugabwehr | Panzermasse |
+| VAE | gepanzerte Wagen, unbemannte Fahrzeuge, kreisende Munition | Roboterfahrzeuge |
+| Indonesien | Marineinfanterie, Kopassus, eigener mittlerer Panzer | Landung von See |
+| Äthiopien | großes Heer, zugekaufte Drohnen | wenig Eigenes |
+| Saudi-Arabien | F-15, Patriot, fast nur US-Technik | zu nah an der USA-Fraktion |
+
+**Rat:** die vier plus Iran und Ägypten, weiter zwei je Partie (15 Kombinationen). Die Drohnen wandern dann von Indien zum Iran. VAE und Indonesien als spätere Ergänzung.
+
 ## Technik (nachgesehen in `662e764132`)
 - Seiten kommen aus `PlayerTemplate`, eine vierte lässt sich als Daten anlegen. Fest eingetragen sind USA, China und GLA vor allem in Kampagne, Punktestand, Statistik (`AcademyStats`), Ladebild und alten GameSpy-Menüs.
 - `Scrapyard.cpp` ordnet Wracks nach `BaseSide`: BRICS-Wracks brauchen dort einen eigenen Eintrag.
