@@ -51,6 +51,16 @@ Stark durch Reichweite und Vielfalt. Schwach am Anfang ohne Partner, teuer, die 
 ### Aussehen
 Eigene Familie: kantiger Stahl, sandgrün mit Spielerfarbe, Beton und Wellblech, je Land eigene Details (Russland Schneeketten und Rohre, Brasilien Tarnnetze und Planken, Indien Antennen und Ocker, Südafrika hohe V-Rümpfe, Iran Startschienen und Drohnen, Ägypten Sandtarnung und schwere Kettenschürzen). Eigenes Wappen, keine vorhandenen Modelle.
 
+## Fairness (Nutzer: „Aber bitte bedenkt, dass es nicht zu overpowered wird“)
+Festgelegt ist nur der Wunsch, die Regeln sind Vorschlag.
+- **Vielfalt kostet:** Gemeinsame Einheiten sind höchstens durchschnittlich, nie besser als das Gegenstück bei USA, China oder GLA zum gleichen Preis.
+- **Zweiter Partner spät und teuer**, vorher fehlt eine ganze Hälfte der Spezialeinheiten.
+- **Jede Spezialeinheit hat eine klare Schwäche:** Artillerie hilflos im Nahkampf, Drohnen fallen durch Flugabwehr, ägyptische Panzer langsam, Radfahrzeuge dünn gepanzert, Tarnung endet beim Schießen.
+- **Obergrenzen:** nur ein Landkreuzer; Drohnenschwarm und starke Artillerie begrenzt.
+- **Vakuumrakete:** so teuer und langsam wie andere Superwaffen, weniger Gebäudeschaden als die Atomrakete, weil der EMP dazukommt.
+- **Gefährliche Paare einzeln prüfen**, vor allem Russland + Indien (Reichweite) und Ägypten + Südafrika (Masse und Tempo).
+- **Vor jeder Auslieferung rechnen** (`Werkzeuge/fairness.py`, Battlemaster = 1,0) und Testkämpfe bei gleichem Geld gegen USA, China und GLA. Alle 15 Paare müssen in etwa gleich stark sein.
+
 ## Länder-Recherche (2026-12-25, Nutzer: „es gibt noch mehr Länder“, entschieden: die sechs)
 Vollmitglieder außer China: Brasilien, Russland, Indien, Südafrika, Ägypten, Äthiopien, Iran, VAE, Indonesien. Saudi-Arabien steht auf Listen, hat den Beitritt laut Berichten aber nicht bestätigt.
 
