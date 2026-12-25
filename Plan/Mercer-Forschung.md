@@ -43,6 +43,8 @@ Wunsch des Nutzers 2026-12-25: eigener Skilltree wie bei GLA und China ([[Plan/G
 ## Geprüft (2026-12-25)
 - Alle 15 + 3 × 33 Felder kaufbar, jede Wirkung und jede Fähigkeit einzeln gemessen (`Werkzeuge/forschung-szene-apply.py`), Effekte und Fenster fotografiert.
 - Computergegner setzt alle für ihn eingebauten Kräfte ein (`Werkzeuge/kraft-log-apply.py` schreibt mit). Blackout, Orbitalbatterie, Funkstille und Tarnfeld kommen spät im Baum; geprüft mit 90 Startpunkten.
+- **Speichern und Laden** auf allen drei Wegen an je fünf Stellen, mitten in Abwürfen, Schlägen und Stromausfall (`Werkzeuge/spielstand/szene-rundweg.py`): kein Absturz, Spielerdaten bytegleich. In der Logik weichen nur Speicheradressen ab und seit wann eine Einheit in ihrem Transporter sitzt.
+- **Dabei gefunden und behoben (`37e3a2120`, nicht verteilt):** Nach dem Laden waren alle Schilde leer, weil Kraftwerke und Verbraucher nacheinander zurückkommen und kurz Strom fehlte. Steckt in den verteilten Builds mit Mercer (80, 81).
 - Netzwerk: drei Spieler und drei Mercer-Computergegner, 6 Minuten, 36 von 36 Prüfsummen gleich; die Aufnahme davon spielt gleich ab. 10 von 10 Prüf-Replays.
 - 60 Partien Schwer mit Baum (`ki-liga.py`, je 20): 6 Siege, 28 Niederlagen, 26 offen; ohne Baum waren es 3, 37 und 20. Verluste in Minute 4 bis 6 gibt es nur gegen GLA.
 - Vergleich mit der normalen USA als Computergegner (Schwer, je 20 Partien, 15 Minuten; Siege / Niederlagen / offen):
