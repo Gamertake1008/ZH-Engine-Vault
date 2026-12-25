@@ -370,6 +370,22 @@ Haupt-PC, 1600x900, alle Einheiten stehend im Bild, `Werkzeuge/menge-szene-apply
 
 - Gefunden mit der **Klickprobe** (`klick-szene-apply.py`, `klick-probe.py`): Ein Zufallsspieler klickt wild durch Leiste, Karte, Gruppen und Forschung, während alles gezeichnet wird. 22 Partien mit allen 16 spielbaren Seiten, rund 150.000 Aktionen: kein Absturz, kein Hänger. `stapelprobe-apply.py` zeigt, welche Funktion bei der Maus- und Befehlsauswertung Zeit kostet.
 
+### Ruckler beim ersten Erscheinen und bei der Bauplatzsuche (behoben, `97b5390a0`, nicht verteilt)
+- **Fehler 1:** Die erste Einheit und das erste Gebäude jeder Art hielten das Spiel 30 bis 90 ms an, weil ihr Modell erst dann geladen wurde. Jetzt lädt der **Ladebildschirm** alle Modelle, die die Völker der Partie bauen können (`SidePreload`: folgt den Knopfleisten vom ersten Gebäude aus). Kostet 1,4 s Ladezeit bei zwei Völkern, 2,4 s bei sieben. `-noPreloadSides` schaltet es ab.
+- **Fehler 2:** Suchte der **Computergegner** einen Bauplatz, stand das Spiel bis zu 240 ms. Er fragt für tausende Bodenpunkte nach der Bodenart, und jede Frage ging Name für Name durch die ganze Liste. Jetzt mit Namensverzeichnis: 14 ms, gleiches Ergebnis. Betrifft jede Partie gegen den Computer, auch in allen verteilten Builds.
+- **Fehler 3:** Neue Partikelbilder wurden beim Umwandeln 16-mal so oft entpackt wie nötig. Jetzt einmal.
+- **Geprüft:** Replays 10 von 10. Netztest mit 3 Spielern und 3 Computern: 20 von 20 Prüfsummen gleich. 60.000 Bildumwandlungen und 200.000 Prüfsummen alt gegen neu: kein Unterschied. WorldBuilder baut.
+
+| Klickprobe Mercer gegen USA, erste 6.000 Bilder (jede Einheit erscheint einmal) | vorher | jetzt |
+|---|---|---|
+| Bilder über 17 ms | 45 bis 47 | 15 bis 17 |
+| Bilder über 33 ms | 28 bis 29 | 4 bis 5 |
+| Bilder über 50 ms | 14 | 2 |
+| längstes Bild | 110 bis 123 ms (bis 248) | 72 ms (das zweite Bild der Partie) |
+
+- **Was bleibt:** in je 20.000 Bildern mit vier Computern 8 und 2 Bilder über rund 20 ms: das erste Öffnen des Forschungsfensters (30 bis 60 ms, Schrift und Bilder), Wracks beim ersten Abschuss einer Art (bis 29 ms), lange Wegsuchen (rund 20 ms).
+- Gefunden mit `stapelprobe-apply.py` (`ZH_STAPELALLES=1`) und `stapelprobe-spitzen.py`: Aufrufstapel nur der langsamen Bilder.
+
 ### Verdichtete Modelle (fertig, `w3dpack.py`)
 - `MercerZH.big` hat 587 statt 1.356 MB, die Modelle allein ein Achtel. Kein Dreieck fällt weg: Orte, Normalen und Bildkoordinaten haben 16 Bit (Abweichung bis 0,001 Welteinheiten), darüber zlib. Aufbau der Datei: Kopf von `packedw3d.h`.
 - Das Spiel macht beim Laden im Speicher wieder eine gewöhnliche W3D-Datei daraus. Ladezeit gleich; im Bild weichen rund 50 von 1,4 Millionen Bildpunkten um mehr als 8 von 255 ab.

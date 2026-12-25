@@ -20,6 +20,6 @@ for z in open(sys.argv[1], errors='replace'):
     if not s: continue
     n += 1; spitze[s[0]] += 1
     for x in set(s): drin[x] += 1
-print(n, 'Proben (rund ms)\n-- enthalten in'); [print(f'{v * 100 / n:5.1f} % {k}') for k, v in drin.most_common(34)]
-print('-- selbst'); [print(f'{v * 100 / n:5.1f} % {k}') for k, v in spitze.most_common(14)]
+print(n, 'Proben (rund ms)\n-- enthalten in'); [print(f'{v * 100 / n:5.1f} % {k}') for k, v in drin.most_common(70)]
+print('-- selbst'); [print(f'{v * 100 / n:5.1f} % {k}') for k, v in spitze.most_common(24)]
 print('-- Auswahl in langsamen Bildern (ms gesamt)'); [print(f'{v:7.0f} {k[:230]}') for k, v in wahl.most_common(12)]

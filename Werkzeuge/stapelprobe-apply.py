@@ -1,6 +1,7 @@
 """TEST-ONLY: Wo geht die Zeit in TheMessageStream->propagateMessages() hin (Maus, Auswahl, Befehle)? Nie committen.
   python stapelprobe-apply.py <repo>   Zurücksetzen: git checkout auf GameEngine.cpp
-  ZH_STAPEL=<Datei>: jede Millisekunde ein Aufrufstapel, solange die Stelle läuft (Adressen relativ zur exe), dazu je Bild über 5 ms die Auswahl. Auswertung: stapelprobe.py."""
+  ZH_STAPEL=<Datei>: jede Millisekunde ein Aufrufstapel, solange die Stelle läuft (Adressen relativ zur exe), dazu je Bild über 5 ms die Auswahl. Auswertung: stapelprobe.py.
+  ZH_STAPELALLES=1: Stapel über das ganze Bild, mit Bildnummer. Auswertung nur der langsamen Bilder: stapelprobe-spitzen.py."""
 import sys
 p = sys.argv[1] + '/GeneralsMD/Code/GameEngine/Source/Common/GameEngine.cpp'
 s = open(p, 'rb').read().decode('latin-1')
@@ -31,7 +32,7 @@ static void probeNachrichten()
 {
 	static const char *aus = getenv("ZH_STAPEL"); if (!aus) { TheMessageStream->propagateMessages(); return; }
 	if (!s_stapel) { s_stapel = fopen(aus, "w"); DuplicateHandle(GetCurrentProcess(), GetCurrentThread(), GetCurrentProcess(), &s_haupt, 0, FALSE, DUPLICATE_SAME_ACCESS); timeBeginPeriod(1); CreateThread(nullptr, 0, probeFaden, nullptr, 0, nullptr); }
-	LARGE_INTEGER a, b, q; QueryPerformanceCounter(&a); s_probeAn = 1; TheMessageStream->propagateMessages(); s_probeAn = 0; QueryPerformanceCounter(&b); QueryPerformanceFrequency(&q); const double ms = (b.QuadPart - a.QuadPart) * 1000.0 / q.QuadPart;
+	LARGE_INTEGER a, b, q; QueryPerformanceCounter(&a); static const bool alles = getenv("ZH_STAPELALLES") != nullptr; s_probeAn = 1; TheMessageStream->propagateMessages(); if (!alles) s_probeAn = 0; QueryPerformanceCounter(&b); QueryPerformanceFrequency(&q); const double ms = (b.QuadPart - a.QuadPart) * 1000.0 / q.QuadPart;
 	if (ms > 5) { std::map<std::string, int> w; const DrawableList *l = TheInGameUI->getAllSelectedDrawables(); for (DrawableListCIt i = l->begin(); i != l->end(); ++i) if ((*i)->getObject()) ++w[(*i)->getObject()->getTemplate()->getName().str()]; std::string t; for (auto &x : w) t += " " + std::to_string(x.second) + "x" + x.first; fprintf(s_stapel, "B %u %.1f%s\n", TheGameLogic->getFrame(), ms, t.c_str()); }
 }
 '''
