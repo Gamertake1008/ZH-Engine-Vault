@@ -34,7 +34,7 @@ Ein Feld je General mit allen seinen Gebäuden und Namen am Boden, dazu 14 freie
 - **Wiederbeleben:** Schweißer flicken ein Wrack zusammen, es fährt mit halbem Leben auf seiner Seite.
 - **Superwaffe Schrottregen:** Riesenschleuder wirft Autowracks, Container und Schiffsteile. Was landet, bleibt als Hindernis und als Schrott liegen.
 - **Supereinheit Magnetkran:** nur einer zugleich; hebt Fahrzeuge hoch, zerquetscht sie oder wirft sie auf andere.
-- **Keine Luftwaffe**, dafür besonders gute Flugabwehr.
+- ~~Keine Luftwaffe~~ (aufgehoben 2026-12-25, siehe Ausbau), besonders gute Flugabwehr bleibt.
 - **Aussehen:** Mad-Max-Wüste gemischt mit altem Militärschrott (Panzerteile, Flugzeugrümpfe, Schiffsgeschütze).
 
 ### Vorschlag: Regeln
@@ -64,6 +64,27 @@ Zentrale im Flugzeugrumpf, Schrottpresse (Lager), Nachschublager, Wellblechkaser
 
 ### Vorschlag: Generalspunkte
 Rang 1 Schnelle Schweißer, Plünderfahrt (alle Wracks im Gebiet sofort ins Lager). Rang 3 Buggy-Konvoi vom Kartenrand. Rang 5 Auferstehung (alle Wracks im Gebiet fahren für den Baron), Freischaltung des Magnetkrans.
+
+### Ausbau (2026-12-25, Konzept, noch nicht gebaut)
+Anlass: Nutzer findet ihn mit drei Infanteristen „echt mau“. Bestand vorher: 3 Soldaten und Schweißer, 9 Fahrzeuge, 10 Gebäude, 3 Aufrüstungen, 5 Generalspunkte. Schrott dient bisher fast nur den Veteranenstufen, die Infanterie nutzt ihn gar nicht, am Anfang gibt es kaum welchen.
+
+**Festgelegt (zwei Fragerunden):**
+- **Schrott ist das zweite Geld**, der Bestand steht neben dem Geld. Quellen: Wracks, ein großer Schrotthaufen bei jeder Zentrale, eigene Einheiten zerlegen, Tausch gegen Geld im Basar.
+- **Neue Soldaten:** Werfer (Sägeblätter, Batterien), Sprengmeister (macht Wracks zu Fallen), Schrottroboter, Bluthunde.
+- **Umfang riesig:** zweite Fabrik mit etwa 10 Maschinen, Luftwaffe mit eigenem Flugplatz, eigener Forschungsbaum.
+- **Flieger als wilder Mix:** 2 bis 3 Luftschiffe und 2 bis 3 geflickte Jets, Flugplatz aus Flugzeugträger-Teilen.
+- **Forschungsbaum mit drei Clans:** Rostfresser (Wracks, Wiederbeleben), Stahlschädel (Panzer, Monster), Aasgeier (Tempo, Plündern).
+- **Koloss aus drei Teilen:** Rumpf, Waffen und Antrieb einzeln bauen und zusammensetzen.
+
+**Vorschlag (nicht bestätigt):**
+- Geld bezahlt alles Einfache, Schrott alles Besondere (Roboter, Umbauten, große Maschinen, Koloss). Ohne Schrott bleibt er spielbar. Der Haufen leert sich nie ganz, liefert aber immer langsamer. Zerlegen gibt etwa die Hälfte des Werts als Schrott. Tausch mit Verlust in beide Richtungen.
+- Soldaten zusätzlich je Clan einer: Rostfresser Seuchenschweißer (belebt gefallene Roboter und Wracks im Kampf), Stahlschädel Türschild (schützt andere mit Autotüren), Aasgeier Motorradreiter. Zusammen 10 Soldaten, 8 davon je Partie.
+- Monsterwerft: Sägewalze, Bohrwurm (gräbt sich durch), Landschiff, Laufkran, Müllfresser (frisst Wracks, heilt sich), Magnetschild (fängt Raketen), Nagelwerfer, Presslufthammer (Beben gegen Gebäude), Schrottkatapult, Lautsprecherwagen (macht Truppen schneller).
+- Flugdeck: Kanonenzeppelin, Tragschrauber, Bombenballon; Flickenjäger, Schrottbomber, Magnetgreifer (hebt ein Fahrzeug hoch).
+- Gebäude: Monsterwerft, Flugdeck, Clanhalle (Forschung), Magnetturm, Sägeblattwerfer, Kolosswerk.
+- Koloss: je drei Rümpfe, Waffen und Antriebe (27 Kombinationen), nur einer zugleich; jeder Clan bekommt ein viertes Sonderteil. Der Magnetkran bleibt als normale Supereinheit.
+- Etappen: 1. Schrott als Geld samt Anzeige, 2. Soldaten, 3. Monsterwerft, 4. Flugdeck, 5. Koloss, 6. Clanbaum, 7. Computergegner. Nach jeder Etappe spielbar.
+- Regel für alle Modelle: wirklich verschieden, nichts von den vorhandenen GLA-Modellen.
 
 ---
 
