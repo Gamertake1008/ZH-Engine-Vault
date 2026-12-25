@@ -98,6 +98,16 @@ static void foUpdate()
 		auto stand = [&]() { VecObjectID v; if (AIGroupPtr gr = TheAI->createGroup()) { a->getCurrentSelectionAsAIGroup(gr.Peek()); v = gr->getAllIDs(); } fprintf(f, "Bild %u: Anzeige %d, Spiellogik %d ausgewaehlt\n", b, TheInGameUI->getSelectCount(), (Int)v.size()); };
 		static const struct { const char *n; Int z; } E[] = { { "Vanguard", 3 }, { "Titan", 2 }, { "Cyborg", 12 }, { "Goliath", 1 }, { "Hornisse", 4 }, { "Artillerie", 2 } };
 		if (b == 12) { Int r = 0; for (const auto &e : E) { for (Int i = 0; i < e.z; ++i) { Object *o = neu(tt(e.n), a, 200.0f + 25 * i, -120.0f + 45 * r, TRUE); alle.push_back(o->getID()); if (r == 1) hau(o, o->getBodyModule()->getHealth() * 0.6f, nullptr); if (r == 3) hau(o, o->getBodyModule()->getHealth() * 0.8f, nullptr); } ++r; } zeige(330, 0); }
+		if (getenv("ZH_FBAU"))		// Bau-Uebersicht oben: Bild 90, nach Klick auf Kachel 2 Bild 110, nach zweitem Klick 130
+		{
+			static ObjectID ka, wf;
+			if (b == 30) { ka = neu(tt("Kaserne"), a, 300, 150, TRUE)->getID(); wf = neu(tt("Waffenfabrik"), a, 550, 150, TRUE)->getID(); }
+			auto baue = [&](ObjectID i, const char *n, Int z) { ProductionUpdateInterface *pu = finde(i)->getProductionUpdateInterface(); for (Int k = 0; k < z; ++k) pu->queueCreateUnit(tt(n), pu->requestUniqueUnitID()); };
+			if (b == 35) { baue(zentrale, "Bulldozer", 1); baue(ka, "Cyborg", 5); baue(wf, "Vanguard", 2); Object *s = neu(tt("Reaktor"), a, 700, -100, FALSE); s->setStatus(MAKE_OBJECT_STATUS_MASK(OBJECT_STATUS_UNDER_CONSTRUCTION)); s->setConstructionPercent(37.0f); if (getenv("ZH_FVIELE")) for (Int k = 0; k < 7; ++k) { Object *v = neu(tt("Reaktor"), a, 700.0f + 90 * k, -300, FALSE); v->setStatus(MAKE_OBJECT_STATUS_MASK(OBJECT_STATUS_UNDER_CONSTRUCTION)); v->setConstructionPercent(10.0f * k); } }
+			if (b == 100 || b == 120) { const Int h = TheDisplay->getHeight() * 28 / 600, x = TheDisplay->getWidth() / 2 - h * 4 / 3 * 2 + h * 4 / 3 * 3 / 2, y = h / 2; GameWindow *u = TheWindowManager->getWindowUnderCursor(x, y); fprintf(f, "Bauleiste unter der Maus: %d\n", (Int)(u != nullptr)); if (u) TheWindowManager->winSendInputMsg(u, GWM_LEFT_UP, SHORTTOLONG(x, y), 0); }
+			if (b == 134 && getenv("ZH_FSEITE")) { extern void JudgementOberflaecheOpen(WindowLayout *); JudgementOberflaecheOpen(TheShell->getOptionsLayout(TRUE)); }	// Optionsseite "Oberflaeche", Bild 139
+			if (b == 108) stand(); if (b == 140) fertig = TRUE; if (b < 142) return;
+		}
 		if (getenv("ZH_FSTERBEN"))		// Ausgewaehlte sterben nach und nach (Bild 90), dann Partie beenden und zurueck ins Menue (Bild 131)
 		{
 			if (b == 30) { nimm(6); TheMessageStream->appendMessage(GameMessage::MSG_META_CREATE_TEAM5); }
