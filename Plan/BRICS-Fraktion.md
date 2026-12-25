@@ -1,4 +1,4 @@
-# BRICS-Fraktion (Etappe 2 gebaut)
+# BRICS-Fraktion (Etappe 3 gebaut)
 
 Vierte Seite neben USA, China und GLA. Wunsch des Nutzers vom 2026-12-25, baut der Kollegen-PC. Hat nichts mit [[Alien-Fraktion]] zu tun.
 
@@ -110,6 +110,15 @@ Eingebaut und in Testszenen geprüft: Panzerwerk, Geschützturm, Flugabwehrstell
 - **Duelle bei gleichem Geld** (`gtest/duell2.py`): Kampfpanzer schwächer als Crusader, Battlemaster und Scorpion; Schützenpanzer schlägt den nicht aufgerüsteten Humvee; Flakpanzer verliert gegen Panzer; Geschützturm hält Panzer auf und fällt gegen drei Raketensoldaten.
 - **Falle Duelle:** Die linke Seite hat im Testaufbau einen großen Vorteil (Crusader gegen Crusader 50 zu 0). Immer mit vertauschten Seiten wiederholen.
 - **Nicht geprüft:** Partie über das Menü, Reparaturplatz, Nacht, Schnee, online, Töne.
+
+## Stand Etappe 3 (2026-12-25, `019fc2051c`)
+Eingebaut und in Testszenen geprüft: Flugplatz (1000 $, vier Bunker), Mehrzweckjäger (1300 $, 160 Leben, vier Raketen zu 75), Transporthubschrauber (1000 $, 260 Leben, acht Soldaten, unbewaffnet). Neues Paket `BricsFlieger.big`, beim nächsten Release Pflicht.
+- **Geprüft:** bauen, Tore, Start, Angriff, Landung, Nachladen, Einsteigen, Absetzen, Abseilen, Absturz, Schäden, Schnee, Nacht; zwei Durchläufe rechnen in drei Szenen gleich (117 von 117 Prüfsummen).
+- **Fairness** (`gtest/duell_luft.py`, vier Jets gegen sechs Battlemaster): BRICS 3 zerstört, MiG 4, Raptor 6. Im Luftkampf gewinnt bei allen drei Jets die links aufgestellte Seite.
+- **Abseilen** geht wie im Original nur in neutrale Häuser und nur mit `CAN_RAPPEL` (bei BRICS der Schütze).
+- **Baukasten:** `hangartore()` in `general_bau.py`, auch für Donners Wolkenhof.
+- **Bekannt:** Raketen bleiben nach dem Schuss am Jäger sichtbar, Fahrwerk bleibt ausgefahren, Heckrampe öffnet nicht.
+- **Nicht geprüft:** Partie über das Menü, online, Töne.
 
 ## Etappen, nach jeder spielbar
 1. Wappen, Oberfläche, Hauptquartier, Kraftwerk, Nachschub, Kaserne, erste Soldaten, Baufahrzeug und Laster
