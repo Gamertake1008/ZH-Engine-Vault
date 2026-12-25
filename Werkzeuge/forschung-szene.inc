@@ -90,12 +90,25 @@ static void foUpdate()
 	if (b == 25) { kaufe(weg); werte("nach dem Weg"); }
 	const Real X = 330, Y = 40;		// Schauplatz neben der Basis
 	if (b == 26) zeige(X, Y);
+	if (getenv("ZH_FAUSWAHL"))		// Mehrfachauswahl rechts in der Leiste: Bilder 50 (6 Arten), 75 (nach Klick auf Kachel 2), 95 (3 Arten), 120 (Kachel 1 herausgenommen)
+	{
+		static std::vector<ObjectID> alle;
+		auto nimm = [&](Int arten) { TheInGameUI->deselectAllDrawables(); GameMessage *n = TheMessageStream->appendMessage(GameMessage::MSG_CREATE_SELECTED_GROUP); n->appendBooleanArgument(TRUE); std::vector<const ThingTemplate *> t; for (ObjectID i : alle) { Object *o = finde(i); if (std::find(t.begin(), t.end(), o->getTemplate()) == t.end()) t.push_back(o->getTemplate()); if ((Int)t.size() > arten) break; n->appendObjectIDArgument(i); TheInGameUI->selectDrawable(o->getDrawable()); } };
+		auto kachel = [&](Int i) { std::vector<SelectedKind> k; TheControlBar->getSelectedKinds(k); GameWindow *w = TheWindowManager->winGetWindowFromId(nullptr, TheNameKeyGenerator->nameToKey("ControlBar.wnd:RightHUD")); IRegion2D r[MAX_SELECTED_KINDS]; const Int n = ControlBar::getSelectedKindTiles(w, (Int)k.size(), r); fprintf(f, "Auswahl: %d Arten, %d Kacheln\n", (Int)k.size(), n); if (i >= n) return; const Int x = (r[i].lo.x + r[i].hi.x) / 2, y = (r[i].lo.y + r[i].hi.y) / 2; GameWindow *u = TheWindowManager->getWindowUnderCursor(x, y); fprintf(f, "Klick trifft %s\n", u == w ? "die Kacheln" : "ETWAS ANDERES"); if (u) { TheWindowManager->winSendInputMsg(u, GWM_LEFT_DOWN, SHORTTOLONG(x, y), 0); TheWindowManager->winSendInputMsg(u, GWM_LEFT_UP, SHORTTOLONG(x, y), 0); } };
+		auto stand = [&]() { VecObjectID v; if (AIGroupPtr gr = TheAI->createGroup()) { a->getCurrentSelectionAsAIGroup(gr.Peek()); v = gr->getAllIDs(); } fprintf(f, "Bild %u: Anzeige %d, Spiellogik %d ausgewaehlt\n", b, TheInGameUI->getSelectCount(), (Int)v.size()); };
+		static const struct { const char *n; Int z; } E[] = { { "Vanguard", 3 }, { "Titan", 2 }, { "Cyborg", 12 }, { "Goliath", 1 }, { "Hornisse", 4 }, { "Artillerie", 2 } };
+		if (b == 12) { Int r = 0; for (const auto &e : E) { for (Int i = 0; i < e.z; ++i) { Object *o = neu(tt(e.n), a, 200.0f + 25 * i, -120.0f + 45 * r, TRUE); alle.push_back(o->getID()); if (r == 1) hau(o, o->getBodyModule()->getHealth() * 0.6f, nullptr); if (r == 3) hau(o, o->getBodyModule()->getHealth() * 0.8f, nullptr); } ++r; } zeige(330, 0); }
+		if (b == 30) nimm(6); if (b == 55) stand(); if (b == 60) kachel(1); if (b == 72) stand();
+		if (b == 80) nimm(3); if (b == 100) { TheInGameUI->setPreferSelectionMode(TRUE); kachel(0); TheInGameUI->setPreferSelectionMode(FALSE); } if (b == 115) stand();
+		if (b == 125) fertig = TRUE; if (b < 127) return;
+	}
 	if (getenv("ZH_FKLICK"))		// Schienenschlag mit zwei echten Klicks (Anteile der Bildbreite und -hoehe: x1,y1,x2,y2)
 	{
 		Real k[4] = {}; sscanf(getenv("ZH_FKLICK"), "%f,%f,%f,%f", k, k + 1, k + 2, k + 3);
 		auto klick = [&](Real x, Real y) { IRegion2D r; r.lo.x = r.hi.x = REAL_TO_INT(x * TheDisplay->getWidth()); r.lo.y = r.hi.y = REAL_TO_INT(y * TheDisplay->getHeight()); GameMessage *n = TheMessageStream->appendMessage(GameMessage::MSG_MOUSE_LEFT_CLICK); n->appendPixelRegionArgument(r); n->appendIntegerArgument(0); };
 		if (b == 28) { TheInGameUI->deselectAllDrawables(); TheInGameUI->selectDrawable(finde(zentrale)->getDrawable()); const SpecialPowerTemplate *sp = TheSpecialPowerStore->findSpecialPowerTemplate("JudgementMercerSchienenschlag"); finde(zentrale)->getSpecialPowerModule(sp)->setReadyFrame(b); }
 		if (b == 32) TheInGameUI->setGUICommand(TheControlBar->findCommandButton("Command_JudgementMercerSchienenschlagLeiste"));
+		if (b >= 32 && b < 44) TheMouse->setPosition(REAL_TO_INT((b < 36 ? k[0] : k[2]) * TheDisplay->getWidth()), REAL_TO_INT((b < 36 ? k[1] : k[3]) * TheDisplay->getHeight()));
 		if (b == 36) klick(k[0], k[1]); if (b == 44) klick(k[2], k[3]);
 		if (b == 60) { const SpecialPowerTemplate *sp = TheSpecialPowerStore->findSpecialPowerTemplate("JudgementMercerSchienenschlag"); fprintf(f, "Klicktest: ausgeloest %d\n", (Int)!finde(zentrale)->getSpecialPowerModule(sp)->isReady()); }
 		if (b == 260) fertig = TRUE; if (b < 262) return;

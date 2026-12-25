@@ -49,8 +49,10 @@ Wunsch des Nutzers: „Ich will nun die UI anpassen, welche Ingame gezeigt wird.
 
 ## Kleine Anzeigen auf der Leiste (Haupt-PC, 2026-12-25, `haupt/mercer`, nicht verteilt)
 - **Restzeit** auf Knöpfen, die laden oder bauen (Sekunden, ab einer Minute m:ss) · **Taste** unten rechts auf jedem Befehlsknopf · **Einkommen pro Minute** links und **Strom verbraucht / erzeugt** rechts neben dem Geldfeld, rot bei Strommangel.
-- Alle vier einzeln abschaltbar auf der Seite „Oberfläche“, gespeichert als `UIZusatz` in `Options.ini` (Summe aus 1, 2, 4, 8; fehlt = alle an). Code: `UIStyle::drawText`, `drawButtonTexts`, `W3DControlBar.cpp` `drawBarNumbers`.
+- **Ausgewählte Einheiten** (Porträtfeld rechts): bei mehreren Arten je Art eine Kachel mit Bild, Anzahl und Zustandsbalken (bis 4 Arten 2×2, sonst 3×3, höchstens 9; teuerste zuerst). Klick wählt nur diese Art, Umschalt + Klick nimmt sie heraus. Bei einer Art steht die Anzahl auf dem Porträt. Code: `ControlBarMultiSelect.cpp`, gezeichnet in `W3DRightHUDDraw`; nur die üblichen Auswahl-Nachrichten, Prüfszene `ZH_FAUSWAHL=1`.
+- **Ziellinie:** Nach dem ersten Klick eines Angriffs entlang einer Linie (Schienenschlag, Orbitalbatterie, Chinas Linienangriffe) zeigt eine Linie in Spielerfarbe genau die Strecke, die getroffen wird (`SpecialPowerModuleInterface::getStrikeLines`, `W3DInGameUI.cpp` `drawStrikeLines`).
+- Alle fünf Anzeigen einzeln abschaltbar auf der Seite „Oberfläche“, gespeichert als `UIZusatz` in `Options.ini` (Summe aus 1, 2, 4, 8, 16; fehlt = alle an). Code: `UIStyle::drawText`, `drawButtonTexts`, `W3DControlBar.cpp` `drawBarNumbers`.
 - Die Zahlen stehen neben dem Geldfeld auf dem Schlachtfeld, weil die Streifen neben der Strombalkenleiste im Original-Stil unlesbar sind.
 - **Schnellleiste rechts:** Dort gilt nur eine selbst gewählte Taste. Der Buchstabe aus dem Text hätte ausgewählten Einheiten Tasten wie „Zerstreuen“ weggenommen.
 - **Behoben:** `GameTextManager::fetchOrSubstituteFormatVA` gab Texte mit Zahlen aus der Sprachdatei immer leer zurück.
-- Prüf-Replays 10 von 10. **Falle bei Fotos:** Starten zwei Spiele gleichzeitig, nimmt das zweite einen eigenen Einstellungsordner und zeigt den Original-Stil.
+- Prüf-Replays 10 von 10; Netzspiel mit 3 Spielern und 3 Computergegnern (Stand Ziellinie) 20 von 20 Prüfsummen gleich. **Falle bei Fotos:** Starten zwei Spiele gleichzeitig, nimmt das zweite einen eigenen Einstellungsordner und zeigt den Original-Stil.
