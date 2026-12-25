@@ -44,4 +44,5 @@ Wunsch des Nutzers 2026-12-25: eigener Skilltree wie bei GLA und China ([[Plan/G
 - Alle 15 + 3 × 33 Felder kaufbar, jede Wirkung und jede Fähigkeit einzeln gemessen (`Werkzeuge/forschung-szene-apply.py`), Effekte und Fenster fotografiert.
 - Computergegner setzt in Testpartien alle für ihn eingebauten Kräfte ein bis auf Blackout, Orbitalbatterie, Funkstille und Tarnfeld, die kamen in der Zeit nicht vor (`Werkzeuge/kraft-log-apply.py` schreibt mit).
 - Netzwerk: drei Spieler und drei Mercer-Computergegner, 6 Minuten, 36 von 36 Prüfsummen gleich; die Aufnahme davon spielt gleich ab. 10 von 10 Prüf-Replays.
+- 60 Partien Schwer mit Baum (`ki-liga.py`, je 20): 6 Siege, 28 Niederlagen, 26 offen; ohne Baum waren es 3, 37 und 20. Die frühen Niederlagen (4 bis 5 Minuten) gibt es nur gegen GLA.
 - Offen: deutsche Texte im Fenster (hier läuft nur die englische Fassung), der zweite Klick beim Schienenschlag mit der echten Maus.

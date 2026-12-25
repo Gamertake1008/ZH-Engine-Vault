@@ -82,7 +82,9 @@ static void foUpdate()
 		for (Int i = 0; i < 3; ++i) if (b == 112 + 10u * i) klick(14 + 176 * (2 + i) + 60, 45);
 		if (b == 142) { TheControlBar->hidePurchaseScience(); kaufe(weg); TheControlBar->showPurchaseScience(); }
 		if (b == 152) { TheControlBar->hidePurchaseScience(); TheInGameUI->deselectAllDrawables(); TheInGameUI->selectDrawable(finde(zentrale)->getDrawable()); }
-		if (b == 175) { fertig = TRUE; fclose(f); TheGameEngine->setQuitting(TRUE); } return;
+		if (b == 156) { ProductionUpdateInterface *pu = finde(zentrale)->getProductionUpdateInterface(); pu->queueCreateUnit(tt("Bulldozer"), pu->requestUniqueUnitID()); }
+		if (b == 176) { extern void JudgementOberflaecheOpen( WindowLayout * ); JudgementOberflaecheOpen(nullptr); }		// Optionsseite Oberflaeche
+		if (b == 185) { fertig = TRUE; fclose(f); TheGameEngine->setQuitting(TRUE); } return;
 	}
 	if (b == 20) { kaufe(0); werte("nach den Grundlagen"); }
 	if (b == 25) { kaufe(weg); werte("nach dem Weg"); }

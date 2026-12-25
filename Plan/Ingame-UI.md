@@ -45,5 +45,12 @@ Wunsch des Nutzers: „Ich will nun die UI anpassen, welche Ingame gezeigt wird.
 
 ## Offen
 - „Reagiert nicht“ in Build 48 und 50 (2026-12-18) war ein Absturz beim Zeichnen, sehr wahrscheinlich seit Build 54 behoben: [[Offene-Fragen]].
-- Die kleinen EA-Knöpfe auf der Leiste (Optionen, Chat, Minimieren, General, Angriff) zeigen noch das EA-Aussehen.
 - Push + Freigabe durch Nutzer.
+
+## Kleine Anzeigen auf der Leiste (Haupt-PC, 2026-12-25, `haupt/mercer`, nicht verteilt)
+- **Restzeit** auf Knöpfen, die laden oder bauen (Sekunden, ab einer Minute m:ss) · **Taste** unten rechts auf jedem Befehlsknopf · **Einkommen pro Minute** links und **Strom verbraucht / erzeugt** rechts neben dem Geldfeld, rot bei Strommangel.
+- Alle vier einzeln abschaltbar auf der Seite „Oberfläche“, gespeichert als `UIZusatz` in `Options.ini` (Summe aus 1, 2, 4, 8; fehlt = alle an). Code: `UIStyle::drawText`, `drawButtonTexts`, `W3DControlBar.cpp` `drawBarNumbers`.
+- Die Zahlen stehen neben dem Geldfeld auf dem Schlachtfeld, weil die Streifen neben der Strombalkenleiste im Original-Stil unlesbar sind.
+- **Schnellleiste rechts:** Dort gilt nur eine selbst gewählte Taste. Der Buchstabe aus dem Text hätte ausgewählten Einheiten Tasten wie „Zerstreuen“ weggenommen.
+- **Behoben:** `GameTextManager::fetchOrSubstituteFormatVA` gab Texte mit Zahlen aus der Sprachdatei immer leer zurück.
+- Prüf-Replays 10 von 10. **Falle bei Fotos:** Starten zwei Spiele gleichzeitig, nimmt das zweite einen eigenen Einstellungsordner und zeigt den Original-Stil.
