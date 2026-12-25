@@ -90,6 +90,16 @@ static void foUpdate()
 	if (b == 25) { kaufe(weg); werte("nach dem Weg"); }
 	const Real X = 330, Y = 40;		// Schauplatz neben der Basis
 	if (b == 26) zeige(X, Y);
+	if (getenv("ZH_FKLICK"))		// Schienenschlag mit zwei echten Klicks (Anteile der Bildbreite und -hoehe: x1,y1,x2,y2)
+	{
+		Real k[4] = {}; sscanf(getenv("ZH_FKLICK"), "%f,%f,%f,%f", k, k + 1, k + 2, k + 3);
+		auto klick = [&](Real x, Real y) { IRegion2D r; r.lo.x = r.hi.x = REAL_TO_INT(x * TheDisplay->getWidth()); r.lo.y = r.hi.y = REAL_TO_INT(y * TheDisplay->getHeight()); GameMessage *n = TheMessageStream->appendMessage(GameMessage::MSG_MOUSE_LEFT_CLICK); n->appendPixelRegionArgument(r); n->appendIntegerArgument(0); };
+		if (b == 28) { TheInGameUI->deselectAllDrawables(); TheInGameUI->selectDrawable(finde(zentrale)->getDrawable()); const SpecialPowerTemplate *sp = TheSpecialPowerStore->findSpecialPowerTemplate("JudgementMercerSchienenschlag"); finde(zentrale)->getSpecialPowerModule(sp)->setReadyFrame(b); }
+		if (b == 32) TheInGameUI->setGUICommand(TheControlBar->findCommandButton("Command_JudgementMercerSchienenschlagLeiste"));
+		if (b == 36) klick(k[0], k[1]); if (b == 44) klick(k[2], k[3]);
+		if (b == 60) { const SpecialPowerTemplate *sp = TheSpecialPowerStore->findSpecialPowerTemplate("JudgementMercerSchienenschlag"); fprintf(f, "Klicktest: ausgeloest %d\n", (Int)!finde(zentrale)->getSpecialPowerModule(sp)->isReady()); }
+		if (b == 260) fertig = TRUE; if (b < 262) return;
+	}
 	auto kraft = [&](const char *n, Real x, Real y, Object *ziel)
 	{
 		const SpecialPowerTemplate *sp = TheSpecialPowerStore->findSpecialPowerTemplate(n); Object *z = finde(zentrale); SpecialPowerModuleInterface *s = sp && z ? z->getSpecialPowerModule(sp) : nullptr;
