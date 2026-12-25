@@ -174,3 +174,5 @@ Wunsch des Nutzers 2026-12-22: „nicht mehr mit Rang systemen sondern mit quasi
 - **Ursache:** `SuperweaponJudgementMoerser` ist mit dem Startpunkt sofort bereit, und die Skripte `GLA Moerser AI/Fire` haben keine Wartezeit.
 - **Vorschlag:** den ersten Schlag frühestens nach etwa 3 Minuten erlauben (Bedingung im Skript oder erste Aufladung). Auch ein Mensch kann ihn so spielen, das trifft also nicht nur den Computer. Nicht geändert, das entscheidet ihr.
 - **Nachmessen:** `Werkzeuge/ki-szene-apply.py` und `ki-auswertung.py`.
+
+- **Entscheidung für den Nutzer: GLA-Kräfte ab Sekunde 10 (gemessen 2026-12-25).** Mörserschlag 1 und Rebellen-Hinterhalt 1 sind in den Grundlagen des GLA-Baums und nach dem Kauf sofort bereit. Der Computergegner auf Weg 1 setzt sie bei 10 und 30 Sekunden ein, da hat der Gegner noch keinen Soldaten. Mercer gegen GLA (Schwer, 40 Partien): In 10 Partien kam dieser Hinterhalt, 8 davon gingen in Minute 4 bis 6 verloren; in den 30 anderen keine einzige. Gegen Menschen ginge es genauso. Vorschlag: Fähigkeiten nach dem ersten Kauf erst einmal voll aufladen lassen oder vor Minute 4 sperren. Nicht geändert, weil Balance.
