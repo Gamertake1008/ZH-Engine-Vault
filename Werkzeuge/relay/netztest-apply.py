@@ -95,6 +95,15 @@ patch(M + 'LanGameOptionsMenu.cpp', ('	//TheLAN->update(); // this is handled in
 			{
 				if (humans >= want) { _putenv("ZH_NETZTEST=gast"); TheWindowManager->winSendSystemMsg(parentLanGameOptions, GBM_SELECTED, (WindowMsgData)buttonBack, buttonBackID); }
 			}
+			else if (static Bool zhOwn = FALSE; !TheLAN->AmIHost() && humans >= want && g->getLocalSlotNum() >= 0 && !zhOwn && getenv("ZH_NETZTEST_VOELKER"))
+			{
+				// Ein Gast waehlt sein Volk selbst, sonst steht er beim Start auf Zufall.
+				zhOwn = TRUE; char zhText[512]; strncpy(zhText, getenv("ZH_NETZTEST_VOELKER"), 511); zhText[511] = 0;
+				if (char *zhAI = strchr(zhText, ';')) *zhAI = 0;
+				char *t = strtok(zhText, ","); for (Int i = 0; t && i < g->getLocalSlotNum(); ++i) t = strtok(nullptr, ",");
+				if (t) { AsciiString zhName; zhName.format("Faction%s", t); AsciiString zhOpt; zhOpt.format("PlayerTemplate=%d", ThePlayerTemplateStore->getTemplateNumByName(zhName)); TheLAN->RequestGameOptions(zhOpt, TRUE); }
+				zhNext = timeGetTime() + 5000;
+			}
 			else if (!TheLAN->AmIHost()) { if (g->getLocalSlotNum() >= 0 && !g->getSlot(g->getLocalSlotNum())->isAccepted()) TheLAN->RequestAccept(); }
 			else if (static Bool zhSides = FALSE; humans >= want && !zhSides && getenv("ZH_NETZTEST_VOELKER"))
 			{

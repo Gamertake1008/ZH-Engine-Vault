@@ -338,10 +338,15 @@ Wunsch (2026-12-23): eine zweite Fabrik voller neuer Panzer, Platz für 12. Geb�
 - **Offen:** derselbe Vergleich mit Bild gegen ohne Bild und zwischen zwei Rechnern. `ki-szene-apply.py` stürzt mit Bild gleich beim Start ab, auch mit der normalen USA; vermutlich startet der Testaufbau die Partie dafür zu früh (nicht untersucht).
 
 ### Online-Spiel, Speichern und Einfrieren (geprüft 2026-12-24)
-- **Online (im LAN-Modus auf dem Haupt-PC, `Werkzeuge/relay/netztest.py`):** zwei Partien über je 10 Minuten Spielzeit (2 Menschen + 4 Computer, 3 Menschen + 5 Computer; Mercer mehrfach, Donner, Schrottbaron) ohne Mismatch, je 60 von 60 Prüfsummen gleich. Dazu 5 Minuten mit **zufälligen Knöpfen** (`ZH_NETZTEST_KNOPF=1`; Mercer, Mercer, Donner als Menschen und zwei Computer): 6.531 Knopfdrücke über echte Netz-Befehle, darunter alle Generalsfähigkeiten, Schilde, Bau und Forschung. Kein Mismatch, kein Absturz, 30 von 30 Prüfsummen gleich, auch ohne Bild nachgespielt. Nicht dabei: Ein- und Aussteigen einzelner Insassen, echtes Internet.
+- **Online (im LAN-Modus auf dem Haupt-PC, `Werkzeuge/relay/netztest.py`), überall kein Mismatch, kein Absturz und alle Prüfsummen gleich:**
+  - Zwei Partien über je 10 Minuten (2 Menschen + 4 Computer, 3 Menschen + 5 Computer), nur Spieler 1 sicher Mercer.
+  - Drei Partien mit **zufälligen Knöpfen** (`ZH_NETZTEST_KNOPF=1`): dauernd Bau, Forschung, Schilde und alle Generalsfähigkeiten über echte Netz-Befehle. Zweimal 5 Minuten, davon einmal Mercer, Schrottbaron, Mercer; am 2026-12-25 mit dem fertigen Paket von Build 80 sicher Mercer, Mercer, Donner (20 von 20).
+  - Nicht dabei: Ein- und Aussteigen einzelner Insassen, echtes Internet.
+  - **Falle, behoben:** Ein Gast schickt beim Beitritt sein eigenes Volk aus `Network.ini`. Im Test stand er deshalb auf „Zufall“, egal was der Gastgeber einstellte. Jetzt wählt er es selbst.
+- **Alle brauchen dieselben Modellpakete:** Modelle bestimmen auch, wo Schüsse starten. Mit fehlendem Paket weicht die Partie ab, sobald jemand diese Einheiten benutzt (gemessen: ohne China- und Schrottbaron-Modelle ab Bild 505). Alte Aufnahmen deshalb nur mit denselben Paketen vergleichen.
 - **Mit Bild = ohne Bild:** Die Aufnahme der ersten Partie ohne Bild abgespielt ergibt dieselben 60 Prüfsummen (`ZH_NETZTEST_NACH`).
 - **Speichern und Laden** in großen Partien: kein Absturz. Danach läuft die Partie leicht anders weiter, bei der normalen USA genauso (bekannter Fehler des Spiels, [[Plan/Beitritt]]).
-- **Einfrieren an Brücken behoben (`52f3995fd`, nur lokal):** Steht eine Einheit auf einer Brücke und liegt ihr Ziel im selben Feld, hing die Wegsuche für immer (`internal_findHierarchicalPath`, `prependCells`). Alter Fehler des Spiels, trifft jeden General und ist in allen verteilten Builds. Nachgestellt (Computerpartie, Bild 27731), mit der Reparatur läuft sie zu Ende; bis dahin zeilengleich, 10 von 10 Replays gleich.
+- **Einfrieren an Brücken behoben (`52f3995fd`):** Steht eine Einheit auf einer Brücke und liegt ihr Ziel im selben Feld, hing die Wegsuche für immer (`internal_findHierarchicalPath`, `prependCells`). Alter Fehler des Spiels, trifft jeden General und ist in allen verteilten Builds. Nachgestellt (Computerpartie, Bild 27731), mit der Reparatur läuft sie zu Ende; bis dahin zeilengleich, 10 von 10 Replays gleich.
 
 ### Bildrate mit vielen Einheiten (behoben, `44058a912`)
 Haupt-PC, 1600x900, alle Einheiten stehend im Bild, `Werkzeuge/menge-szene-apply.py`. Leeres Gelände: 432 Bilder je Sekunde.
@@ -464,7 +469,7 @@ Alle Werte sind Papierwerte (`Werkzeuge/fairness.py`, Kampfwert je Dollar, Battl
 1. **Technik** (siehe oben): alles Festgelegte ist gebaut.
 2. Eigene Modelle und Knopfbilder (13 Gebäude, 13 Fahrzeuge, die Hornisse, 3 Soldaten fertig; dazu Zecke, drei Jets und Transporter fertig) und Stimmen.
 3. Computergegner: fertig.
-4. Verteilt wird **erst, wenn alles komplett ist**.
+4. Verteilt seit 2026-12-25 (Build 80/81, Wunsch des Nutzers).
 
 ## Offen
 - Preise oben mit „offen“, Leben, Schaden, Bauzeiten, Stromverbrauch; Wartezeit und Tempo beim Aufladen der Schilde.
@@ -472,7 +477,7 @@ Alle Werte sind Papierwerte (`Werkzeuge/fairness.py`, Kampfwert je Dollar, Battl
 - Aegis-Kuppel: Radius 150 und Abstand 100 zur gegnerischen Zentrale bleiben vorerst.
 - Rang 3 bekommt eine zweite Fähigkeit (Nutzer: „machen wir danach“).
 - Name des Super-Mechs.
-- Engine-Zweig: `haupt/mercer` enthält seit 2026-12-24 Build 78 (`kollege/neue-generaele` 6c698b503). Mercer ist dort wieder wählbar (`OHNE_MODELLE` leer): **nur zusammen mit `MercerZH.big` verteilen**. Geprüft: 183 Knöpfe, Tasten, 10 von 10 Replays, Computerpartien gegen China, GLA, USA und Donner ohne Absturz.
+- Engine-Zweig: `haupt/mercer` enthält Build 78 (`kollege/neue-generaele` 6c698b503) und ist seit 2026-12-25 als Build 80/81 verteilt. `MercerZH.big` ist dafür in fünf Teile zu höchstens 125 MB geteilt: Der Launcher bricht eine Datei nach 30 Minuten ab und fängt sie von vorn an.
 - Testversion `Desktop/MercerProbe` (2026-12-24): neue exe und kleines Paket, aber noch die Spieldaten von vor Build 78. Die Modelle der neuen China- und GLA-Generäle liegen auf dem Haupt-PC erst, wenn der Launcher auf Build 79 aktualisiert hat.
 - Computergegner: gegen die neuen Fraktionen zu schwach, die normale USA aber auch. Schwer, 60 Partien (`Werkzeuge/ki-liga.py`, je 20 gegen GLA, China, Panzer-General): 3 Siege, 37 Niederlagen, 20 offen nach 25 min; normale USA bei 30 Partien 4, 11 und 15.
   - **Ohne Wirkung, wieder ausgebaut:** Bulldozer dauernd nachkaufen (im Original kauft das Skript nur einmal nach) und trotz Gegnern in der Basis weiterbauen (sonst gilt im Umkreis von 300 jeder Bauplatz als unsicher, und er sitzt auf seinem Geld). 60 Partien je Fassung: 36 und 41 Niederlagen. Der Stillstand kostet ihn also nicht die Partien.
