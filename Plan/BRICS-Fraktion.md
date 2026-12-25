@@ -95,6 +95,15 @@ Vollmitglieder außer China: Brasilien, Russland, Indien, Südafrika, Ägypten, 
 - Neu: Partnerwahl mit zwei von sechs (Forschungsfenster als Grundlage), Ansaug-Effekt. Vorhanden: EMP, Silo, Raketenflug.
 - Computergegner kommt zuletzt, bis dahin `ComputerCanPlay = No`.
 
+## Nach dem ersten Probespiel des Nutzers (2026-12-25, `8860c6d580`)
+- **Tor am Hauptquartier:** eigenes Modell `JBBHQT` in einem zweiten Zeichenmodul, damit Fahnen und Radar weiterlaufen; in Trümmern ausgeblendet.
+- **Alle Gebäude standen still:** In unseren Gebäudedateien heißt das Skelett wie die Bewegung, in der INI muss also `JBBKRAFT_A.JBBKRAFT_A` stehen. Betraf auch Donner und Schrottbaron. `gtest/anim_pruef.py` findet jeden falschen Namen, vor jeder Lieferung laufen lassen.
+- **Schütze zitterte:** Rückstoß lief beim Nachladen weiter. **Erster Schuss in die Luft:** `PreAttackDelay` plus eigener Zustand `PREATTACK_A`.
+- **Sanitäter:** `ShowRadius = Yes` an `AutoHealBehavior` zeigt dem Besitzer den Kreis.
+- **Minensuche:** neuer Modellzustand `MINE_CLEARING`, Modell `JBIPIOS` auf dem Skelett des GLA-Arbeiters. Soldaten nehmen danach ihr Gewehr zurück, das Original kennt das nicht.
+- **Falle Modellzustände:** Es gewinnt der Zustand mit den meisten Treffern, auch wenn er zusätzliche Bedingungen hat. `ATTACKING` in einem Sonderzustand schlägt deshalb das normale Schießen.
+- **Offen:** Abschuss der Schrottschleuder und Blüte von Donners Säule nicht im Bild geprüft; Nacht, Schnee und Online nicht geprüft.
+
 ## Etappen, nach jeder spielbar
 1. Wappen, Oberfläche, Hauptquartier, Kraftwerk, Nachschub, Kaserne, erste Soldaten, Baufahrzeug und Laster
 2. Panzerwerk, gemeinsame Fahrzeuge, Verteidigung
