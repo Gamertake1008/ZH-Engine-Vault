@@ -1,4 +1,4 @@
-# BRICS-Fraktion (Etappe 1 gebaut)
+# BRICS-Fraktion (Etappe 2 gebaut)
 
 Vierte Seite neben USA, China und GLA. Wunsch des Nutzers vom 2026-12-25, baut der Kollegen-PC. Hat nichts mit [[Alien-Fraktion]] zu tun.
 
@@ -103,6 +103,13 @@ Vollmitglieder außer China: Brasilien, Russland, Indien, Südafrika, Ägypten, 
 - **Minensuche:** neuer Modellzustand `MINE_CLEARING`, Modell `JBIPIOS` auf dem Skelett des GLA-Arbeiters. Soldaten nehmen danach ihr Gewehr zurück, das Original kennt das nicht.
 - **Falle Modellzustände:** Es gewinnt der Zustand mit den meisten Treffern, auch wenn er zusätzliche Bedingungen hat. `ATTACKING` in einem Sonderzustand schlägt deshalb das normale Schießen.
 - **Offen:** Abschuss der Schrottschleuder und Blüte von Donners Säule nicht im Bild geprüft; Nacht, Schnee und Online nicht geprüft.
+
+## Stand Etappe 2 (2026-12-25, `b2264c40a3`)
+Eingebaut und in Testszenen geprüft: Panzerwerk, Geschützturm, Flugabwehrstellung, Kampfpanzer, Schützenpanzer, Flakpanzer, Spähwagen. Neues Paket `BricsBauten2.big`, beim nächsten Release Pflicht.
+- **Radar nur als Aufrüstung (Wunsch des Nutzers, „Das Radar ist zu stark“):** je Stellung 500 $, Reichweite 275 auf 350 und Aufdecken von Getarntem im Umkreis 200. Mast ist das eigene Modell `JBBFLAKR`. Neues INI-Feld `RequiresPlayerUpgrade` an `StealthDetectorUpdate`.
+- **Duelle bei gleichem Geld** (`gtest/duell2.py`): Kampfpanzer schwächer als Crusader, Battlemaster und Scorpion; Schützenpanzer schlägt den nicht aufgerüsteten Humvee; Flakpanzer verliert gegen Panzer; Geschützturm hält Panzer auf und fällt gegen drei Raketensoldaten.
+- **Falle Duelle:** Die linke Seite hat im Testaufbau einen großen Vorteil (Crusader gegen Crusader 50 zu 0). Immer mit vertauschten Seiten wiederholen.
+- **Nicht geprüft:** Partie über das Menü, Reparaturplatz, Nacht, Schnee, online, Töne.
 
 ## Etappen, nach jeder spielbar
 1. Wappen, Oberfläche, Hauptquartier, Kraftwerk, Nachschub, Kaserne, erste Soldaten, Baufahrzeug und Laster
