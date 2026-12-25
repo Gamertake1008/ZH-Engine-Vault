@@ -82,6 +82,7 @@ for n, t in T.items():
             x = re.match(r'\s*(\w+)\s*=\s*(.+?)\s*$', z)
             if not x: continue
             f, w = x[1], x[2].split()
+            if f == 'UpgradeOCL': w = w[1:]          # vorn steht die Forschung
             if f in ('Model', 'DefaultModel'): modell = w[0].lower()
             if f == 'ParticleSysBone' and len(w) > 1:
                 zahl += 1
