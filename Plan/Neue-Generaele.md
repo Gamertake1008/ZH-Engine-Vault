@@ -65,7 +65,7 @@ Zentrale im Flugzeugrumpf, Schrottpresse (Lager), Nachschublager, Wellblechkaser
 ### Vorschlag: Generalspunkte
 Rang 1 Schnelle Schweißer, Plünderfahrt (alle Wracks im Gebiet sofort ins Lager). Rang 3 Buggy-Konvoi vom Kartenrand. Rang 5 Auferstehung (alle Wracks im Gebiet fahren für den Baron), Freischaltung des Magnetkrans.
 
-### Ausbau (2026-12-25, Konzept, noch nicht gebaut)
+### Ausbau (2026-12-25, Etappen 1 und 2 gebaut, nicht verteilt)
 Anlass: Nutzer findet ihn mit drei Infanteristen „echt mau“. Bestand vorher: 3 Soldaten und Schweißer, 9 Fahrzeuge, 10 Gebäude, 3 Aufrüstungen, 5 Generalspunkte. Schrott dient bisher fast nur den Veteranenstufen, die Infanterie nutzt ihn gar nicht, am Anfang gibt es kaum welchen.
 
 **Festgelegt (zwei Fragerunden):**
@@ -76,7 +76,7 @@ Anlass: Nutzer findet ihn mit drei Infanteristen „echt mau“. Bestand vorher:
 - **Forschungsbaum mit drei Clans:** Rostfresser (Wracks, Wiederbeleben), Stahlschädel (Panzer, Monster), Aasgeier (Tempo, Plündern).
 - **Koloss aus drei Teilen:** Rumpf, Waffen und Antrieb einzeln bauen und zusammensetzen.
 
-**Vorschlag (nicht bestätigt):**
+**Vorschlag (Nutzer 2026-12-25: „Ja, bauen“):**
 - Geld bezahlt alles Einfache, Schrott alles Besondere (Roboter, Umbauten, große Maschinen, Koloss). Ohne Schrott bleibt er spielbar. Der Haufen leert sich nie ganz, liefert aber immer langsamer. Zerlegen gibt etwa die Hälfte des Werts als Schrott. Tausch mit Verlust in beide Richtungen.
 - Soldaten zusätzlich je Clan einer: Rostfresser Seuchenschweißer (belebt gefallene Roboter und Wracks im Kampf), Stahlschädel Türschild (schützt andere mit Autotüren), Aasgeier Motorradreiter. Zusammen 10 Soldaten, 8 davon je Partie.
 - Monsterwerft: Sägewalze, Bohrwurm (gräbt sich durch), Landschiff, Laufkran, Müllfresser (frisst Wracks, heilt sich), Magnetschild (fängt Raketen), Nagelwerfer, Presslufthammer (Beben gegen Gebäude), Schrottkatapult, Lautsprecherwagen (macht Truppen schneller).
@@ -85,6 +85,14 @@ Anlass: Nutzer findet ihn mit drei Infanteristen „echt mau“. Bestand vorher:
 - Koloss: je drei Rümpfe, Waffen und Antriebe (27 Kombinationen), nur einer zugleich; jeder Clan bekommt ein viertes Sonderteil. Der Magnetkran bleibt als normale Supereinheit.
 - Etappen: 1. Schrott als Geld samt Anzeige, 2. Soldaten, 3. Monsterwerft, 4. Flugdeck, 5. Koloss, 6. Clanbaum, 7. Computergegner. Nach jeder Etappe spielbar.
 - Regel für alle Modelle: wirklich verschieden, nichts von den vorhandenen GLA-Modellen.
+
+**Stand Etappen 1 und 2** (`662e764132` auf `kollege/neue-generaele`, noch nicht gepusht):
+- `ScrapCost` an Objekten und Aufrüstungen, Bezahlen, Erstatten, Warnung „Nicht genug Schrott“; Vorrat mit Zahnrad links neben dem Geld.
+- Schrottberg neben jeder Zentrale eines Schrottsammlers: 2000 Vorrat, 8 je Fuhre, bis viermal langsamer, wird sichtbar kleiner. Zwei Abschlepper brachten im Test rund 48 Schrott je Minute.
+- Basar: 1000 $ gegen 50 Schrott, 50 Schrott gegen 500 $. Presse: Zerlegen gibt Preis/20 plus halben Schrottpreis; Hunde sind ausgenommen (drei zum Preis von einem).
+- Sägewerfer 350 $, Sprengmeister 450 $ (Wrackfalle), Schrottroboter 400 $ und 40 Schrott, drei Bluthunde 300 $ und 25 Schrott. Anbauteile kosten nur noch Schrott, der Magnetkran 3500 $ und 80 Schrott.
+- Geprüft: Rechnung, Kampf, Falle, Speichern und Laden, zwei gleiche Läufe ohne Abweichung. **Nicht geprüft:** Netzwerkspiel, Nacht, Töne, Balance im echten Spiel, andere Karten als Bitter Winter und die Sandbox.
+- `SchrottInfanterie.big` und `JudgementDaten.big` sind neu, es bleiben 26 Pflichtdateien.
 
 ---
 
