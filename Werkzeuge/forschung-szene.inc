@@ -100,7 +100,10 @@ static void foUpdate()
 		if (b == 12) { Int r = 0; for (const auto &e : E) { for (Int i = 0; i < e.z; ++i) { Object *o = neu(tt(e.n), a, 200.0f + 25 * i, -120.0f + 45 * r, TRUE); alle.push_back(o->getID()); if (r == 1) hau(o, o->getBodyModule()->getHealth() * 0.6f, nullptr); if (r == 3) hau(o, o->getBodyModule()->getHealth() * 0.8f, nullptr); } ++r; } zeige(330, 0); }
 		if (b == 30) nimm(6); if (b == 55) stand(); if (b == 60) kachel(1); if (b == 72) stand();
 		if (b == 80) nimm(3); if (b == 100) { TheInGameUI->setPreferSelectionMode(TRUE); kachel(0); TheInGameUI->setPreferSelectionMode(FALSE); } if (b == 115) stand();
-		if (b == 125) fertig = TRUE; if (b < 127) return;
+		if (b == 122) { nimm(6); TheMessageStream->appendMessage(GameMessage::MSG_META_CREATE_TEAM1); } if (b == 126) { nimm(2); TheMessageStream->appendMessage(GameMessage::MSG_META_CREATE_TEAM3); } if (b == 130) { nimm(1); TheMessageStream->appendMessage(GameMessage::MSG_META_CREATE_TEAM0); }
+		if (b == 136) { TheInGameUI->deselectAllDrawables(); Object *o = finde(alle[3]); TheInGameUI->selectDrawable(o->getDrawable()); }		// Bild 145: ein Titan, Lebenspunkte; links die Gruppen
+		if (b == 150) { const Int x = 10, y = TheDisplay->getHeight() * 404 / 600 - TheDisplay->getHeight() * 28 / 600 * 3 / 2; GameWindow *u = TheWindowManager->getWindowUnderCursor(x, y); fprintf(f, "Gruppenleiste unter der Maus: %d\n", (Int)(u != nullptr)); if (u) TheWindowManager->winSendInputMsg(u, GWM_LEFT_UP, SHORTTOLONG(x, y), 0); } if (b == 160) stand();		// zweite Kachel von unten: Gruppe 3
+		if (b == 170) fertig = TRUE; if (b < 172) return;
 	}
 	if (getenv("ZH_FKLICK"))		// Schienenschlag mit zwei echten Klicks (Anteile der Bildbreite und -hoehe: x1,y1,x2,y2)
 	{
