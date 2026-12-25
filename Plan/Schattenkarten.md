@@ -32,7 +32,7 @@ Verworfen: Modelle ein zweites Mal durch die W3D-Zeichenkette schicken (Spiegelu
 - **Geprüft:** `-noShadowMaps` 8/8 pixelgleich mit `dx11` `9a0c8f815` (`pixelsatz.ps1`), an: kein Absturz, Prüf-Replays 10/10. MIRV-Replay Bild 3600/12000/24300 als Paar (gleichzeitig gestartet, sonst wandern die Wolkenschatten): Gebäudeschatten innen gleich, Ränder weich; Fahrzeugschatten gleich lang. Weltgitter-Prüfung mit Test-Patch: Schatten liegen richtig auf Gelände und Klippe. Test-Patch `schatten\test-apply.py` (Scratchpad, nie committen; `--revert` nimmt ihn zurück): `ZH_TEST_SHADOWDEBUG=1` zeichnet ein rotes 50er-Weltgitter und blau = Schattenwert.
 - **Bilder:** `Plan/schatten-vergleich-mirv.png`, `Plan/schatten-vergleich-nah.png` (oben alt, unten neu).
 - **Unterschiede zum Original:** weniger Eigenschatten auf Fahrzeug- und Gebäudewänden (die Volumen schatteten jede vom Licht abgewandte Wand), weicher Rand wirkt an kleinen Fahrzeugen etwas blasser. Nutzer-Urteil offen.
-- **Zeit nicht gemessen:** zweimal versucht (emp-patriot ganz, jedes Bild), aber parallel lief ein anderes Spiel auf der Grafikkarte, Läufe streuten 25–132 s. Nachholen, wenn der PC frei ist (Ziel wie bei C1: aus/an je 2–3 Läufe abwechselnd).
+- **Zeit (2026-12-25, RX 9060 XT, Klickprobe Mercer gegen USA, 5.500 Bilder, je 3 Läufe abwechselnd):** weiche Schatten 5,4 ms je Bild, alte Volumen 6,6 ms; langsamste 1 % 10,0 gegen 14,2 ms. Die weichen sind also schneller: Der Prozessor spart 2,5 ms Silhouetten, die Grafikkarte braucht rund 1,3 ms mehr.
 
 ## Offene Punkte
 - Textur-Schatten (`SHADOW_PROJECTION`, nur Mods): markieren weiter den Stencil, das Rechteck bleibt dafür. Wo Karte und Textur-Schatten zusammenfallen, wird doppelt abgedunkelt (heute einmal). Nur Mods betroffen.
