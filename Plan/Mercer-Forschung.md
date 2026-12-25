@@ -42,8 +42,17 @@ Wunsch des Nutzers 2026-12-25: eigener Skilltree wie bei GLA und China ([[Plan/G
 
 ## Geprüft (2026-12-25)
 - Alle 15 + 3 × 33 Felder kaufbar, jede Wirkung und jede Fähigkeit einzeln gemessen (`Werkzeuge/forschung-szene-apply.py`), Effekte und Fenster fotografiert.
-- Computergegner setzt in Testpartien alle für ihn eingebauten Kräfte ein bis auf Blackout, Orbitalbatterie, Funkstille und Tarnfeld, die kamen in der Zeit nicht vor (`Werkzeuge/kraft-log-apply.py` schreibt mit).
+- Computergegner setzt alle für ihn eingebauten Kräfte ein (`Werkzeuge/kraft-log-apply.py` schreibt mit). Blackout, Orbitalbatterie, Funkstille und Tarnfeld kommen spät im Baum; geprüft mit 90 Startpunkten.
 - Netzwerk: drei Spieler und drei Mercer-Computergegner, 6 Minuten, 36 von 36 Prüfsummen gleich; die Aufnahme davon spielt gleich ab. 10 von 10 Prüf-Replays.
-- 60 Partien Schwer mit Baum (`ki-liga.py`, je 20): 6 Siege, 28 Niederlagen, 26 offen; ohne Baum waren es 3, 37 und 20. Die frühen Niederlagen (4 bis 5 Minuten) gibt es nur gegen GLA.
+- 60 Partien Schwer mit Baum (`ki-liga.py`, je 20): 6 Siege, 28 Niederlagen, 26 offen; ohne Baum waren es 3, 37 und 20. Verluste in Minute 4 bis 6 gibt es nur gegen GLA.
+- Vergleich mit der normalen USA als Computergegner (Schwer, je 20 Partien, 15 Minuten; Siege / Niederlagen / offen):
+
+| gegen | Mercer | normale USA |
+|---|---|---|
+| GLA | 2 / 5 / 13 | 0 / 6 / 14 |
+| China | 3 / 1 / 16 | 0 / 0 / 20 |
+| USA | 2 / 0 / 18 | 0 / 0 / 20 |
+
+  Die Schwäche gegen den frühen GLA-Angriff hat also das USA-Vorbild auch, sie kommt nicht von Mercer.
 - Deutsche Texte passen in alle Felder (Testpaket mit den deutschen Texten in der englischen Sprachdatei). Jede Fähigkeit hat eine Taste, je Weg nur einmal (`TASTEN` in `mercer_forschung.py`).
 - Schienenschlag mit zwei echten Klicks: Die Spur läuft genau in die geklickte Richtung (`ZH_FKLICK` in der Prüfszene). **Falle beim Testen:** `TheInGameUI->selectDrawable` wählt nur für die Anzeige aus, die Spiellogik weiß davon nichts; darum den Knopf der Schnellleiste nehmen.
