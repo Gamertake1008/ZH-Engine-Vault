@@ -1,10 +1,10 @@
-# Mercers Skilltree (Entwurf, nichts gebaut)
+# Mercers Skilltree (gebaut, noch nicht verteilt)
 
-Wunsch des Nutzers 2026-12-25: eigener Skilltree wie bei GLA und China ([[Plan/GLA-Forschung]]) statt der Ränge. Die drei Wege Railgun, Aegis und Netzwerk hat er bestätigt, mit mindestens 30 Feldern je Weg. Die Felder und Zahlen unten sind Vorschläge und noch nicht bestätigt. Gehört zu [[Plan/General-Mercer]].
+Wunsch des Nutzers 2026-12-25: eigener Skilltree wie bei GLA und China ([[Plan/GLA-Forschung]]) statt der Ränge, mindestens 30 Felder je Weg. Die Liste unten hat er mit „Ja, so bauen“ bestätigt. Gebaut auf `haupt/mercer` bis `cbd1f5885` (lokal). Balance macht der Nutzer später. Gehört zu [[Plan/General-Mercer]].
 
 - Je Weg 32 Felder, 55 Punkte: Stufe 1 und 2 je 1 Punkt, Stufe 3 und 4 je 2, Stufe 5 je 3.
-- **F** = Fähigkeit zum Auslösen, **N** = braucht neue Technik (geschätzt, nicht im Code geprüft).
-- Grundlagen bisher: System-Scan, Schild-Kondensatoren, Montagestraße, Servernetz, Rechenzentrum. Die übrigen fehlen noch.
+- **F** = Fähigkeit zum Auslösen, **N** = brauchte neue Technik in der Engine.
+- Grundlagen: 15 Felder. Die Wahl des Weges ist ab 3 ausgegebenen Punkten frei und schließt die übrigen Grundlagen.
 - Die Superwaffe Aegis-Kuppel hat Mercer auf jedem Weg.
 
 ## Railgun
@@ -27,3 +27,21 @@ Wunsch des Nutzers 2026-12-25: eigener Skilltree wie bei GLA und China ([[Plan/G
 3. Trugbilder 3 (F, N, 7, halten mehr aus) · Systemabsturz 2 (F, N, 20 s) · Rückruf 2 (F, N, 6 Einheiten) · Kontoangriff 1 (F, stiehlt 500 $) · Zäher Griff (N, Zecke lähmt 10 statt 8 s) · Hungrige Drohnen (Fressdrohnen 20 % billiger) · Serverkühlung (N, Serverfarmen weitere +15 %) · Spähprogramm (N, Scan wirkt 60 s nach)
 4. Systemabsturz 3 (F, N, 30 s) · Kontoangriff 2 (F, 1000 $) · Funkstille (F, N, Radar eines Gegners 30 s aus) · Tarnfeld (F, Fahrzeuge im Gebiet 20 s unsichtbar) · Turmhack (N, Ghost dreht Türme 15 statt 10 s um) · Sprengfalle (N, Trugbilder explodieren beim Zerstören) · Goldene Leitung (+15 % Geld je Lieferung)
 5. Overlord-Virus (F, 3 Fahrzeuge für 15 s) · Virus-Mutation (N, 5 Fahrzeuge für 20 s, braucht den Virus) · Datenraub (Geld für jeden zerstörten Gegner) · Blackout (F, N, alle gegnerischen Gebäude im Gebiet 10 s ohne Strom)
+
+## Wo was liegt
+- **Felder, Preise, Texte, Fähigkeiten, Reihenfolge des Computergegners:** `GameData/Judgement/mercer_forschung.py` und `mercer_forschung_baum.py`. Die Felder müssen nach Spalte sortiert sein, sonst kennt das Spiel den Vorgänger noch nicht und stürzt beim Laden ab.
+- **Engine:** `MercerSpecialPower.cpp` (alle neuen Fähigkeiten), Dauerwirkungen über `Player::rebuildResearchEffects`.
+- **Knopfbilder:** `scripts/models/mercer/forschungsbilder.py` (43 Szenen in Blender) → `GameData/Judgement/Bilder/JGMF<Name>.png`. Fensterbild und sieben Symbole: `forschungsfenster.py` → `GameData/Judgement/Forschung/`.
+- **Feuerleitung** steht als Bonus im Programm (`GlobalData.cpp`), nicht in den Daten, siehe [[Technik-Fallen]]. Betroffene Einheiten leuchten in der Spielerfarbe.
+
+## Computergegner
+- Drei Listen in `AIData.ini`, je Partie wird ein Weg ausgelost. In 15 Minuten kauft er rund 25 Felder.
+- `mercer_ki.py`, `FAEHIGKEITEN`: Angriffskräfte beim Angriffsbefehl (auf Mittel, sobald bereit), Mini-Kuppel und Festung, wenn der Gegner in der Basis steht, der Rest sobald bereit. Der Rückruf fehlt mit Absicht, er würde den eigenen Angriff abbrechen.
+- **Falle:** Das Signal `_LAUNCH_ATTACK` ist nur ganz kurz an. Skripte, die darauf warten, dürfen keine Pause zwischen den Prüfungen haben, sonst feuern sie nie.
+- **Zielwahl** (`doSkirmishFireSpecialPowerAtMostCost`): Notladung und Nanitenwolke dorthin, wo am meisten fehlt (mindestens 400), Feuerleitung und Tarnfeld zu den teuersten Einheiten, Kontoangriff auf ein Nachschublager.
+
+## Geprüft (2026-12-25)
+- Alle 15 + 3 × 33 Felder kaufbar, jede Wirkung und jede Fähigkeit einzeln gemessen (`Werkzeuge/forschung-szene-apply.py`), Effekte und Fenster fotografiert.
+- Computergegner setzt in Testpartien alle für ihn eingebauten Kräfte ein bis auf Blackout, Orbitalbatterie und Tarnfeld, die kamen in der Zeit nicht vor (`Werkzeuge/kraft-log-apply.py` schreibt mit).
+- Netzwerk: drei Spieler und drei Mercer-Computergegner, 6 Minuten, 36 von 36 Prüfsummen gleich; die Aufnahme davon spielt gleich ab. 10 von 10 Prüf-Replays.
+- Offen: deutsche Texte im Fenster (hier läuft nur die englische Fassung), der zweite Klick beim Schienenschlag mit der echten Maus.

@@ -61,14 +61,7 @@ Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird erse
 - **Sperrzone nur um gegnerische Kommandozentralen**; die von Verbündeten zählen nicht, andere Gebäude auch nicht (Nutzer 2026-12-22). Gebaut mit 100 Abstand zwischen Hülle und Zentrale.
 
 ## Generalspunkte
-| Rang | Fähigkeit |
-|---|---|
-| 1 | Schild-Kondensatoren: laden 25 % schneller |
-| 1 | System-Scan: deckt Getarntes und gegnerische Bauschlangen in einem Gebiet auf |
-| 3 | Exosuit-Abwurf: 3 Titan-Exosuits per Landekapsel |
-| 5 | **+35 % Schildleben** (statt der gestrichenen Cyber-Übertaktung) |
-| 5 | Overlord-Virus: übernimmt bis zu 3 Fahrzeuge für 15 s, 3 s vorher Gitter am Boden. Einmalige Supereinheiten sind immun |
-| 5 | Freischaltung des Super-Mechs |
+Seit 2026-12-25 eigener Forschungsbaum mit drei Wegen statt der Ränge: [[Plan/Mercer-Forschung]]. In den verteilten Builds 80/81 gelten noch die alten Ränge. In der Herausforderung bleiben die Ränge.
 
 ## Technik
 ### Energieschild (fertig)
@@ -475,7 +468,6 @@ Alle Werte sind Papierwerte (`Werkzeuge/fairness.py`, Kampfwert je Dollar, Battl
 - Preise oben mit „offen“, Leben, Schaden, Bauzeiten, Stromverbrauch; Wartezeit und Tempo beim Aufladen der Schilde.
 - Von mir gewählte Werte bleiben vorerst, balanciert wird später (Nutzer 2026-12-23): Virus Radius 100 und 5 min; System-Scan Radius 300, 20 s, 2 min; Ghost 30 s Aufladen; alle Fähigkeiten je 1 Generalspunkt. Störung 8 s, Artillerie ab Reichweite 290; Schaden der Zecke; Schild-Laden der Drohne je Sekunde (bisher nur Testwerte: 150 und 10 %).
 - Aegis-Kuppel: Radius 150 und Abstand 100 zur gegnerischen Zentrale bleiben vorerst.
-- Rang 3 bekommt eine zweite Fähigkeit (Nutzer: „machen wir danach“).
 - Name des Super-Mechs.
 - Engine-Zweig: `haupt/mercer` enthält Build 78 (`kollege/neue-generaele` 6c698b503) und ist seit 2026-12-25 als Build 80/81 verteilt. `MercerZH.big` ist dafür in fünf Teile zu höchstens 125 MB geteilt: Der Launcher bricht eine Datei nach 30 Minuten ab und fängt sie von vorn an.
 - Testversion `Desktop/MercerProbe` (2026-12-24): neue exe und kleines Paket, aber noch die Spieldaten von vor Build 78. Die Modelle der neuen China- und GLA-Generäle liegen auf dem Haupt-PC erst, wenn der Launcher auf Build 79 aktualisiert hat.
