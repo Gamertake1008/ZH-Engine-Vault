@@ -24,6 +24,7 @@ Langzeitprojekt: die Zero-Hour-Engine (SAGE, Quellcode von EA, GPL-3) modernisie
 | Launcher (eigener Judgement-Launcher des Nutzers) | [[Plan/Launcher]] |
 | Relay-Server fürs Online-Spiel | [[Plan/Relay]] |
 | General Mercer (USA, Cybernetik) | [[Plan/General-Mercer]] |
+| Mercers Skilltree (Entwurf) | [[Plan/Mercer-Forschung]] |
 | Alien-Fraktion „Die Splitter“ (nur Konzept) | [[Plan/Alien-Fraktion]] |
 | Vault und Code auf einem zweiten PC | [[Anleitung-Kollege]] |
 
