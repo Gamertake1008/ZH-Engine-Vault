@@ -56,3 +56,4 @@ Wunsch des Nutzers 2026-12-25: eigener Skilltree wie bei GLA und China ([[Plan/G
   Die Schwäche gegen den frühen GLA-Angriff hat also das USA-Vorbild auch, sie kommt nicht von Mercer.
 - Deutsche Texte passen in alle Felder (Testpaket mit den deutschen Texten in der englischen Sprachdatei). Jede Fähigkeit hat eine Taste, je Weg nur einmal (`TASTEN` in `mercer_forschung.py`).
 - Schienenschlag mit zwei echten Klicks: Die Spur läuft genau in die geklickte Richtung (`ZH_FKLICK` in der Prüfszene). **Falle beim Testen:** `TheInGameUI->selectDrawable` wählt nur für die Anzeige aus, die Spiellogik weiß davon nichts; darum den Knopf der Schnellleiste nehmen.
+- Dauertest ohne Absturz: 48 Partien Mercer gegen alle 16 spielbaren Seiten (je 15 Minuten, Schwer) und 8 lange mit vier Computergegnern (bis 45 Minuten, verschiedene Karten).

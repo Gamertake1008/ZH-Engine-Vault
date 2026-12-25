@@ -98,6 +98,14 @@ static void foUpdate()
 		auto stand = [&]() { VecObjectID v; if (AIGroupPtr gr = TheAI->createGroup()) { a->getCurrentSelectionAsAIGroup(gr.Peek()); v = gr->getAllIDs(); } fprintf(f, "Bild %u: Anzeige %d, Spiellogik %d ausgewaehlt\n", b, TheInGameUI->getSelectCount(), (Int)v.size()); };
 		static const struct { const char *n; Int z; } E[] = { { "Vanguard", 3 }, { "Titan", 2 }, { "Cyborg", 12 }, { "Goliath", 1 }, { "Hornisse", 4 }, { "Artillerie", 2 } };
 		if (b == 12) { Int r = 0; for (const auto &e : E) { for (Int i = 0; i < e.z; ++i) { Object *o = neu(tt(e.n), a, 200.0f + 25 * i, -120.0f + 45 * r, TRUE); alle.push_back(o->getID()); if (r == 1) hau(o, o->getBodyModule()->getHealth() * 0.6f, nullptr); if (r == 3) hau(o, o->getBodyModule()->getHealth() * 0.8f, nullptr); } ++r; } zeige(330, 0); }
+		if (getenv("ZH_FSTERBEN"))		// Ausgewaehlte sterben nach und nach (Bild 90), dann Partie beenden und zurueck ins Menue (Bild 131)
+		{
+			if (b == 30) { nimm(6); TheMessageStream->appendMessage(GameMessage::MSG_META_CREATE_TEAM5); }
+			if (b >= 50 && b < 50 + 4 * alle.size() && b % 4 == 2) if (Object *o = finde(alle[(b - 50) / 4])) { if (b % 8 == 2) hau(o, 99999.0f, nullptr); else TheGameLogic->destroyObject(o); }
+			if (b == 90 || b == 128 || b == 160) { stand(); fflush(f); }
+			if (b == 180) { fprintf(f, "Partie wird beendet\n"); fflush(f); TheMessageStream->appendMessage(GameMessage::MSG_CLEAR_GAME_DATA); }
+			return;
+		}
 		if (getenv("ZH_FHINWEIS")) { if (b == 30) { nimm(6); TheMessageStream->appendMessage(GameMessage::MSG_META_CREATE_TEAM2); } const Bool links = b >= 120; const Int mx = links ? 20 : TheDisplay->getWidth() * 660 / 800, my = links ? TheDisplay->getHeight() * 390 / 600 : TheDisplay->getHeight() * 500 / 600; if (b > 40) { TheMouse->setPosition(mx, my); TheMouse->setCursorTooltipDelay(0); } if (b == 200) fertig = TRUE; if (b < 202) return; }		// Hinweistexte: Bilder 110 (Kachel) und 190 (Gruppe)
 		if (b == 30) nimm(6); if (b == 55) stand(); if (b == 60) kachel(1); if (b == 72) stand();
 		if (b == 80) nimm(3); if (b == 100) { TheInGameUI->setPreferSelectionMode(TRUE); kachel(0); TheInGameUI->setPreferSelectionMode(FALSE); } if (b == 115) stand();
