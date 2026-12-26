@@ -19,7 +19,7 @@ Zero Hour rechnet auf jedem PC das ganze Spiel (Gleichschritt), über das Netz g
 
 **Gemessen:** Computer gegen Computer auf Twilight Flame, je drei Völker, gespeichert zwischen Bild 10.000 und 22.000, danach 2.500 Bilder lang jede Prüfsumme gleich. Auch Winding River und Tournament Desert gleich. Kampagne und Menschen als Spieler sind nicht gemessen.
 
-**Was fehlte** (alles auch in den verteilten Fassungen bis Build 81, dort nach dem Laden spürbar):
+**Was fehlte** (alles auch in den verteilten Fassungen bis Build 81, behoben ab Build 82):
 - **Einheiten:** Ziel und Angriffszustand beim Bewachen (fuhren zur Kartenecke, GLA-Tunnelwachen konnten abstürzen), Ziel gelenkter Bomben, EMP-Wolke wirkte zweimal, Schüsse mit Verzögerung verschwanden, Reparatur-Bagger fuhr zur Kartenecke. Jet beim Start: Auftrieb (`xferDerivedState`). Kopierte Vorlagen (ChildObject, ObjectReskin, z. B. Technical): Der Waffensatz wurde bei der Urvorlage gefunden, beim nächsten Wechsel eines Waffen-Flags gab es neue, volle Waffen (`friend_useTemplateSetOfOwner`).
 - **Zustände:** Ein Automat speicherte nur den aktuellen Zustand. Andere Zustände merken sich aber etwas bis zum nächsten Mal. `State::remembersLastVisit` meldet das für alle Bewegungszustände, `StateMachine::savesAllStates` speichert bei Angriffen alle.
 - **Computerspieler:** wartende Folgebefehle eines Trupps (`m_nextScriptInSequence`), Merkspeicher der Bedingungen (`Condition::m_customData/-Frame`, Bereit-Bild bei `SKIRMISH_SPECIAL_POWER_READY`), eigene Skript-Kopien der Trupp-Vorlagen samt Wartezeit, gewählter Gegner.
