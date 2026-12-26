@@ -10,7 +10,7 @@ import sys
 import tempfile
 
 PREIS = {}
-for x in 'AmericaTankCrusader 900,AmericaTankPaladin 1100,AmericaVehicleHumvee 700,AmericaVehicleTomahawk 1200,AmericaInfantryRanger 225,AmericaInfantryMissileDefender 300,ChinaTankBattleMaster 800,ChinaTankGattling 800,ChinaTankOverlord 2000,Nuke_ChinaTankOverlord 2000,Tank_ChinaTankEmperor 2000,ChinaTankDragon 800,ChinaInfantryTankHunter 300,ChinaInfantryRedguard 150,ChinaVehicleInfernoCannon 900,GLATankScorpion 600,GLATankMarauder 800,GLAVehicleQuadCannon 700,GLAInfantryRebel 150,GLAInfantryTunnelDefender 300,GLAVehicleRocketBuggy 900'.split(','):
+for x in 'AmericaTankCrusader 900,AmericaTankPaladin 1100,AmericaVehicleHumvee 700,AmericaVehicleTomahawk 1200,AmericaInfantryRanger 225,AmericaInfantryMissileDefender 300,ChinaTankBattleMaster 800,ChinaTankGattling 800,ChinaTankOverlord 2000,Nuke_ChinaTankOverlord 2000,Tank_ChinaTankEmperor 2000,ChinaTankDragon 800,ChinaInfantryTankHunter 300,ChinaInfantryRedguard 150,ChinaVehicleInfernoCannon 900,ChinaVehicleNukeLauncher 1600,GLAVehicleScudLauncher 1200,GLATankScorpion 600,GLATankMarauder 800,GLAVehicleQuadCannon 700,GLAInfantryRebel 150,GLAInfantryTunnelDefender 300,GLAVehicleRocketBuggy 900'.split(','):
     n, p = x.split()
     PREIS[n] = int(p)
 

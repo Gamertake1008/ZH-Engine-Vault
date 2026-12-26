@@ -40,6 +40,7 @@ Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird erse
 | Cyber-Hubschrauber „Hornisse“ | 1700 $ | Kampfhubschrauber gegen Panzer, der Gegner braucht Flugabwehr (Nutzer 2026-12-23) |
 | Goliath | 3500 $ | Schwerer Panzer aus der Titanwerft, unbegrenzt; Ausgleich ist der sehr langsame Turm (Nutzer 2026-12-23) |
 | Sonne | 3500 $ | Schwere Artillerie aus der Titanwerft, Rang 3 für 1 Generalspunkt; Strahl vom Himmel mit Vorwarnung |
+| Hagel | 1700 $ | Raketenwerfer aus der Titanwerft: 24 Plasma-Raketen stürzen gleichzeitig in ein Wabenmuster am Boden, der Gegner sieht es kommen (Nutzer 2026-12-26) |
 | Fressdrohne | 700 $ | Springt in feindliche Fahrzeuge und frisst sie von innen auf; Werkstatt und Naniten-Drohne werfen sie hinaus |
 | Träger | 1200 $ | Achtrad-Panzerwagen, acht Infanteristen schießen aus ihren Ständen heraus |
 
@@ -256,7 +257,7 @@ Wo es ein Gegenstück bei der normalen USA gibt, gilt derselbe Buchstabe (Waffen
 
 ## Zweite Waffenfabrik: die Titanwerft
 ![[Mercer-Titanwerft-Zenit.jpg]]
-Wunsch (2026-12-23): eine zweite Fabrik voller neuer Panzer, Platz für 12. Gebäude, Zenit, Goliath, Sonne, Fressdrohne und Träger sind **fertig**, die übrigen Panzer folgen.
+Wunsch (2026-12-23): eine zweite Fabrik voller neuer Panzer, Platz für 12. Gebäude, Zenit, Goliath, Sonne, Hagel, Fressdrohne und Träger sind **fertig**, die übrigen Panzer folgen.
 
 ### Titanwerft (fertig)
 - Objekt `JudgementMercerSchwerfabrik`, Modell `JGMSWF…` aus `schwerfabrik.py` (98.622 Dreiecke, sechs Zustände, bewegtes Tor, Portalkran mit Armen, Warnlicht). 2500 $, 25 s, Strom −2, braucht die Waffenfabrik; repariert Fahrzeuge wie diese.
@@ -293,6 +294,19 @@ Wunsch (2026-12-23): eine zweite Fabrik voller neuer Panzer, Platz für 12. Geb�
 - **Engine:** neues Modul `SkyBeamUpdate` am Geschoss (alle Werte im INI), `CoreWhiteness` an `W3DLaserDraw` (weiß glühende Mitte), Laser nehmen die Farbe eines Objekts an (`setColourSource`), `RadiusDecal::setColor`. **Falle:** Jedes neue Modul muss in `GameMemoryInitPools_GeneralsMD.inl` stehen, sonst stürzt das Spiel beim ersten Anlegen ab (ErrorCode aus `createMemoryPool`).
 - **Geprüft im Spiel:** Aufstellen, Vorwarnung, Kuppel, Tod mitten im Strahl, Nacht, gelber Spieler, Ausfahrt aus der Titanwerft, Speichern und Laden mitten im Strahl; Knöpfe ohne Fehler, 10 Prüf-Replays unverändert.
 - **Offen, nicht von der Sonne:** Nach dem Laden fliegen Trümmer anders, und Brandschaden kommt um einen Takt verschoben. Dasselbe passiert mit Goliath und Vanguard ohne Sonne.
+
+### Hagel (fertig, nicht verteilt, Werte noch unbalanciert)
+![[Mercer-Hagel.jpg]]
+- 1700 $, 20 s, 300 Leben, Titanwerft Platz 4, ab Strategiezentrum. Schwebt (Tempo 28), kann nur aufgebaut schießen, Reichweite 110 bis 320, keine Flugzeuge. Modell `hagel.py` (JGMHAG, 199.205 Dreiecke, 24 Zellen mit eigenem Knochen).
+- **Ablauf:** 3 s aufklappen, 1,5 s zielen (Strahl tastet ab, Waben erscheinen am Boden), 24 Raketen im Abstand von 133 ms, Formation über dem Ziel, Sturz in einer Welle, 14 s Nachladen. Das Muster steht fest: Wer wegfährt, wird nicht getroffen. Stirbt der Werfer, fliegen die Raketen trotzdem weiter.
+- **Schaden** je Rakete 35 (Umkreis 12) und 15 (Umkreis 22). Eine Salve auf stehende Ziele: Overlord 1100 → 550, Battlemaster 400 → 170, Kaserne 1000 → 160, Zentrale 5000 → 4328, Patriot 1000 → 800, Panzerjäger tot. Mit 80/35 löschte eine Salve Overlord und Kaserne aus.
+- **Fair?** 9000 $ Vanguard mit zwei Hagel dahinter gegen gleich teure Gegner, je vier Kämpfe: Battlemaster 23, Overlord 15, Panzerjäger −8, Inferno mit Battlemaster 19. Mit zwei Railgun-Artillerien 17, 16, −45, 13; nur Vanguard 37, 27, −90, 40. Also so gut wie die übrige Artillerie, seine Stärke ist Infanterie.
+- **Engine:** `SwarmLauncherUpdate` (Muster, Zielstrahl, verteilt die Zellen) und `SwarmRocketUpdate` (Wurf, Formation, Sturz); Raketen sind echte Objekte. Der Abstand ist mindestens 4 Bilder, weil zwischen zwei Schüssen neu gezielt wird; `LeadTime` und `FlyTime` sind darauf abgestimmt.
+- **Backen:** Zellen liegen eingepackt im Dunkeln. `backhaltung()` malt die Schatten in ausgeklappter Haltung, sonst sind sie schwarz.
+- **Computergegner:** in der Artillerie-Gruppe und der vierten Welle; baut und benutzt ihn.
+- **Bildrate** (Haupt-PC, 1600x900): einer 317 → 286 in der Salve, drei 290 → kurz 81, acht zugleich 150 → 43. Weder Schatten noch Dauereffekte sind schuld, es sind die vielen Raketen und Einschläge selbst. Messen: `menge-szene-apply.py` mit `ZH_MENGE_SALVE`.
+- **Geprüft:** Speichern und Laden in neun Augenblicken der Salve bitgleich, 10 Prüf-Replays gleich, gleiche Partie zweimal gleich, Ausfahrt, Schadensstufen, Wrack. Noch nicht: Online-Partie, gehört hat die Töne noch niemand.
+- **Beim Verteilen:** `MercerZH6.big` (15 MB) ist ein neuer Teil; er passt auch noch in Teil 5.
 
 ### Fressdrohne (fertig, Werte noch unbalanciert)
 ![[Mercer-Fressdrohne.jpg]]
@@ -497,6 +511,7 @@ Alle Werte sind Papierwerte (`Werkzeuge/fairness.py`, Kampfwert je Dollar, Battl
 - Preise oben mit „offen“, Leben, Schaden, Bauzeiten, Stromverbrauch; Wartezeit und Tempo beim Aufladen der Schilde.
 - Von mir gewählte Werte bleiben vorerst, balanciert wird später (Nutzer 2026-12-23): Virus Radius 100 und 5 min; System-Scan Radius 300, 20 s, 2 min; Ghost 30 s Aufladen; alle Fähigkeiten je 1 Generalspunkt. Störung 8 s, Artillerie ab Reichweite 290; Schaden der Zecke; Schild-Laden der Drohne je Sekunde (bisher nur Testwerte: 150 und 10 %).
 - Aegis-Kuppel: Radius 150 und Abstand 100 zur gegnerischen Zentrale bleiben vorerst.
+- **Absturz beim Laden, nicht vom Hagel:** Laden vier bis sechs Spiele gleichzeitig auf einem PC, stürzt etwa jedes neunte beim Laden ab (Hagel 2 von 18, Battlemaster 2 von 18). Nacheinander 0 von 24. Ursache unbekannt, Verdacht: alle Spiele teilen sich den Spielstand-Ordner.
 - Name des Super-Mechs.
 - Engine-Zweig: `haupt/mercer` enthält Build 78 (`kollege/neue-generaele` 6c698b503) und ist seit 2026-12-25 als Build 80/81 verteilt. `MercerZH.big` ist dafür in fünf Teile zu höchstens 125 MB geteilt: Der Launcher bricht eine Datei nach 30 Minuten ab und fängt sie von vorn an.
 - Testversion `Desktop/MercerProbe` (2026-12-24): neue exe und kleines Paket, aber noch die Spieldaten von vor Build 78. Die Modelle der neuen China- und GLA-Generäle liegen auf dem Haupt-PC erst, wenn der Launcher auf Build 79 aktualisiert hat.

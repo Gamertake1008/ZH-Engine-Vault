@@ -15,7 +15,7 @@ import sys
 ZIELE = {'Fuss': 'HumanArmor', 'Panzer': 'TankArmor', 'Haus': 'StructureArmor', 'Flug': 'AirplaneArmor'}
 PAARE = (('AmericaInfantryRanger', 'JudgementMercerCyborg'), ('AmericaInfantryMissileDefender', 'JudgementMercerTitan'), ('AmericaTankCrusader', 'JudgementMercerVanguard'), ('AmericaTankPaladin', 'JudgementMercerPhantom'),
          ('AmericaTankAvenger', 'JudgementMercerLaserfahrzeug'), ('AmericaVehicleTomahawk', 'JudgementMercerArtillerie'), ('ChinaTankOverlord', 'JudgementMercerAtlas'), ('ChinaTankGattling', 'JudgementMercerZenit'),
-         ('ChinaTankBattleMaster', 'JudgementMercerGoliath'), ('ChinaVehicleNukeLauncher', 'JudgementMercerSonne'), ('AmericaVehicleComanche', 'JudgementMercerHornisse'), ('AmericaJetRaptor', 'JudgementMercerRaptor'),
+         ('ChinaTankBattleMaster', 'JudgementMercerGoliath'), ('ChinaVehicleNukeLauncher', 'JudgementMercerSonne'), ('ChinaVehicleInfernoCannon', 'JudgementMercerHagel'), ('AmericaVehicleComanche', 'JudgementMercerHornisse'), ('AmericaJetRaptor', 'JudgementMercerRaptor'),
          ('ChinaJetMIG', 'JudgementMercerAbfangjaeger'), ('AmericaJetAurora', 'JudgementMercerBomber'), ('GLATankScorpion', 'JudgementMercerSuperMech'))
 
 
