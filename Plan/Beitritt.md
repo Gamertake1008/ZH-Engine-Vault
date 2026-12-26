@@ -9,10 +9,25 @@ Eine LAN-Partie startet mit freien Plätzen (z. B. 5 von 6). Später kommt ein S
 Zero Hour rechnet auf jedem PC das ganze Spiel (Gleichschritt), über das Netz gehen nur Befehle. Wer später kommt, braucht den kompletten Spielstand und muss danach **Bild für Bild genau gleich** rechnen wie die anderen, sonst sofort Mismatch.
 
 ## Etappen
-1. **Geladenes Spiel läuft exakt weiter** (ohne Netz, mit Replays messbar: `Werkzeuge/spielstand/weiterlauf.ps1`). Stand 2026-12-11: weicht schon nach **einem** Bild ab ([[Plan/64-Bit]] „Spielstand aus dem Replay“). Bekannte Lücken: Logik-Zufall und `m_frameObjectsChangedTriggerAreas` nicht im Spielstand (geparkter Patch `Werkzeuge/spielstand/geparkt/format-zufall-wachframe.py`), dazu unbekannte weitere. Das Format darf sich ändern (Retail-Schalter ist umgelegt, `823bf63ae`).
+1. **Geladenes Spiel läuft exakt weiter** (ohne Netz messbar, siehe „Messen“). Fertig, siehe Stand.
 2. **Spielstand übers Netz:** Gastgeber speichert in den Speicher statt in eine Datei, schickt ihn in Stücken (wie die Karten-Übertragung), der Neue lädt aus dem Speicher.
 3. **Freier Platz + Pausenfenster:** Beim Start bleibt jeder freie Platz als reservierter, inaktiver Spieler mit Startposition bestehen. Ein neuer Netzwerk-Befehl „Beitritt“ (im selben Logik-Bild auf allen Rechnern) schaltet ihn frei und setzt die Start-Einheiten. Fenster mit Fortschritt bei allen. Alte Replays enthalten den Befehl nie, bleiben also gleich.
 4. **Test zu zweit** (LAN/Radmin, Nutzer oder Kollege).
 
 ## Stand
-- 2026-12-18: Plan angelegt, Etappe 1 begonnen (Haupt-PC).
+**Etappe 1 fertig (2026-12-26)** auf `haupt/mercer` in `34811ada0` (die Einzelschritte stehen auf `haupt/beitritt-mercer`). Etappe 2 ist noch nicht begonnen.
+
+**Gemessen:** Computer gegen Computer auf Twilight Flame, je drei Völker, gespeichert zwischen Bild 10.000 und 22.000, danach 2.500 Bilder lang jede Prüfsumme gleich. Andere Karten, Kampagne und Menschen als Spieler sind nicht gemessen.
+
+**Was fehlte** (alles auch in den verteilten Fassungen bis Build 81, dort nach dem Laden spürbar):
+- **Einheiten:** Ziel und Angriffszustand beim Bewachen (fuhren zur Kartenecke, GLA-Tunnelwachen konnten abstürzen), Ziel gelenkter Bomben, EMP-Wolke wirkte zweimal, Schüsse mit Verzögerung verschwanden, Reparatur-Bagger fuhr zur Kartenecke.
+- **Zustände:** Ein Automat speicherte nur den aktuellen Zustand. Andere Zustände merken sich aber etwas bis zum nächsten Mal. `State::remembersLastVisit` meldet das für alle Bewegungszustände, `StateMachine::savesAllStates` speichert bei Angriffen alle.
+- **Computerspieler:** wartende Folgebefehle eines Trupps (`m_nextScriptInSequence`), Merkspeicher der Bedingungen (`Condition::m_customData/-Frame`, Bereit-Bild bei `SKIRMISH_SPECIAL_POWER_READY`), eigene Skript-Kopien der Trupp-Vorlagen samt Wartezeit, gewählter Gegner.
+- **Spiel:** Siegzustand (Besiegte wurden noch einmal besiegt), nächste Objektnummer, Reihenfolge in den Zellen, anstehende Kollisionen (das Update nach dem Laden führte sie vorzeitig und in anderer Reihenfolge aus).
+
+**Regel für neue Felder:** speichern, Version der Klasse erhöhen, unter `if( version >= N )` lesen. Alte Spielstände laden dann weiter.
+
+## Messen
+- `Werkzeuge/spielstand/weiterlauf-ki.py`: Lauf A speichert und spielt weiter, Lauf B lädt; vergleicht die Prüfsumme je Bild und nennt die Teile, die abweichen. Fasst `Options.ini` nicht an.
+- `beitritt/zufall-apply.py`: Testpatch mit Protokollen je Bild (Zufall, Zustandswechsel, Wegsuche, Gruppen, Schaden, Nebel), `beitritt/zufall-vergleich.py` und `beitritt/stapel.py` lösen die Aufrufer auf.
+- `feld-fehlt.py`, `basis-fehlt.py`: suchen Felder und Basisklassen, die `xfer` auslässt.

@@ -36,9 +36,5 @@ Beantwortete Fragen stehen nicht mehr hier, sondern in [[Entscheidungen]] bzw. [
   - Gittertürme (z. B. der Turm der Radarschüssel) werfen keinen Textur-Schatten. Vermutung: Der Umriss wird halbdurchsichtig gezeichnet, sein Alpha liegt unter der Schwelle 0x60.
   - Schattenbilder werden je Modellname geteilt (`W3DShadowTextureManager`) und nur bei einer Lichtänderung neu gezeichnet. Bei verschieden gedrehten oder sich drehenden Einheiten kann der Umriss falsch gedreht sein.
   - Der Durchgang „Schatten auf andere Objekte“ wird vor den Objekten gezeichnet und von ihnen übermalt, wie im Original. Er hat also keine Wirkung.
-- **Spielstand nicht byte-gleich wiederholbar im KI-Modul (Befund 2026-12-17):** `blitze` bei 3600 speichern, laden, sofort
-  speichern: in `ModuleTag_03` (KI-Modul) von 12 Einheiten (Bagger, Arbeiter, Tunnelverteidiger, Fahrzeuge) unterscheiden
-  sich 4 Byte, die wie der untere Teil einer Speicheradresse aussehen (`objdiff.py`). Auch ohne Atomsilo, also alter Fehler
-  (vermutlich ein Zeiger oder ungesetzter Wert in `AIUpdate`/Locomotor-xfer, unter x64). Ohne Eile, bei der Spielstand-Arbeit prüfen.
 - Welche weiteren Mismatch-Ursachen sind in der Community bekannt (Foren, TheSuperHackers-Fehlerliste bis 2026-12-04)? Vor Etappe 5 recherchieren.
 - Welche Community-Lobbydienste für Online gibt es heute, was kostet ein eigener Lobbyserver (vor Etappe 6)?

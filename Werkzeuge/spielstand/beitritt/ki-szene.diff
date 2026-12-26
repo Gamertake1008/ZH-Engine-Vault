@@ -1,0 +1,640 @@
+diff --git a/Core/GameEngineDevice/Source/W3DDevice/GameClient/W3DDisplay.cpp b/Core/GameEngineDevice/Source/W3DDevice/GameClient/W3DDisplay.cpp
+index f4f3b45f3..d278cfc42 100644
+--- a/Core/GameEngineDevice/Source/W3DDevice/GameClient/W3DDisplay.cpp
++++ b/Core/GameEngineDevice/Source/W3DDevice/GameClient/W3DDisplay.cpp
+@@ -1897,6 +1897,7 @@ void W3DDisplay::draw()
+ 			{
+ 				if (TheTerrainRenderObject->getShroud())
+ 				{
++					PROFILER_SECTION_NAME("Draw: Shroud"); // ZH-Test
+ 					TheTerrainRenderObject->getShroud()->render(primaryW3DView->get3DCamera());
+ 				}
+ 			}
+@@ -1927,12 +1928,12 @@ void W3DDisplay::draw()
+ 			if (!viewsUpdated)
+ 				updateViews();
+ 
+-			TheParticleSystemManager->DRAW();
++			{ PROFILER_SECTION_NAME("Draw: ParticleDraw"); TheParticleSystemManager->DRAW(); } // ZH-Test
+ 
+ 			//Can't render into textures while rendering to screen so these textures need to be updated
+ 			//before we enter main rendering loop.
+ 			if (TheW3DProjectedShadowManager)
+-				TheW3DProjectedShadowManager->updateRenderTargetTextures();
++			{ PROFILER_SECTION_NAME("Draw: ShadowRT"); TheW3DProjectedShadowManager->updateRenderTargetTextures(); } // ZH-Test
+ 		}
+ 
+ 		viewsUpdated = FALSE;
+@@ -2002,11 +2003,12 @@ void W3DDisplay::draw()
+ 				Renderer::Begin_Post_Effects(postEffects);
+ 
+ 				// draw all views of the world
+-				drawViews();
++				{ PROFILER_SECTION_NAME("Draw: Views"); drawViews(); } // ZH-Test
+ 
+-				Renderer::Apply_Post_Effects(postEffects);
++				{ PROFILER_SECTION_NAME("Draw: PostFX"); Renderer::Apply_Post_Effects(postEffects); } // ZH-Test
+ 
+ 				// draw the user interface
++				{ PROFILER_SECTION_NAME("Draw: UI"); // ZH-Test
+ 				TheInGameUI->DRAW();
+ 
+ 				TheGameClient->DRAW();
+@@ -2014,6 +2016,7 @@ void W3DDisplay::draw()
+ 				// draw the mouse
+ 				if( TheMouse )
+ 					TheMouse->DRAW();
++				} // ZH-Test
+ 
+ 				if ( m_videoStream && m_videoBuffer )
+ 				{
+@@ -2112,7 +2115,7 @@ void W3DDisplay::draw()
+ 						TheGameEngine->setQuitting(TRUE);
+ 				}
+ 				// render is all done!
+-				WW3D::End_Render();
++				{ PROFILER_SECTION_NAME("Draw: Present"); WW3D::End_Render(); } // ZH-Test
+ 			}
+ 			else
+ 			{
+diff --git a/Core/GameEngineDevice/Source/W3DDevice/GameClient/W3DView.cpp b/Core/GameEngineDevice/Source/W3DDevice/GameClient/W3DView.cpp
+index 85e8d92c7..39584bd02 100644
+--- a/Core/GameEngineDevice/Source/W3DDevice/GameClient/W3DView.cpp
++++ b/Core/GameEngineDevice/Source/W3DDevice/GameClient/W3DView.cpp
+@@ -1840,6 +1840,7 @@ void W3DView::drawView()
+ //DECLARE_PERF_TIMER(W3DView_drawView)
+ void W3DView::draw()
+ {
++	PROFILER_SECTION_NAME("View: Draw"); // ZH-Test
+ 	//USE_PERF_TIMER(W3DView_drawView)
+ 	Bool skipRender = false;
+ 	Bool doExtraRender = false;
+@@ -1869,7 +1870,7 @@ void W3DView::draw()
+ 		W3DDisplay::m_3DScene->setCustomPassMode(customScenePassMode);
+ 		if (m_isWireFrameEnabled)
+ 			W3DDisplay::m_3DScene->Set_Extra_Pass_Polygon_Mode(SceneClass::EXTRA_PASS_CLEAR_LINE);
+-		W3DDisplay::m_3DScene->doRender( m_3DCamera );
++		{ PROFILER_SECTION_NAME("View: Scene3D"); W3DDisplay::m_3DScene->doRender( m_3DCamera ); } // ZH-Test
+ 		W3DDisplay::m_3DScene->Set_Extra_Pass_Polygon_Mode(SceneClass::EXTRA_PASS_DISABLE);
+ 		m_isWireFrameEnabled = m_nextWireFrameEnabled;
+ 	}
+diff --git a/Core/Libraries/Source/Lib/Include/Lib/Profile.h b/Core/Libraries/Source/Lib/Include/Lib/Profile.h
+index 4ab9ebefa..5099b7934 100644
+--- a/Core/Libraries/Source/Lib/Include/Lib/Profile.h
++++ b/Core/Libraries/Source/Lib/Include/Lib/Profile.h
+@@ -54,13 +54,104 @@
+ 
+ #else
+ 
++// ---- ZH-Test (TEST-ONLY, nie einchecken): Zeitmessung je Engine-Bild ----
++#include <chrono>
++#include <cstdio>
++#include <cstdlib>
++#include <cstring>
++#include <unordered_map>
++#include <string>
++enum ZhProfCat { ZHP_NONE, ZHP_PATH, ZHP_AIPLAYER, ZHP_PARTITION };
++struct ZhProfStat { std::string name; long long total = 0, count = 0, max = 0, tick = 0; int cat = 0; };
++struct ZhProf
++{
++	std::unordered_map<const char *, ZhProfStat *> stats;
++	std::unordered_map<std::string, ZhProfStat *> byName;
++	int depth[4] = {0, 0, 0, 0};
++	long long catTick[4] = {0, 0, 0, 0};
++	FILE *csv = nullptr;
++	bool checked = false;
++	static ZhProf &get() { static ZhProf p; return p; }
++	static long long now() { return std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
++	static int cat(const char *n)
++	{
++		if (strncmp(n, "Pathfinder::", 12) == 0) return ZHP_PATH;
++		if (strncmp(n, "AIPlayer::", 10) == 0 || strncmp(n, "AISkirmishPlayer::", 18) == 0) return ZHP_AIPLAYER;
++		if (strncmp(n, "PartitionManager::", 18) == 0 || strncmp(n, "PartitionCell::", 15) == 0) return ZHP_PARTITION;
++		return ZHP_NONE;
++	}
++	ZhProfStat *stat(const char *n)
++	{
++		auto it = stats.find(n);
++		if (it != stats.end()) return it->second;
++		auto bn = byName.find(n);
++		ZhProfStat *s;
++		if (bn != byName.end()) s = bn->second;
++		else { s = new ZhProfStat; s->name = n; s->cat = cat(n); byName[n] = s; }
++		stats[n] = s;
++		return s;
++	}
++	long long tickOf(const char *n) { auto it = byName.find(n); return it == byName.end() ? 0 : it->second->tick; }
++	void endFrame(unsigned frame)
++	{
++		static const char *cols[] = { "Engine: Update", "Engine: Wait", "GameLogic::update", "Logic: Scripts", "Logic: Terrain", "Logic: CRC", "Logic: Commands", "Logic: Object updates", "Logic: AI system", "Logic: BuildAssistant", "Logic: Partition", "Logic: Destroy", "GameClient::update", "Client: Radar", "Client: Audio", "Client: Drawables", "Client: TerrainVisual", "Client: DisplayUpdate", "Client: Particles", "Client: Draw", "Client: Step", "Draw: Shroud", "Draw: ParticleDraw", "Draw: ShadowRT", "Draw: Views", "Draw: PostFX", "Draw: UI", "Draw: Present", "Scene: VisCheck", "Scene: Terrain", "Scene: Objects", "Scene: Queue", "Flush: Shadows", "Flush: Meshes", "Flush: Skin", "Flush: Stencil", "Flush: Trees", "Flush: Static", "Flush: Translucent", "Flush: Particles" };
++		if (!checked) { checked = true; const char *f = getenv("ZH_TEST_PROF"); if (f) { csv = fopen(f, "w"); if (csv) { fprintf(csv, "frame,nlogic,engine,wait,logic,l_scripts,l_terrain,l_crc,l_commands,l_objects,l_ai,l_build,l_partition,l_destroy,client,c_radar,c_audio,c_drawables,c_terrainvis,c_display,c_particles,c_draw,c_step,d_shroud,d_partdraw,d_shadowrt,d_views,d_post,d_ui,d_present,s_vis,s_terrain,s_objects,s_queue,f_shadows,f_meshes,f_skin,f_stencil,f_trees,f_static,f_transl,f_particles,pathfind,aiplayer,partq\n"); atexit(&ZhProf::writeSummary); } } }
++		if (csv)
++		{
++			auto lgIt = byName.find("GameLogic::update");
++			static long long lastLogicCount = 0;
++			long long nl = lgIt == byName.end() ? 0 : lgIt->second->count - lastLogicCount;
++			if (lgIt != byName.end()) lastLogicCount = lgIt->second->count;
++			fprintf(csv, "%u,%lld", frame, nl);
++			for (const char *c : cols) fprintf(csv, ",%.1f", tickOf(c) / 1000.0);
++			fprintf(csv, ",%.1f,%.1f,%.1f\n", catTick[ZHP_PATH] / 1000.0, catTick[ZHP_AIPLAYER] / 1000.0, catTick[ZHP_PARTITION] / 1000.0);
++		}
++		for (auto &kv : byName) kv.second->tick = 0;
++		for (long long &c : catTick) c = 0;
++	}
++	static void writeSummary()
++	{
++		ZhProf &p = get();
++		if (!p.csv) return;
++		fclose(p.csv);
++		std::string fn = std::string(getenv("ZH_TEST_PROF")) + ".summe.txt";
++		FILE *f = fopen(fn.c_str(), "w");
++		if (!f) return;
++		fprintf(f, "name\tsumme_us\tanzahl\tmax_us\n");
++		for (auto &kv : p.byName) fprintf(f, "%s\t%lld\t%lld\t%lld\n", kv.second->name.c_str(), kv.second->total / 1000, kv.second->count, kv.second->max / 1000);
++		fclose(f);
++	}
++};
++unsigned ZhProfLogicFrame();
++struct ZhProfScope
++{
++	ZhProfStat *s; long long t0;
++	explicit ZhProfScope(const char *n)
++	{
++		ZhProf &p = ZhProf::get();
++		s = p.stat(n);
++		++p.depth[s->cat];
++		t0 = ZhProf::now();
++	}
++	~ZhProfScope()
++	{
++		long long d = ZhProf::now() - t0;
++		ZhProf &p = ZhProf::get();
++		s->total += d; s->tick += d; ++s->count; if (d > s->max) s->max = d;
++		if (--p.depth[s->cat] == 0 && s->cat != ZHP_NONE) p.catTick[s->cat] += d;
++	}
++};
++inline void ZhProfEndFrame() { ZhProf::get().endFrame(ZhProfLogicFrame()); }
++#define ZHP_CAT2(a, b) a##b
++#define ZHP_CAT(a, b) ZHP_CAT2(a, b)
+ #define PROFILER_FRAME_IMAGE_SIZE 0
+ #define PROFILER_FRAME_IMAGE_INTERVAL_MS 0
+-#define PROFILER_SECTION ((void)0)
+-#define PROFILER_SECTION_NAME(name) ((void)0)
+-#define PROFILER_SECTION_COLOR(color) ((void)0)
+-#define PROFILER_SECTION_NAMECOLOR(name, color) ((void)0)
+-#define PROFILER_SECTION_DYNAMIC(text) ((void)0)
++#define PROFILER_SECTION ZhProfScope ZHP_CAT(zhProfScope, __LINE__)(__FUNCTION__)
++#define PROFILER_SECTION_NAME(name) ZhProfScope ZHP_CAT(zhProfScope, __LINE__)(name)
++#define PROFILER_SECTION_COLOR(color) ZhProfScope ZHP_CAT(zhProfScope, __LINE__)(__FUNCTION__)
++#define PROFILER_SECTION_NAMECOLOR(name, color) ZhProfScope ZHP_CAT(zhProfScope, __LINE__)(name)
++#define PROFILER_SECTION_DYNAMIC(text) ZhProfScope ZHP_CAT(zhProfScope, __LINE__)(text)
++// ---- Ende ZH-Test ----
+ #define PROFILER_FRAME_MARK ((void)0)
+ #define PROFILER_FRAME_MARK_NAME(name) ((void)0)
+ #define PROFILER_FRAME_IMAGE(image, width, height, offset, flip) ((void)0)
+diff --git a/Core/Libraries/Source/WWVegas/WW3D2/meshrenderer.cpp b/Core/Libraries/Source/WWVegas/WW3D2/meshrenderer.cpp
+index 460a74d73..ee1d82005 100644
+--- a/Core/Libraries/Source/WWVegas/WW3D2/meshrenderer.cpp
++++ b/Core/Libraries/Source/WWVegas/WW3D2/meshrenderer.cpp
+@@ -1418,6 +1418,7 @@ static void Write_Deformed_Skin(VertexFormatXYZNDUV2 *dst, const Vector3 *loc, c
+ 
+ void DX8SkinFVFCategoryContainer::Render()
+ {
++	PROFILER_SECTION_NAME("Flush: Skin"); // ZH-Test
+ 	SNAPSHOT_SAY(("DX8SkinFVFCategoryContainer::Render()"));
+ 	if (!Anything_To_Render()) {
+ 		SNAPSHOT_SAY(("Nothing to render"));
+diff --git a/GeneralsMD/Code/GameEngine/Source/Common/GameEngine.cpp b/GeneralsMD/Code/GameEngine/Source/Common/GameEngine.cpp
+index a6f9bff0f..0b868173c 100644
+--- a/GeneralsMD/Code/GameEngine/Source/Common/GameEngine.cpp
++++ b/GeneralsMD/Code/GameEngine/Source/Common/GameEngine.cpp
+@@ -692,6 +692,23 @@ void GameEngine::init()
+ 		//TheShell->push( "Menus/MainMenu.wnd" );
+ 
+ 		// This allows us to run a map from the command line
++		if (const char *ki = getenv("ZH_KI")) // TEST-ONLY: Computer gegen Computer
++		{
++			const char *karte = getenv("ZH_KI_KARTE"); if (!karte) karte = "Maps\\Winding River\\Winding River.map";
++			TheWritableGlobalData->m_shellMapOn = FALSE; TheWritableGlobalData->m_playIntro = FALSE; TheWritableGlobalData->m_mapName = karte;
++			TheSkirmishGameInfo = NEW SkirmishGameInfo; TheSkirmishGameInfo->init(); TheSkirmishGameInfo->clearSlotList(); TheSkirmishGameInfo->reset();
++			TheSkirmishGameInfo->setLocalIP(TheSkirmishGameInfo->getSlot(0)->getIP()); TheSkirmishGameInfo->enterGame();
++			GameSlot s; s.setState(SLOT_PLAYER, UnicodeString(L"Zuschauer"), TheSkirmishGameInfo->getSlot(0)->getIP()); s.setPlayerTemplate(PLAYERTEMPLATE_OBSERVER); TheSkirmishGameInfo->setSlot(0, s);
++			char kopie[512]; strncpy(kopie, ki, sizeof(kopie) - 1); kopie[sizeof(kopie) - 1] = 0; Int n = 1;
++			for (char *t = strtok(kopie, ","); t && n < MAX_SLOTS; t = strtok(nullptr, ","), ++n)
++			{
++				char *d = strchr(t, ':'); const char stufe = d ? d[1] : 'N'; const char team = d && d[1] ? d[2] : 0; if (d) *d = 0; AsciiString name; name.format("Faction%s", t);
++				GameSlot c; c.setState(stufe == 'E' ? SLOT_EASY_AI : stufe == 'H' ? SLOT_BRUTAL_AI : SLOT_MED_AI); c.setPlayerTemplate(ThePlayerTemplateStore->getTemplateNumByName(name)); c.setStartPos(n - 1); c.setColor(n - 1); if (team) c.setTeamNumber(team - '1'); TheSkirmishGameInfo->setSlot(n, c);
++			}
++			if (getenv("ZH_KI_GELD")) { Money m; m.deposit(atoi(getenv("ZH_KI_GELD")), FALSE, FALSE); TheSkirmishGameInfo->setStartingCash(m); }
++			TheSkirmishGameInfo->setMap(karte); TheSkirmishGameInfo->setSeed(getenv("ZH_KI_SAAT") ? atoi(getenv("ZH_KI_SAAT")) : 12345); TheSkirmishGameInfo->startGame(0); InitRandom(TheSkirmishGameInfo->getSeed());
++			GameMessage *msg = TheMessageStream->appendMessage(GameMessage::MSG_NEW_GAME); msg->appendIntegerArgument(GAME_SKIRMISH); msg->appendIntegerArgument(DIFFICULTY_NORMAL); msg->appendIntegerArgument(0); msg->appendIntegerArgument(1000);
++		}
+ 		if (TheGlobalData->m_initialFile.isEmpty() == FALSE)
+ 		{
+ 			AsciiString fname = TheGlobalData->m_initialFile;
+@@ -880,6 +897,37 @@ DECLARE_PERF_TIMER(GameEngine_update)
+ /** -----------------------------------------------------------------------------------------------
+  * Update the game engine by updating the GameClient and GameLogic singletons.
+  */
++// ZH-Test (TEST-ONLY): Logik-Frame fuer die Zeitmessung
++unsigned ZhProfLogicFrame() { return TheGameLogic ? TheGameLogic->getFrame() : 0; }
++
++// TEST-ONLY Stapelprobe
++#include <windows.h>
++#include <map>
++#include <string>
++#include "GameClient/Drawable.h"
++#include "GameLogic/Object.h"
++#include "Common/ThingTemplate.h"
++volatile long s_probeAn = 0; static HANDLE s_haupt = nullptr; static FILE *s_stapel = nullptr;
++static DWORD WINAPI probeFaden(LPVOID)
++{
++	const DWORD64 basis = (DWORD64)GetModuleHandle(nullptr);
++	for (;;)
++	{
++		Sleep(1); if (!s_probeAn) continue; DWORD64 pc[48]; int n = 0;
++		if (SuspendThread(s_haupt) == (DWORD)-1) continue;
++		CONTEXT c; memset(&c, 0, sizeof(c)); c.ContextFlags = CONTEXT_FULL;
++		if (s_probeAn && GetThreadContext(s_haupt, &c)) while (n < 48 && c.Rip) { pc[n++] = c.Rip; DWORD64 b; PRUNTIME_FUNCTION r = RtlLookupFunctionEntry(c.Rip, &b, nullptr); if (!r) { c.Rip = *(DWORD64 *)c.Rsp; c.Rsp += 8; } else { PVOID h; DWORD64 e; RtlVirtualUnwind(UNW_FLAG_NHANDLER, b, c.Rip, r, &c, &h, &e, nullptr); } }
++		ResumeThread(s_haupt);
++		if (n) { fprintf(s_stapel, "S"); for (int i = 0; i < n; ++i) fprintf(s_stapel, " %llx", (unsigned long long)(pc[i] - basis)); fprintf(s_stapel, "\n"); }
++	}
++}
++static void probeNachrichten()
++{
++	static const char *aus = getenv("ZH_STAPEL"); if (!aus) { TheMessageStream->propagateMessages(); return; }
++	if (!s_stapel) { s_stapel = fopen(aus, "w"); DuplicateHandle(GetCurrentProcess(), GetCurrentThread(), GetCurrentProcess(), &s_haupt, 0, FALSE, DUPLICATE_SAME_ACCESS); timeBeginPeriod(1); CreateThread(nullptr, 0, probeFaden, nullptr, 0, nullptr); }
++	LARGE_INTEGER a, b, q; QueryPerformanceCounter(&a); static const bool nurNeu = getenv("ZH_STAPELNEU") != nullptr; if (!nurNeu) s_probeAn = 1; TheMessageStream->propagateMessages(); if (!getenv("ZH_STAPELALLES")) s_probeAn = 0; QueryPerformanceCounter(&b); QueryPerformanceFrequency(&q); const double ms = (b.QuadPart - a.QuadPart) * 1000.0 / q.QuadPart;
++	if (ms > 5) { std::map<std::string, int> w; const DrawableList *l = TheInGameUI->getAllSelectedDrawables(); for (DrawableListCIt i = l->begin(); i != l->end(); ++i) if ((*i)->getObject()) ++w[(*i)->getObject()->getTemplate()->getName().str()]; std::string t; for (auto &x : w) t += " " + std::to_string(x.second) + "x" + x.first; fprintf(s_stapel, "B %u %.1f%s\n", TheGameLogic->getFrame(), ms, t.c_str()); }
++}
+ void GameEngine::update()
+ {
+ 	USE_PERF_TIMER(GameEngine_update)
+@@ -888,13 +936,13 @@ void GameEngine::update()
+ 			// VERIFY CRC needs to be in this code block.  Please to not pull TheGameLogic->update() inside this block.
+ 			VERIFY_CRC
+ 
+-			TheRadar->UPDATE();
++			{ PROFILER_SECTION_NAME("Client: Radar"); TheRadar->UPDATE(); } // ZH-Test
+ 
+ 			/// @todo Move audio init, update, etc, into GameClient update
+ 
+-			TheAudio->UPDATE();
++			{ PROFILER_SECTION_NAME("Client: Audio"); TheAudio->UPDATE(); } // ZH-Test
+ 			TheGameClient->UPDATE();
+-			TheMessageStream->propagateMessages();
++			probeNachrichten(); // TEST-ONLY
+ 
+ 			if (TheNetwork != nullptr)
+ 			{
+@@ -909,7 +957,7 @@ void GameEngine::update()
+ 
+ 			if (!TheFramePacer->isTimeFrozen())
+ 			{
+-				TheGameClient->step();
++				{ PROFILER_SECTION_NAME("Client: Step"); TheGameClient->step(); } // ZH-Test
+ 			}
+ 		}
+ 	}
+@@ -965,7 +1013,7 @@ void GameEngine::execute()
+ 				try
+ 				{
+ 					// compute a frame
+-					update();
++					{ PROFILER_SECTION_NAME("Engine: Update"); update(); } // ZH-Test
+ 				}
+ 				catch (INIException e)
+ 				{
+@@ -990,7 +1038,8 @@ void GameEngine::execute()
+ 				}
+ 			}
+ 
+-			TheFramePacer->update();
++			{ PROFILER_SECTION_NAME("Engine: Wait"); TheFramePacer->update(); } // ZH-Test
++			ZhProfEndFrame(); if (s_stapel && s_probeAn) { fprintf(s_stapel, "F %u\n", TheGameLogic->getFrame()); } // ZH-Test
+ 		}
+ 
+ #ifdef PERF_TIMERS
+diff --git a/GeneralsMD/Code/GameEngine/Source/GameClient/GameClient.cpp b/GeneralsMD/Code/GameEngine/Source/GameClient/GameClient.cpp
+index ff092b08e..7d1bb1a73 100644
+--- a/GeneralsMD/Code/GameEngine/Source/GameClient/GameClient.cpp
++++ b/GeneralsMD/Code/GameEngine/Source/GameClient/GameClient.cpp
+@@ -637,6 +637,7 @@ void GameClient::update()
+ 		updateCollapseGhosts();
+ 
+ 		// call the update for all client drawables
++		PROFILER_SECTION_NAME("Client: Drawables"); // ZH-Test (bis Ende des if-Blocks)
+ 		const Real timeScale = TheFramePacer->getActualLogicTimeScaleOverFpsRatio();
+ 		Drawable* draw = firstDrawable();
+ 		while (draw)
+@@ -701,11 +702,13 @@ void GameClient::update()
+ 
+ 	// update the terrain visuals
+ 	{
++		PROFILER_SECTION_NAME("Client: TerrainVisual"); // ZH-Test
+ 		TheTerrainVisual->UPDATE();
+ 	}
+ 
+ 	// update display
+ 	{
++		PROFILER_SECTION_NAME("Client: DisplayUpdate"); // ZH-Test
+ 		TheDisplay->UPDATE();
+ 	}
+ 
+@@ -715,7 +718,7 @@ void GameClient::update()
+ 	if( !freezeTime && TheGameLogic->hasUpdated() )
+ 	{
+ 		TheParticleSystemManager->setLocalPlayerIndex(localPlayerIndex);
+-		TheParticleSystemManager->UPDATE();
++		{ PROFILER_SECTION_NAME("Client: Particles"); TheParticleSystemManager->UPDATE(); } // ZH-Test
+ 	}
+ 
+ 	{
+@@ -724,6 +727,7 @@ void GameClient::update()
+ 	// redraw all views, update the GUI
+ 	//if(TheGameLogic->getFrame() >= 2)
+ 
++		PROFILER_SECTION_NAME("Client: Draw"); // ZH-Test
+ 		TheDisplay->DRAW();
+ 	}
+ 
+diff --git a/GeneralsMD/Code/GameEngine/Source/GameLogic/System/GameLogic.cpp b/GeneralsMD/Code/GameEngine/Source/GameLogic/System/GameLogic.cpp
+index 2985c9d3e..31b5a82d0 100644
+--- a/GeneralsMD/Code/GameEngine/Source/GameLogic/System/GameLogic.cpp
++++ b/GeneralsMD/Code/GameEngine/Source/GameLogic/System/GameLogic.cpp
+@@ -1161,6 +1161,7 @@ void GameLogic::startNewGame( Bool loadingSaveGame )
+ 	}
+ }
+ 
++UnsignedInt g_zhT0=0; Int g_zhD=0;
+ void GameLogic::tryStartNewGame( Bool loadingSaveGame )
+ {
+ 
+@@ -2094,8 +2095,8 @@ void GameLogic::tryStartNewGame( Bool loadingSaveGame )
+ 	if( TheGlobalData->m_preloadSides && !TheGlobalData->m_headless )
+ 	{
+ 		SidePreload preload;
+-		UnsignedInt shown = timeGetTime();
+-		while( preload.loadNext() )
++		UnsignedInt shown = timeGetTime(); const UnsignedInt t0 = shown; Int dinge = 0;
++		for( ; preload.loadNext(); ++dinge )
+ 		{
+ 			if( !TheFrameCapture.isActive() && timeGetTime() > shown + 100 )
+ 			{
+@@ -2103,8 +2104,10 @@ void GameLogic::tryStartNewGame( Bool loadingSaveGame )
+ 				shown = timeGetTime();
+ 			}
+ 		}
++		g_zhT0 = timeGetTime()-t0; g_zhD = dinge;
+ 	}
+ 
++	if (FILE *f = fopen("C:/Users/tanki/AppData/Local/Temp/claude/s/168253306907/scratchpad/vorladen.txt","a")) { extern UnsignedInt g_zhT0; extern Int g_zhD; fprintf(f,"%d Dinge %u ms\n",g_zhD,g_zhT0); fclose(f); }
+ 	//put this here somewhat randomly.
+ 	TheControlBar->hideCommunicator( FALSE );
+ 
+@@ -3733,12 +3736,129 @@ extern __int64 Total_Load_3D_Assets;
+ // ------------------------------------------------------------------------------------------------
+ /** Update all objects in the world by invoking their update() methods. */
+ // ------------------------------------------------------------------------------------------------
++#include "GameLogic/Module/BodyModule.h"
++#include <map>
++#include <string>
++#include "Common/Upgrade.h"
++#include "Common/Energy.h"
++#include "Common/ScoreKeeper.h"
++#include "Common/ThingFactory.h"
++#include "GameLogic/TerrainLogic.h"
++#include "GameLogic/Module/AIUpdate.h"
++#include <vector>
++static void zhArena() // TEST-ONLY
++{
++	static const char *plan = getenv("ZH_ARENA"); if (!plan || !TheGameLogic->isInGame() || TheGameLogic->isInShellGame()) return; const UnsignedInt b = TheGameLogic->getFrame();
++	static std::vector<ObjectID> g[2]; static Player *p[2] = { nullptr, nullptr }; static Real wert[2] = { 0, 0 }; static Coord3D mitte; static const Real weit = getenv("ZH_ARENA_WEIT") ? (Real)atof(getenv("ZH_ARENA_WEIT")) : 220.0f;
++	if (b == 10)
++	{
++		Int n = 0; for (Int i = 0; i < ThePlayerList->getPlayerCount() && n < 2; ++i) { Player *q = ThePlayerList->getNthPlayer(i); if (q->getPlayerType() == PLAYER_COMPUTER && !q->getSide().isEmpty() && q->getSide() != "Civilian") p[n++] = q; }
++		std::vector<Object *> weg; for (Object *o = TheGameLogic->getFirstObject(); o; o = o->getNextObject()) { if (o->isKindOf(KINDOF_COMMANDCENTER)) { if (o->getControllingPlayer() == p[0]) mitte = *o->getPosition(); continue; } weg.push_back(o); }
++		Region3D karte; TheTerrainLogic->getExtent(&karte); Real dx = karte.hi.x * 0.5f - mitte.x, dy = karte.hi.y * 0.5f - mitte.y; const Real l = (Real)hypot(dx, dy); mitte.x += dx / l * 380.0f; mitte.y += dy / l * 380.0f;
++		for (Object *o : weg) if (o->getControllingPlayer() == p[0] || o->getControllingPlayer() == p[1] || !o->isKindOf(KINDOF_BRIDGE) && (Real)hypot(o->getPosition()->x - mitte.x, o->getPosition()->y - mitte.y) < 600.0f) TheGameLogic->destroyObject(o);
++	}
++	if (b == 20)
++	{
++		std::string t = plan; const UpgradeTemplate *sch = TheUpgradeCenter->findUpgrade("Upgrade_JudgementMercerSchild");
++		for (Int k = 0; k < 2; ++k)
++		{
++			std::string s = k ? t.substr(t.find('|') + 1) : t.substr(0, t.find('|')); std::vector<const ThingTemplate *> liste;
++			for (size_t a = 0; a < s.size();) { size_t e = s.find('+', a); if (e == std::string::npos) e = s.size(); std::string x = s.substr(a, e - a); a = e + 1; size_t m = x.find('*'); const ThingTemplate *tt = TheThingFactory->findTemplate(x.substr(0, m).c_str()); if (tt) for (Int i = atoi(x.c_str() + m + 1); i > 0; --i) liste.push_back(tt); }
++			const Int spalte = 8; for (Int i = 0; i < (Int)liste.size(); ++i)
++			{
++				const Int reihe = i / spalte, n = min(spalte, (Int)liste.size() - reihe * spalte); const Real abstand = liste[i]->isKindOf(KINDOF_INFANTRY) ? 14.0f : 30.0f; Coord3D c = mitte; const Real v = k ? 1.0f : -1.0f;
++				c.x += v * (weit * 0.5f + reihe * abstand * 1.2f); c.y += (i % spalte - (n - 1) * 0.5f) * abstand; c.z = TheTerrainLogic->getGroundHeight(c.x, c.y); Object *o = TheThingFactory->newObject(liste[i], p[k]->getDefaultTeam()); o->setPosition(&c); o->setOrientation(k ? PI : 0.0f);
++				if (sch && o->affectedByUpgrade(sch)) o->giveUpgrade(sch); wert[k] += liste[i]->calcCostToBuild(p[k]); g[k].push_back(o->getID());
++			}
++		}
++	}
++	for (Int k = 0; k < 2; ++k) if (p[k]) p[k]->getMoney()->withdraw(p[k]->getMoney()->countMoney()); // kein Nachschub
++	if (b < 40 || b % 15) return; Int lebt[2] = { 0, 0 }; Real rest[2] = { 0, 0 };
++	for (Int k = 0; k < 2; ++k) for (ObjectID id : g[k])
++	{
++		Object *o = TheGameLogic->findObjectByID(id); if (!o || o->isEffectivelyDead()) continue; if (o->getControllingPlayer() != p[k]) continue; ++lebt[k]; rest[k] += o->getTemplate()->calcCostToBuild(p[k]) * o->getBodyModule()->getHealth() / o->getBodyModule()->getMaxHealth();
++		if (!o->getAI() || (o->getAI()->getCurrentVictim() && b % 150)) continue; Object *z = nullptr; Real d = 1e9f; for (ObjectID f : g[1 - k]) { Object *q = TheGameLogic->findObjectByID(f); if (!q || q->isEffectivelyDead()) continue; const Real e = (Real)hypot(q->getPosition()->x - o->getPosition()->x, q->getPosition()->y - o->getPosition()->y); if (e < d) { d = e; z = q; } }
++		if (z && !o->getAI()->getCurrentVictim()) o->getAI()->aiAttackMoveToPosition(z->getPosition(), NO_MAX_SHOTS_LIMIT, CMD_FROM_PLAYER);
++	}
++	if (!lebt[0] || !lebt[1] || b > 5400) { FILE *f = fopen(getenv("ZH_ARENA_AUS"), "w"); fprintf(f, "%.0f %d %.0f %.0f %d %.0f %.0f\n", b / 30.0f, lebt[0], rest[0], wert[0], lebt[1], rest[1], wert[1]); fclose(f); plan = nullptr; TheGameEngine->setQuitting(TRUE); }
++}
++#include "GameClient/Display.h"
++#include "GameClient/InGameUI.h"
++#include "GameClient/Drawable.h"
++#include "GameClient/KeyDefs.h"
++#include "GameLogic/Module/CreateModule.h"
++#include "GameLogic/ExperienceTracker.h"
++#include "GameClient/View.h"
++#include "Common/GameUtility.h"
++extern volatile long s_probeAn;
++static void zhKlick() // TEST-ONLY
++{
++	static const char *platz = getenv("ZH_KLICK"); if (!platz || !TheGameLogic->isInGame() || TheGameLogic->isInShellGame()) return; const UnsignedInt b = TheGameLogic->getFrame();
++	static FILE *f = fopen(getenv("ZH_KLICKLOG"), "w"); static UnsignedInt z = 77 + 7919 * atoi(getenv("ZH_KI_SAAT") ? getenv("ZH_KI_SAAT") : "1"); static Player *ich = nullptr;
++	auto zu = [&](Int n) { z = z * 1664525u + 1013904223u; return (Int)((z >> 8) % (UnsignedInt)n); };
++	if (b == 5) { Int n = 0; for (Int i = 0; i < ThePlayerList->getPlayerCount(); ++i) { Player *q = ThePlayerList->getNthPlayer(i); if (q->getPlayerType() == PLAYER_COMPUTER && !q->getSide().isEmpty() && q->getSide() != "Civilian" && ++n == atoi(platz)) ich = q; } fprintf(f, "Spieler %d\n", ich ? ich->getPlayerIndex() : -1); if (ich) rts::changeLocalPlayer(ich); }
++	if (!ich || b < 30 || b % 3) return;
++	if (b % 60 == 0) // laufend Nachschub: alles, was die Seite bauen kann
++	{
++		static std::vector<const ThingTemplate *> v[2]; if (v[0].empty()) for (const ThingTemplate *t = TheThingFactory->firstTemplate(); t; t = t->friend_getNextTemplate()) if (t->getDefaultOwningSide() == ich->getSide() && t->getButtonImage() && !t->isKindOf(KINDOF_PROJECTILE) && (t->isKindOf(KINDOF_STRUCTURE) || t->isKindOf(KINDOF_VEHICLE) || t->isKindOf(KINDOF_INFANTRY) || t->isKindOf(KINDOF_AIRCRAFT))) v[t->isKindOf(KINDOF_STRUCTURE)].push_back(t);
++		if (b == 60) fprintf(f, "%d Einheiten, %d Gebaeude moeglich\n", (Int)v[0].size(), (Int)v[1].size());
++		Int zahl[2] = { 0, 0 }; static Coord3D m; for (Object *o = TheGameLogic->getFirstObject(); o; o = o->getNextObject()) if (o->getControllingPlayer() == ich && !o->isEffectivelyDead()) { ++zahl[o->isKindOf(KINDOF_STRUCTURE)]; if (b == 60 && o->isKindOf(KINDOF_COMMANDCENTER)) m = *o->getPosition(); }
++		const Int k = zu(4) == 0; if (!v[k].empty() && zahl[k] < (k ? 30 : 90)) { const ThingTemplate *t = v[k][zu((Int)v[k].size())]; Coord3D c = m; c.x += zu(1200) - 600; c.y += zu(1200) - 600; Region3D r; TheTerrainLogic->getExtent(&r); c.x = max(r.lo.x + 60.0f, min(r.hi.x - 60.0f, c.x)); c.y = max(r.lo.y + 60.0f, min(r.hi.y - 60.0f, c.y)); c.z = TheTerrainLogic->getGroundHeight(c.x, c.y); fprintf(f, "%u neu %s\n", b, t->getName().str()); fflush(f);
++			const long vorher = s_probeAn; s_probeAn = 1; Object *o = TheThingFactory->newObject(t, ich->getDefaultTeam()); s_probeAn = vorher; if (o) { o->setPosition(&c); if (k) { for (BehaviorModule **q = o->getBehaviorModules(); *q; ++q) if (CreateModuleInterface *cr = (*q)->getCreate()) cr->onBuildComplete(); } else if (zu(4) == 0) o->getExperienceTracker()->setMinVeterancyLevel((VeterancyLevel)zu(4)); } }
++		if (b % 900 == 0) ich->addSciencePurchasePoints(3);
++	}
++	const Int B = TheDisplay->getWidth(), H = TheDisplay->getHeight();
++	auto maus = [&](GameMessage::Type t, Int x, Int y, Int mod) { GameMessage *m = TheMessageStream->appendMessage(t); ICoord2D p; p.x = x; p.y = y; m->appendPixelArgument(p); m->appendIntegerArgument(mod); m->appendIntegerArgument(b * 33); };
++	const Int was = zu(20); Int x = zu(B), y = zu(H); const char *n = "?";
++	if (was < 7) { n = "Leiste"; x = B * 28 / 100 + zu(B * 72 / 100); y = H * 80 / 100 + zu(H * 20 / 100); }
++	else if (was < 9) { n = "oben"; x = B * 30 / 100 + zu(B * 40 / 100); y = zu(H * 6 / 100); }
++	else if (was < 11) { n = "links"; x = zu(B * 5 / 100); y = zu(H * 70 / 100); }
++	else if (was < 13) { n = "rechts"; x = B - 1 - zu(B * 6 / 100); y = H * 30 / 100 + zu(H * 45 / 100); }
++	else if (was < 15) { n = "Karte"; y = zu(H * 65 / 100); }
++	else if (was < 17)
++	{
++		std::vector<Object *> alle; for (Object *o = TheGameLogic->getFirstObject(); o; o = o->getNextObject()) if (o->getControllingPlayer() == ich && !o->isEffectivelyDead() && o->isSelectable() && o->getDrawable()) alle.push_back(o);
++		if (alle.empty()) return; const Bool bau = zu(3) == 0; Int zahl = bau ? 1 : 1 + zu(40), da = 0; TheInGameUI->deselectAllDrawables(); GameMessage *m = nullptr;
++		for (Int i = 0; i < zahl; ++i) { Object *o = alle[zu((Int)alle.size())]; if (o->isKindOf(KINDOF_STRUCTURE) != bau && zu(10) || o->getDrawable()->isSelected()) continue; if (!m) { m = TheMessageStream->appendMessage(GameMessage::MSG_CREATE_SELECTED_GROUP); m->appendBooleanArgument(TRUE); } m->appendObjectIDArgument(o->getID()); TheInGameUI->selectDrawable(o->getDrawable()); if (!da++ && zu(2)) TheTacticalView->lookAt(o->getPosition()); }
++		fprintf(f, "%u waehlt %d von %d\n", b, da, (Int)alle.size()); fflush(f); return;
++	}
++	else if (was < 19) { const Int g = zu(10), neu = zu(2); TheMessageStream->appendMessage((GameMessage::Type)((neu ? GameMessage::MSG_META_CREATE_TEAM0 : GameMessage::MSG_META_SELECT_TEAM0) + g)); fprintf(f, "%u Gruppe %d %s\n", b, g, neu ? "anlegen" : "rufen"); fflush(f); return; }
++	else { n = "Rechtsklick"; y = zu(H * 65 / 100); maus(GameMessage::MSG_RAW_MOUSE_POSITION, x, y, 0); maus(GameMessage::MSG_RAW_MOUSE_RIGHT_BUTTON_DOWN, x, y, 0); maus(GameMessage::MSG_RAW_MOUSE_RIGHT_BUTTON_UP, x, y, 0); fprintf(f, "%u %s %d,%d\n", b, n, x, y); fflush(f); return; }
++	const Int mod = zu(5) ? 0 : KEY_STATE_LSHIFT; fprintf(f, "%u %s %d,%d%s\n", b, n, x, y, mod ? " Umschalt" : ""); fflush(f);
++	maus(GameMessage::MSG_RAW_MOUSE_POSITION, x, y, mod); maus(GameMessage::MSG_RAW_MOUSE_LEFT_BUTTON_DOWN, x, y, mod); maus(GameMessage::MSG_RAW_MOUSE_LEFT_BUTTON_UP, x, y, mod);
++}
++static void zhAuswert() // TEST-ONLY
++{
++	static const char *log = getenv("ZH_AUSWERT"); static FILE *f = nullptr; if (!log || !TheGameLogic->isInGame()) return;
++	if (!f) { f = fopen(log, "w"); if (!f) return; }
++	struct E { std::string n; Int sp; bool tot, fertig; }; static std::map<ObjectID, E> k; static std::map<std::string, float> schaden; const UnsignedInt b = TheGameLogic->getFrame();
++	if (b == 1) for (Int i = 0; i < ThePlayerList->getPlayerCount(); ++i) { Player *q = ThePlayerList->getNthPlayer(i); fprintf(f, "SPIELER %d %s Typ %d\n", i, q->getSide().str(), (int)q->getPlayerType()); }
++	for (Object *o = TheGameLogic->getFirstObject(); o; o = o->getNextObject())
++	{
++		Player *q = o->getControllingPlayer(); if (!q || !o->getBodyModule() || o->isKindOf(KINDOF_PROJECTILE)) continue; const Int sp = q->getPlayerIndex(); auto it = k.find(o->getID());
++		if (it == k.end()) { it = k.insert({ o->getID(), { o->getTemplate()->getName().str(), sp, false, false } }).first; }
++		E &e = it->second; e.sp = sp;
++		if (!e.fertig && !o->testStatus(OBJECT_STATUS_UNDER_CONSTRUCTION)) { e.fertig = true; fprintf(f, "%u NEU %d %s %d\n", b, sp, e.n.c_str(), (int)o->getID()); }
++		const DamageInfo *d = o->getBodyModule()->getLastDamageInfo(); std::string wer = "-1 ?";
++		if (d) { auto w = k.find(d->in.m_sourceID); if (w != k.end()) wer = std::to_string(w->second.sp) + " " + w->second.n; }
++		if (d && o->getBodyModule()->getLastDamageTimestamp() && *o->getBodyModule()->getLastDamageTimestamp() == b - 1 && wer[0] != '-') schaden[wer + " " + (o->isKindOf(KINDOF_STRUCTURE) ? "Bau" : o->isKindOf(KINDOF_INFANTRY) ? "Inf" : o->isKindOf(KINDOF_AIRCRAFT) ? "Luft" : "Fzg")] += d->out.m_actualDamageClipped;
++		if (strstr(e.n.c_str(), "Judgement")) { static std::map<ObjectID, UnsignedInt> ab; Weapon *w = o->getCurrentWeapon(); if (w && w->getLastShotFrame() && ab[o->getID()] != w->getLastShotFrame()) { ab[o->getID()] = w->getLastShotFrame(); Object *z = o->getAI() ? o->getAI()->getCurrentVictim() : nullptr; const Coord3D *c = o->getPosition(); fprintf(f, "%u SCHUSS %d %s %d %s Rest %d Ziel %s bei %.0f,%.0f\n", b, sp, e.n.c_str(), (int)o->getID(), w->getName().str(), (int)w->getRemainingAmmo(), z ? z->getTemplate()->getName().str() : "-", c->x, c->y); } }
++		if (!e.tot && o->isEffectivelyDead()) { e.tot = true; fprintf(f, "%u TOT %d %s %d durch %s Art %d\n", b, sp, e.n.c_str(), (int)o->getID(), wer.c_str(), d ? (int)d->in.m_damageType : -1); }
++	}
++	if (b % 900 == 0) { fprintf(f, "%u GELD", b); for (Int i = 0; i < ThePlayerList->getPlayerCount(); ++i) fprintf(f, " %d:%u", i, ThePlayerList->getNthPlayer(i)->getMoney()->countMoney()); fprintf(f, "\n"); }
++	static const UnsignedInt ende = getenv("ZH_KI_ENDE") ? atoi(getenv("ZH_KI_ENDE")) : 0; Int leben = 0; std::map<Int, Int> bauten;
++	if (ende && b % 30 == 0) { for (auto &x : k) if (!x.second.tot) { Object *o = TheGameLogic->findObjectByID(x.first); if (!o) x.second.tot = true; else if (o->isKindOf(KINDOF_STRUCTURE) && o->getControllingPlayer()->getPlayerType() == PLAYER_COMPUTER && o->isKindOf(KINDOF_MP_COUNT_FOR_VICTORY)) ++bauten[o->getControllingPlayer()->getPlayerIndex()]; } leben = (Int)bauten.size();
++		if (b % 900 == 0) { fprintf(f, "%u BAUTEN", b); for (auto &x : bauten) fprintf(f, " %d:%d", x.first, x.second); fprintf(f, "\n"); for (auto &x : bauten) { Player *q = ThePlayerList->getNthPlayer(x.first); fprintf(f, "%u STAND %d verdient %d ausgegeben %d Strom %d von %d Punkte %d Rang %d\n", b, x.first, q->getScoreKeeper()->getTotalMoneyEarned(), q->getScoreKeeper()->getTotalMoneySpent(), q->getEnergy()->getProduction(), q->getEnergy()->getConsumption(), q->getSciencePurchasePoints(), q->getRankLevel()); } const UpgradeTemplate *sch = TheUpgradeCenter->findUpgrade("Upgrade_JudgementMercerSchild"); Int mit = 0, ohne = 0; if (sch) for (Object *o = TheGameLogic->getFirstObject(); o; o = o->getNextObject()) if (!o->isEffectivelyDead() && !o->isKindOf(KINDOF_STRUCTURE) && (o->hasUpgrade(sch) || o->affectedByUpgrade(sch))) ++(o->hasUpgrade(sch) ? mit : ohne); fprintf(f, "%u SCHILDE %d mit, %d ohne\n", b, mit, ohne); }
++		if (b >= ende || (b > 900 && leben < 2)) { fprintf(f, "%u ENDE", b); for (auto &x : bauten) fprintf(f, " %d:%d", x.first, x.second); fprintf(f, "\n"); fflush(f); fclose(f); f = nullptr; log = nullptr; TheGameEngine->setQuitting(TRUE); return; } }
++	if (b % 300 == 0) { for (auto &x : schaden) fprintf(f, "%u SCHADEN %s %.0f\n", b, x.first.c_str(), x.second); fflush(f); }
++}
+ void GameLogic::update()
+ {
+ 	USE_PERF_TIMER(GameLogic_update)
+ 	PROFILER_SECTION_COLOR(0x4CAF50);
+ 
+ 	LatchRestore<Bool> inUpdateLatch(m_isInUpdate, TRUE);
++	zhKlick(); zhAuswert(); zhArena(); // TEST-ONLY
+ #ifdef DO_UNIT_TIMINGS
+ 	unitTimings();
+ #endif
+diff --git a/GeneralsMD/Code/GameEngineDevice/Source/W3DDevice/GameClient/W3DScene.cpp b/GeneralsMD/Code/GameEngineDevice/Source/W3DDevice/GameClient/W3DScene.cpp
+index 073e93045..41d44fad1 100644
+--- a/GeneralsMD/Code/GameEngineDevice/Source/W3DDevice/GameClient/W3DScene.cpp
++++ b/GeneralsMD/Code/GameEngineDevice/Source/W3DDevice/GameClient/W3DScene.cpp
+@@ -282,6 +282,7 @@ Bool RTS3DScene::castRay(RayCollisionTestClass & raytest, Bool testAll, Int coll
+ //=============================================================================
+ void RTS3DScene::Visibility_Check(CameraClass * camera)
+ {
++	PROFILER_SECTION_NAME("Scene: VisCheck"); // ZH-Test
+ #ifdef DIRTY_CONDITION_FLAGS
+ 	StDrawableDirtyStuffLocker lockDirtyStuff;
+ #endif
+@@ -704,34 +705,40 @@ void RTS3DScene::Flush(RenderInfoClass & rinfo)
+ {
+ 	// TheSuperHackers @bugfix Now always prepares shadows to guarantee correct state before doing any
+ 	// shadow draw calls. Originally just drawing shadows for trees would not properly prepare shadows.
+-	PrepareShadows();
++	{ PROFILER_SECTION_NAME("Flush: Shadows"); // ZH-Test
++	{ PROFILER_SECTION_NAME("Shadow: Prepare"); PrepareShadows(); } // ZH-Test
+ 
+ 	//don't draw shadows in this mode because they interfere with destination alpha or are invisible (wireframe)
+ 	if (m_customPassMode == SCENE_PASS_DEFAULT && Get_Extra_Pass_Polygon_Mode() == EXTRA_PASS_DISABLE)
+-		DoShadows(rinfo, false);	//draw all non-stencil shadows (decals) since they fall under other objects.
++		{ PROFILER_SECTION_NAME("Shadow: Decals"); DoShadows(rinfo, false); }
++	} // ZH-Test
++		//draw all non-stencil shadows (decals) since they fall under other objects.
+ 
+-	TheDX8MeshRenderer.Flush();	//draw all non-translucent objects.
++	{ PROFILER_SECTION_NAME("Flush: Meshes"); TheDX8MeshRenderer.Flush(); } // ZH-Test
+ 
+ 	//draw all non-translucent objects which were separated because they are hidden and need custom rendering.
++	{ PROFILER_SECTION_NAME("Flush: Stencil"); // ZH-Test
+ 	if (Renderer::Has_Stencil())
+ 		flushOccludedObjectsIntoStencil(rinfo);
+ 
+ 	// (gth) CNC3 Flush the shader meshes
+ 	SHD_FLUSH;
++	} // ZH-Test
+ 
+ 	// Draw the trees last so they alpha blend onto everything correctly.
+-	DoTrees(rinfo);
++	{ PROFILER_SECTION_NAME("Flush: Trees"); DoTrees(rinfo); } // ZH-Test
+ 
+ 	//don't draw shadows in this mode because they interfere with destination alpha
+ 	if (m_customPassMode == SCENE_PASS_DEFAULT && Get_Extra_Pass_Polygon_Mode() == EXTRA_PASS_DISABLE)
+-		DoShadows(rinfo, true);	//draw all stencil shadows
++		{ PROFILER_SECTION_NAME("Flush: Shadows"); { PROFILER_SECTION_NAME("Shadow: Volumes"); DoShadows(rinfo, true); } } // ZH-Test
+ 
+-	WW3D::Render_And_Clear_Static_Sort_Lists(rinfo);	//draws things like water
++	{ PROFILER_SECTION_NAME("Flush: Static"); WW3D::Render_And_Clear_Static_Sort_Lists(rinfo); } // ZH-Test
+ 
+ 	if (m_customPassMode == SCENE_PASS_DEFAULT && Get_Extra_Pass_Polygon_Mode() == EXTRA_PASS_DISABLE)
+-		flushTranslucentObjects(rinfo);	//draw all translucent meshes which don't need per-polygon sorting.
++		{ PROFILER_SECTION_NAME("Flush: Translucent"); flushTranslucentObjects(rinfo); } // ZH-Test
+ 
+ 	{
++		PROFILER_SECTION_NAME("Flush: Particles"); // ZH-Test
+ 		//USE_PERF_TIMER(translucentRender)
+ 
+ 		//don't draw transparent in this mode because they interfere with destination alpha
+@@ -801,6 +808,7 @@ static const RenderScenePassDesc WireframePass = { false, true };
+ //DECLARE_PERF_TIMER(NonTerrainRender)
+ void RTS3DScene::Render(RenderInfoClass & rinfo)
+ {
++	PROFILER_SECTION_NAME("Scene: Render"); // ZH-Test
+ 	//USE_PERF_TIMER(NonTerrainRender)
+ 	Renderer::Set_Fog(FogEnabled, FogColor, FogStart, FogEnd);
+ 
+@@ -932,6 +940,7 @@ void RTS3DScene::Render(RenderInfoClass & rinfo)
+ //=============================================================================
+ void RTS3DScene::Customized_Render( RenderInfoClass &rinfo )
+ {
++	PROFILER_SECTION_NAME("Scene: Customized"); // ZH-Test
+ #ifdef DIRTY_CONDITION_FLAGS
+ 	StDrawableDirtyStuffLocker lockDirtyStuff;
+ #endif
+@@ -956,12 +965,13 @@ void RTS3DScene::Customized_Render( RenderInfoClass &rinfo )
+ 		RenderObjClass * robj = it.Peek_Obj();
+ 		if (robj->Class_ID() == RenderObjClass::CLASSID_TILEMAP)
+ 			terrainObject=robj;	//found terrain object, store for later.
+-		it.Peek_Obj()->On_Frame_Update();
++		{ PROFILER_SECTION_NAME("Scene: FrameUpdate"); { PROFILER_SECTION_DYNAMIC(typeid(*it.Peek_Obj()).name()); it.Peek_Obj()->On_Frame_Update(); } } // ZH-Test
+ 	}
+ 
+ 	//terrain needs to be rendered first
+ 	if (terrainObject)	// Don't check visibility - terrain is always visible. jba.
+ 	{
++		PROFILER_SECTION_NAME("Scene: Terrain"); // ZH-Test
+ 		robj=terrainObject;
+ 		rinfo.light_environment = nullptr;		// Terrain is self lit.
+ 		rinfo.Camera.Set_User_Data(this);	//pass the scene to terrain via user data.
+@@ -985,6 +995,7 @@ void RTS3DScene::Customized_Render( RenderInfoClass &rinfo )
+ 		return;
+ 	}
+ 
++	{ PROFILER_SECTION_NAME("Scene: Objects"); // ZH-Test
+ 	// loop through all render objects in the list:
+ 	for (it.First(&RenderList); !it.Is_Done();)
+ 	{
+@@ -1009,6 +1020,8 @@ void RTS3DScene::Customized_Render( RenderInfoClass &rinfo )
+ 		}
+ 	}
+ 
++	} // ZH-Test
++	{ PROFILER_SECTION_NAME("Scene: Queue"); // ZH-Test
+ 	//Tell shadow manager to render shadows at the end of this frame
+ 	//Don't draw shadows if there is no terrain present.
+ 	if (TheW3DShadowManager && terrainObject &&
+@@ -1023,6 +1036,7 @@ void RTS3DScene::Customized_Render( RenderInfoClass &rinfo )
+ 	{
+ 		TheParticleSystemManager->queueParticleRender();
+ 	}
++	} // ZH-Test
+ }
+ 
+ /**Convert a player index to a color index, we use this because color indices are

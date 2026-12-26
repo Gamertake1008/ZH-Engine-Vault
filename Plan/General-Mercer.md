@@ -105,7 +105,7 @@ Seit 2026-12-25 eigener Forschungsbaum mit drei Wegen statt der Ränge: [[Plan/M
 - **Bauschlangen:** Gegnerische Gebäude im Scan zeigen über sich die Knopfbilder dessen, was sie bauen und erforschen, das vorderste mit Fortschritt (`Drawable::drawScannedProduction`, Modul `SystemScanUpdate`).
 - **Bild, Ton (`JGSystemScan`) und Bauschlangen** sehen und hören nur Mercer und Verbündete. Der Gegner merkt es nur daran, dass seine Getarnten entdeckt werden.
 - **Falle:** Bodenhöhen für ein großes Bild nicht jedes Mal neu abfragen. Gemerkt kostet der Scan 0,14 statt 2,7 ms je Bild.
-- **Geprüft** mit `virus-szene-apply.py`, Art scan. Nach dem Laden kommt eine Einheit 1 Bild früher aus der Kaserne: bekannte Reihenfolge der Update-Schlange, auf `haupt/beitritt` gelöst.
+- **Geprüft** mit `virus-szene-apply.py`, Art scan.
 
 ### Störung, Haftangriff und Schild-Laden (fertig)
 - **Ionen-Raptor:** Waffe mit `JamTime` (so lange schießt getroffene gegnerische Artillerie nicht) und `JamMinRange`. **Artillerie** = Bodenfahrzeug mit einer Bodenwaffe ab dieser Reichweite; mit 290 sind das SCUD-Werfer, Raketenbuggy, Inferno, Atomkanone und Tomahawk, nicht Panzer und Vierling. Sie behalten Ziel und Befehl, fahren und zielen weiter und feuern danach sofort. Nachladen läuft währenddessen weiter. Zeichen: der blinkende Blitz über dem Fahrzeug.
@@ -148,7 +148,6 @@ Seit 2026-12-25 eigener Forschungsbaum mit drei Wegen statt der Ränge: [[Plan/M
 - **Bruch:** ist weg, bis wieder 30 % geladen sind. Ohne Strom, bei EMP, Eroberung oder Verkauf geht sie aus und fängt bei null an. Forschung für Schilde (+35 %, 25 % schneller) gilt auch hier.
 - **Zu sehen:** blasser als die Aegis-Kuppel, je schwächer, desto blasser; Schildbalken über dem Gebäude.
 - **Geprüft** mit `kuppel-szene-apply.py` und `ZH_KUPPEL_OFFEN=1` (Art `offen`, `waffen`, Atomrakete, SCUD-Sturm, Partikelstrahl, Bombenteppich).
-- **Fremder Fehler, offen:** Panzer, die beim Speichern kämpfen, fahren nach dem Laden etwas anders weiter, auch ganz ohne Kuppel.
 
 ### Eigene Modelle (alle Gebäude und Einheiten fertig)
 ![[Mercer-Schildkuppel.png]]
