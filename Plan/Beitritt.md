@@ -15,16 +15,12 @@ Zero Hour rechnet auf jedem PC das ganze Spiel (Gleichschritt), über das Netz g
 4. **Test zu zweit** (LAN/Radmin, Nutzer oder Kollege).
 
 ## Stand
-**Etappe 1 fast fertig (2026-12-26)** auf `haupt/mercer` in `34811ada0` (die Einzelschritte stehen auf `haupt/beitritt-mercer`). Etappe 2 ist noch nicht begonnen.
+**Etappe 1 fast fertig (2026-12-26)** auf `haupt/mercer` in `34811ada0` bis `2178b1381` (die Einzelschritte stehen auf `haupt/beitritt-mercer`). Etappe 2 ist noch nicht begonnen.
 
 **Gemessen:** Computer gegen Computer auf Twilight Flame, je drei Völker, gespeichert zwischen Bild 10.000 und 22.000, danach 2.500 Bilder lang jede Prüfsumme gleich. Auch Winding River und Tournament Desert gleich. Kampagne und Menschen als Spieler sind nicht gemessen.
 
-**Offen, zwei Partien weichen ab** (`weiterlauf-ki.py`, Twilight Flame):
-- Saat 43 (GLAStealthGeneral,AmericaAirForceGeneral,JudgementMercer, ab 20000): ab Bild 20017, `AirF_AmericaJetStealthFighter`, Spiel läuft danach auseinander.
-- Saat 45 (JudgementMercer,ChinaTankGeneral,GLADemolitionGeneral, ab 11000): ab Bild 11283 für 49 Bilder, `Demo_GLAVehicleTechnicalChassisThree`, danach wieder gleich.
-
 **Was fehlte** (alles auch in den verteilten Fassungen bis Build 81, dort nach dem Laden spürbar):
-- **Einheiten:** Ziel und Angriffszustand beim Bewachen (fuhren zur Kartenecke, GLA-Tunnelwachen konnten abstürzen), Ziel gelenkter Bomben, EMP-Wolke wirkte zweimal, Schüsse mit Verzögerung verschwanden, Reparatur-Bagger fuhr zur Kartenecke.
+- **Einheiten:** Ziel und Angriffszustand beim Bewachen (fuhren zur Kartenecke, GLA-Tunnelwachen konnten abstürzen), Ziel gelenkter Bomben, EMP-Wolke wirkte zweimal, Schüsse mit Verzögerung verschwanden, Reparatur-Bagger fuhr zur Kartenecke. Jet beim Start: Auftrieb (`xferDerivedState`). Kopierte Vorlagen (ChildObject, ObjectReskin, z. B. Technical): Der Waffensatz wurde bei der Urvorlage gefunden, beim nächsten Wechsel eines Waffen-Flags gab es neue, volle Waffen (`friend_useTemplateSetOfOwner`).
 - **Zustände:** Ein Automat speicherte nur den aktuellen Zustand. Andere Zustände merken sich aber etwas bis zum nächsten Mal. `State::remembersLastVisit` meldet das für alle Bewegungszustände, `StateMachine::savesAllStates` speichert bei Angriffen alle.
 - **Computerspieler:** wartende Folgebefehle eines Trupps (`m_nextScriptInSequence`), Merkspeicher der Bedingungen (`Condition::m_customData/-Frame`, Bereit-Bild bei `SKIRMISH_SPECIAL_POWER_READY`), eigene Skript-Kopien der Trupp-Vorlagen samt Wartezeit, gewählter Gegner.
 - **Spiel:** Siegzustand (Besiegte wurden noch einmal besiegt), nächste Objektnummer, Reihenfolge in den Zellen, anstehende Kollisionen (das Update nach dem Laden führte sie vorzeitig und in anderer Reihenfolge aus).
@@ -32,6 +28,6 @@ Zero Hour rechnet auf jedem PC das ganze Spiel (Gleichschritt), über das Netz g
 **Regel für neue Felder:** speichern, Version der Klasse erhöhen, unter `if( version >= N )` lesen. Alte Spielstände laden dann weiter.
 
 ## Messen
-- `Werkzeuge/spielstand/weiterlauf-ki.py`: Lauf A speichert und spielt weiter, Lauf B lädt; vergleicht die Prüfsumme je Bild und nennt die Teile, die abweichen. Fasst `Options.ini` nicht an.
+- `Werkzeuge/spielstand/weiterlauf-ki.py`: Lauf A speichert und spielt weiter, Lauf B lädt; vergleicht die Prüfsumme je Bild und nennt die Teile, die abweichen. Fasst `Options.ini` nicht an. `ZH_TEST_CRCDUMP_OBJ=<id>` schreibt Ort, Waffen und Tempo einer Einheit in jedes Bild.
 - `beitritt/zufall-apply.py`: Testpatch mit Protokollen je Bild (Zufall, Zustandswechsel, Wegsuche, Gruppen, Schaden, Nebel), `beitritt/zufall-vergleich.py` und `beitritt/stapel.py` lösen die Aufrufer auf.
 - `feld-fehlt.py`, `basis-fehlt.py`: suchen Felder und Basisklassen, die `xfer` auslässt.
