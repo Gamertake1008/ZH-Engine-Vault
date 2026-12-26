@@ -227,7 +227,7 @@ Seit 2026-12-25 eigener Forschungsbaum mit drei Wegen statt der Ränge: [[Plan/M
 ![[Mercer-Flugzeuge.jpg]]
 - **Modelle:** `jets.py` enthält alle drei Jets samt gemeinsamem Werkzeug (Tragflächen, Düsen, Einläufe, Kanzel, Fahrwerk); `raptor.py`, `abfangjaeger.py`, `bomber.py` rufen es nur auf. Raptor JGMRAP 110.000, Abfangjäger JGMJAE 113.000 (Flügel nach vorn gepfeilt), Bomber JGMBOM 106.000 (Plasmakern auf dem Rücken), Transporter `transporter.py` JGMTPT 202.000 Dreiecke (vier Schubgebläse).
 - **Fahrwerk:** eigenes Netz am Knochen `FAHRWERK`, am Boden sichtbar, in der Luft ausgeblendet. Der Netzname steht in `FAHRWERK_NETZE` und ändert sich, wenn am Modell Knochen dazukommen.
-- **Waffen:** Raptor 4 Ionenraketen (je 110 Schaden, Original 100; bis Build 85 nur 35; Wunsch des Nutzers 2026-12-26, noch nicht verteilt, stören Artillerie 8 s, nur Boden), Abfangjäger 4 Luftraketen (je 110, nur Flugzeuge), Bomber eine Plasmabombe (500 im Radius 25).
+- **Waffen:** Raptor 4 Ionenraketen (je 110 Schaden, Original 100; bis Build 85 nur 35; Wunsch des Nutzers 2026-12-26, stören Artillerie 8 s, nur Boden), Abfangjäger 4 Luftraketen (je 140, bis Build 87 110, nur Flugzeuge), Bomber eine Plasmabombe (500 im Radius 25).
 - **Engine-Fehler behoben:** Lichter an bewegten Knochen (`ParticlesAttachedToAnimatedBones`) blieben in der Luft stehen, sobald ihre Einheit aus dem Bild flog, weil die Knochen nur beim Zeichnen gerechnet werden. Das System merkt sich jetzt, wo die Einheit dabei stand, und zieht außerhalb des Bildes mit (`ParticleSystem::applyParentTransform`). Nur Anzeige, keine Spiellogik.
 - **Geprüft im Spiel:** Bau in allen Hangars, Rollen, Start mit Nachbrenner, Flug, Angriff auf Panzer und Flugzeuge, Abschuss und Wrack; Transporter sammelt und liefert ab (600 $ je Fuhre).
 
@@ -265,7 +265,7 @@ Wunsch (2026-12-23): eine zweite Fabrik voller neuer Panzer, Platz für 12. Geb�
 
 ### Zenit (fertig, Werte noch unbalanciert)
 - Schwere Flugabwehr, 2200 $, 20 s, 900 Leben, Modell `zenit.py` (164.038 Dreiecke). Trifft nur Luftziele, auch ballistische Raketen, und keine Verbündeten.
-- Waffe `ZenitFlak`: 30 Schaden im Umkreis 10, 18 bis 40, Reichweite 320, Salve wird immer schneller (200 %, dann 300 %), 20 Schuss, dann Nachladen. Gemessen in der Schadenstafel: 2340 gegen Hubschrauber in 20 s, 0 gegen alles am Boden.
+- Waffe `ZenitFlak`: 55 Schaden im Umkreis 10, 32 bis 40 (bis Build 87: 30 und 18), Reichweite 320, Salve wird immer schneller (200 %, dann 300 %), 20 Schuss, dann Nachladen. 0 gegen alles am Boden.
 - **Schießt von allein, auch beim Fahren.** Dafür braucht jede Einheit mit Turm `MoodAttackCheckRate`: Beim Fahren verliert der Turm nach jedem Schuss sein Ziel und sucht erst in diesem Takt neu (ohne Angabe 2 s, Original-Flugabwehr 250 ms, Zenit 100 ms). Gemessen im Fahren gegen 6 Comanches: vorher 156 von 1320 Schaden, jetzt alle 6 abgeschossen; 3 Raptoren ebenso.
 - **Eigene Flieger:** Der angeklickte nimmt Schaden (`AlwaysHitsVictim` an der Waffe), die daneben bleiben verschont.
 - **Effekte** in `GameData/Judgement/mercer_effekte.py`: Granaten platzen am Himmel wie Blendgranaten (Wunsch des Nutzers), weißer Blitz mit großem Schein in Spielerfarbe; der Bildschirm selbst wird nicht weiß. Dazu Leuchtspuren, Hülsen, glühende Rohre, brennend zerfallende Flugzeuge. Bilder aus `effekte.py`, Klänge aus `toene.py`.
@@ -465,6 +465,19 @@ Gleich teure Gruppen (14.000 $, Schild mitgerechnet) auf freiem Feld im echten S
 - **Fressdrohne:** in großen Schlachten schwach, in kleinen Trupps (2.800 $) stark gegen Panzer (Battlemaster 57, Crusader 45, Marauder 29, Overlord 0), schwach gegen Panzerjäger (−59) und Rotgardisten (−77), im Mittel 5. Genau für Überfälle gedacht, Werte bleiben.
 - **Gemischte Armeen** (14.000 $ gegen gemischte Panzer und Panzerjäger, 24 Kämpfe je Mischung): am besten sind 80 % Vanguard mit 20 % Laserfahrzeug (−10) oder 60/30/10 mit Naniten-Drohne (−9), nur Vanguard −20, halb Laser −38, Atlas mit Laser −35. Mercer ist im reinen Feldkampf also etwa 10 % schwächer als die anderen; das gleichen Stromgeld, Schild-Aufladen und Fähigkeiten aus. Der Computergegner baut diese Mischung (11 Siege in 48 Partien auf Schwer).
 - **Artillerie und Sonne** schneiden auf kurze Entfernung natürlich schlecht ab (−94, −85), das sagt nichts über sie.
+
+### Flugabwehr (stärker auf Wunsch des Nutzers, 2026-12-26, noch nicht verteilt)
+Schaden in 20 s gegen ein festgehaltenes Ziel (`Werkzeuge/luft-szene-apply.py`):
+
+| | Preis | Raptor | Comanche | Helix |
+|---|---|---|---|---|
+| Zenit | 2200 | 2400 → **4400** | 3120 → **5720** | 1200 → **2200** |
+| Phalanx-Turm | 1000 | 1050 → **1650** | 1365 → **2145** | 525 → **825** |
+| Laserfahrzeug | 1500 | 2412 → **3141** | 2412 → **3141** | 1005 → **1306** |
+| zum Vergleich: Gattling-Panzer | 800 | 2056 | 2056 | 858 |
+| zum Vergleich: Patriot | 1000 | 750 | 975 | 375 |
+
+- Kampfarena (9.000 $ gegen Comanche, Hornisse, Helix), Mittel vorher → nachher: Zenit 53 → 59, Laserfahrzeug 88 → 90; Gattling-Panzer 71, Quad 73. Der Zenit bleibt je Dollar unter den billigen Flaks, trifft dafür Schwärme und weiter.
 
 ### Entscheidungen zu den übrigen Panzern
 **Weitere Ideen, noch nicht entschieden:** Bastion (Schildwand für Verbündete, 1800 $), Blackout (EMP, 1600 $), Schwarm (vier Kampfdrohnen, 2000 $), Viper (schneller Jagdpanzer, 1000 $), Tesla (Kettenblitz, 1400 $), Hagel (Raketensalve, 1700 $), Magnet (bremst Gegner, 1500 $), Nebel (tarnt Verbündete im Stand, 1800 $).
