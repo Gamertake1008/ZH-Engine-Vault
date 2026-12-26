@@ -1,4 +1,4 @@
-# BRICS-Fraktion (Konzept, noch nicht gebaut)
+# BRICS-Fraktion (Etappe 3 gebaut)
 
 Vierte Seite neben USA, China und GLA. Wunsch des Nutzers vom 2026-12-25, baut der Kollegen-PC. Hat nichts mit [[Alien-Fraktion]] zu tun.
 
@@ -11,7 +11,17 @@ Vierte Seite neben USA, China und GLA. Wunsch des Nutzers vom 2026-12-25, baut d
 - **Superwaffe:** gut aussehende Rakete aus einem Silo, mit Animation und Partikeln. Einschlag realistisch wie eine Vakuumbombe, danach 5 Sekunden EMP auf alles im Umkreis, auch Eigenes.
 - **Umfang:** volle Grundfraktion, etwa 10 Gebäude, 6 Soldaten, 10 Fahrzeuge, 4 Flieger, Superwaffe, Supereinheit. Weitere Generäle später.
 
-## Vorschlag (vom Nutzer noch nicht bestätigt)
+## Stand Etappe 1 (2026-12-25)
+Gebaut und im Spiel geprüft: Wappen, Ladebild, Hauptquartier, Kraftwerk, Nachschubhof, Kaserne, Schütze, Panzerjäger, Pionier, Sanitäter, Pionierpanzer, Laster. Entwürfe vom Nutzer freigegeben.
+- **Wappen:** bunte Torte und drei Entwürfe abgelehnt; gewählt „Schriftzug + Militärabzeichen, edel in Gold“ (`scripts/models/brics/wappen.py`).
+- **Daten:** `GameData/Judgement/brics.py`, `Texte/Brics.txt`. Pakete BricsInfanterie, BricsFahrzeuge, BricsBauten: beim nächsten Release Pflicht, noch nicht verteilt.
+- **Soldaten:** Der Pionier läuft mit dem Skelett der Roten Garde, spricht aber wie der Ranger. Minenfeld ohne Zielpunkt nutzt `SPECIAL_SCRAP_LEVEL`, weil `SPECIAL_CLUSTER_MINES` ein Ziel verlangt. Es hält zwei Minuten.
+- **Falle Bewegung:** Hat ein Fahrzeug nur in einem Zustand eine Bewegung, läuft sie danach weiter. Der Ruhezustand braucht dieselbe Bewegung mit `MANUAL` und `START_FRAME_FIRST`.
+- **Geprüft:** Partie über das Menü mit Bauen, Radar, Nachschub (300 $ je Fahrt), Ausbilden, Speichern und Laden; Erobern, Minen und Heilen in der Testszene; Gleichlauf mit 117 gleichen Prüfsummen.
+- **Fairness, je 1800 $ (Battlemaster 2400 $):** Schütze verliert gegen Ranger und Rote Garde, gleichauf mit Rebellen. Panzerjäger schlägt Panzer, ist nach Rechnung aber schwächer als der chinesische (Duell 20,5 gegen 23,7).
+- **Nicht geprüft:** online, Nacht, Töne, Computergegner (kommt in Etappe 7).
+
+## Vorschlag (als Ganzes am 2026-12-25 mit „Ja, bauen“ freigegeben)
 ### Rechnung
 Immer da: 4 Soldaten, 6 Fahrzeuge, 2 Flieger. Je Land 1 Soldat, 2 Fahrzeuge, 1 Flieger und eine Fähigkeit. Mit zwei Partnern sind das genau 6, 10 und 4. Zu bauen sind 10 Soldaten, 18 Fahrzeuge und 8 Flieger.
 
@@ -84,6 +94,31 @@ Vollmitglieder außer China: Brasilien, Russland, Indien, Südafrika, Ägypten, 
 - `Scrapyard.cpp` ordnet Wracks nach `BaseSide`: BRICS-Wracks brauchen dort einen eigenen Eintrag.
 - Neu: Partnerwahl mit zwei von sechs (Forschungsfenster als Grundlage), Ansaug-Effekt. Vorhanden: EMP, Silo, Raketenflug.
 - Computergegner kommt zuletzt, bis dahin `ComputerCanPlay = No`.
+
+## Nach dem ersten Probespiel des Nutzers (2026-12-25, `8860c6d580`)
+- **Tor am Hauptquartier:** eigenes Modell `JBBHQT` in einem zweiten Zeichenmodul, damit Fahnen und Radar weiterlaufen; in Trümmern ausgeblendet.
+- **Alle Gebäude standen still:** In unseren Gebäudedateien heißt das Skelett wie die Bewegung, in der INI muss also `JBBKRAFT_A.JBBKRAFT_A` stehen. Betraf auch Donner und Schrottbaron. `gtest/anim_pruef.py` findet jeden falschen Namen, vor jeder Lieferung laufen lassen.
+- **Schütze zitterte:** Rückstoß lief beim Nachladen weiter. **Erster Schuss in die Luft:** `PreAttackDelay` plus eigener Zustand `PREATTACK_A`.
+- **Sanitäter:** `ShowRadius = Yes` an `AutoHealBehavior` zeigt dem Besitzer den Kreis.
+- **Minensuche:** neuer Modellzustand `MINE_CLEARING`, Modell `JBIPIOS` auf dem Skelett des GLA-Arbeiters. Soldaten nehmen danach ihr Gewehr zurück, das Original kennt das nicht.
+- **Falle Modellzustände:** Es gewinnt der Zustand mit den meisten Treffern, auch wenn er zusätzliche Bedingungen hat. `ATTACKING` in einem Sonderzustand schlägt deshalb das normale Schießen.
+- **Offen:** Abschuss der Schrottschleuder und Blüte von Donners Säule nicht im Bild geprüft; Nacht, Schnee und Online nicht geprüft.
+
+## Stand Etappe 2 (2026-12-25, `b2264c40a3`)
+Eingebaut und in Testszenen geprüft: Panzerwerk, Geschützturm, Flugabwehrstellung, Kampfpanzer, Schützenpanzer, Flakpanzer, Spähwagen. Neues Paket `BricsBauten2.big`, beim nächsten Release Pflicht.
+- **Radar nur als Aufrüstung (Wunsch des Nutzers, „Das Radar ist zu stark“):** je Stellung 500 $, Reichweite 275 auf 350 und Aufdecken von Getarntem im Umkreis 200. Mast ist das eigene Modell `JBBFLAKR`. Neues INI-Feld `RequiresPlayerUpgrade` an `StealthDetectorUpdate`.
+- **Duelle bei gleichem Geld** (`gtest/duell2.py`): Kampfpanzer schwächer als Crusader, Battlemaster und Scorpion; Schützenpanzer schlägt den nicht aufgerüsteten Humvee; Flakpanzer verliert gegen Panzer; Geschützturm hält Panzer auf und fällt gegen drei Raketensoldaten.
+- **Falle Duelle:** Die linke Seite hat im Testaufbau einen großen Vorteil (Crusader gegen Crusader 50 zu 0). Immer mit vertauschten Seiten wiederholen.
+- **Nicht geprüft:** Partie über das Menü, Reparaturplatz, Nacht, Schnee, online, Töne.
+
+## Stand Etappe 3 (2026-12-25, `019fc2051c`)
+Eingebaut und in Testszenen geprüft: Flugplatz (1000 $, vier Bunker), Mehrzweckjäger (1300 $, 160 Leben, vier Raketen zu 75), Transporthubschrauber (1000 $, 260 Leben, acht Soldaten, unbewaffnet). Neues Paket `BricsFlieger.big`, beim nächsten Release Pflicht.
+- **Geprüft:** bauen, Tore, Start, Angriff, Landung, Nachladen, Einsteigen, Absetzen, Abseilen, Absturz, Schäden, Schnee, Nacht; zwei Durchläufe rechnen in drei Szenen gleich (117 von 117 Prüfsummen).
+- **Fairness** (`gtest/duell_luft.py`, vier Jets gegen sechs Battlemaster): BRICS 3 zerstört, MiG 4, Raptor 6. Im Luftkampf gewinnt bei allen drei Jets die links aufgestellte Seite.
+- **Abseilen** geht wie im Original nur in neutrale Häuser und nur mit `CAN_RAPPEL` (bei BRICS der Schütze).
+- **Baukasten:** `hangartore()` in `general_bau.py`, auch für Donners Wolkenhof.
+- **Bekannt:** Raketen bleiben nach dem Schuss am Jäger sichtbar, Fahrwerk bleibt ausgefahren, Heckrampe öffnet nicht.
+- **Nicht geprüft:** Partie über das Menü, online, Töne.
 
 ## Etappen, nach jeder spielbar
 1. Wappen, Oberfläche, Hauptquartier, Kraftwerk, Nachschub, Kaserne, erste Soldaten, Baufahrzeug und Laster
