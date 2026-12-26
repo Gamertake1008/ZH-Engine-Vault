@@ -39,7 +39,7 @@ Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird erse
 | Schwebender Transporter | 1200 $ | Sammelt Nachschub wie der Chinook |
 | Cyber-Hubschrauber „Hornisse“ | 1700 $ | Kampfhubschrauber gegen Panzer, der Gegner braucht Flugabwehr (Nutzer 2026-12-23) |
 | Goliath | 3500 $ | Schwerer Panzer aus der Titanwerft, unbegrenzt; Ausgleich ist der sehr langsame Turm (Nutzer 2026-12-23) |
-| Sonne | 3500 $ | Schwere Artillerie aus der Titanwerft, Rang 3 für 1 Generalspunkt; Strahl vom Himmel mit Vorwarnung |
+| Sonne | 3500 $ | Schwere Artillerie aus der Titanwerft, ab Strategiezentrum; Strahl vom Himmel mit Vorwarnung |
 | Hagel | 1700 $ | Raketenwerfer aus der Titanwerft: 24 Plasma-Raketen stürzen gleichzeitig in ein Wabenmuster am Boden, der Gegner sieht es kommen (Nutzer 2026-12-26) |
 | Fressdrohne | 700 $ | Springt in Fahrzeuge und frisst sie von innen auf, hält sie mit dem Lähmstrahl fest, schwimmt; Werkstatt und Naniten-Drohne werfen sie hinaus |
 | Träger | 1200 $ | Achtrad-Panzerwagen, acht Infanteristen schießen aus ihren Ständen heraus |
@@ -227,7 +227,7 @@ Seit 2026-12-25 eigener Forschungsbaum mit drei Wegen statt der Ränge: [[Plan/M
 ![[Mercer-Flugzeuge.jpg]]
 - **Modelle:** `jets.py` enthält alle drei Jets samt gemeinsamem Werkzeug (Tragflächen, Düsen, Einläufe, Kanzel, Fahrwerk); `raptor.py`, `abfangjaeger.py`, `bomber.py` rufen es nur auf. Raptor JGMRAP 110.000, Abfangjäger JGMJAE 113.000 (Flügel nach vorn gepfeilt), Bomber JGMBOM 106.000 (Plasmakern auf dem Rücken), Transporter `transporter.py` JGMTPT 202.000 Dreiecke (vier Schubgebläse).
 - **Fahrwerk:** eigenes Netz am Knochen `FAHRWERK`, am Boden sichtbar, in der Luft ausgeblendet. Der Netzname steht in `FAHRWERK_NETZE` und ändert sich, wenn am Modell Knochen dazukommen.
-- **Waffen:** Raptor 4 Ionenraketen (je 35 Schaden, stören Artillerie 8 s, nur Boden), Abfangjäger 4 Luftraketen (je 110, nur Flugzeuge), Bomber eine Plasmabombe (500 im Radius 25).
+- **Waffen:** Raptor 4 Ionenraketen (je 110 Schaden, Original 100; bis Build 85 nur 35; Wunsch des Nutzers 2026-12-26, noch nicht verteilt, stören Artillerie 8 s, nur Boden), Abfangjäger 4 Luftraketen (je 110, nur Flugzeuge), Bomber eine Plasmabombe (500 im Radius 25).
 - **Engine-Fehler behoben:** Lichter an bewegten Knochen (`ParticlesAttachedToAnimatedBones`) blieben in der Luft stehen, sobald ihre Einheit aus dem Bild flog, weil die Knochen nur beim Zeichnen gerechnet werden. Das System merkt sich jetzt, wo die Einheit dabei stand, und zieht außerhalb des Bildes mit (`ParticleSystem::applyParentTransform`). Nur Anzeige, keine Spiellogik.
 - **Geprüft im Spiel:** Bau in allen Hangars, Rollen, Start mit Nachbrenner, Flug, Angriff auf Panzer und Flugzeuge, Abschuss und Wrack; Transporter sammelt und liefert ab (600 $ je Fuhre).
 
@@ -284,7 +284,7 @@ Wunsch (2026-12-23): eine zweite Fabrik voller neuer Panzer, Platz für 12. Geb�
 
 ### Sonne (fertig, Werte noch unbalanciert)
 ![[Mercer-Sonne.jpg]]
-- 3500 $, 35 s, 600 Leben, Titanwerft Platz 5, Taste S, ab Strategiezentrum und `SCIENCE_JudgementSonne` (Rang 3, 1 Punkt). Modell `sonne.py` (JGMSON, 214.664 Dreiecke, 75 Bilder Aufstellen, eigene Datei `JGMSON_L` für die drehenden Ringe).
+- 3500 $, 35 s, 600 Leben, Titanwerft Platz 5, Taste S, ab Strategiezentrum. Bis Build 85 brauchte sie dazu das Forschungsfeld im Weg Railgun, das hat der Nutzer nicht gefunden (2026-12-26); auf den anderen Wegen ging sie gar nicht. Das Feld macht sie jetzt 20 % billiger. Modell `sonne.py` (JGMSON, 214.664 Dreiecke, 75 Bilder Aufstellen, eigene Datei `JGMSON_L` für die drehenden Ringe).
 - **Ablauf:** 2,5 s aufstellen, 1,5 s laden, 2 s Vorwarnung (Kreis und dünner Lichtstrahl, für alle sichtbar), 10 s Strahl, dann 12 s abkühlen. Reichweite 150 bis 500 (Artillerie 360, Tomahawk 350).
 - **Schaden** 40 je Sekunde, nach 6 s auf derselben Stelle 260; Umkreis 12 bis 22. Folgt dem Ziel mit Tempo 14 und kühlt dabei ab. Trifft auch eigene Einheiten, keine Flugzeuge.
 - **Gemessen** (ab Beginn des Strahls bis zum Abschuss, Reichweite 350–400): Overlord im Stand 5,8 s, GLA-Kaserne und Patriot 3,3 s, Rotgardisten sofort, Kommandozentrale verliert je Schuss rund 530 von 5000. Fahrende Panzer entkommen: Overlord verliert 37, Battlemaster 134 Leben.
@@ -295,7 +295,7 @@ Wunsch (2026-12-23): eine zweite Fabrik voller neuer Panzer, Platz für 12. Geb�
 - **Geprüft im Spiel:** Aufstellen, Vorwarnung, Kuppel, Tod mitten im Strahl, Nacht, gelber Spieler, Ausfahrt aus der Titanwerft, Speichern und Laden mitten im Strahl; Knöpfe ohne Fehler, 10 Prüf-Replays unverändert.
 - **Offen, nicht von der Sonne:** Nach dem Laden fliegen Trümmer anders, und Brandschaden kommt um einen Takt verschoben. Dasselbe passiert mit Goliath und Vanguard ohne Sonne.
 
-### Hagel (fertig, nicht verteilt, Werte noch unbalanciert)
+### Hagel (fertig, verteilt seit Build 84, Werte noch unbalanciert)
 ![[Mercer-Hagel.jpg]]
 - 1700 $, 20 s, 300 Leben, Titanwerft Platz 4, ab Strategiezentrum. Schwebt (Tempo 28), kann nur aufgebaut schießen, Reichweite 110 bis 320, keine Flugzeuge. Modell `hagel.py` (JGMHAG, 199.205 Dreiecke, 24 Zellen mit eigenem Knochen).
 - **Ablauf:** 3 s aufklappen, 1,5 s zielen (Strahl tastet ab, Waben erscheinen am Boden), 24 Raketen im Abstand von 133 ms, Formation über dem Ziel, Sturz in einer Welle, 14 s Nachladen. Das Muster steht fest: Wer wegfährt, wird nicht getroffen. Stirbt der Werfer, fliegen die Raketen trotzdem weiter.
@@ -505,7 +505,7 @@ Alle Werte sind Papierwerte (`Werkzeuge/fairness.py`, Kampfwert je Dollar, Battl
 
 **Auffällig bei den fertigen Einheiten (nicht geändert, der Nutzer balanciert später):**
 - **Goliath:** im echten Kampf ausgeglichen, siehe „Kampfarena“. Die 1,6 aus der Papierrechnung gelten nicht.
-- **Raptor** ist je Dollar schwach: ein Drittel des Schadens vom Original-Raptor bei gleichem Preis. Dafür stört er Artillerie.
+- **Raptor:** gemessen je Anflug 440 Schaden (Original 400): Battlemaster, SCUD-Werfer und Rotgardist tot, Crusader und Marauder fast, Gattling-Panzer nur 132.
 - **Vanguard** (1,2) und **Atlas** (1,2) liegen etwas über dem Durchschnitt, das passt zum schwachen Anfang.
 
 ## Reihenfolge
