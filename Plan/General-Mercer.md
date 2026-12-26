@@ -466,7 +466,7 @@ Gleich teure Gruppen (14.000 $, Schild mitgerechnet) auf freiem Feld im echten S
 - **Gemischte Armeen** (14.000 $ gegen gemischte Panzer und Panzerjäger, 24 Kämpfe je Mischung): am besten sind 80 % Vanguard mit 20 % Laserfahrzeug (−10) oder 60/30/10 mit Naniten-Drohne (−9), nur Vanguard −20, halb Laser −38, Atlas mit Laser −35. Mercer ist im reinen Feldkampf also etwa 10 % schwächer als die anderen; das gleichen Stromgeld, Schild-Aufladen und Fähigkeiten aus. Der Computergegner baut diese Mischung (11 Siege in 48 Partien auf Schwer).
 - **Artillerie und Sonne** schneiden auf kurze Entfernung natürlich schlecht ab (−94, −85), das sagt nichts über sie.
 
-### Flugabwehr (stärker auf Wunsch des Nutzers, 2026-12-26, noch nicht verteilt)
+### Flugabwehr (stärker auf Wunsch des Nutzers, 2026-12-26, seit Build 88)
 Schaden in 20 s gegen ein festgehaltenes Ziel (`Werkzeuge/luft-szene-apply.py`):
 
 | | Preis | Raptor | Comanche | Helix |
