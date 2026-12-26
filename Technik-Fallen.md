@@ -170,3 +170,4 @@ Gelesen im Code von `dx11` `39d7c3abe` und in `INIZH.big`, gemessen auf dem zwei
 - **Spielstand aus einem Mehrspieler-Replay lässt sich nicht laden (2026-12-17):** Gespeichert wird, beim Laden stürzt
   `MultiPlayerLoadScreen::init` ab (`LoadScreen.cpp`, `game->getSlot(getLocalSlotNum())` ist im Replay leer). Gemessen mit
   `acht-farben-2`. Speicher-Tests darum mit einem Gefechts-Replay (`blitze`, `messung1`).
+- **Replay läuft auf Karten mit Skripten für `<Local Player>` auseinander (2026-12-26):** Gemessen an einem Gefecht des Nutzers auf seiner Karte „Sandbox Lite Nacht“, Abweichung bei Bild 2000. `ScriptEngine::getPlayerFromAsciiString` nimmt den Spieler am Bildschirm; beim Abspielen ist das der Zuschauer, das Skript trifft also jemand anderen. Schon im Original so, betrifft nur Karten mit solchen Skripten und kein laufendes Spiel. Solche Karten nicht als Prüf-Replay nehmen.

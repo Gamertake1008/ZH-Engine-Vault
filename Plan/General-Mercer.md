@@ -41,7 +41,7 @@ Neuer, **zusätzlicher** vierter USA-General. Kein vorhandener General wird erse
 | Goliath | 3500 $ | Schwerer Panzer aus der Titanwerft, unbegrenzt; Ausgleich ist der sehr langsame Turm (Nutzer 2026-12-23) |
 | Sonne | 3500 $ | Schwere Artillerie aus der Titanwerft, Rang 3 für 1 Generalspunkt; Strahl vom Himmel mit Vorwarnung |
 | Hagel | 1700 $ | Raketenwerfer aus der Titanwerft: 24 Plasma-Raketen stürzen gleichzeitig in ein Wabenmuster am Boden, der Gegner sieht es kommen (Nutzer 2026-12-26) |
-| Fressdrohne | 700 $ | Springt in feindliche Fahrzeuge und frisst sie von innen auf; Werkstatt und Naniten-Drohne werfen sie hinaus |
+| Fressdrohne | 700 $ | Springt in Fahrzeuge und frisst sie von innen auf, hält sie mit dem Lähmstrahl fest, schwimmt; Werkstatt und Naniten-Drohne werfen sie hinaus |
 | Träger | 1200 $ | Achtrad-Panzerwagen, acht Infanteristen schießen aus ihren Ständen heraus |
 
 **Railgun-Durchschlag:** nur Feinde; volle Wirkung am ersten Ziel, danach schwächer, höchstens etwa 4 Ziele.
@@ -310,13 +310,20 @@ Wunsch (2026-12-23): eine zweite Fabrik voller neuer Panzer, Platz für 12. Geb�
 
 ### Fressdrohne (fertig, Werte noch unbalanciert)
 ![[Mercer-Fressdrohne.jpg]]
+![[Mercer-Fressdrohne-Angriff.jpg]]
+Seit 2026-12-26 wie die Terrordrohne aus Alarmstufe Rot 3 (Wunsch des Nutzers). Lokal fertig, **nicht verteilt**.
 - 700 $, 8 s, 160 Leben (Schild 108), Titanwerft Platz 7, Taste F. Tempo 50. Modell `fressdrohne.py` (JGMFRE, 130.844 Dreiecke) mit Laufen, Stehen (`_H`) und Sprung (`_S`); ein Laufzyklus = 18,48 Einheiten Weg, sonst rutschen die Füße.
-- **Ablauf:** springt aus 45 Entfernung in einem halben Sekunden langen Bogen auf das Ziel, bohrt sich ein und frisst 45 Leben je Sekunde, an Panzerung und Schild vorbei. Stirbt das Fahrzeug, kommt sie lebend heraus und kann weitermachen.
+- **Ablauf:** springt aus 45 Entfernung in einem Bogen auf das Ziel, bohrt sich 0,7 s sichtbar durch den Rumpf (Funken, Splitter) und frisst dann 45 Leben je Sekunde, an Panzerung und Schild vorbei. Stirbt das Fahrzeug, kommt sie lebend heraus und kann weitermachen.
+- **Wohinein:** auf Befehl in jedes Bodenfahrzeug, auch eigene, verbündete und neutrale; von selbst nur in Feinde.
+- **Fahrende Ziele:** Vorher blieb sie stehen, sobald das Ziel knapp in Reichweite war, und es fuhr wieder hinaus. Jetzt läuft sie bis ins Ziel und rechnet 5 Bilder voraus (`AIStates.cpp`, `runsIntoVictim`, `isStillWithinAttackRange`). Schnellere Fahrzeuge (Technical, 90) holt sie erst ein, wenn sie halten.
+- **Lähmstrahl** (Platz 5, umschaltbar, Reichweite 130): hält ein Bodenfahrzeug fest, solange der Strahl steht; kein Schaden, das Ziel darf weiter schießen und setzt danach seinen Befehl fort. Waffenfeld `HoldsVehicle`. Zurück mit „Zerlegen“ (Platz 3).
+- **Schwimmt:** Fahrwerk mit `GROUND WATER` und `Z_SEA_LEVEL` (`Locomotor::updateOverWater`), Zustand `OVER_WATER` für die Wellen. Springt auch aus dem und ins Wasser.
 - **Gemessen:** Overlord 25 s, Battlemaster 9 s, Skorpion 8 s, Rotgardist ein Biss.
 - **Was dagegen hilft:** vorher abschießen (wenig Leben); ein stehender Energieschild (sie muss ihn erst mit Bissen brechen, 110 je Biss); Werkstatt und Naniten-Drohne werfen sie hinaus und zerstören sie. In einem Fahrzeug sitzt höchstens eine. Nichts gegen Flugzeuge und Gebäude, in Drohnen kommt sie nicht hinein.
 - **Unterschied zur EMP-Zecke:** Die Zecke lähmt und explodiert, die Fressdrohne tötet ein einzelnes teures Ziel langsam und überlebt.
 - **Engine:** neues Modul `DevourUpdate` (alle Werte im INI), Waffe mit `LeapsAtTarget`, `ExpelsParasites` an `AutoHealBehavior`, `RepairDockUpdate` wirft sie ebenfalls hinaus. **Falle:** Wer mit `DISABLED_HELD` festgehalten ist, verwirft jeden Befehl außer Reichweite sofort. Deshalb merkt sich das Modul Befehle, die im Sprung kommen (`AIUpdateInterface::setWaiting`), und führt sie nach der Landung aus.
-- **Geprüft im Spiel:** stehendes und fahrendes Ziel, Infanterie, Schild, Naniten, Werkstatt, Befehl mitten im Sprung, Speichern und Laden im Sprung und beim Fressen, Bau in der Titanwerft, Knöpfe und Tasten, 10 Prüf-Replays.
+- **Geprüft im Spiel:** stehendes und fahrendes Ziel, Infanterie, Schild, Naniten, Werkstatt, Befehl mitten im Sprung, Lähmstrahl auf Feind und eigenen, Schwimmen, Speichern und Laden im Sprung, beim Bohren, beim Fressen, mit Strahl und im Wasser bitgleich, Bau in der Titanwerft, Knöpfe und Tasten, 10 Prüf-Replays. Testszene `Werkzeuge/fress-szene-apply.py`. Die Töne hat noch niemand gehört.
+- **Computergegner:** mittel und schwer in der vierten Welle.
 
 ### Träger (fertig, Werte noch unbalanciert)
 ![[Mercer-Traeger.jpg]]
@@ -449,13 +456,13 @@ Gleich teure Gruppen (14.000 $, Schild mitgerechnet) auf freiem Feld im echten S
 | Vanguard | −9 | 15 | 4 | −1 | 28 | −94 | 6 | **−7** |
 | Phantom | −29 | −12 | −8 | −22 | 18 | −95 | 43 | **−15** |
 | Cyborg | −59 | −22 | −71 | 9 | −65 | 54 | −15 | **−24** |
-| Fressdrohne | −89 | −16 | −23 | −24 | −98 | −96 | −82 | **−61** |
+| Fressdrohne | −58 | 4 | −22 | −29 | −97 | −73 | −92 | **−52** |
 | zum Vergleich: Battlemaster | 2 | 35 | 20 | −9 | 64 | −87 | −21 | **1** |
 | zum Vergleich: Paladin | −23 | −2 | −11 | −23 | 24 | −94 | −12 | **−20** |
 
 - **Kein Panzer von Mercer ist zu stark.** Der Goliath verliert je Dollar sogar gegen Overlords; die Papierrechnung (1,6) war falsch, weil sie den langsamen Turm nicht kennt.
 - **Viele kleine Raketenschützen sind der Konter gegen alles Schwere**, wie bei den anderen Seiten auch.
-- **Fressdrohne:** im offenen Feld zu schwach, fünf gegen fünf Battlemaster gewinnt sie aber. Sie ist für Überfälle auf einzelne teure Ziele da; wer sie stärken will: Leben 160 auf etwa 220.
+- **Fressdrohne:** in großen Schlachten schwach, in kleinen Trupps (2.800 $) stark gegen Panzer (Battlemaster 57, Crusader 45, Marauder 29, Overlord 0), schwach gegen Panzerjäger (−59) und Rotgardisten (−77), im Mittel 5. Genau für Überfälle gedacht, Werte bleiben.
 - **Gemischte Armeen** (14.000 $ gegen gemischte Panzer und Panzerjäger, 24 Kämpfe je Mischung): am besten sind 80 % Vanguard mit 20 % Laserfahrzeug (−10) oder 60/30/10 mit Naniten-Drohne (−9), nur Vanguard −20, halb Laser −38, Atlas mit Laser −35. Mercer ist im reinen Feldkampf also etwa 10 % schwächer als die anderen; das gleichen Stromgeld, Schild-Aufladen und Fähigkeiten aus. Der Computergegner baut diese Mischung (11 Siege in 48 Partien auf Schwer).
 - **Artillerie und Sonne** schneiden auf kurze Entfernung natürlich schlecht ab (−94, −85), das sagt nichts über sie.
 
