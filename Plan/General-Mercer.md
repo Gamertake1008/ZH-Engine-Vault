@@ -311,7 +311,7 @@ Wunsch (2026-12-23): eine zweite Fabrik voller neuer Panzer, Platz für 12. Geb�
 ### Fressdrohne (fertig, Werte noch unbalanciert)
 ![[Mercer-Fressdrohne.jpg]]
 ![[Mercer-Fressdrohne-Angriff.jpg]]
-Seit 2026-12-26 wie die Terrordrohne aus Alarmstufe Rot 3 (Wunsch des Nutzers). Lokal fertig, **nicht verteilt**.
+Seit 2026-12-26 wie die Terrordrohne aus Alarmstufe Rot 3 (Wunsch des Nutzers). Verteilt seit Build 84/85.
 - 700 $, 8 s, 160 Leben (Schild 108), Titanwerft Platz 7, Taste F. Tempo 50. Modell `fressdrohne.py` (JGMFRE, 130.844 Dreiecke) mit Laufen, Stehen (`_H`) und Sprung (`_S`); ein Laufzyklus = 18,48 Einheiten Weg, sonst rutschen die Füße.
 - **Ablauf:** springt aus 45 Entfernung in einem Bogen auf das Ziel, bohrt sich 0,7 s sichtbar durch den Rumpf (Funken, Splitter) und frisst dann 45 Leben je Sekunde, an Panzerung und Schild vorbei. Stirbt das Fahrzeug, kommt sie lebend heraus und kann weitermachen.
 - **Wohinein:** auf Befehl in jedes Bodenfahrzeug, auch eigene, verbündete und neutrale; von selbst nur in Feinde.
