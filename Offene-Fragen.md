@@ -6,6 +6,13 @@ Beantwortete Fragen stehen nicht mehr hier, sondern in [[Entscheidungen]] bzw. [
 1. **Mitstreiter:** Gibt es in der Community Leute, die C++, 3D-Modelle (W3D), INI-Modding oder Mapping können? Und Tester mit verschiedenen PCs (AMD/NVIDIA/Intel, wichtig für die DX11-Abnahme)?
 2. **Typische LAN-Runde:** Wie viele Spieler? Gibt es eine Karte, auf der es besonders langsam wird (für ein zweites Mess-Replay)?
 3. **Name** für das Projekt? (Der Fenstertitel zeigt heute den Autor des letzten Commits, siehe [[Technik-Fallen]].)
+4. **Superwaffengeneral** ([[Plan/Superwaffengeneral]], Fragen vom 27.12.2026, Claude hat vorläufig entschieden):
+   - Atlas: 3500 $, ab Rang 3, Reichweite 650 (doppelt so weit wie der Tomahawk-Panzer). Zu stark, zu schwach, oder nur eine begrenzte Zahl je Spieler?
+   - Soll das Raketenwerk eigene neue Fahrzeuge bekommen? Heute baut es die alten und den Stellungs-Dozer.
+   - Soll der normale Dozer EMP-Patriot und Feuerbasis behalten, oder baut Stellungen künftig nur der neue?
+   - Soll der Computergegner die neuen Stellungen auch bauen?
+5. **EMP-Turm:** Gesperrt ist er nur auf der AOD-Karte. Soll er auch in normalen Partien weg?
+6. **AOD** ([[Plan/AOD]]): Ist die Stärke mit echter Armee richtig, und sind 12 Stunden für „Schwer“ (100 Wellen) gewollt?
 
 ## Technisch (von Claude zu klären, wenn die Etappe dran ist)
 - **„Reagiert nicht“ beim Nutzer in Build 48 und 50 (2026-12-18): war ein Absturz, sehr wahrscheinlich seit Build 54 behoben.**
