@@ -12,7 +12,7 @@ Beantwortete Fragen stehen nicht mehr hier, sondern in [[Entscheidungen]] bzw. [
    - Soll der normale Dozer EMP-Patriot und Feuerbasis behalten, oder baut Stellungen künftig nur der neue?
    - Soll der Computergegner die neuen Stellungen auch bauen?
 5. **EMP-Turm:** Gesperrt ist er nur auf der AOD-Karte. Soll er auch in normalen Partien weg?
-6. **AOD** ([[Plan/AOD]]): Ist die Stärke mit echter Armee richtig, und sind 12 Stunden für „Schwer“ (100 Wellen) gewollt?
+6. **AOD** ([[Plan/AOD]]): Ist die Stärke mit echter Armee richtig, und sind 12 Stunden für „Schwer“ (100 Wellen) gewollt? Bitte mit 10.000 $ Startgeld testen, das Gefecht stand auf 1.000.000 $.
 
 ## Technisch (von Claude zu klären, wenn die Etappe dran ist)
 - **„Reagiert nicht“ beim Nutzer in Build 48 und 50 (2026-12-18): war ein Absturz, sehr wahrscheinlich seit Build 54 behoben.**

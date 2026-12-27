@@ -1,6 +1,6 @@
 # AOD: Wellen-Verteidigung
 
-Auftrag des Nutzers (26.12.2026): eigener Spielmodus „Art of Defense“, modern statt altmodisch, auf einer großen eigenen Karte. **Zuerst die Karte, danach der Modus-Knopf im Menü.** Fremde AOD-Karten sind nur Anschauung, daraus wird nichts übernommen.
+Auftrag des Nutzers (26.12.2026): eigener Spielmodus „Art of Defense“, modern statt altmodisch, auf einer großen eigenen Karte. Fremde AOD-Karten sind nur Anschauung, daraus wird nichts übernommen.
 
 ## Festgelegt vom Nutzer
 | Schwierigkeit (Stufe des Computergegners) | Wellen |
@@ -64,6 +64,7 @@ Dazu Flugabwehr: 12 % der Menge jeder Fahrzeugart.
 | Schwer | 30.000 $ je Minute | | | 64 % (95, Türme für 20 Mio. $) |
 
 - Eine Welle dauert 4 bis 11 Minuten. Ganze Partie grob: Leicht über 2 Stunden, Mittel über 4, Schwer über 12. Speichern und Laden geht, das geladene Spiel läuft exakt gleich weiter.
+- Bildrate: Leicht, Welle 23 mit 316 Gegnern und 288 Türmen, höchstens 6,2 ms je Bild (1600 × 900).
 - Flugabwehr: 8 schwebende Comanches fallen in 20 bis 30 Sekunden, Gebäude bleiben bei 100 %.
 
 ## Karte „AOD Eisental“
@@ -71,18 +72,27 @@ Dazu Flugabwehr: 12 % der Menge jeder Fahrzeugart.
 - Ein Weg (12.760 Einheiten) in Schlangenlinie: Tor oben links, drei Bahnen, Kern unten rechts.
 - Vier Hochebenen zwischen den Bahnen als Startplätze: 1 und 2 hinten, 3 und 4 vorn. Zehn Rampen, Dorf und neutrale Gebäude im Süden.
 - 7 Zellen links und rechts der Wegmitte bleiben frei von Trümmern.
-- Der Kern ist noch ein Platzhalter (Chemiefabrik) und braucht ein eigenes Modell.
+- **Kern:** Reaktor mit blauer Energiekugel und zwei drehenden Ringen, unzerstörbar (`Object/AodKern.ini`, Modell `scripts/models/aod/kern.py` = `JGXKRN` in `SuperwaffenZH.big`). Sein Licht ist fest blau, weil er keinem Spieler gehört.
 - Bauen: `python scripts/karten/aod_karte.py "GameData/Judgement/Karten/Sandbox Generaele/Sandbox Generaele.map" "GameData/Judgement/Karten/AOD Eisental"` (fester Startwert). Bricht ab, wenn Tor, Hochebene oder Hinterland nicht erreichbar oder eine Baufläche uneben ist.
 - Bilder ohne Mausklick: `Werkzeuge/aod-foto.py` (Kunst-Replay, unsichtbarer Desktop).
 - Falle: Gezeichnet wird nur bis zum Spielrand, der Rand dahinter bleibt schwarz. Felswände gehören deshalb ins Spielfeld.
 
 ![[AOD-Eisental.jpg]]
 
-**Stand 27.12.2026:** Karte und Wellen sind verteilt (Build 90/91, [[Plan/Roadmap]]). Spielen: Gefecht → Karte „AOD Eisental“, ein Computergegner; seine Stufe bestimmt die Zahl der Wellen.
+## Menü
+Einzelspieler → „ART OF DEFENSE“ (unter „Gefecht“). Der Knopf öffnet die Gefechtsseite mit fester AOD-Karte und einem leichten Gegner; dessen Stufe bestimmt die Zahl der Wellen. Die Einstellungen liegen getrennt in `Skirmish_AOD.ini`, das normale Gefecht bleibt unberührt. Startgeld beim ersten Mal 10.000 $.
+- Knopf: `GameData/Judgement/aod_menue.py` (leitet `MainMenu.wnd` und `WindowTransitions.ini` vom Original ab). Engine: `SkirmishPreferences::setAodMode`.
+- Prüfen ohne Maus: `Werkzeuge/aod-menue-apply.py`.
+- **Falle beim Testen:** Das Gefecht des Nutzers stand auf 1.000.000 $ Startgeld. Damit ist jede Welle zu leicht.
+
+![[AOD-Kern-und-Knopf.jpg]]
+
+**Stand 27.12.2026:** Karte, Wellen, Kern und Knopf sind verteilt ([[Plan/Roadmap]]).
 
 ## Reihenfolge
 1. ~~Karte~~
 2. ~~Wellensteuerung im Spiel~~
 3. ~~Wellen und Bosse ausmessen~~ (mit Türmen; mit echter Armee muss der Nutzer urteilen)
-4. Eigenes Modell für den Kern
-5. Modus-Knopf im Menü
+4. ~~Eigenes Modell für den Kern~~
+5. ~~Knopf im Menü~~
+6. Test durch den Nutzer, Mehrspieler, danach Balance

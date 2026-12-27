@@ -13,7 +13,7 @@ Auftrag des Nutzers (27.12.2026): neue Waffenfabrik, neuer Dozer nur für Stellu
 
 - Daten: `GameData/Judgement/superwaffen_general.py`, Texte `Texte/Superwaffen.txt`. Die alte Waffenfabrik bleibt; ihre Fahrzeuge brauchen eine der beiden Fabriken.
 - Modelle: `scripts/models/superwaffen/stellungen.py` (Wüstensand, `JGX…`), Paket `SuperwaffenZH.big` (108 MB, Pflicht in jedem Release). Knopfbilder: `knopf.py` daneben.
-- **Geprüft im Spiel** (`Werkzeuge/stellung-szene-apply.py`): Dozer baut einen Bunker fertig, Fabrik fertigt einen Dozer, je eine Stellung und ein besetzter Bunker vernichten 11 von 12 Panzern und 3 Helixe ohne eigenen Verlust. Drei Computerpartien laufen durch.
+- **Geprüft im Spiel** (`Werkzeuge/stellung-szene-apply.py`): Dozer baut einen Bunker fertig, Fabrik fertigt einen Dozer, je eine Stellung und ein besetzter Bunker vernichten 11 von 12 Panzern und 3 Helixe ohne eigenen Verlust. Leisten, Knopfbilder und beide Schadensstufen sind im Spiel angesehen (`aod-menue-apply.py` mit `ZH_AODLEISTE=1`). Fünf Computerpartien laufen durch. Schneefassungen und Mehrspieler sind nicht geprüft.
 - Der Computergegner baut die neuen Sachen noch nicht.
 
 ![[Superwaffengeneral-Bilder.jpg]]
