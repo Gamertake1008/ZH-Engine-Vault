@@ -18,7 +18,7 @@ Auftrag des Nutzers (27.12.2026): neue Waffenfabrik, neuer Dozer nur für Stellu
 
 ![[Superwaffengeneral-Bilder.jpg]]
 
-## Neues Aussehen aller Gebäude (2026-12-27, noch nicht verteilt)
+## Neues Aussehen aller Gebäude (2026-12-27, Build 96/97)
 
 Auftrag: alle elf Gebäude des Superwaffengenerals neu gestalten. Erster Entwurf war dem Nutzer „zu sehr nach Playmobil“, der zweite im feinen Maßstab ist bestätigt („Ja, genauso bauen“). Nur das Aussehen: Preise, Werte, Maße, Waffen und Fähigkeiten sind unverändert (mit den Originalobjekten Zeile für Zeile verglichen).
 
@@ -28,10 +28,10 @@ Auftrag: alle elf Gebäude des Superwaffengenerals neu gestalten. Erster Entwurf
   - Kleinteile werden vor dem Einbrennen zu einem Netz verbunden (`fein_eins`), sonst dauert es sechsmal so lange.
 - **Daten:** `LOOK` in `superwaffen_general.py`. Partikelkanone: `JGXPKA` ist das Gebäude mit den fünf Knoten, `JGXPKK` die ausfahrende Kanone; die Strahlen des Originals setzen auf denselben Orten auf.
 - **Knopfbilder:** `knopf.py`, je Gebäude eine Gefechtsszene. Der Bauknopf des Dozers hat einen eigenen Bildeintrag in `CommandButton.ini` (`neue_knopfbilder`), das Bild am Objekt reicht nicht.
-- **Pakete:** `SuperwaffenZH.big`, `SuperwaffenZH2.big`, `SuperwaffenZH3.big` (zusammen 364 MB, je höchstens 130 MB). Alle drei sind ab dem nächsten Release Pflicht, dann 35 `.big`. `paket.py` teilt selbst.
+- **Pakete:** `SuperwaffenZH.big`, `SuperwaffenZH2.big`, `SuperwaffenZH3.big` (zusammen 364 MB, je höchstens 130 MB). Alle drei sind seit Build 96 Pflicht, zusammen 35 `.big`. `paket.py` teilt selbst.
 - **Rechnen, während gespielt wird:** `ZH_NUR_CPU=1` lässt die Grafikkarte frei.
-- **Testwerkzeug:** `Werkzeuge/aod-menue-apply.py` stellt mit `ZH_AODBAUTEN` beliebige Bauten hin und kann Schäden, Baustelle, Schnee, Modellzustände und Gegner zeigen. Die Bauten müssen im Spielablauf entstehen, nicht beim Zeichnen: Sonst fehlen die Knochen der Waffen, und der erste Schuss stürzte ab. Die Absturzstelle ist jetzt zusätzlich gesichert (`W3DModelDraw::handleWeaponFireFX`), dafür braucht das Release eine neue exe.
+- **Testwerkzeug:** `Werkzeuge/aod-menue-apply.py` stellt mit `ZH_AODBAUTEN` beliebige Bauten hin und kann Schäden, Baustelle, Schnee, Modellzustände und Gegner zeigen. Die Bauten müssen im Spielablauf entstehen, nicht beim Zeichnen: Sonst fehlen die Knochen der Waffen, und der erste Schuss stürzte ab. Die Absturzstelle ist jetzt zusätzlich gesichert (`W3DModelDraw::handleWeaponFireFX`).
 - **Geprüft im Spiel:** alle elf Gebäude heil und auf Schnee, zehn davon beschädigt; Baustellen von Feuerbasis, Zentrale, EMP-Patriot, Nachschub und Abwurfzone; Feuerbasis und EMP-Patriot schießen; drei Schlachtpläne; Kanone fährt aus und ein; Flugplatztore öffnen. Partikelkanone feuert mit Strahlen; Humvee, Raptor, Chinook und Dozer kommen heraus; Kraftwerk zeigt den Ausbau. Drei Computerpartien zu je 15 Spielminuten ohne Absturz: Der Computer baut alle elf Gebäude, feuert die Kanone und bekommt seine Abwürfe. **Noch nicht geprüft:** Mehrspieler, alte Spielstände.
-- **Testversion:** `Desktop/MercerProbe` enthält diesen Stand (2026-12-27). Verteilt wird erst, wenn der Nutzer es gesehen hat.
+- **Testversion:** `Desktop/MercerProbe` enthält diesen Stand (2026-12-27). Für alle verteilt als Build 96/97 = `0.1.48-21d002e35`.
 
 ![[Superwaffengeneral-Neues-Aussehen.jpg]]
