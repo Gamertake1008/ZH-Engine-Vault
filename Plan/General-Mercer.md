@@ -247,7 +247,7 @@ Seit 2026-12-25 eigener Forschungsbaum mit drei Wegen statt der Ränge: [[Plan/M
 Wo es ein Gegenstück bei der normalen USA gibt, gilt derselbe Buchstabe (Waffenfabrik A, Strategiezentrum Y, Bulldozer D, Cyborg G wie Ranger, Vanguard C, Hornisse C, Raptor T, Bomber B). In keiner Leiste darf ein Buchstabe doppelt sein.
 
 ### Probe-Version zum Selberspielen
-- **`Desktop\MercerProbe\Mercer-Probe starten.cmd`**: „USA Mercer General“ steht bei den USA-Generälen. Nur zum Ausprobieren, nicht online, nicht verteilen. Enthält die Modellpakete von Build 72.
+- **`Desktop\MercerProbe\Mercer-Probe starten.cmd`**: „USA Mercer General“ steht bei den USA-Generälen. Nur zum Ausprobieren, nicht online, nicht verteilen. Die exe kommt aus `build/win64`, nie aus `build/verteilen`: Die startet nur über den Launcher.
 - **Erneuern:** exe, `JudgementDaten.big` und `MercerZH.big` von `haupt/mercer` hineinkopieren.
 
 ### Spielerfarbe und Auswahl

@@ -1,6 +1,6 @@
 # TEST-ONLY Pruefung des AOD-Knopfs im Einzelspieler-Menue. Nie committen.
 #   python aod-menue-apply.py <repo>      Zuruecksetzen: git checkout auf W3DDisplay.cpp
-#   ZH_AODMENUE=<Ordner> [ZH_AODKNOPF=ButtonSkirmish] [ZH_AODSTUFE=2..4] [ZH_AODLEISTE=1] [ZH_AODBAUTEN=Objekt,...] [ZH_AODZOOM=0.55] generalszh.exe -mute -win -xres 1600 -yres 900 -mod <Ordner>
+#   ZH_AODMENUE=<Ordner> [ZH_AODKNOPF=ButtonSkirmish] [ZH_AODSTUFE=2..4] [ZH_AODLEISTE=1] [ZH_AODBAUTEN=Objekt,...] [ZH_AODZOOM=0.55] [ZH_AODFLAGGEN="NONE;UNPACKING"] [ZH_AODBILDER=30] [ZH_AODSCHNEE=1] [ZH_AODFEIND=Objekt] [ZH_AODTUN="+Einheit;!Superwaffe;"] generalszh.exe -mute -win -xres 1600 -yres 900 -mod <Ordner>
 #   Klickt Einzelspieler -> AOD -> Start, macht Bilder und schreibt menue.txt. Schreibt Skirmish_AOD.ini wie ein Spieler: danach loeschen.
 import sys
 p = sys.argv[1] + '/Core/GameEngineDevice/Source/W3DDevice/GameClient/W3DDisplay.cpp'
@@ -24,13 +24,57 @@ ed('void W3DDisplay::draw()\n{\n', r'''// TEST-ONLY AOD-Menue
 #include "GameLogic/TerrainLogic.h"
 #include "GameLogic/Module/BodyModule.h"
 #include "GameLogic/Module/ContainModule.h"
+#include "GameLogic/Module/ProductionUpdate.h"
+#include "GameLogic/Module/SpecialPowerModule.h"
+#include "Common/SpecialPower.h"
 #include <cstdlib>
+void (*aodLogik)() = nullptr;	// laeuft in GameLogic::update: Bauten muessen im Spielablauf entstehen, sonst fehlen ihnen die Knochen der Waffen
+static std::string aodBild; static FILE *aodText = nullptr;
+// "Objekt,Objekt,...": je Bau drei Bilder (heil, beschaedigt, fast zerstoert); wer Soldaten fasst, bekommt vier
+static void aodBauten()
+{
+	FILE *f = aodText;
+	const char *bauten = getenv("ZH_AODBAUTEN"); static Int k = 0; ++k;
+	static std::vector<Object *> o; Player *ich = ThePlayerList->getLocalPlayer(); static Coord3D m;
+	auto stelle = [&](const std::string &t, Real x, Real y) { const ThingTemplate *v = TheThingFactory->findTemplate(t.c_str()); fprintf(f, "%s %s\n", t.c_str(), v ? "da" : "FEHLT"); if (!v) return (Object *)nullptr; Object *n = TheThingFactory->newObject(v, ich->getDefaultTeam()); Coord3D q = m; q.x += x; q.y += y; q.z = TheTerrainLogic->getGroundHeight(q.x, q.y); n->setPosition(&q); if (n->isKindOf(KINDOF_STRUCTURE)) TheTerrainLogic->flattenTerrain(n); return n; };
+	static std::vector<std::string> flaggen;	// ZH_AODFLAGGEN="NONE;UNPACKING;...": statt der Schaeden je Stufe diese Modellzustaende
+	if (k == 1)
+	{
+		if (getenv("ZH_AODFLAGGEN")) { std::string l = getenv("ZH_AODFLAGGEN"); l += ";"; for (size_t i; (i = l.find(';')) != std::string::npos; l = l.substr(i + 1)) flaggen.push_back(l.substr(0, i)); }
+		if (getenv("ZH_AODSCHNEE")) TheWritableGlobalData->m_weather = WEATHER_SNOWY;
+		TheInGameUI->deselectAllDrawables(); for (Object *z = TheGameLogic->getFirstObject(); z; z = z->getNextObject()) if (z->getControllingPlayer() == ich && z->isKindOf(KINDOF_COMMANDCENTER)) m = *z->getPosition();
+		std::string l = bauten; l += ","; for (size_t i; (i = l.find(',')) != std::string::npos; l = l.substr(i + 1)) if (Object *n = stelle(l.substr(0, i), -420.0f + 260.0f * (o.size() % 4), -260.0f - 220.0f * (o.size() / 4))) o.push_back(n);
+		for (Object *n : o) if (n->getContain() && n->getContain()->isGarrisonable()) for (Int i = 0; i < 4; ++i) if (Object *r = stelle("AmericaInfantryRanger", 0, -150)) n->getContain()->addToContain(r);
+		if (const char *feind = getenv("ZH_AODFEIND"))	// vor jeden Bau ein Gegner, damit er schiesst
+			for (Int p = 0; p < ThePlayerList->getPlayerCount(); ++p) if (Player *er = ThePlayerList->getNthPlayer(p)) if (er->getRelationship(ich->getDefaultTeam()) == ENEMIES)
+			{
+				fprintf(f, "Feind: Spieler %d\n", p);
+				for (Object *n : o) if (Object *z = TheThingFactory->newObject(TheThingFactory->findTemplate(feind), er->getDefaultTeam())) { Coord3D q = *n->getPosition(); q.x += 120; q.y -= 60; q.z = TheTerrainLogic->getGroundHeight(q.x, q.y); z->setPosition(&q); }
+				break;
+			}
+	}
+	if (k == 5 && getenv("ZH_AODTUN"))	// je Bau der Reihe nach: +Einheit baut sie, !Kraft loest sie 260 daneben aus, leer = nichts
+	{
+		std::string l = getenv("ZH_AODTUN"); l += ";"; size_t nr = 0;
+		for (size_t i; (i = l.find(';')) != std::string::npos; l = l.substr(i + 1), ++nr)
+		{
+			const std::string w = l.substr(0, i); if (w.empty() || nr >= o.size()) continue;
+			if (w[0] == '+') { const ThingTemplate *v = TheThingFactory->findTemplate(w.c_str() + 1); ProductionUpdateInterface *pu = o[nr]->getProductionUpdateInterface(); fprintf(f, "baut %s: %d\n", w.c_str(), v && pu ? (int)pu->queueCreateUnit(v, pu->requestUniqueUnitID()) : -1); }
+			if (w[0] == '!') { const SpecialPowerTemplate *v = TheSpecialPowerStore->findSpecialPowerTemplate(w.c_str() + 1); SpecialPowerModuleInterface *sp = v ? o[nr]->getSpecialPowerModule(v) : nullptr; fprintf(f, "Kraft %s: %d\n", w.c_str(), sp ? 1 : -1); if (sp) { sp->setReadyFrame(0); Coord3D q = *o[nr]->getPosition(); q.x += 60; q.y -= 260; q.z = TheTerrainLogic->getGroundHeight(q.x, q.y); o[nr]->doSpecialPowerAtLocation(v, &q, 0, 0, TRUE); } }
+		}
+	}
+	static const Int je = getenv("ZH_AODBILDER") ? atoi(getenv("ZH_AODBILDER")) : 30; const Int st = (k - 1) / je / (Int)o.size(), i = (k - 1) / je % (Int)o.size(), t = (k - 1) % je;
+	if (st >= (flaggen.empty() ? 3 : (Int)flaggen.size())) { TheGameEngine->setQuitting(TRUE); return; }
+	if (t == 0) { TheTacticalView->lookAt(o[i]->getPosition()); TheTacticalView->setZoom(getenv("ZH_AODZOOM") ? (Real)atof(getenv("ZH_AODZOOM")) : 0.55f); if (!flaggen.empty()) { auto setze = [&](const std::string &w, Bool an) { size_t a = 0; while (a < w.size()) { size_t e = w.find(' ', a); if (e == std::string::npos) e = w.size(); const Int b = ModelConditionFlags::getSingleBitFromName(w.substr(a, e - a).c_str()); if (b >= 0) { if (an) o[i]->setModelConditionState((ModelConditionFlagType)b); else o[i]->clearModelConditionState((ModelConditionFlagType)b); } else if (w != "NONE") fprintf(f, "Zustand fehlt: %s\n", w.c_str()); a = e + 1; } }; if (st) setze(flaggen[st - 1], FALSE); setze(flaggen[st], TRUE); if (flaggen[st].find("PARTIALLY") != std::string::npos) { o[i]->setStatus(MAKE_OBJECT_STATUS_MASK(OBJECT_STATUS_UNDER_CONSTRUCTION)); o[i]->setConstructionPercent(55.0f); } else if (st) { o[i]->clearStatus(MAKE_OBJECT_STATUS_MASK(OBJECT_STATUS_UNDER_CONSTRUCTION)); o[i]->setConstructionPercent(-1.0f); } }
+		else if (st) { DamageInfo d; d.in.m_damageType = DAMAGE_UNRESISTABLE; d.in.m_deathType = DEATH_NORMAL; d.in.m_sourceID = INVALID_ID; d.in.m_amount = o[i]->getBodyModule()->getHealth() - o[i]->getBodyModule()->getMaxHealth() * (st > 1 ? 0.06f : 0.45f); o[i]->attemptDamage(&d); } }
+	if (t == je - 2) aodBild = "8-" + std::string(1, (char)('a' + i)) + std::to_string(st);
+}
 static void aodFoto()
 {
 	static const char *dir = getenv("ZH_AODMENUE"); if (!dir) return;
 	static const std::string knopf = getenv("ZH_AODKNOPF") ? getenv("ZH_AODKNOPF") : "ButtonAod";
 	static Int n = 0; static DWORD zuletzt = 0; if (timeGetTime() - zuletzt < 16) return; zuletzt = timeGetTime(); ++n;
-	static FILE *f = nullptr; if (!f) { f = fopen((std::string(dir) + "\\menue.txt").c_str(), "w"); setvbuf(f, nullptr, _IONBF, 0); }
+	static FILE *f = nullptr; if (!f) { f = fopen((std::string(dir) + "\\menue.txt").c_str(), "w"); setvbuf(f, nullptr, _IONBF, 0); aodText = f; }
 	auto bild = [&](const char *name) { SortingRendererClass::Flush(); W3D_SaveBackBufferBMP((std::string(dir) + "\\" + name + ".bmp").c_str()); fprintf(f, "Bild %s bei %d\n", name, n); };
 	auto fen = [&](const std::string &name) { return TheWindowManager->winGetWindowFromId(nullptr, TheNameKeyGenerator->nameToKey(name.c_str())); };
 	auto klick = [&](const std::string &wnd, const std::string &eltern, const std::string &k) { GameWindow *w = fen(wnd + ":" + k); fprintf(f, "Klick %s %s\n", k.c_str(), !w ? "FEHLT" : w->winIsHidden() ? "versteckt" : "da"); if (w) TheWindowManager->winSendSystemMsg(fen(wnd + ":" + eltern), GBM_SELECTED, (WindowMsgData)w, TheNameKeyGenerator->nameToKey((wnd + ":" + k).c_str())); };
@@ -38,23 +82,7 @@ static void aodFoto()
 	if (TheGameLogic->isInGame() && !TheGameLogic->isInShellGame())
 	{
 		static Int k = 0; if (TheGameLogic->getFrame() < 60) return;
-		if (const char *bauten = getenv("ZH_AODBAUTEN"))		// "Objekt,Objekt,...": je Bau drei Bilder (heil, beschaedigt, fast zerstoert); wer Soldaten fasst, bekommt vier
-		{
-			static UnsignedInt letzter = 0; if (letzter == TheGameLogic->getFrame()) return; letzter = TheGameLogic->getFrame(); ++k;
-			static std::vector<Object *> o; Player *ich = ThePlayerList->getLocalPlayer(); static Coord3D m;
-			auto stelle = [&](const std::string &t, Real x, Real y) { const ThingTemplate *v = TheThingFactory->findTemplate(t.c_str()); fprintf(f, "%s %s\n", t.c_str(), v ? "da" : "FEHLT"); if (!v) return (Object *)nullptr; Object *n = TheThingFactory->newObject(v, ich->getDefaultTeam()); Coord3D q = m; q.x += x; q.y += y; q.z = TheTerrainLogic->getGroundHeight(q.x, q.y); n->setPosition(&q); return n; };
-			if (k == 1)
-			{
-				TheInGameUI->deselectAllDrawables(); for (Object *z = TheGameLogic->getFirstObject(); z; z = z->getNextObject()) if (z->getControllingPlayer() == ich && z->isKindOf(KINDOF_COMMANDCENTER)) m = *z->getPosition();
-				std::string l = bauten; l += ","; for (size_t i; (i = l.find(',')) != std::string::npos; l = l.substr(i + 1)) if (Object *n = stelle(l.substr(0, i), -420.0f + 260.0f * (o.size() % 4), -260.0f - 220.0f * (o.size() / 4))) o.push_back(n);
-				for (Object *n : o) if (n->getContain() && n->getContain()->isGarrisonable()) for (Int i = 0; i < 4; ++i) if (Object *r = stelle("AmericaInfantryRanger", 0, -150)) n->getContain()->addToContain(r);
-			}
-			const Int st = (k - 1) / 30 / (Int)o.size(), i = (k - 1) / 30 % (Int)o.size(), t = (k - 1) % 30;
-			if (st > 2) { TheGameEngine->setQuitting(TRUE); return; }
-			if (t == 0) { TheTacticalView->lookAt(o[i]->getPosition()); TheTacticalView->setZoom(getenv("ZH_AODZOOM") ? (Real)atof(getenv("ZH_AODZOOM")) : 0.55f); if (st) { DamageInfo d; d.in.m_damageType = DAMAGE_UNRESISTABLE; d.in.m_deathType = DEATH_NORMAL; d.in.m_sourceID = INVALID_ID; d.in.m_amount = o[i]->getBodyModule()->getHealth() - o[i]->getBodyModule()->getMaxHealth() * (st > 1 ? 0.06f : 0.45f); o[i]->attemptDamage(&d); } }
-			if (t == 28) bild(("8-" + std::string(1, (char)('a' + i)) + std::to_string(st)).c_str());
-			return;
-		}
+		if (getenv("ZH_AODBAUTEN")) { if (!aodBild.empty()) { bild(aodBild.c_str()); aodBild.clear(); } aodLogik = aodBauten; return; }
 		if (getenv("ZH_AODLEISTE"))		// Leisten des Superwaffengenerals und die Schadensstufen seiner Bauten
 		{
 			static const char *const was[] = { "JudgementSupWFabrik", "JudgementSupWStellungsDozer", "JudgementSupWBunker", "JudgementSupWAtlas", "JudgementSupWTomahawk", "JudgementSupWLongrange", "SupW_AmericaVehicleDozer" };
@@ -92,3 +120,8 @@ void W3DDisplay::draw()
 ''')
 open(p, 'wb').write((s.replace('\n', '\r\n') if crlf else s).encode('latin-1'))
 print('ok')
+q = sys.argv[1] + '/GeneralsMD/Code/GameEngine/Source/GameLogic/System/GameLogic.cpp'
+s = open(q, 'rb').read().decode('latin-1'); crlf = '\r\n' in s; s = s.replace('\r\n', '\n')
+ed('void GameLogic::update()\n{\n', 'extern void (*aodLogik)(); // TEST-ONLY\nvoid GameLogic::update()\n{\n')
+ed('	// update (execute) scripts\n', '	if (aodLogik) aodLogik(); // TEST-ONLY\n	// update (execute) scripts\n')
+open(q, 'wb').write((s.replace('\n', '\r\n') if crlf else s).encode('latin-1'))
