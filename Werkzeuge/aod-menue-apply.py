@@ -1,6 +1,6 @@
 # TEST-ONLY Pruefung des AOD-Knopfs im Einzelspieler-Menue. Nie committen.
 #   python aod-menue-apply.py <repo>      Zuruecksetzen: git checkout auf W3DDisplay.cpp
-#   ZH_AODMENUE=<Ordner> [ZH_AODKNOPF=ButtonSkirmish] [ZH_AODSTUFE=2..4] [ZH_AODLEISTE=1] generalszh.exe -mute -win -xres 1600 -yres 900 -mod <Ordner>
+#   ZH_AODMENUE=<Ordner> [ZH_AODKNOPF=ButtonSkirmish] [ZH_AODSTUFE=2..4] [ZH_AODLEISTE=1] [ZH_AODBAUTEN=Objekt,...] [ZH_AODZOOM=0.55] generalszh.exe -mute -win -xres 1600 -yres 900 -mod <Ordner>
 #   Klickt Einzelspieler -> AOD -> Start, macht Bilder und schreibt menue.txt. Schreibt Skirmish_AOD.ini wie ein Spieler: danach loeschen.
 import sys
 p = sys.argv[1] + '/Core/GameEngineDevice/Source/W3DDevice/GameClient/W3DDisplay.cpp'
@@ -23,6 +23,7 @@ ed('void W3DDisplay::draw()\n{\n', r'''// TEST-ONLY AOD-Menue
 #include "GameLogic/Object.h"
 #include "GameLogic/TerrainLogic.h"
 #include "GameLogic/Module/BodyModule.h"
+#include "GameLogic/Module/ContainModule.h"
 #include <cstdlib>
 static void aodFoto()
 {
@@ -37,6 +38,23 @@ static void aodFoto()
 	if (TheGameLogic->isInGame() && !TheGameLogic->isInShellGame())
 	{
 		static Int k = 0; if (TheGameLogic->getFrame() < 60) return;
+		if (const char *bauten = getenv("ZH_AODBAUTEN"))		// "Objekt,Objekt,...": je Bau drei Bilder (heil, beschaedigt, fast zerstoert); wer Soldaten fasst, bekommt vier
+		{
+			static UnsignedInt letzter = 0; if (letzter == TheGameLogic->getFrame()) return; letzter = TheGameLogic->getFrame(); ++k;
+			static std::vector<Object *> o; Player *ich = ThePlayerList->getLocalPlayer(); static Coord3D m;
+			auto stelle = [&](const std::string &t, Real x, Real y) { const ThingTemplate *v = TheThingFactory->findTemplate(t.c_str()); fprintf(f, "%s %s\n", t.c_str(), v ? "da" : "FEHLT"); if (!v) return (Object *)nullptr; Object *n = TheThingFactory->newObject(v, ich->getDefaultTeam()); Coord3D q = m; q.x += x; q.y += y; q.z = TheTerrainLogic->getGroundHeight(q.x, q.y); n->setPosition(&q); return n; };
+			if (k == 1)
+			{
+				TheInGameUI->deselectAllDrawables(); for (Object *z = TheGameLogic->getFirstObject(); z; z = z->getNextObject()) if (z->getControllingPlayer() == ich && z->isKindOf(KINDOF_COMMANDCENTER)) m = *z->getPosition();
+				std::string l = bauten; l += ","; for (size_t i; (i = l.find(',')) != std::string::npos; l = l.substr(i + 1)) if (Object *n = stelle(l.substr(0, i), -420.0f + 260.0f * (o.size() % 4), -260.0f - 220.0f * (o.size() / 4))) o.push_back(n);
+				for (Object *n : o) if (n->getContain() && n->getContain()->isGarrisonable()) for (Int i = 0; i < 4; ++i) if (Object *r = stelle("AmericaInfantryRanger", 0, -150)) n->getContain()->addToContain(r);
+			}
+			const Int st = (k - 1) / 30 / (Int)o.size(), i = (k - 1) / 30 % (Int)o.size(), t = (k - 1) % 30;
+			if (st > 2) { TheGameEngine->setQuitting(TRUE); return; }
+			if (t == 0) { TheTacticalView->lookAt(o[i]->getPosition()); TheTacticalView->setZoom(getenv("ZH_AODZOOM") ? (Real)atof(getenv("ZH_AODZOOM")) : 0.55f); if (st) { DamageInfo d; d.in.m_damageType = DAMAGE_UNRESISTABLE; d.in.m_deathType = DEATH_NORMAL; d.in.m_sourceID = INVALID_ID; d.in.m_amount = o[i]->getBodyModule()->getHealth() - o[i]->getBodyModule()->getMaxHealth() * (st > 1 ? 0.06f : 0.45f); o[i]->attemptDamage(&d); } }
+			if (t == 28) bild(("8-" + std::string(1, (char)('a' + i)) + std::to_string(st)).c_str());
+			return;
+		}
 		if (getenv("ZH_AODLEISTE"))		// Leisten des Superwaffengenerals und die Schadensstufen seiner Bauten
 		{
 			static const char *const was[] = { "JudgementSupWFabrik", "JudgementSupWStellungsDozer", "JudgementSupWBunker", "JudgementSupWAtlas", "JudgementSupWTomahawk", "JudgementSupWLongrange", "SupW_AmericaVehicleDozer" };
