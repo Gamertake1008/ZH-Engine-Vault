@@ -1,6 +1,6 @@
 # TEST-ONLY Pruefung des AOD-Knopfs im Einzelspieler-Menue. Nie committen.
 #   python aod-menue-apply.py <repo>      Zuruecksetzen: git checkout auf W3DDisplay.cpp
-#   ZH_AODMENUE=<Ordner> [ZH_AODKNOPF=ButtonSkirmish] [ZH_AODSTUFE=2..4] [ZH_AODLEISTE=1] [ZH_AODBAUTEN=Objekt,...] [ZH_AODZOOM=0.55] [ZH_AODFLAGGEN="NONE;UNPACKING"] [ZH_AODBILDER=30] [ZH_AODSCHNEE=1] [ZH_AODFEIND=Objekt] [ZH_AODTUN="+Einheit;!Superwaffe;"] generalszh.exe -mute -win -xres 1600 -yres 900 -mod <Ordner>
+#   ZH_AODMENUE=<Ordner> [ZH_AODKNOPF=ButtonSkirmish] [ZH_AODSTUFE=2..4] [ZH_AODLEISTE=1] [ZH_AODBAUTEN=Objekt,...] [ZH_AODZOOM=0.55] [ZH_AODFLAGGEN="NONE;UNPACKING"] [ZH_AODBILDER=30] [ZH_AODSCHNEE=1] [ZH_AODFEIND=Objekt] [ZH_AODTUN="+Einheit;!Superwaffe;"] [ZH_AODKARTE="Maps\\X\\X.map" ZH_AODSEITEN="FactionAmerica,FactionGLA,..." ZH_AODLAGE="x,y,zoom;..." mit ZH_AODKNOPF=ButtonSkirmish: beliebige Karte, Platz 1 Mensch, Rest KI; Bilder der Stellen, Rang/Punkte/Geld aller Spieler] generalszh.exe -mute -win -xres 1600 -yres 900 -mod <Ordner>
 #   Klickt Einzelspieler -> AOD -> Start, macht Bilder und schreibt menue.txt. Schreibt Skirmish_AOD.ini wie ein Spieler: danach loeschen.
 import sys
 p = sys.argv[1] + '/Core/GameEngineDevice/Source/W3DDevice/GameClient/W3DDisplay.cpp'
@@ -27,6 +27,8 @@ ed('void W3DDisplay::draw()\n{\n', r'''// TEST-ONLY AOD-Menue
 #include "GameLogic/Module/ProductionUpdate.h"
 #include "GameLogic/Module/SpecialPowerModule.h"
 #include "Common/SpecialPower.h"
+#include "Common/PlayerTemplate.h"
+#include "GameClient/MapUtil.h"
 #include <cstdlib>
 void (*aodLogik)() = nullptr;	// laeuft in GameLogic::update: Bauten muessen im Spielablauf entstehen, sonst fehlen ihnen die Knochen der Waffen
 static std::string aodBild; static FILE *aodText = nullptr;
@@ -104,11 +106,30 @@ static void aodFoto()
 			if (k == 400) TheGameEngine->setQuitting(TRUE);
 			return;
 		}
+		if (getenv("ZH_AODLAGE"))
+		{
+			static UnsignedInt letzter = 0; if (letzter == TheGameLogic->getFrame()) return; letzter = TheGameLogic->getFrame(); ++k;
+			static std::vector<std::string> lagen; if (k == 1) { std::string l = getenv("ZH_AODLAGE"); l += ";"; for (size_t i; (i = l.find(';')) != std::string::npos; l = l.substr(i + 1)) lagen.push_back(l.substr(0, i)); }
+			const Int i = (k - 1) / 40, t = (k - 1) % 40;
+			if (t == 0) for (Int p = 0; p < ThePlayerList->getPlayerCount(); ++p) { Player *z = ThePlayerList->getNthPlayer(p); if (z->isPlayableSide()) fprintf(f, "Bild %u %s: Rang %d Punkte %d Geld %u\n", letzter, z->getSide().str(), z->getRankLevel(), z->getSciencePurchasePoints(), z->getMoney()->countMoney()); }
+			if (i >= (Int)lagen.size()) { TheGameEngine->setQuitting(TRUE); return; }
+			if (t == 0) { Coord3D q; float x, y, zo; sscanf(lagen[i].c_str(), "%f,%f,%f", &x, &y, &zo); q.x = x; q.y = y; q.z = 0; TheTacticalView->lookAt(&q); TheTacticalView->setZoom(zo); }
+			if (t == 38) bild(("9-" + std::to_string(i)).c_str());
+			return;
+		}
 		if (++k == 60) { bild("4-spiel"); stand("Spiel"); TheGameEngine->setQuitting(TRUE); }
 		return;
 	}
 	if (n == 300) { bild("0-haupt"); klick("MainMenu.wnd", "MainMenuParent", "ButtonSinglePlayer"); }
 	if (n == 420) { bild("1-einzel"); klick("MainMenu.wnd", "MainMenuParent", knopf); }
+	if (n == 620 && getenv("ZH_AODKARTE"))
+	{
+		AsciiString karte = getenv("ZH_AODKARTE"); const MapMetaData *md = TheMapCache->findMap(karte); fprintf(f, "Karte %s: %s\n", karte.str(), md ? "da" : "FEHLT");
+		if (md) { TheSkirmishGameInfo->setMap(karte); TheSkirmishGameInfo->setMapCRC(md->m_CRC); TheSkirmishGameInfo->setMapSize(md->m_filesize); }
+		std::string l = getenv("ZH_AODSEITEN") ? getenv("ZH_AODSEITEN") : "FactionAmerica"; l += ","; Int nr = 0;
+		for (size_t i; (i = l.find(',')) != std::string::npos; l = l.substr(i + 1), ++nr) { GameSlot *sl = TheSkirmishGameInfo->getSlot(nr); if (nr) sl->setState(SLOT_EASY_AI, UnicodeString(L"KI")); for (Int j = 0; j < ThePlayerTemplateStore->getPlayerTemplateCount(); ++j) if (KEYNAME(ThePlayerTemplateStore->getNthPlayerTemplate(j)->getNameKey()) == l.substr(0, i).c_str()) sl->setPlayerTemplate(j); sl->setColor(nr); sl->setStartPos(nr); sl->setTeamNumber(-1); }
+		for (; nr < MAX_SLOTS; ++nr) TheSkirmishGameInfo->getSlot(nr)->setState(SLOT_CLOSED);
+	}
 	if (n == 620) { stand("Seite"); if (getenv("ZH_AODSTUFE")) GadgetComboBoxSetSelectedPos(fen("SkirmishGameOptionsMenu.wnd:ComboBoxPlayer1"), atoi(getenv("ZH_AODSTUFE")), TRUE); }
 	if (n == 660) { bild("2-seite"); stand("Start"); klick("SkirmishGameOptionsMenu.wnd", "SkirmishGameOptionsMenuParent", getenv("ZH_AODZURUECK") ? "ButtonBack" : "ButtonStart"); }
 	if (n == 900 && getenv("ZH_AODZURUECK")) { bild("3-zurueck"); TheGameEngine->setQuitting(TRUE); }
