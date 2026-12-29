@@ -1,6 +1,6 @@
 # TEST-ONLY Pruefung des AOD-Knopfs im Einzelspieler-Menue. Nie committen.
 #   python aod-menue-apply.py <repo>      Zuruecksetzen: git checkout auf W3DDisplay.cpp
-#   ZH_AODMENUE=<Ordner> [ZH_AODKNOPF=ButtonSkirmish] [ZH_AODSTUFE=2..4] [ZH_AODLEISTE=1] [ZH_AODBAUTEN=Objekt,...] [ZH_AODZOOM=0.55] [ZH_AODFLAGGEN="NONE;UNPACKING"] [ZH_AODBILDER=30] [ZH_AODSCHNEE=1] [ZH_AODFEIND=Objekt] [ZH_AODTUN="+Einheit;!Superwaffe;"] [ZH_AODKARTE="Maps\\X\\X.map" ZH_AODSEITEN="FactionAmerica,FactionGLA,..." ZH_AODLAGE="x,y,zoom;..." mit ZH_AODKNOPF=ButtonSkirmish: beliebige Karte, Platz 1 Mensch, Rest KI; Bilder der Stellen, Rang/Punkte/Geld aller Spieler] generalszh.exe -mute -win -xres 1600 -yres 900 -mod <Ordner>
+#   ZH_AODMENUE=<Ordner> [ZH_AODKNOPF=ButtonSkirmish] [ZH_AODSTUFE=2..4] [ZH_AODLEISTE=1] [ZH_AODBAUTEN=Objekt,...] [ZH_AODZOOM=0.55] [ZH_AODFLAGGEN="NONE;UNPACKING"] [ZH_AODBILDER=30] [ZH_AODSCHNEE=1] [ZH_AODFEIND=Objekt] [ZH_AODJAGD=6: jeder Bau (Einheit) greift seinen ZH_AODFEIND an, alle 6 Bilder ein Foto, Kamera folgt dem ersten; nach 30 Fotos sterben die Jaeger, Schluss nach 40] [ZH_AODTUN="+Einheit;!Superwaffe;"] [ZH_AODKARTE="Maps\\X\\X.map" ZH_AODSEITEN="FactionAmerica,FactionGLA,..." ZH_AODLAGE="x,y,zoom;..." mit ZH_AODKNOPF=ButtonSkirmish: beliebige Karte, Platz 1 Mensch, Rest KI; Bilder der Stellen, Rang/Punkte/Geld aller Spieler] generalszh.exe -mute -win -xres 1600 -yres 900 -mod <Ordner>
 #   Klickt Einzelspieler -> AOD -> Start, macht Bilder und schreibt menue.txt. Schreibt Skirmish_AOD.ini wie ein Spieler: danach loeschen.
 import sys
 p = sys.argv[1] + '/Core/GameEngineDevice/Source/W3DDevice/GameClient/W3DDisplay.cpp'
@@ -23,6 +23,7 @@ ed('void W3DDisplay::draw()\n{\n', r'''// TEST-ONLY AOD-Menue
 #include "GameLogic/Object.h"
 #include "GameLogic/TerrainLogic.h"
 #include "GameLogic/Module/BodyModule.h"
+#include "GameLogic/Module/AIUpdate.h"
 #include "GameLogic/Module/ContainModule.h"
 #include "GameLogic/Module/ProductionUpdate.h"
 #include "GameLogic/Module/SpecialPowerModule.h"
@@ -36,7 +37,7 @@ static std::string aodBild; static FILE *aodText = nullptr;
 static void aodBauten()
 {
 	FILE *f = aodText;
-	const char *bauten = getenv("ZH_AODBAUTEN"); static Int k = 0; ++k;
+	const char *bauten = getenv("ZH_AODBAUTEN"); static Int k = 0; ++k; static std::vector<ObjectID> beute;
 	static std::vector<Object *> o; Player *ich = ThePlayerList->getLocalPlayer(); static Coord3D m;
 	auto stelle = [&](const std::string &t, Real x, Real y) { const ThingTemplate *v = TheThingFactory->findTemplate(t.c_str()); fprintf(f, "%s %s\n", t.c_str(), v ? "da" : "FEHLT"); if (!v) return (Object *)nullptr; Object *n = TheThingFactory->newObject(v, ich->getDefaultTeam()); Coord3D q = m; q.x += x; q.y += y; q.z = TheTerrainLogic->getGroundHeight(q.x, q.y); n->setPosition(&q); if (n->isKindOf(KINDOF_STRUCTURE)) TheTerrainLogic->flattenTerrain(n); return n; };
 	static std::vector<std::string> flaggen;	// ZH_AODFLAGGEN="NONE;UNPACKING;...": statt der Schaeden je Stufe diese Modellzustaende
@@ -51,7 +52,7 @@ static void aodBauten()
 			for (Int p = 0; p < ThePlayerList->getPlayerCount(); ++p) if (Player *er = ThePlayerList->getNthPlayer(p)) if (er->getRelationship(ich->getDefaultTeam()) == ENEMIES)
 			{
 				fprintf(f, "Feind: Spieler %d\n", p);
-				for (Object *n : o) if (Object *z = TheThingFactory->newObject(TheThingFactory->findTemplate(feind), er->getDefaultTeam())) { Coord3D q = *n->getPosition(); q.x += 120; q.y -= 60; q.z = TheTerrainLogic->getGroundHeight(q.x, q.y); z->setPosition(&q); }
+				for (Object *n : o) if (Object *z = TheThingFactory->newObject(TheThingFactory->findTemplate(feind), er->getDefaultTeam())) { Coord3D q = *n->getPosition(); q.x += 120; q.y -= 60; q.z = TheTerrainLogic->getGroundHeight(q.x, q.y); z->setPosition(&q); beute.push_back(z->getID()); }
 				break;
 			}
 	}
@@ -64,6 +65,20 @@ static void aodBauten()
 			if (w[0] == '+') { const ThingTemplate *v = TheThingFactory->findTemplate(w.c_str() + 1); ProductionUpdateInterface *pu = o[nr]->getProductionUpdateInterface(); fprintf(f, "baut %s: %d\n", w.c_str(), v && pu ? (int)pu->queueCreateUnit(v, pu->requestUniqueUnitID()) : -1); }
 			if (w[0] == '!') { const SpecialPowerTemplate *v = TheSpecialPowerStore->findSpecialPowerTemplate(w.c_str() + 1); SpecialPowerModuleInterface *sp = v ? o[nr]->getSpecialPowerModule(v) : nullptr; fprintf(f, "Kraft %s: %d\n", w.c_str(), sp ? 1 : -1); if (sp) { sp->setReadyFrame(0); Coord3D q = *o[nr]->getPosition(); q.x += 60; q.y -= 260; q.z = TheTerrainLogic->getGroundHeight(q.x, q.y); o[nr]->doSpecialPowerAtLocation(v, &q, 0, 0, TRUE); } }
 		}
+	}
+	if (const char *jagd = getenv("ZH_AODJAGD"))
+	{
+		static UnsignedInt letzter = 0; if (letzter == TheGameLogic->getFrame()) return; letzter = TheGameLogic->getFrame();
+		static Int z = 0; static std::vector<ObjectID> ids; const Int je = atoi(jagd); ++z;
+		if (z == 1) for (Object *n : o) ids.push_back(n->getID());
+		if (z == 10) for (size_t i = 0; i < ids.size() && i < beute.size(); ++i) if (Object *n = TheGameLogic->findObjectByID(ids[i])) if (Object *b = TheGameLogic->findObjectByID(beute[i])) n->getAI()->aiAttackObject(b, 0x7fffffff, CMD_FROM_PLAYER);
+		if (z == 30 * je) for (ObjectID d : ids) if (Object *n = TheGameLogic->findObjectByID(d)) n->kill();
+		static Coord3D wo; if (Object *n = TheGameLogic->findObjectByID(ids[0])) wo = *n->getPosition();
+		TheTacticalView->lookAt(&wo); TheTacticalView->setZoom(getenv("ZH_AODZOOM") ? (Real)atof(getenv("ZH_AODZOOM")) : 0.55f);
+		if (z % je == 0) { char t[16]; sprintf(t, "8-%03d", z / je); aodBild = t; }
+		if (z % 15 == 0) for (size_t i = 0; i < ids.size(); ++i) { Object *n = TheGameLogic->findObjectByID(ids[i]), *b = i < beute.size() ? TheGameLogic->findObjectByID(beute[i]) : nullptr; fprintf(f, "%d Jaeger %d Leben %.0f Beute %.0f\n", z, (int)i, n ? n->getBodyModule()->getHealth() : -1.0f, b ? b->getBodyModule()->getHealth() : -1.0f); }
+		if (z > 41 * je) TheGameEngine->setQuitting(TRUE);
+		return;
 	}
 	static const Int je = getenv("ZH_AODBILDER") ? atoi(getenv("ZH_AODBILDER")) : 30; const Int st = (k - 1) / je / (Int)o.size(), i = (k - 1) / je % (Int)o.size(), t = (k - 1) % je;
 	if (st >= (flaggen.empty() ? 3 : (Int)flaggen.size())) { TheGameEngine->setQuitting(TRUE); return; }
