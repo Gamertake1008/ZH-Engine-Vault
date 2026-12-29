@@ -2,7 +2,18 @@
 
 Wunsch des Nutzers vom 2026-12-29: eine außergewöhnliche neue Fraktion. Aus mehreren Vorschlägen gewählt („2 klingt gut“), danach „übernimm den ganzen general bitte namen geben“. Baut: **Haupt-PC**. Die Namen hat Claude vergeben, der Nutzer kann sie ändern.
 
-**Stand:** Konzept übernommen, noch nichts gebaut. Erster Schritt ist der Raptor als Probe: Sehen Laufen, Beißen und Sterben im Spiel gut aus, kommt der Rest.
+**Stand 2026-12-29 (Zweig haupt/mercer, nicht verteilt, Seite noch nicht wählbar):** Sechs Bestien sind fertig modelliert, bewegt und einzeln im Spiel gegen einen Gegner geprüft: Reißer, Tyrann, Rammhorn, Bollwerk, Stachelwerfer, Säurespucker. Es fehlen: Wärter, Betäuber, Langhals, Sturmschwinge, alle Gebäude, Fressen und Wachsen, Superwaffe, Knopfbilder, Texte, Tierlaute.
+
+## Wie es gebaut ist
+- Modelle: `scripts/models/genesis/`. `bestie.py` = Baukasten (Haut aus Ketten, Gelenke, Panzerplatten, Malerei), `reisser.py` und `tyrann.py` = Zweibeiner, `vierbeiner.py` = Skelett und Gang für die anderen. Aufruf steht oben in jeder Datei; fertig mit Bildgröße 2048 und 24 Proben, etwa 1 Minute.
+- Daten: `GameData/Judgement/genesis.py` (`teile(ini)`), noch **nicht** in `NEUE_GENERAELE`. Der Weg je Laufrunde in `BESTIEN` ist `WEG` aus der Modelldatei, sonst rutschen die Füße.
+- Prüfen: `Werkzeuge/aod-menue-apply.py` mit `ZH_AODJAGD` (jede Einheit greift ihren Gegner an, Fotos und Leben im Protokoll).
+
+## Fallen
+- Schadensart MELEE wirkt nur gegen Soldaten: Jede Fahrzeug- und Gebäudepanzerung nimmt 0 %, und die Einheit bleibt dann einfach stehen. Die großen Tiere nehmen EXPLOSION.
+- `SquishCollide` schaut nicht auf `CrushableLevel`: Damit wurde der Tyrann von einem Panzer überfahren. Nur kleine Tiere bekommen es.
+- `MinimumAttackRange` an der Kanone des Tyrannen: Er läuft dann erst vom Ziel weg. Ohne wählt er nah von selbst den Biss.
+- Offen: Das Prüfprogramm blieb zweimal stehen (einmal im Menü, einmal nach dem Kampf), in acht Wiederholungen mit Wächter danach nicht mehr. Ursache unbekannt, nicht an Genesis gebunden.
 
 ## Grundidee
 Die Forschungsfirma **Genesis** hat Urzeittiere zurückgeholt und zu Waffen umgebaut. Als die Armee das Labor schließen wollte, öffnete die Leiterin **Dr. Helena Voss** die Käfige.
@@ -33,4 +44,6 @@ Boden bebt und reißt auf, das Urzeitmonster **Behemoth** bricht heraus, wütet 
 
 ## Offen
 - Baufahrzeug, Nachschub, Strom, Flugplatz und Fähigkeiten der Ränge sind noch nicht festgelegt.
-- Kosten und Werte.
+- Kosten und Werte sind vorläufig, Balance offen.
+- Säure fliegt als dünne grüne Tropfen, braucht einen eigenen Effekt. Stacheln nutzen noch das Harpunenmodell des Schrottbarons.
+- „Wachturm“ heißen Langhals und Turm: einer braucht einen anderen Namen.
