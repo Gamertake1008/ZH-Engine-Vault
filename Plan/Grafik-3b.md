@@ -247,8 +247,20 @@ Flüsse und Wasserflächen werden nach ihrer Tiefe gezeichnet: am Ufer klar mit 
 - Geprüft: Schalter aus = 18/18 Bilder pixelgleich; Replays 10/10; 2560×1440 direkt am Wasser, je 3 Läufe: aus und an etwa 190 Bilder/s. Angesehen: Fluss, See im Schnee, Strand, Oase, Nacht. Es gibt keine Nachtkarte mit Wasser unter den Prüf-Replays, die Nacht war im Test umgeschaltet.
 - Links vorher, rechts nachher: ![[grafik-etappe4.jpg]]
 
+## Oberfläche, Wasser und Himmel scharf für 4K (2026-12-30, Haupt-PC, `haupt/grafik` `b3f3fd068`, fertig, nicht verteilt)
+
+103 Bilddateien der Oberfläche (Menüs, Leiste, Knöpfe, Porträts; 512er vierfach, 1024er doppelt) in `Art/InterfaceHD`, dazu 17 Wasser- und Himmelsbilder vierfach in `Art/EffectsHD`. Nur Originalbilder, eigene Bilder des Mods bleiben.
+
+- Schalter: Options.ini `HdInterface`, `-[no]hdInterface`. Wasser und Himmel hängen an `HdEffects`.
+- Werkzeuge in `scripts/renderer/effecthd`: `oberflaeche.py` (prep, finish), `x4.py` (Real-ESRGAN in kleinen Gruppen mit Kontrolle), `himmelwasser.txt` für `modell4.py`.
+- **Pakete:** `OberflaecheHDZH.big` und `…2` bis `…5` liegen nur lokal in `ZH-Grafik\build\werkstatt\mod` (nicht in Git, nicht löschen). Zusammen 485 MB, gepackt etwa 115 MB. Beim Verteilen müssen sie mit.
+- **Falle:** Real-ESRGAN liefert in langen Läufen irgendwann nur noch Rauschen und meldet trotzdem Erfolg (2690 von 2774 Bildern). Deshalb immer `x4.py`.
+- **Falle:** Knöpfe liegen in Sammelbildern dicht an dicht, jeder wird einzeln vergrößert. Ohne Zwischenstufen würden die großen Bilder in 1080p flimmern.
+- Nacht- und Dämmerungshimmel weggelassen: kein sichtbarer Unterschied.
+- Geprüft: aus oder ohne Dateien = 17/17 Bilder pixelgleich; Replays 10/10; 2560×1440, je 3 Läufe: aus und an etwa 513 Bilder/s. Im Spiel angesehen: Leiste aller drei Fraktionen in 4K, eine in 1080p, Hauptmenü. **Nicht im Spiel angesehen:** Ladebildschirme, Herausforderungs-Menü, Punktetafel (nur die Dateien geprüft).
+- Links vorher, rechts nachher: ![[grafik-etappe5.jpg]]
+
 ## Hier geht es weiter
 
-- **Etappe 5, Himmel, Wassertexturen und Oberfläche für 4K (läuft).**
-- Danach: Grafikmenü (dabei Kantenglättung vom Kollegen, `kollege/kantenglaettung`).
+- **Etappe 6, Grafikmenü mit Schaltern für alles (läuft).** Dabei Kantenglättung vom Kollegen, `kollege/kantenglaettung`.
 - Werkstatt `ZH-Grafik\build\werkstatt` (nicht in Git, nicht löschen): `baue.ps1`, `bilder.py`, `vgl.py`, `replays.ps1`. Warten von selbst auf fremde Spiele und Bauten.
