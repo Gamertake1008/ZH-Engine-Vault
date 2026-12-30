@@ -14,6 +14,7 @@ Nutzer 2026-12-30: „ein Menü, das angezeigt wird, sobald jemand raus ist … 
 - `MSG_SELF_DESTRUCT` hat ein drittes Argument (Armee stehen lassen: `Player::leaveWithoutControl`). Ältere Replays haben es nicht und laufen unverändert.
 - **Eigene Leitung:** Das Relay antwortet auf jedes JOIN, auch wenn sonst niemand da ist. Steht das Spiel, fragt es jede Sekunde; 3,5 s Stille heißt: Die eigene Leitung ist weg (`NetRelay::getSilence`). Am Server ist nichts geändert. Im lokalen Netz geht das nicht: Wer dort die Mehrheit verliert, bekommt die Knöpfe mit dem Hinweis, dass es an ihm liegen kann, und die KI übernimmt nicht von allein (Ausnahme: zu zweit, da spielen wie bisher beide weiter).
 - **Rückkehr:** Wer niemanden mehr hört, fragt jede Sekunde nach, ob die anderen ohne ihn weiterspielen, und gibt dabei nichts auf. Erst eine Antwort startet die Rückkehr. Vorher hat der Letzte endlos gewartet, wenn zwei von dreien ausfielen (am alten Stand nachgestellt).
+- **Aussehen (Nutzer „menü verbessern“, `d836f2568` auf `haupt/ausfall`, noch nicht in `dx11`):** Zeitbalken (grün, ab der Hälfte orange, letzte 10 s rot), je Entscheidung eine Farbe (warten grün, KI blau, stehen lassen orange, auch in der Liste der Stimmen), Rahmen um die eigene Wahl, der Chat füllt den freien Platz. Alles in `DisconnectWindow.cpp`.
 - Menü: benutzt die Bedienelemente aus `DisconnectScreen.wnd` des Originals und ordnet sie im Code um, also **keine neue .big**. Texte im Code, Deutsch und Englisch (`getDisconnectText`).
 
 ## Geprüft (2026-12-30, `31402a0bd`)
