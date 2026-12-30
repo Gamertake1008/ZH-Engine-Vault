@@ -8,13 +8,15 @@ online = ueber den Online-Knopf und die Online-Lobby, mit ws://127.0.0.1:8787/v1
 lokal:leitung1000 = jeder Spieler kann nur 1000 KB/s hochladen (20 ms Weg, Router puffert 200 ms, danach Verlust); lokal:doppelt30 = 30 % der Pakete kommen zweimal;
 lokal:aus10 = 15 s nach Beginn der Partie ist das Relay 10 s weg und hat danach alle Spieler vergessen.
 --toete 2:300 = Spieler 2 stuerzt nach Bild 300 ab, --toete 2:laden = waehrend er die Karte laedt (nur lokal); die anderen muessen zu Ende spielen.
+--weg "2:300:20;0:600:0" = Spieler 2 hat ab Bild 300 fuer 20 s keine Verbindung, Spieler 0 ab Bild 600 fuer immer (0). Geht auch im lokalen Netz. Dazu --knopf "1=AI:3,Idle:2;3=Wait:1" =
+Spieler 1 drueckt beim ersten Ausfall nach 3 s „KI uebernimmt“, beim zweiten nach 2 s „Ohne ihn weiter“. Beides braucht eine exe mit ausfall-apply.py; ausfall<n>.txt im Ausgabeordner zeigt das Fenster jedes Spielers.
 --karte <Ordner> = der Gastgeber spielt diese eigene Karte, die Mitspieler haben sie nicht und bekommen sie geschickt.
 --karte "twilight flame" = mitgelieferte Karte (8 Plaetze).
 --rueck = der Mitspieler verlaesst den Raum einmal und tritt noch einmal bei. --heim = nach der Partie zurueck in die Lobby und eine zweite spielen. Verteilbare Fassungen brauchen game.secret neben relay.secret."""
 import shutil, argparse, ctypes as C, ctypes.wintypes as W, hashlib, hmac, os, random, re, subprocess, sys, tempfile, threading, time
 from karte import karte
 A = argparse.ArgumentParser(); [A.add_argument(x) for x in 'exe spiel mod secret relay'.split()]; A.add_argument('bilder', type=int)
-A.add_argument('--spieler', type=int, default=2); A.add_argument('--alt', action='store_true'); A.add_argument('--direkt', action='store_true'); A.add_argument('--rueck', action='store_true'); A.add_argument('--heim', action='store_true'); A.add_argument('--foto', type=int, default=0, help='alle n Sekunden ein Bild jedes Fensters'); A.add_argument('--toete', default=''); A.add_argument('--karte', default=''); A.add_argument('--zeit', type=int, default=0); A.add_argument('--aus', default=tempfile.mkdtemp())
+A.add_argument('--spieler', type=int, default=2); A.add_argument('--alt', action='store_true'); A.add_argument('--direkt', action='store_true'); A.add_argument('--rueck', action='store_true'); A.add_argument('--heim', action='store_true'); A.add_argument('--foto', type=int, default=0, help='alle n Sekunden ein Bild jedes Fensters'); A.add_argument('--toete', default=''); A.add_argument('--weg', default=''); A.add_argument('--knopf', default=''); A.add_argument('--karte', default=''); A.add_argument('--zeit', type=int, default=0); A.add_argument('--aus', default=tempfile.mkdtemp())
 a = A.parse_args(); os.makedirs(a.aus, exist_ok=True); key = bytes.fromhex(open(a.secret).read().strip())
 ziel = a.relay; online = ziel.startswith(('online', 'ws')); spielkey = os.path.join(os.path.dirname(a.secret), 'game.secret')
 if a.relay.startswith('lokal'):
@@ -94,6 +96,11 @@ def fotos(n):
         return True
     u.EnumDesktopWindows(desk, CB(je), 0)
 room, P, logs = os.urandom(8), [], []
+wegdatei = lambda i: os.path.abspath(os.path.join(a.aus, f'weg{i}'))
+ausfaelle = [[int(x) for x in w.split(':')] + [0] for w in a.weg.split(';') if w]  # Spieler, Bild, Sekunden, Beginn
+knopf = {int(x.split('=')[0]): x.split('=')[1] for x in a.knopf.split(';') if x}
+fuerimmer = {w[0] for w in ausfaelle if w[2] == 0}
+def bild(i): return max([0] + [int(x) for x in re.findall(r'Bild (\d+) CRC', open(logs[i]).read())]) if os.path.exists(logs[i]) else 0
 os.environ.update(ZH_NETZTEST_BILDER=str(a.bilder), ZH_NETZTEST_SPIELER=str(a.spieler)); [os.environ.pop(x, None) for x in ('ZH_NETZTEST_ALT', 'ZH_NETZTEST_DIREKT', 'ZH_NETZTEST_ONLINE', 'ZH_NETZTEST_RUECK', 'ZH_NETZTEST_HEIM')]
 if online: os.environ['ZH_NETZTEST_ONLINE'] = '1'
 if a.rueck: os.environ['ZH_NETZTEST_RUECK'] = '1'
@@ -105,7 +112,10 @@ try:
         log = os.path.abspath(os.path.join(a.aus, f'spieler{i}.txt')); logs.append(log)
         if os.path.exists(log): os.remove(log)
         os.environ.update(ZH_NETZTEST='join' if i else 'host', ZH_NETZTEST_LOG=log)
-        os.environ.pop('ZH_NETZTEST_IP', None)
+        os.environ.pop('ZH_NETZTEST_IP', None); os.environ.pop('ZH_AUSFALL_KNOPF', None)
+        os.environ.update(ZH_AUSFALL_DATEI=wegdatei(i), ZH_AUSFALL_PROTOKOLL=os.path.abspath(os.path.join(a.aus, f'ausfall{i}.txt')))
+        if os.path.exists(wegdatei(i)): os.remove(wegdatei(i))
+        if i in knopf: os.environ['ZH_AUSFALL_KNOPF'] = knopf[i]
         if ziel == 'lan': os.environ['ZH_NETZTEST_IP'] = f'127.0.0.{i + 1}'
         if a.karte:
             dok = os.path.abspath(os.path.join(a.aus, f'dok{i}')); shutil.rmtree(dok, ignore_errors=True); os.makedirs(dok + '/Maps'); os.environ['ZH_NETZTEST_DOK'] = dok + os.sep
@@ -126,18 +136,22 @@ try:
         P.append(pi); time.sleep(3)
     t0, ende, foto = time.time(), time.time() + (a.zeit or 150 + a.bilder / 20), 0
     opfer, wann = (a.toete.split(':') + [''])[:2] if a.toete else (-1, ''); opfer = int(opfer); tot = False
-    while time.time() < ende and not all(i == opfer or os.path.exists(l) and open(l).read().count('ENDE') > a.heim for i, l in enumerate(logs)):
+    while time.time() < ende and not all(i == opfer or i in fuerimmer or os.path.exists(l) and open(l).read().count('ENDE') > a.heim for i, l in enumerate(logs)):
         if any(k.WaitForSingleObject(p.p, 0) == 0 for i, p in enumerate(P) if not (tot and i == opfer)): print('Ein Spiel hat sich beendet'); break
         if a.toete and not tot:
             if wann == 'laden': tot = opfer in partie and time.monotonic() > partie[opfer] + 1
             else: tot = os.path.exists(logs[opfer]) and max([0] + [int(x) for x in re.findall(r'Bild (\d+) CRC', open(logs[opfer]).read())]) >= int(wann)
             if tot: k.TerminateProcess(P[opfer].p, 1); print('  Spieler', opfer, 'abgestuerzt', flush=True)
+        for w in ausfaelle:
+            if not w[3] and bild(w[0]) >= w[1]: w[3] = time.time(); open(wegdatei(w[0]), 'w').close(); print(f'  {time.time() - t0:.0f} s: Spieler {w[0]} ohne Verbindung', flush=True)
+            elif w[3] > 1 and w[2] and time.time() - w[3] >= w[2]: w[3] = 1; os.remove(wegdatei(w[0])); print(f'  {time.time() - t0:.0f} s: Spieler {w[0]} wieder verbunden', flush=True)
         time.sleep(1)
         if a.foto and time.time() - t0 > (foto + 1) * a.foto: foto += 1; th = threading.Thread(target=fotos, args=(foto,)); th.start(); th.join()
 finally:
     for p in P: k.TerminateProcess(p.p, 1); k.WaitForSingleObject(p.p, 10000)
     aufraeumen()
-if a.toete: del logs[opfer]; assert tot, 'Absturz kam nicht zustande'
+if a.toete: assert tot, 'Absturz kam nicht zustande'
+logs = [l for i, l in enumerate(logs) if i != opfer and i not in fuerimmer]
 T = [open(l).read() if os.path.exists(l) else '' for l in logs]
 crc = [{(r, b): c for r, runde in enumerate(t.split('Spiel begonnen')) for b, c in re.findall(r'Bild (\d+) CRC (\w+)', runde)} for t in T]
 gem = set.intersection(*[set(c) for c in crc]); gleich = sum(len({c[b] for c in crc}) == 1 for b in gem)

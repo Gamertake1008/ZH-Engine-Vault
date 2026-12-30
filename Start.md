@@ -23,6 +23,7 @@ Langzeitprojekt: die Zero-Hour-Engine (SAGE, Quellcode von EA, GPL-3) modernisie
 | Logik (Wegfindung, Spitzen, Mehrkern) | [[Plan/Logik]] |
 | Launcher (eigener Judgement-Launcher des Nutzers) | [[Plan/Launcher]] |
 | Relay-Server fürs Online-Spiel | [[Plan/Relay]] |
+| Ausfall-Menü: Mitspieler weg, warten, KI oder stehen lassen | [[Plan/Ausfall-Menue]] |
 | General Mercer (USA, Cybernetik) | [[Plan/General-Mercer]] |
 | AOD: Wellen-Verteidigung (Karte, Modus) | [[Plan/AOD]] |
 | Mercers Skilltree (Entwurf) | [[Plan/Mercer-Forschung]] |
