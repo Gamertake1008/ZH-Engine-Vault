@@ -223,7 +223,7 @@ Der Shader leitet Relief und Glanz aus der eigenen Farbtextur des Modells ab (He
 
 - Schalter: Options.ini `SurfaceDetail`, `-[no]surfaceDetail`; Stärke `-surfaceBump` (0.9), `-surfaceGloss` (50), `-surfaceSky` (90).
 - **Falle:** Jede Helligkeitsstufe als Relief ließ Tarnfarbe wie zerknüllte Folie aussehen. Deshalb zählen nur Kanten (`surfaceStep`, 0.03 bis 0.16).
-- Geprüft: alles aus = 8/8 Bilder pixelgleich mit dem Stand vor Etappe 1; Replays 10/10 (auch für AO „niedrig“); 2560×1440, 8× MSAA, je 3 Läufe: 513 → 490 Bilder/s (rund 0,1 ms). Offen: größere Panzergruppe aus der Nähe ansehen.
+- Geprüft: alles aus = 8/8 Bilder pixelgleich mit dem Stand vor Etappe 1; Replays 10/10 (auch für AO „niedrig“); 2560×1440, 8× MSAA, je 3 Läufe: 513 → 490 Bilder/s (rund 0,1 ms). Fahrzeuggruppen aus der Nähe bei Tag und Nacht angesehen (nachgeholt in Etappe 6).
 - Links vorher, rechts nachher: ![[grafik-etappe2.jpg]]
 
 ## Leuchtende Fenster bei Nacht (2026-12-30, Haupt-PC, `haupt/grafik` `ef4d0f4e0`, fertig, nicht verteilt)
@@ -257,10 +257,25 @@ Flüsse und Wasserflächen werden nach ihrer Tiefe gezeichnet: am Ufer klar mit 
 - **Falle:** Real-ESRGAN liefert in langen Läufen irgendwann nur noch Rauschen und meldet trotzdem Erfolg (2690 von 2774 Bildern). Deshalb immer `x4.py`.
 - **Falle:** Knöpfe liegen in Sammelbildern dicht an dicht, jeder wird einzeln vergrößert. Ohne Zwischenstufen würden die großen Bilder in 1080p flimmern.
 - Nacht- und Dämmerungshimmel weggelassen: kein sichtbarer Unterschied.
-- Geprüft: aus oder ohne Dateien = 17/17 Bilder pixelgleich; Replays 10/10; 2560×1440, je 3 Läufe: aus und an etwa 513 Bilder/s. Im Spiel angesehen: Leiste aller drei Fraktionen in 4K, eine in 1080p, Hauptmenü. **Nicht im Spiel angesehen:** Ladebildschirme, Herausforderungs-Menü, Punktetafel (nur die Dateien geprüft).
+- Geprüft: aus oder ohne Dateien = 17/17 Bilder pixelgleich; Replays 10/10; 2560×1440, je 3 Läufe: aus und an etwa 513 Bilder/s. Im Spiel angesehen: Leiste aller drei Fraktionen in 4K, eine in 1080p, Hauptmenü. Ebenso Ladebildschirm (Start und Gefecht), Herausforderungs-Menü und Punktetafel (nachgeholt in Etappe 6). Nicht angesehen: Ladebildschirm der Kampagne.
 - Links vorher, rechts nachher: ![[grafik-etappe5.jpg]]
+
+## Grafikmenü (2026-12-30, Haupt-PC, `haupt/grafik` `b4282599d`, fertig, nicht verteilt)
+
+Knopf „Grafik“ im Optionsmenü, im Hauptmenü und im Spiel: 30 Schalter, dazu „Schatten in Ecken“ (Aus, Normal, Hoch) und die Stufen Niedrig, Mittel, Hoch, Ultra. „Hoch“ ist der Standard. `JudgementGrafikMenu.cpp` (Tabelle `SWITCHES`), Seite aus `ui_menue.py`, Texte in `Texte/Grafik.txt`.
+
+- **Neuer Effekt ins Menü:** Zeile in `SWITCHES`, Name in `GRAFIK_LINKS` oder `GRAFIK_RECHTS`, Text in `Grafik.txt`. Danach `JudgementDaten.big` neu bauen, ohne sie fehlt die Seite.
+- Ohne Stern gilt sofort, mit Stern ab dem nächsten Start (wird beim Laden gebaut).
+- Kantenglättung fehlt noch im Menü: der Zweig `kollege/kantenglaettung` ist nicht hochgeladen. Bis dahin gilt `AntiAliasing` in der Options.ini.
+- **Falle:** Das Optionsmenü hält eine eigene Kopie der Options.ini und schrieb bei „Annehmen“ die alten Werte über die einer Unterseite. Jede Unterseite ruft deshalb nach dem Speichern `OptionsMenuRereadPreferences()`.
+- **Falle:** Unsichtbar breite Textfelder schlucken Klicks auf Knöpfe darunter (die Überschrift „Optionen“ tat das).
+- Geprüft: echte Klicks im Menü, Deutsch und Englisch, Speichern bleibt erhalten; Umschalten im laufenden Spiel = Start mit der Einstellung, 10/10 Bilder pixelgleich; neue Effekte aus = Stand vor Etappe 1, 12/12 bei gleichen Dateien; Replays 10/10, auch mit allen Effekten aus.
+- Bildrate 2560×1440, 8× MSAA, zwei Szenen, je 2 Läufe: Niedrig 900 bis 1300, Mittel 650 bis 760, Hoch 450 bis 510, Ultra 330 bis 360.
+- Links das Menü, rechts Niedrig gegen Ultra: ![[grafik-etappe6.jpg]]
 
 ## Hier geht es weiter
 
-- **Etappe 6, Grafikmenü mit Schaltern für alles (läuft).** Dabei Kantenglättung vom Kollegen, `kollege/kantenglaettung`.
+- **Alle sechs Etappen sind fertig, nichts ist verteilt.** Verteilen erst nach dem Ja des Nutzers. Dazu: `haupt/grafik` in den Live-Stand holen, `JudgementDaten.big` neu bauen, die fünf `OberflaecheHD*ZH.big` mitnehmen (etwa 115 MB Download).
+- Kantenglättung ins Menü, sobald `kollege/kantenglaettung` da ist.
+- **Fehler außerhalb der Grafik:** Im Herausforderungs-Menü liegt das Wappen des Infanterie-Generals groß im schwarzen Kasten über der Karte. `infanterie_wappen.py` ersetzt auch `MedallionRegular`, `MedallionHilite` und `MedallionSelect`.
 - Werkstatt `ZH-Grafik\build\werkstatt` (nicht in Git, nicht löschen): `baue.ps1`, `bilder.py`, `vgl.py`, `replays.ps1`. Warten von selbst auf fremde Spiele und Bauten.
