@@ -2,15 +2,9 @@
 
 Wunsch des Nutzers vom 2026-12-29: eine außergewöhnliche neue Fraktion. Aus mehreren Vorschlägen gewählt („2 klingt gut“), danach „übernimm den ganzen general bitte namen geben“. Baut: **Haupt-PC**. Die Namen hat Claude vergeben, der Nutzer kann sie ändern.
 
-**Stand 2026-12-30 (Zweig haupt/mercer, gepusht, nicht verteilt):** Alle sieben Etappen sind fertig. Das Paket liegt bereit und ist getestet, hochgeladen wird erst nach dem Ja des Nutzers. Bis dahin ist die Seite nur mit `JUDGEMENT_DAZU=genesis` im Bau.
+**Stand 2026-12-30: für alle verteilt** (Nutzer „Ja, hochladen“): Build 100 (stable) und 101 (test) = `0.1.50-32b5d9fce`, Zweig `haupt/mercer`. Alle sieben Etappen sind fertig.
 
-## Wenn der Nutzer Ja sagt
-1. `'genesis'` in `NEUE_GENERAELE` (`judgement_big.py`) aufnehmen, committen, pushen.
-2. `judgement_big.py` bauen, dann `Werkzeuge/deutsche-texte.py` mit der laufenden Version (die deutsche `generals.csf` fehlt sonst).
-3. `py scripts/models/genesis/paket.py build-genesis/gen2 build-genesis/GenesisSYMB.tga GenesisZH.big` ergibt `GenesisZH.big` (128 MB) und `GenesisZH2.big` (14 MB). Damit sind es 37 `.big` statt 35.
-4. exe **mit Launcher-Sperre** aus `haupt/mercer` bauen, sie muss neu sein (Wachsen, Behemoth). Weiter nach [[Anleitung-Veroeffentlichen]].
-
-Der geprüfte Stand liegt in `build-genesis/paket`: `neu` (alle 37 `.big`), `alt` (Build 98), `exe` (sauberes Programm ohne Sperre). Die übrigen `.big` sind Hardlinks auf die Installation des Nutzers: nie an Ort und Stelle ändern, nur ersetzen.
+**Für die nächste Version:** Sie muss `haupt/mercer` enthalten, sonst fehlt Genesis (exe: Wachsen, Behemoth; Daten: `NEUE_GENERAELE`). Pflicht sind jetzt 37 `.big`, neu `GenesisZH.big` und `GenesisZH2.big` (`paket.py`, Aufruf oben in der Datei). Der verteilte Ordner liegt in `build-genesis/release/r`; die meisten `.big` dort sind Hardlinks auf die Installation des Nutzers: nie an Ort und Stelle ändern, nur ersetzen. Der Bauordner `build/win64` steht jetzt auf „mit Launcher-Sperre“; für Prüfprogramme vorher `-DRTS_LAUNCHER_SECRET_FILE=` leeren.
 
 **Noch offen:** Die Tierlaute hat noch niemand angehört (berechnet, nur Spektren geprüft). Großgehege, Voliere, Urschacht, Turm und Zaun haben fast zerstört keine neuen Einschläge.
 
