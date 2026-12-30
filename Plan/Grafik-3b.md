@@ -223,7 +223,7 @@ Der Shader leitet Relief und Glanz aus der eigenen Farbtextur des Modells ab (He
 
 - Schalter: Options.ini `SurfaceDetail`, `-[no]surfaceDetail`; Stärke `-surfaceBump` (0.9), `-surfaceGloss` (50), `-surfaceSky` (90).
 - **Falle:** Jede Helligkeitsstufe als Relief ließ Tarnfarbe wie zerknüllte Folie aussehen. Deshalb zählen nur Kanten (`surfaceStep`, 0.03 bis 0.16).
-- Geprüft: alles aus = 8/8 Bilder pixelgleich mit dem Stand vor Etappe 1; Replays 10/10 (auch für AO „niedrig“); 2560×1440, 8× MSAA, je 3 Läufe: 513 → 490 Bilder/s (rund 0,1 ms). Offen: größere Panzergruppe aus der Nähe ansehen.
+- Geprüft: alles aus = 8/8 Bilder pixelgleich mit dem Stand vor Etappe 1; Replays 10/10 (auch für AO „niedrig“); 2560×1440, 8× MSAA, je 3 Läufe: 513 → 490 Bilder/s (rund 0,1 ms). Fahrzeuggruppen aus der Nähe bei Tag und Nacht angesehen (nachgeholt in Etappe 6).
 - Links vorher, rechts nachher: ![[grafik-etappe2.jpg]]
 
 ## Leuchtende Fenster bei Nacht (2026-12-30, Haupt-PC, `haupt/grafik` `ef4d0f4e0`, fertig, nicht verteilt)
@@ -236,8 +236,46 @@ Nur auf Nachtkarten. Hell gemalte Fenster (Stadt, alle Fraktionen) bekommen eine
 - Geprüft: 45 Gebäude bei Nacht aus/an angesehen; alles aus = 12/12 Bilder pixelgleich; Replays 10/10; 2560×1440 nachts, je 3 Läufe: 338 → 348 Bilder/s (kein messbarer Unterschied). Nicht im Bild geprüft: Baustelle, ohne Strom, EMP.
 - Links vorher, rechts nachher: ![[grafik-etappe3.jpg]]
 
+## Wasser mit Tiefe, Spiegelung und Schaum (2026-12-30, Haupt-PC, `haupt/grafik` `bd19243ae`, fertig, nicht verteilt)
+
+Flüsse und Wasserflächen werden nach ihrer Tiefe gezeichnet: am Ufer klar mit gebrochenem Grund, tief in der Farbe der Karte. Himmel und Ufer spiegeln sich, Schaum an Ufern und Felsen. `Water.hlsl` `WATER_SURFACE` / `psSurface`, Backend `Prepare_Water_Surface` (kopiert Bild und Tiefe einmal je Bild), `Draw_River`, `Draw_Area`.
+
+- Schalter: Options.ini `WaterSurface`, `-[no]waterSurface`.
+- Das Wassergitter (`Draw_Water_Grid`, Überflutungen) behält das alte Aussehen.
+- **Falle:** Wo Fluss und Fläche sich überlappen, muss der Rand über Alpha auslaufen, sonst entsteht ein Strich.
+- **Falle:** Wasser mit wenig Alpha (Strand, Oase) wird sonst milchig, deshalb `dense`.
+- Geprüft: Schalter aus = 18/18 Bilder pixelgleich; Replays 10/10; 2560×1440 direkt am Wasser, je 3 Läufe: aus und an etwa 190 Bilder/s. Angesehen: Fluss, See im Schnee, Strand, Oase, Nacht. Es gibt keine Nachtkarte mit Wasser unter den Prüf-Replays, die Nacht war im Test umgeschaltet.
+- Links vorher, rechts nachher: ![[grafik-etappe4.jpg]]
+
+## Oberfläche, Wasser und Himmel scharf für 4K (2026-12-30, Haupt-PC, `haupt/grafik` `b3f3fd068`, fertig, nicht verteilt)
+
+103 Bilddateien der Oberfläche (Menüs, Leiste, Knöpfe, Porträts; 512er vierfach, 1024er doppelt) in `Art/InterfaceHD`, dazu 17 Wasser- und Himmelsbilder vierfach in `Art/EffectsHD`. Nur Originalbilder, eigene Bilder des Mods bleiben.
+
+- Schalter: Options.ini `HdInterface`, `-[no]hdInterface`. Wasser und Himmel hängen an `HdEffects`.
+- Werkzeuge in `scripts/renderer/effecthd`: `oberflaeche.py` (prep, finish), `x4.py` (Real-ESRGAN in kleinen Gruppen mit Kontrolle), `himmelwasser.txt` für `modell4.py`.
+- **Pakete:** `OberflaecheHDZH.big` und `…2` bis `…5` liegen nur lokal in `ZH-Grafik\build\werkstatt\mod` (nicht in Git, nicht löschen). Zusammen 485 MB, gepackt etwa 115 MB. Beim Verteilen müssen sie mit.
+- **Falle:** Real-ESRGAN liefert in langen Läufen irgendwann nur noch Rauschen und meldet trotzdem Erfolg (2690 von 2774 Bildern). Deshalb immer `x4.py`.
+- **Falle:** Knöpfe liegen in Sammelbildern dicht an dicht, jeder wird einzeln vergrößert. Ohne Zwischenstufen würden die großen Bilder in 1080p flimmern.
+- Nacht- und Dämmerungshimmel weggelassen: kein sichtbarer Unterschied.
+- Geprüft: aus oder ohne Dateien = 17/17 Bilder pixelgleich; Replays 10/10; 2560×1440, je 3 Läufe: aus und an etwa 513 Bilder/s. Im Spiel angesehen: Leiste aller drei Fraktionen in 4K, eine in 1080p, Hauptmenü. Ebenso Ladebildschirm (Start und Gefecht), Herausforderungs-Menü und Punktetafel (nachgeholt in Etappe 6). Nicht angesehen: Ladebildschirm der Kampagne.
+- Links vorher, rechts nachher: ![[grafik-etappe5.jpg]]
+
+## Grafikmenü (2026-12-30, Haupt-PC, `haupt/grafik` `b4282599d`, fertig, nicht verteilt)
+
+Knopf „Grafik“ im Optionsmenü, im Hauptmenü und im Spiel: 30 Schalter, dazu „Schatten in Ecken“ (Aus, Normal, Hoch) und die Stufen Niedrig, Mittel, Hoch, Ultra. „Hoch“ ist der Standard. `JudgementGrafikMenu.cpp` (Tabelle `SWITCHES`), Seite aus `ui_menue.py`, Texte in `Texte/Grafik.txt`.
+
+- **Neuer Effekt ins Menü:** Zeile in `SWITCHES`, Name in `GRAFIK_LINKS` oder `GRAFIK_RECHTS`, Text in `Grafik.txt`. Danach `JudgementDaten.big` neu bauen, ohne sie fehlt die Seite.
+- Ohne Stern gilt sofort, mit Stern ab dem nächsten Start (wird beim Laden gebaut).
+- Kantenglättung fehlt noch im Menü: der Zweig `kollege/kantenglaettung` ist nicht hochgeladen. Bis dahin gilt `AntiAliasing` in der Options.ini.
+- **Falle:** Das Optionsmenü hält eine eigene Kopie der Options.ini und schrieb bei „Annehmen“ die alten Werte über die einer Unterseite. Jede Unterseite ruft deshalb nach dem Speichern `OptionsMenuRereadPreferences()`.
+- **Falle:** Unsichtbar breite Textfelder schlucken Klicks auf Knöpfe darunter (die Überschrift „Optionen“ tat das).
+- Geprüft: echte Klicks im Menü, Deutsch und Englisch, Speichern bleibt erhalten; Umschalten im laufenden Spiel = Start mit der Einstellung, 10/10 Bilder pixelgleich; neue Effekte aus = Stand vor Etappe 1, 12/12 bei gleichen Dateien; Replays 10/10, auch mit allen Effekten aus.
+- Bildrate 2560×1440, 8× MSAA, zwei Szenen, je 2 Läufe: Niedrig 900 bis 1300, Mittel 650 bis 760, Hoch 450 bis 510, Ultra 330 bis 360.
+- Links das Menü, rechts Niedrig gegen Ultra: ![[grafik-etappe6.jpg]]
+
 ## Hier geht es weiter
 
-- **Etappe 4, Wasser (läuft):** `Water.hlsl`, `Draw_River` / `Draw_Area` im Backend, `W3DWater.cpp`. Heute flache Textur mit Glitzern. Geplant: Tiefe aus der Tiefenkopie (`Copy_Receiver_Depth`), Brechung und Spiegelung aus einer Kopie des Bilds, Schaum am Ufer, eigener Schalter.
-- Danach: Himmel und Oberfläche für 4K, Grafikmenü (dabei Kantenglättung vom Kollegen, `kollege/kantenglaettung`).
+- **Alle sechs Etappen sind fertig, nichts ist verteilt.** Verteilen erst nach dem Ja des Nutzers. Dazu: `haupt/grafik` in den Live-Stand holen, `JudgementDaten.big` neu bauen, die fünf `OberflaecheHD*ZH.big` mitnehmen (etwa 115 MB Download).
+- Kantenglättung ins Menü, sobald `kollege/kantenglaettung` da ist.
+- **Wappen repariert** (`haupt/grafik` `e9b93f499`, einzeln auf `haupt/wappen` `3b18bb9b0`, nicht verteilt): kleine Münzen für den Infanterie-General im Herausforderungs-Menü (`scripts/models/infanterie_muenzen.py`), Wappen der neuen Generäle ohne schwarzen Kasten. **Falle:** `pngtga.tga` behält Durchsichtigkeit nur mit `alpha=True`.
 - Werkstatt `ZH-Grafik\build\werkstatt` (nicht in Git, nicht löschen): `baue.ps1`, `bilder.py`, `vgl.py`, `replays.ps1`. Warten von selbst auf fremde Spiele und Bauten.
