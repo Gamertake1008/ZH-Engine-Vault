@@ -17,7 +17,7 @@ Zweig `kollege/grafik-3b` (von `dx11` `9768fd094`, `dx11` `8e1b2eb823` eingemisc
 | 3 | Weiche Partikel (kein harter Schnitt in Boden/Gebäude), Hitzeflimmern, Druckwellen | weiche Partikel fertig (`a5ada09d5f`), Druckwellen fertig (`8a7fc858bd`), Hitzeflimmern fertig (Schritt 7) |
 | 4 | Dynamisches Licht pro Pixel (Explosionen und Feuer beleuchten Boden und Einheiten) | geplant |
 | 5 | Schattenkarten (weiche Schatten für Einheiten, Gebäude, Bäume) | Stufe 1 fertig (`haupt/schatten`), [[Plan/Schattenkarten]] |
-| 6 | Umgebungsverdeckung (SSAO), Farbgebung, Schärfe | geplant |
+| 6 | Umgebungsverdeckung (SSAO), Farbgebung, Schärfe | fertig (`haupt/grafik` `b74cba2fd`), nicht verteilt |
 | 7 | Wasser: Spiegelung, Brechung, Schaum | geplant |
 | 8 | Grafikmenü wie in AAA-Spielen (alle Schalter dieser Etappe, Glättung, Aniso, VSync, Bildrate) | geplant |
 
@@ -205,3 +205,14 @@ Der Atlas ist doppelt so groß und 32 Bit statt 16 Bit (A1R5G5B5), mit einer Mip
 
 - Heißt: Ohne Glättung bremst die CPU, mit 4× und 8× die Grafikkarte. Nur eine Karte und eine Auflösung gemessen; 2560×1440 und schwächere Karten (Haupt-PC, AMD) fehlen.
 - Grenze: MSAA glättet keine Alpha-Test-Kanten (Zäune, Laub).
+
+## Umgebungsverdeckung, Schärfe, Farben (2026-12-30, Haupt-PC, Worktree `Desktop\ZH-Grafik`, Zweig `haupt/grafik` `b74cba2fd`, nicht verteilt)
+- **Umgebungsverdeckung:** `Render/AmbientOcclusion`, `Shaders/AmbientOcclusion.hlsl`. Tiefe → Abstand → Horizonte in 2 oder 3 Richtungen → kantentreu geglättet → ins Bild multipliziert, mit Glättung je Abtastpunkt. Läuft nach den festen Objekten und **vor den Bäumen** (sonst werden die Blätter dunkel und fleckig), Umrisse hinter Gebäuden bleiben frei. Reichweite 16 Einheiten, Stärke 80 %.
+- **Schärfe und Farben:** im letzten Durchgang von `PostEffects.hlsl`, auch ohne Glühen. Schärfe nur auf Helligkeit, an harten Kanten fast null. Farben: Mitte leicht angehoben, sanfter Kontrast, Lichter wärmer, Schatten kühler.
+- **Schalter:** `Options.ini` `AmbientOcclusion` (off/low/high, Standard low), `Sharpening`, `ColorGrading` (yes/no). Befehlszeile `-ssao off|low|high`, `-noSsao`, `-ssaoRadius`, `-ssaoStrength`, `-ssaoDebug`, `-noSharpening`, `-sharpness`, `-noColorGrading`, `-gradingStrength`.
+- **Geprüft:** alle drei aus = Basis `50d6dc7bf` pixelgleich (8/8, nach dem Verschieben vor die Bäume nochmals 4/4), Prüf-Replays 10/10.
+- **Bildrate** (RX 9060 XT, 2560×1440, 8× Glättung, `superwaffen-nah` 900–4500, je 3 Läufe, Streuung bis etwa 30 %): aus 498/502/409, niedrig 539/393/456, hoch 324/296/378, nur Schärfe+Farben 468/536/508, hoch+Schärfe+Farben 320/360/382. Also niedrig und Schärfe/Farben im Rauschen, hoch etwa 0,9 ms je Bild. Niedrig und hoch sehen fast gleich aus.
+- **Vergleichsbilder ab hier** gegen alte Stände: `-noSsao -noSharpening -noColorGrading`.
+- Werkstatt (nicht in Git): `ZH-Grafik\build\werkstatt` mit `baue.ps1`, `bilder.py`, `vgl.py`, `replays.ps1`; alle warten, bis kein anderes Spiel und kein Bau läuft.
+
+![[grafik-etappe1.jpg]]
