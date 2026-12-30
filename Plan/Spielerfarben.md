@@ -1,6 +1,6 @@
 # Mehr Spielerfarben (2026-12-30)
 
-Nutzer: „mehr farben hinzufügen“, gemeint sind die Spielerfarben beim Auswählen in der Lobby. Fertig auf `haupt/ausfall` (`d836f2568`), **nur lokal, nicht in `dx11`, nicht verteilt**. Verteilen heißt: neue exe **und** neue `JudgementDaten.big`.
+Nutzer: „mehr farben hinzufügen“, gemeint sind die Spielerfarben beim Auswählen in der Lobby. In `dx11` (`d836f2568`), **nur lokal: nicht gepusht, nicht verteilt**. Verteilen heißt: neue exe **und** neue `JudgementDaten.big`.
 
 - 16 statt 8 Farben: dazu Weiß, Grau, Braun, Oliv, Türkis, Magenta, Weinrot, Beige (Nummern 8 bis 15). Daten: `GameData/Judgement/Multiplayer/Spielerfarben.ini`, Namen in `Texte/Spielerfarben.txt`. Gilt für Gefecht, LAN und Online.
 - **Reihenfolge nie ändern**, neue Farben nur hinten anhängen: Lobby und Replays speichern die Nummer.
