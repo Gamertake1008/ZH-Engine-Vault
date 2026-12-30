@@ -25,6 +25,7 @@ Langzeitprojekt: die Zero-Hour-Engine (SAGE, Quellcode von EA, GPL-3) modernisie
 | Relay-Server fürs Online-Spiel | [[Plan/Relay]] |
 | Ausfall-Menü: Mitspieler weg, warten, KI oder stehen lassen | [[Plan/Ausfall-Menue]] |
 | Mehr Spielerfarben in der Lobby | [[Plan/Spielerfarben]] |
+| Zufallsereignisse: Meteorit | [[Plan/Meteorit]] |
 | General Mercer (USA, Cybernetik) | [[Plan/General-Mercer]] |
 | AOD: Wellen-Verteidigung (Karte, Modus) | [[Plan/AOD]] |
 | Mercers Skilltree (Entwurf) | [[Plan/Mercer-Forschung]] |
