@@ -217,12 +217,17 @@ Der Atlas ist doppelt so groß und 32 Bit statt 16 Bit (A1R5G5B5), mit einer Mip
 
 ![[grafik-etappe1.jpg]]
 
-## Relief und Glanz für Gebäude und Fahrzeuge (2026-12-30, Haupt-PC, `haupt/grafik` `a4d4597ba`, ZWISCHENSTAND, nicht verteilt)
+## Relief und Glanz für Gebäude und Fahrzeuge (2026-12-30, Haupt-PC, `haupt/grafik` `3d4846088`, fertig, nicht verteilt)
 
-**Hier geht es weiter.** Der Shader leitet Relief und Glanz aus der eigenen Farbtextur des Modells ab (Helligkeit = Höhe), keine neuen Texturdateien. `W3DMaterial.hlsl` `SURFACE_DETAIL`, Backend `Surface_Detail_Active`. Nicht für Soldaten (Skins), durchsichtige Zeichnungen, Spiegel-Texturen.
+Der Shader leitet Relief und Glanz aus der eigenen Farbtextur des Modells ab (Helligkeit = Höhe), keine neuen Texturdateien. `W3DMaterial.hlsl` `SURFACE_DETAIL`, Backend `Surface_Detail_Active`. Nicht für Soldaten (Skins), durchsichtige Zeichnungen, Spiegel-Texturen, selbstleuchtende Zeichnungen.
 
-- Schalter: Options.ini `SurfaceDetail`, `-[no]surfaceDetail`; Stärke `-surfaceBump` (Standard 0.5), `-surfaceGloss` (35), `-surfaceSky` (60).
-- Gebaut, läuft. Erste Bilder (Tag nah, Nacht mit Schnee): echt, kein Plastik, aber zurückhaltend.
-- **Offen, der Reihe nach:** 1. kräftigere Stufe ansehen (1.0 / 60 / 100; `werkstatt\lauf5.ps1` neu starten, baut und macht Bilder, r0 = aus, r2 = kräftig, auch Fahrzeuge). 2. Stärke festlegen. 3. aus = pixelgleich mit `b74cba2fd`. 4. Prüf-Replays 10/10 (auch für den AO-Standard „niedrig“). 5. Bildrate 2560×1440. 6. Vorher-Nachher-Bild.
-- Danach: leuchtende Fenster und Lampen, Wasser, Himmel und Oberfläche für 4K, Grafikmenü (dabei Kantenglättung vom Kollegen, `kollege/kantenglaettung`).
+- Schalter: Options.ini `SurfaceDetail`, `-[no]surfaceDetail`; Stärke `-surfaceBump` (0.9), `-surfaceGloss` (50), `-surfaceSky` (90).
+- **Falle:** Jede Helligkeitsstufe als Relief ließ Tarnfarbe wie zerknüllte Folie aussehen. Deshalb zählen nur Kanten (`surfaceStep`, 0.03 bis 0.16).
+- Geprüft: alles aus = 8/8 Bilder pixelgleich mit dem Stand vor Etappe 1; Replays 10/10 (auch für AO „niedrig“); 2560×1440, 8× MSAA, je 3 Läufe: 513 → 490 Bilder/s (rund 0,1 ms). Offen: größere Panzergruppe aus der Nähe ansehen.
+- Links vorher, rechts nachher: ![[grafik-etappe2.jpg]]
+
+## Hier geht es weiter
+
+- **Etappe 3, leuchtende Fenster und Lampen (läuft):** zuerst messen, über welchen Zeichenweg die Nachtfenster kommen (gute Szene: tournament-city 9900).
+- Danach: Wasser, Himmel und Oberfläche für 4K, Grafikmenü (dabei Kantenglättung vom Kollegen, `kollege/kantenglaettung`).
 - Werkstatt `ZH-Grafik\build\werkstatt` (nicht in Git, nicht löschen): `baue.ps1`, `bilder.py`, `vgl.py`, `replays.ps1`. Warten von selbst auf fremde Spiele und Bauten.
