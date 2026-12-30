@@ -277,5 +277,5 @@ Knopf „Grafik“ im Optionsmenü, im Hauptmenü und im Spiel: 30 Schalter, daz
 
 - **Alle sechs Etappen sind fertig, nichts ist verteilt.** Verteilen erst nach dem Ja des Nutzers. Dazu: `haupt/grafik` in den Live-Stand holen, `JudgementDaten.big` neu bauen, die fünf `OberflaecheHD*ZH.big` mitnehmen (etwa 115 MB Download).
 - Kantenglättung ins Menü, sobald `kollege/kantenglaettung` da ist.
-- **Fehler außerhalb der Grafik:** Im Herausforderungs-Menü liegt das Wappen des Infanterie-Generals groß im schwarzen Kasten über der Karte. `infanterie_wappen.py` ersetzt auch `MedallionRegular`, `MedallionHilite` und `MedallionSelect`.
+- **Wappen repariert** (`haupt/grafik` `e9b93f499`, einzeln auf `haupt/wappen` `3b18bb9b0`, nicht verteilt): kleine Münzen für den Infanterie-General im Herausforderungs-Menü (`scripts/models/infanterie_muenzen.py`), Wappen der neuen Generäle ohne schwarzen Kasten. **Falle:** `pngtga.tga` behält Durchsichtigkeit nur mit `alpha=True`.
 - Werkstatt `ZH-Grafik\build\werkstatt` (nicht in Git, nicht löschen): `baue.ps1`, `bilder.py`, `vgl.py`, `replays.ps1`. Warten von selbst auf fremde Spiele und Bauten.
