@@ -1,6 +1,6 @@
 # Zufallsereignisse: Meteorit
 
-Nutzer 2026-12-30: „es fällt random irgendwo irgendwann ein riesieges objekt vom himmel was die karte beeinflust“, dann „Meteorit bauen“. Gebaut auf Zweig `haupt/meteorit` (ab `d836f2568` = `dx11`), Ordner `Desktop\ZH-Ausfall`. **Stand `7fd32e6b7`, nur lokal, noch nicht in `dx11`, nicht verteilt.**
+Nutzer 2026-12-30: „es fällt random irgendwo irgendwann ein riesieges objekt vom himmel was die karte beeinflust“, dann „Meteorit bauen“. Gebaut auf Zweig `haupt/meteorit` (ab `d836f2568`), Ordner `Desktop\ZH-Ausfall`. **Seit 2026-12-30 mit Ja des Nutzers in `dx11` (`7fd32e6b7`), nur lokal, nicht verteilt.**
 
 ## Was der Spieler sieht
 - Schalter **„Zufallsereignisse“** in der LAN-Lobby und im Gefecht, Vorgabe an, wird gemerkt. In AOD und Kampagne gibt es sie nicht.
