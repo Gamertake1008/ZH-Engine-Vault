@@ -275,7 +275,8 @@ Knopf „Grafik“ im Optionsmenü, im Hauptmenü und im Spiel: 30 Schalter, daz
 
 ## Hier geht es weiter
 
-- **Alle sechs Etappen sind fertig, nichts ist verteilt.** Verteilen erst nach dem Ja des Nutzers. Dazu: `haupt/grafik` in den Live-Stand holen, `JudgementDaten.big` neu bauen, die fünf `OberflaecheHD*ZH.big` mitnehmen (etwa 115 MB Download).
+- **Alle sechs Etappen sind für alle verteilt** (2026-12-30, Nutzer „Ja, hochladen“): Build 102 (stable) und 103 (test) = `0.1.51-f2aeb109d`, Zweig `haupt/grafik-live` = Live-Stand Build 100 (Genesis) + Grafik + Wappen. Weiterarbeiten ab `haupt/grafik-live`, nicht ab `haupt/grafik`. Download je Spieler rund 590 MB (der Launcher packt nicht; die „115 MB“ weiter oben gelten nur gepackt).
+- **Falle:** Partien aus der Werkstatt ohne Fenster (`-headless`) speichern Blickrichtung 0. Beim Abspielen ist die Sichtweite der Kamera 0, die Tiefe stimmt nicht und das Wasser fehlt. Kein Fehler des Spiels; für Bilder eine Testkamera setzen.
 - Kantenglättung ins Menü, sobald `kollege/kantenglaettung` da ist.
-- **Wappen repariert** (`haupt/grafik` `e9b93f499`, einzeln auf `haupt/wappen` `3b18bb9b0`, nicht verteilt): kleine Münzen für den Infanterie-General im Herausforderungs-Menü (`scripts/models/infanterie_muenzen.py`), Wappen der neuen Generäle ohne schwarzen Kasten. **Falle:** `pngtga.tga` behält Durchsichtigkeit nur mit `alpha=True`.
+- **Wappen repariert** (`haupt/grafik` `e9b93f499`, einzeln auf `haupt/wappen` `3b18bb9b0`, verteilt mit Build 102): kleine Münzen für den Infanterie-General im Herausforderungs-Menü (`scripts/models/infanterie_muenzen.py`), Wappen der neuen Generäle ohne schwarzen Kasten. **Falle:** `pngtga.tga` behält Durchsichtigkeit nur mit `alpha=True`.
 - Werkstatt `ZH-Grafik\build\werkstatt` (nicht in Git, nicht löschen): `baue.ps1`, `bilder.py`, `vgl.py`, `replays.ps1`. Warten von selbst auf fremde Spiele und Bauten.

@@ -4,6 +4,8 @@ Wunsch des Nutzers vom 2026-12-29: eine außergewöhnliche neue Fraktion. Aus me
 
 **Stand 2026-12-30: für alle verteilt** (Nutzer „Ja, hochladen“): Build 100 (stable) und 101 (test) = `0.1.50-32b5d9fce`, Zweig `haupt/mercer`. Alle sieben Etappen sind fertig.
 
+**Seit Build 102 ist die neue Grafik mit drin:** nächste Version ab `haupt/grafik-live`, 42 `.big` ([[Anleitung-Veroeffentlichen]]).
+
 **Für die nächste Version:** Sie muss `haupt/mercer` enthalten, sonst fehlt Genesis (exe: Wachsen, Behemoth; Daten: `NEUE_GENERAELE`). Pflicht sind jetzt 37 `.big`, neu `GenesisZH.big` und `GenesisZH2.big` (`paket.py`, Aufruf oben in der Datei). Der verteilte Ordner liegt in `build-genesis/release/r`; die meisten `.big` dort sind Hardlinks auf die Installation des Nutzers: nie an Ort und Stelle ändern, nur ersetzen. Der Bauordner `build/win64` steht jetzt auf „mit Launcher-Sperre“; für Prüfprogramme vorher `-DRTS_LAUNCHER_SECRET_FILE=` leeren.
 
 **Noch offen:** Die Tierlaute hat noch niemand angehört (berechnet, nur Spektren geprüft). Großgehege, Voliere, Urschacht, Turm und Zaun haben fast zerstört keine neuen Einschläge.
