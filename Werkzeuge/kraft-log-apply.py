@@ -1,4 +1,4 @@
-"""TEST-ONLY: jede ausgelöste Generalsfähigkeit und jede gekaufte Forschung in eine Datei schreiben (passt zu ki-szene-apply.py). Nie committen.
+"""TEST-ONLY: jede ausgelöste Generalsfähigkeit und jede gekaufte und jede fertige Forschung in eine Datei schreiben (passt zu ki-szene-apply.py). Nie committen.
   python kraft-log-apply.py <repo>      ZH_KRAFTLOG=<Datei>; Zeile: Bild Spielerplatz Fähigkeit Ort, oder Bild Spielerplatz +Forschung. Zurücksetzen: git checkout auf SpecialPowerModule.cpp und Player.cpp"""
 import sys
 p = sys.argv[1] + '/GeneralsMD/Code/GameEngine/Source/GameLogic/Object/SpecialPower/SpecialPowerModule.cpp'
@@ -14,4 +14,12 @@ i = s.index('Bool Player::attemptToPurchaseScience')
 a = 'addScience(science);'
 j = s.index(a, i)
 s = s[:j] + 'if (const char* kl = getenv("ZH_KRAFTLOG")) if (FILE* kf = fopen(kl, "a")) { fprintf(kf, "%u %d +%s\\n", TheGameLogic->getFrame(), getPlayerIndex(), TheScienceStore->getInternalNameForScience(science).str()); fclose(kf); } /* TEST-ONLY */ ' + s[j:]
+open(p, 'wb').write(s.encode('latin-1'))
+
+# fertige Forschungen der Gebäude (Upgrade_...), nur für Spieler und nicht je Einheit
+s = open(p, 'rb').read().decode('latin-1')
+i = s.index('Upgrade *Player::addUpgrade')
+a = 'else if( status == UPGRADE_STATUS_COMPLETE )'
+j = s.index('{', s.index(a, i)) + 1
+s = s[:j] + ' if (const char* kl = getenv("ZH_KRAFTLOG")) if (FILE* kf = fopen(kl, "a")) { fprintf(kf, "%u %d +%s\\n", TheGameLogic->getFrame(), getPlayerIndex(), upgradeTemplate->getUpgradeName().str()); fclose(kf); } /* TEST-ONLY */' + s[j:]
 open(p, 'wb').write(s.encode('latin-1'))

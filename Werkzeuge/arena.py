@@ -1,6 +1,7 @@
 """Kampfarena: gleich teure Gruppen im echten Spiel gegeneinander (ki-szene-apply.py, ZH_ARENA).
   python arena.py <Ordner mit exe> <Mod-Ordner> <Spielordner> <Geld je Seite> <A,A,...> <B,B,...> [Saaten]
 Ein Mercer-Kurzname (Titan) heißt JudgementMercerTitan; Preise der Originale stehen in PREIS, die von Mercer in der Umgebung ARENA_PREISE="Titan=900 ...", der Schild (100) zählt bei Mercer mit.
+Andere eigene Einheiten: ganzer Objektname in ARENA_VOLL="JudgementGenesisReisser=200 ...".
 Ausgabe je Paar: Anteil am Wert, der von A minus der von B übrig bleibt (+100 = A gewinnt ohne Verlust, -100 = umgekehrt), Mittel über die Saaten, Seiten wechseln."""
 import concurrent.futures as cf
 import os
@@ -42,7 +43,8 @@ def lauf(j):
 if __name__ == '__main__':
     exe, mod, spiel, geld, A, B = sys.argv[1:7]
     saat = [int(x) for x in (sys.argv[7] if len(sys.argv) > 7 else '1,2,3,4').split(',')]
-    text = os.environ['ARENA_PREISE']
+    text = os.environ.get('ARENA_PREISE', '')
+    PREIS.update({k: int(v) for k, v in re.findall(r'(\w+)=(\d+)', os.environ.get('ARENA_VOLL', ''))})
     MERCER = {k: int(v) for k, v in re.findall(r'(\w+)=(\d+)', text)}
     jobs = [(exe, mod, spiel, int(geld), a, b, s) for a in A.split(',') for b in B.split(',') for s in saat]
     with cf.ThreadPoolExecutor(8) as ex:
