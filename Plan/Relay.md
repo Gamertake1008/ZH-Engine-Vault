@@ -35,7 +35,7 @@ Weiterleitung für Spielpakete auf einem kostenlosen Oracle-Server (Haupt-PC, 20
 | LAN ohne Relay, 2 und 4 Spieler | wie vorher |
 | 10 Prüf-Replays gegen Build 70 ohne die Änderung | 10 von 10 gleich |
 
-- **Verliert jemand die Verbindung:** Menü zum Warten oder Übergeben an die KI, siehe [[Plan/Ausfall-Menue]] (Zweig `haupt/ausfall`, nicht verteilt).
+- **Verliert jemand die Verbindung:** Menü zum Warten oder Übergeben an die KI, siehe [[Plan/Ausfall-Menue]] (in `dx11`, nicht verteilt).
 - **Nachstellen:** `netztest-apply.py` (Testpatch, nie einchecken) anwenden, mit `-DRTS_DEBUG_MULTI_INSTANCE=ON` bauen, dann `netztest.py`. Es startet die Spiele unsichtbar und stumm und stellt `Network.ini` und letztes Replay danach wieder her. Keine anderen Spiele gleichzeitig laufen lassen, sonst ruckelt es und das Ergebnis täuscht.
 - **Noch nicht getestet:** verschiedene PCs an verschiedenen Anschlüssen, 7 und 8 Spieler, lange Partien.
 

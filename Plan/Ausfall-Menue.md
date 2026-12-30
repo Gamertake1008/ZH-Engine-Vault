@@ -1,6 +1,6 @@
 # Ausfall-Menü (Mitspieler verliert die Verbindung)
 
-Nutzer 2026-12-30: „ein Menü, das angezeigt wird, sobald jemand raus ist … und man kann entscheiden, ob die KI übernimmt oder nicht“, danach „mach wie du das am bestens findest“. Gebaut auf Zweig `haupt/ausfall` (ab `be6cbc9bb`, dem Stand von Build 98/99), Ordner `Desktop\ZH-Ausfall`. **Nur lokal: nicht gepusht, nicht in `dx11`, nicht verteilt**, das entscheidet der Nutzer. Alle Mitspieler brauchen dieselbe Version (neue Felder in zwei Netznachrichten).
+Nutzer 2026-12-30: „ein Menü, das angezeigt wird, sobald jemand raus ist … und man kann entscheiden, ob die KI übernimmt oder nicht“, danach „mach wie du das am bestens findest“. Gebaut auf Zweig `haupt/ausfall` (ab `be6cbc9bb`, dem Stand von Build 98/99), Ordner `Desktop\ZH-Ausfall`. **Seit 2026-12-30 in `dx11` (`31402a0bd`), nur lokal: nicht gepusht, nicht verteilt**, das entscheidet der Nutzer. Alle Mitspieler brauchen dieselbe Version (neue Felder in zwei Netznachrichten).
 
 ## Was der Spieler sieht
 - Nach 5 s ohne neues Bild steht das Spiel und das Menü öffnet sich: wer fehlt, wie viele Sekunden bleiben, wer was gewählt hat, dazu Chat und „Spiel verlassen“.
