@@ -236,8 +236,19 @@ Nur auf Nachtkarten. Hell gemalte Fenster (Stadt, alle Fraktionen) bekommen eine
 - Geprüft: 45 Gebäude bei Nacht aus/an angesehen; alles aus = 12/12 Bilder pixelgleich; Replays 10/10; 2560×1440 nachts, je 3 Läufe: 338 → 348 Bilder/s (kein messbarer Unterschied). Nicht im Bild geprüft: Baustelle, ohne Strom, EMP.
 - Links vorher, rechts nachher: ![[grafik-etappe3.jpg]]
 
+## Wasser mit Tiefe, Spiegelung und Schaum (2026-12-30, Haupt-PC, `haupt/grafik` `bd19243ae`, fertig, nicht verteilt)
+
+Flüsse und Wasserflächen werden nach ihrer Tiefe gezeichnet: am Ufer klar mit gebrochenem Grund, tief in der Farbe der Karte. Himmel und Ufer spiegeln sich, Schaum an Ufern und Felsen. `Water.hlsl` `WATER_SURFACE` / `psSurface`, Backend `Prepare_Water_Surface` (kopiert Bild und Tiefe einmal je Bild), `Draw_River`, `Draw_Area`.
+
+- Schalter: Options.ini `WaterSurface`, `-[no]waterSurface`.
+- Das Wassergitter (`Draw_Water_Grid`, Überflutungen) behält das alte Aussehen.
+- **Falle:** Wo Fluss und Fläche sich überlappen, muss der Rand über Alpha auslaufen, sonst entsteht ein Strich.
+- **Falle:** Wasser mit wenig Alpha (Strand, Oase) wird sonst milchig, deshalb `dense`.
+- Geprüft: Schalter aus = 18/18 Bilder pixelgleich; Replays 10/10; 2560×1440 direkt am Wasser, je 3 Läufe: aus und an etwa 190 Bilder/s. Angesehen: Fluss, See im Schnee, Strand, Oase, Nacht. Es gibt keine Nachtkarte mit Wasser unter den Prüf-Replays, die Nacht war im Test umgeschaltet.
+- Links vorher, rechts nachher: ![[grafik-etappe4.jpg]]
+
 ## Hier geht es weiter
 
-- **Etappe 4, Wasser (läuft):** `Water.hlsl`, `Draw_River` / `Draw_Area` im Backend, `W3DWater.cpp`. Heute flache Textur mit Glitzern. Geplant: Tiefe aus der Tiefenkopie (`Copy_Receiver_Depth`), Brechung und Spiegelung aus einer Kopie des Bilds, Schaum am Ufer, eigener Schalter.
-- Danach: Himmel und Oberfläche für 4K, Grafikmenü (dabei Kantenglättung vom Kollegen, `kollege/kantenglaettung`).
+- **Etappe 5, Himmel, Wassertexturen und Oberfläche für 4K (läuft).**
+- Danach: Grafikmenü (dabei Kantenglättung vom Kollegen, `kollege/kantenglaettung`).
 - Werkstatt `ZH-Grafik\build\werkstatt` (nicht in Git, nicht löschen): `baue.ps1`, `bilder.py`, `vgl.py`, `replays.ps1`. Warten von selbst auf fremde Spiele und Bauten.
