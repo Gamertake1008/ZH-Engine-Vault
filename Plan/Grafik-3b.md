@@ -226,8 +226,18 @@ Der Shader leitet Relief und Glanz aus der eigenen Farbtextur des Modells ab (He
 - Geprüft: alles aus = 8/8 Bilder pixelgleich mit dem Stand vor Etappe 1; Replays 10/10 (auch für AO „niedrig“); 2560×1440, 8× MSAA, je 3 Läufe: 513 → 490 Bilder/s (rund 0,1 ms). Offen: größere Panzergruppe aus der Nähe ansehen.
 - Links vorher, rechts nachher: ![[grafik-etappe2.jpg]]
 
+## Leuchtende Fenster bei Nacht (2026-12-30, Haupt-PC, `haupt/grafik` `ef4d0f4e0`, fertig, nicht verteilt)
+
+Nur auf Nachtkarten. Hell gemalte Fenster (Stadt, alle Fraktionen) bekommen einen weichen Schein. Dunkle Glasscheiben werden warm beleuchtet, je nach Ort verschieden hell. `W3DMaterial.hlsl` `GLOW_WINDOWS` / `NIGHT_LAMPS` / `windowLight`, Backend `Night_Light_Of_Draw`, Zustand des Gebäudes in `W3DScene.cpp` (nicht im Bau, verkauft, ohne Strom, EMP, Ruine).
+
+- Schalter: Options.ini `NightWindows`, `-[no]nightWindows`, Stärke `-nightWindowStrength` (100).
+- **Falle:** Glas nur an der Farbe erkennen geht nicht: Tanks, blaue Dächer, Zierleisten und Wappen leuchteten mit. Dunkle Scheiben leuchten deshalb nur in Texturen mit Namen `jgx…` (Superwaffen-General, die einzigen mit echten dunklen Scheiben). Neue Gebäude mit dunklem Glas dort eintragen.
+- **Falle:** Das Spiel schreibt oft Farbe ohne Alpha. Die Marke „Licht ohne Hitze“ steht im Alpha des Glüh-Ziels, ohne sie verzerrt das Hitzeflimmern die Fenster. Lösung: `BlendState::secondTargetWritesAll`.
+- Geprüft: 45 Gebäude bei Nacht aus/an angesehen; alles aus = 12/12 Bilder pixelgleich; Replays 10/10; 2560×1440 nachts, je 3 Läufe: 338 → 348 Bilder/s (kein messbarer Unterschied). Nicht im Bild geprüft: Baustelle, ohne Strom, EMP.
+- Links vorher, rechts nachher: ![[grafik-etappe3.jpg]]
+
 ## Hier geht es weiter
 
-- **Etappe 3, leuchtende Fenster und Lampen (läuft):** zuerst messen, über welchen Zeichenweg die Nachtfenster kommen (gute Szene: tournament-city 9900).
-- Danach: Wasser, Himmel und Oberfläche für 4K, Grafikmenü (dabei Kantenglättung vom Kollegen, `kollege/kantenglaettung`).
+- **Etappe 4, Wasser (läuft):** `Water.hlsl`, `Draw_River` / `Draw_Area` im Backend, `W3DWater.cpp`. Heute flache Textur mit Glitzern. Geplant: Tiefe aus der Tiefenkopie (`Copy_Receiver_Depth`), Brechung und Spiegelung aus einer Kopie des Bilds, Schaum am Ufer, eigener Schalter.
+- Danach: Himmel und Oberfläche für 4K, Grafikmenü (dabei Kantenglättung vom Kollegen, `kollege/kantenglaettung`).
 - Werkstatt `ZH-Grafik\build\werkstatt` (nicht in Git, nicht löschen): `baue.ps1`, `bilder.py`, `vgl.py`, `replays.ps1`. Warten von selbst auf fremde Spiele und Bauten.
