@@ -18,6 +18,12 @@ s = s.replace(a, a + r'''	if (const char *zhLog = getenv("ZH_BAULOG")) // TEST-O
 				const ThingTemplate *t = TheThingFactory->findTemplate(i->getTemplateName()); if (!t) continue; Object *o = TheGameLogic->findObjectByID(i->getObjectID());
 				if (!i->isPriorityBuild() && !i->isAutomaticBuild() && !o) continue;
 				fprintf(f, "%u  BAU %d %s dringend %d selbst %d baubar %d steht %d fertig %.0f sicher %d Bauer %d\n", b, ich, t->getName().str(), i->isPriorityBuild(), i->isAutomaticBuild(), i->isBuildable(), o ? 1 : 0, o ? (o->getStatusBits().test(OBJECT_STATUS_UNDER_CONSTRUCTION) ? o->getConstructionPercent() : 100.0f) : -1.0f, isLocationSafe(i->getLocation(), t), o && TheGameLogic->findObjectByID(o->getBuilderID()) ? 1 : 0);
+				if (!o && !isLocationSafe(i->getLocation(), t)) for (Object *q = TheGameLogic->getFirstObject(); q; q = q->getNextObject()) // wer macht den Platz unsicher
+				{
+					const Real x = q->getPosition()->x - i->getLocation()->x, y = q->getPosition()->y - i->getLocation()->y;
+					if (q->getControllingPlayer() && m_player->getRelationship(q->getTeam()) == ENEMIES && x*x + y*y < 420.0f*420.0f && !q->isEffectivelyDead())
+						fprintf(f, "%u   FEIND %d %s %d bei %.0f,%.0f,%.0f Platz %.0f,%.0f\n", b, ich, q->getTemplate()->getName().str(), q->getID(), q->getPosition()->x, q->getPosition()->y, q->getPosition()->z, i->getLocation()->x, i->getLocation()->y);
+				}
 			}
 			fflush(f);
 		}

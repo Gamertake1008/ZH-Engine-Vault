@@ -2,14 +2,17 @@
 
 Wunsch des Nutzers vom 2026-12-29: eine außergewöhnliche neue Fraktion. Aus mehreren Vorschlägen gewählt („2 klingt gut“), danach „übernimm den ganzen general bitte namen geben“. Baut: **Haupt-PC**. Die Namen hat Claude vergeben, der Nutzer kann sie ändern.
 
-**Stand 2026-12-30 (Zweig haupt/mercer, gepusht, nicht verteilt):** Alles ist gebaut und im Spiel geprüft, auch Computergegner, Speichern/Laden und Mehrspieler. Es fehlt das Paket für die Verteilung. Wählbar ist die Seite nur im Testbau mit `JUDGEMENT_DAZU=genesis`, nie in einer Verteilung.
+**Stand 2026-12-30 (Zweig haupt/mercer, gepusht, nicht verteilt):** Alle sieben Etappen sind fertig. Das Paket liegt bereit und ist getestet, hochgeladen wird erst nach dem Ja des Nutzers. Bis dahin ist die Seite nur mit `JUDGEMENT_DAZU=genesis` im Bau.
 
-## Hier geht es weiter
-**1. Etappe 7, Paket (noch nicht begonnen):** `scripts/models/mercer/paket.py` packt nur `JG[MX]*`, es fehlen `JGN*` (aus `build-genesis/gen2`) und `GenesisSYMB`. Die Töne kommen schon über `genesis.py` in die Daten. Danach den vollen Datenbau (`daten5.sh`, seit Tönen, Säure und Balance nicht mehr gelaufen) und das fertige Paket testen. Hochladen erst nach dem Ja des Nutzers.
+## Wenn der Nutzer Ja sagt
+1. `'genesis'` in `NEUE_GENERAELE` (`judgement_big.py`) aufnehmen, committen, pushen.
+2. `judgement_big.py` bauen, dann `Werkzeuge/deutsche-texte.py` mit der laufenden Version (die deutsche `generals.csf` fehlt sonst).
+3. `py scripts/models/genesis/paket.py build-genesis/gen2 build-genesis/GenesisSYMB.tga GenesisZH.big` ergibt `GenesisZH.big` (128 MB) und `GenesisZH2.big` (14 MB). Damit sind es 37 `.big` statt 35.
+4. exe **mit Launcher-Sperre** aus `haupt/mercer` bauen, sie muss neu sein (Wachsen, Behemoth). Weiter nach [[Anleitung-Veroeffentlichen]].
 
-**2. Balance, noch offen:** Der Computergegner Genesis ist zu stark. Nach der Anpassung in 14 Partien (Schwer, höchstens 16:40 Minuten) 3 Siege, 1 Niederlage, 10 offen, dort aber meist rund 34 zu 12 Gebäude. Zum Vergleich ChinaNukeGeneral: 2 Siege, 3 Niederlagen, 9 offen und etwa ausgeglichen. Vermutung, nicht geprüft: Trupps, Sammler (4) und Bauliste in `genesis_ki.py`, denn die Gruppenkämpfe passen (Tabelle unten).
+Der geprüfte Stand liegt in `build-genesis/paket`: `neu` (alle 37 `.big`), `alt` (Build 98), `exe` (sauberes Programm ohne Sperre). Die übrigen `.big` sind Hardlinks auf die Installation des Nutzers: nie an Ort und Stelle ändern, nur ersetzen.
 
-**3. Kleinigkeiten:** Die Tierlaute hat noch niemand angehört (berechnet, nur Spektren geprüft). Großgehege, Voliere, Urschacht, Turm und Zaun haben fast zerstört keine neuen Einschläge. Übergang Stehen/Laufen/Angriff nach dem Umbau der Modelle nicht gezielt angesehen.
+**Noch offen:** Die Tierlaute hat noch niemand angehört (berechnet, nur Spektren geprüft). Großgehege, Voliere, Urschacht, Turm und Zaun haben fast zerstört keine neuen Einschläge.
 
 ## Geprüft
 - Packtier baut alle zwölf Gebäude und bringt etwa 600 $ je 30 Sekunden; alle Einheiten kommen heraus, der Tyrann nur mit seiner Wissenschaft
@@ -17,6 +20,10 @@ Wunsch des Nutzers vom 2026-12-29: eine außergewöhnliche neue Fraktion. Aus me
 - Turm gegen Boden und Luft, Kettenbestie, Zaun als Linie, Schützen auf dem Langhals, Wärter erobert, Betäuber bremst (Tempo 0,40), Schneekarte
 - Computergegner: baut, forscht, nutzt alle Fähigkeiten, Tyrann und Superwaffe
 - Laden: zweimal 900 Bilder bildgleich. Mehrspieler: zwei Menschen und zwei Computergegner, 3000 Bilder, kein Mismatch
+
+- Paket gegen Build 98: bei den anderen Seiten keine Zeile geändert oder entfernt, vier Partien ohne Genesis Ereignis für Ereignis gleich. Mit Genesis: Computerpartien, Laden (900 von 900 Bildern), Mehrspieler (kein Mismatch), Replay im sauberen Programm
+
+**Computer gegen Computer** (Schwer, 14 Partien bis zur Entscheidung): 7 Siege, 4 Niederlagen, 3 offen; vorher 11 zu 2. Zum Vergleich ChinaNukeGeneral 5 zu 8. Gebäudezahlen täuschen: Genesis baut viele billige, in Dollar gleich viel. Was es ausmachte: das Geldgeschenk des Ausbau-Skripts (4000 $ je Außenlager, jetzt 2000 $).
 
 Gruppenkämpfe für 6000 $ (`arena.sh`, Mittel gegen neun Einheiten des Originals; Originalpanzer liegen bei etwa +15 bis +27): Rammhorn 39, Bollwerk 35, Säurespucker 22, Hochwacht 27, Tyrann 26, Sturmschwinge 50 (Comanche 75). Raketensoldaten schlagen alle großen Tiere.
 
@@ -33,12 +40,13 @@ Ordner `Desktop/ZH-Mercer/build-genesis` (nicht in Git, **nicht löschen**: `gen
 - `testexe3.sh` baut das Prüfprogramm, vorher muss alles committet sein. `messexe.sh` baut mit eigenen Messzeilen und setzt danach die genannten Dateien zurück.
 - `genbig.py` packt Daten und Modelle in 10 Sekunden als `genmod/ZGenesisTest.big`. `TAUSCH='alt=>neu'` ändert einen Wert nur für den Test, danach ohne neu packen.
 - `drehexe.sh` baut das Prüfprogramm (erst committen), `t.sh dreh/<Drehbuch>.txt` spielt ein Drehbuch ab (Befehle in `Werkzeuge/drehbuch-apply.py`), `--bild` mit Fotos.
-- `kilauf.sh <Name> <Seiten> [Ende] [Saat] [Geld]` = eine Computerpartie, `kidaten.py` packt nur Bauliste und Skripte neu, `arena.sh` = Gruppenkämpfe, `netzexe.sh` = Prüfprogramm für den Mehrspieler.
+- `kilauf.sh <Name> <Seiten> [Ende] [Saat] [Geld]` = eine Computerpartie, `kidaten.py` packt nur Bauliste und Skripte neu, `arena.sh` = Gruppenkämpfe, `liga2.sh` = Liga, danach `tausch.sh`, `verlauf.py` (Ausgaben je 5 Minuten) und `jeeinheit.py` (Schaden je Dollar), `zeigki.py <Muster>` = Skripte des Computergegners lesbar, `netzexe.sh` = Prüfprogramm für den Mehrspieler.
 - `netztest.py` nur mit `--karte "twilight flame"` (genug Plätze, eigene Ordner) und ohne `timeout`, sonst räumt es nicht auf.
 - `daten5.sh` = voller Datenbau (etwa 104 Sekunden, mit `JUDGEMENT_DAZU=genesis`), danach `ohne.py`, damit das kleine Paket zählt.
 - `jagd.sh <ordner> <Einheit> <Feind> <zoom> [Bildabstand] [Bauten]` = Kampf mit Fotos und Leben. `kraft.sh <ordner> <Kraft> <Quelle> [Ziel]` = Fähigkeit auslösen. Immer nur ein Spiel gleichzeitig, etwa 45 Sekunden.
 
 ## Fallen
+- Das Wachhaus braucht absichtlich kein Kraftwerk, und die ersten Trupps sind reines Fußvolk: Der Giftgeneral setzt nach 30 Sekunden Rebellen in die Basis, und solange Feinde dort stehen, baut der Computer nichts. Ohne Soldaten stand Genesis für immer still.
 - Ein Ziel mitten im Angriff (`aiMoveToPosition` mit `CMD_FROM_AI`) wird überschrieben: vorher `aiIdle`.
 - Schadensart MELEE wirkt nur gegen Soldaten: Jede Fahrzeug- und Gebäudepanzerung nimmt 0 %, und die Einheit bleibt dann stehen. Die großen Tiere nehmen EXPLOSION.
 - `SquishCollide` schaut nicht auf `CrushableLevel`: Damit wurde der Tyrann von einem Panzer überfahren. Nur kleine Tiere bekommen es.
